@@ -282,6 +282,7 @@ APIS = [
     ("패널 2", "Anthropic API", "claude-opus-5-5 (effort medium)", "기사를 읽고 사건을 코딩(형태·주체·분야·금액)하고, 기존 사건의 후속·재검토를 제안한다. 반영은 연구자 승인 뒤에만.", "매일", "ANTHROPIC_API_KEY", "collect_ai_coop.py · ai_coop_tasks.py"),
     ("패널 2", "GitHub REST API", "api.github.com/repos/…/issues", "판단 대기 페이지에서 제출한 승인·기각·보류(Issue)를 읽어 반영하고 Issue를 닫는다.", "매일", "GITHUB_TOKEN (Actions 기본)", "ai_coop_tasks.py"),
     ("패널 3", "TeleGeography Submarine Cable Map", "data/seed/subsea_cables_20261216.json (정적 시드)", "케이블별 개통연도·육양국·소유자·공급사·경로. 2026-12-16 수집본을 저장소에 고정. 퇴역 케이블은 2016년 1월 ArcGIS 공개본에서 보완.", "고정(수동 갱신)", "없음", "subsea_core.py · subsea_site.py"),
+    ("패널 3", "FCC 육양 허가 문서 · 운영사·공급사 발표", "data/seed/subsea_pacific_20261217.json (정적 시드)", "태평양 케이블 45건의 설계 용량(Tbps)과 출처. 2026-12-17 수집.", "고정(수동 갱신)", "없음", "subsea_pacific.py"),
     ("공통", "GitHub Release “state”", "gh release download/upload", "GTA 스냅숏·BERT 예측 캐시·기준자료·사건 파일을 보관한다. 매 실행의 시작점이자 결과 저장소.", "매 실행", "GITHUB_TOKEN (Actions 기본)", "pipeline.yml"),
     ("공통", "Gmail SMTP", "smtp.gmail.com:465", "매일 실행 결과와 실패를 메일로 보낸다.", "매일", "MAIL_USER · MAIL_PASS", "pipeline.yml"),
 ]
@@ -291,7 +292,7 @@ def render_data(reports: list[Report]) -> str:
     repo = REPO_URL
     files = [("ip_risk.json", "패널 1 — 국가·연도별 BSV ideal point·블록·무역비중·GDP, 블록 구성"), ("ip_sectors.json", "패널 1 — 조치 단위 원자료(산점도·회귀)"),
              ("ai_coop.json", "패널 2 — 사건 목록·집계·기관 목록"), ("ai_coop_events.xlsx", "패널 2 — 사건 레코드 전체(변수 그대로, Excel)"),
-             ("subsea.json", "패널 3 — 케이블 단위 원자료(개통연도·육양국·소유·공급사·요충 통과)")]
+             ("subsea.json", "패널 3 — 케이블 단위 원자료(개통연도·육양국·소유·공급사·요충 통과)"), ("subsea_pacific.json", "패널 3 — 태평양 주요국 망: 케이블별 설계 용량(Tbps)과 출처")]
     rows = "".join(f'<tr><td><a href="{f}" download>{f}</a></td><td>{html.escape(d)}</td></tr>' for f, d in files)
     api_rows = "".join(
         f'<tr><td>{html.escape(panel)}</td><td>{html.escape(n)}<span class="small">{html.escape(ep)}</span><span class="small">{html.escape(where)}</span></td>'
@@ -433,3 +434,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+

@@ -10,6 +10,7 @@ import json
 from pathlib import Path
 
 import subsea_core as core
+import subsea_pacific as pac
 
 TITLE = "해저케이블 망 변화"
 
@@ -390,17 +391,42 @@ def build(out: Path) -> list[dict]:
              "p": core.supplier_group(c), "k": c["choke"], "ow": c["owners"]} for c in data["cables"]]
     payload = {"as_of": data["as_of"], "sources": data["sources"], "choke_names": res["choke_names"], "ko": KO, "cables": slim}
     (out / "subsea.json").write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    pac_html = ""
+    if pac.SEED.is_file():
+        pdata = pac.load()
+        (out / "subsea_pacific.json").write_text(json.dumps(pdata, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        def _row(r: dict) -> str:
+            link = '<a href="%s" target="_blank" rel="noopener">출처</a>' % html.escape(r["src"]) if r["src"] else ""
+            note = " " + html.escape(r["note"]) if r.get("note") else ""
+            tb = "" if r["tbps"] is None else str(r["tbps"])
+            return ("<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td style='text-align:right'>%s</td><td>%s%s</td></tr>"
+                    % (html.escape(r["panel"]), html.escape(r["name"]), r["rfs"], html.escape(", ".join(r["major"])), tb, link, note))
+        trs = "".join(_row(r) for r in pac.table(pdata))
+        p1, p2 = pdata["periods"]["1"], pdata["periods"]["2"]
+        pac_html = (
+            '<section class="section"><div class="wrap"><div class="panel"><div class="panel-head"><span class="panel-title">'
+            f'<span class="fig">핵심</span>태평양 주요국 망, 미중 직결 케이블이 마지막으로 개통한 2018년 전후</span></div>'
+            f'<div class="panel-body"><div style="width:100%;min-width:0">{pac.svg(pdata, standalone=False)}</div>'
+            f'<p class="note" style="margin-top:10px">시기 1({p1[0]}~{p1[1]} 개통)에는 미국과 중국이 같은 망 안에서 직접 이어진다(보라색, TPE·AAG·NCP). '
+            f'시기 2({p2[0]}~{p2[1]} 개통)에는 미중 직결 케이블이 하나도 없어 미국 착지 케이블과 중국 착지 케이블을 따로 그렸다. '
+            '선 굵기와 숫자는 그 시기에 개통한 케이블의 설계 용량 합(Tbps, 누적 아님)이다. 실제 트래픽이 아니라 상한이며, 국가별 실제 트래픽은 공개 자료가 없다. 홍콩은 중국, 괌은 미국에 포함하고, 아시아·태평양 밖에 착지하는 케이블은 뺐다. 형식은 Hafner-Burton, Kahler, Montgomery(2009) Figure 1.</p>'
+            '<details style="margin-top:10px"><summary>케이블별 설계 용량과 출처</summary><div class="tablebox"><table>'
+            '<thead><tr><th>그림</th><th>케이블</th><th>개통</th><th>주요국 착지</th><th>Tbps</th><th>출처·비고</th></tr></thead>'
+            f'<tbody>{trs}</tbody></table></div></details></div></div></div></section>')
     A, B = res["by"]["A"], res["by"]["B"]
     kr_a, kr_b = A["nodes"].get("South Korea", {}).get("rs"), B["nodes"].get("South Korea", {}).get("rs")
     hero = (f'<span class="eyebrow">Panel 3 · TeleGeography</span><h1>{html.escape(TITLE)}</h1>'
-            f'<p>1990~2016년에 지어진 케이블과 2017~2026년에 지어진 케이블로 국가 간 망을 따로 만들어 비교.</p>'
+            f'<p>맨 위는 태평양 주요 7개국 망(2008~2018 vs 2019~2026, 설계 용량 기준). 그 아래는 1990~2016년과 2017~2026년에 지어진 케이블로 전 세계 국가 망을 따로 만들어 비교.</p>'
             f'<div class="meta"><div>국제 케이블<b>{A["n_intl"]} → {B["n_intl"]}</b></div>'
             f'<div>국가<b>{A["n_nodes"]} → {B["n_nodes"]}</b></div>'
             f'<div>한국 연결강도 순위<b>{kr_a}위 → {kr_b}위</b></div></div>')
     print(f"[subsea_site] 케이블 {len(slim)}건, 국제 A {A['n_intl']} · B {B['n_intl']}")
     return [{"file": "subsea.html", "title": f"{TITLE} · SKL", "hero": hero, "head": "\n" + STYLE,
-             "body": BODY + SCRIPT, "current": "subsea.html", "asof": data["as_of"]}]
+             "body": pac_html + BODY + SCRIPT, "current": "subsea.html", "asof": data["as_of"]}]
 
 
 if __name__ == "__main__":
     print(__doc__)
+
+
+
