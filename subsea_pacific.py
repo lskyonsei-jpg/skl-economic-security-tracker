@@ -10,7 +10,7 @@ import html, json, math, random, re
 from collections import defaultdict
 from pathlib import Path
 
-import subsea_core as core
+import subsea_graph as core
 
 SEED = Path(__file__).parent / "data" / "seed" / "subsea_pacific_20261217.json"
 FONT = "'Malgun Gothic','Noto Sans KR','Apple SD Gothic Neo',sans-serif"
@@ -78,7 +78,7 @@ def layout(adj: dict, init: dict | None = None, seed: int = 7, iters: int = 700)
 
 
 def colors(net: dict) -> dict[str, str]:
-    """미국이 속한 군집 = 파랑, 중국이 속한 군집 = 빨강(같으면 보라), 나머지는 큰 군집부터 차례로."""
+    """미국이 속한 군집 = 파랑, 중국이 속한 군집 = 빨강(같으면 보라), 나머지 군집은 모두 초록."""
     part = net["part"]
     groups = defaultdict(list)
     for v, c in part.items():
@@ -90,10 +90,8 @@ def colors(net: dict) -> dict[str, str]:
     else:
         if us is not None: col[us] = PALETTE[0]
         if cn is not None: col[cn] = PALETTE[1]
-    rest = [p for p in PALETTE[2:]]
-    for c in sorted(groups, key=lambda c: -sum(net["strength"][v] for v in groups[c])):
-        if c not in col:
-            col[c] = rest.pop(0) if rest else "#9aa3ad"
+    for c in groups:            # 미국·중국이 없는 군집은 구분할 필요가 없어 모두 초록 하나로 칠한다
+        col.setdefault(c, PALETTE[2])
     return {v: col[c] for v, c in part.items()}
 
 
@@ -194,8 +192,10 @@ def svg(data: dict, standalone: bool = True, built: dict | None = None) -> str:
         a, z = data["periods"][key]
         n = nets[key]
         uc = n["w"].get(("미국", "중국"), 0.0)
-        sub = (f"케이블 {len(period_cables(data, key))}건 · 미국–중국 직결 {uc:.0f} Tbps" if uc else
-               f"케이블 {len(period_cables(data, key))}건 · 미국–중국 직결 없음")
+        a_, b_ = data["periods"][key]
+        miss = sum(1 for c in data["cables"] if a_ <= c["rfs"] <= b_ and c.get("tbps") is None)
+        cnt = f"케이블 {len(period_cables(data, key))}건" + (f"(용량 미상 {miss}건 제외)" if miss else "")
+        sub = f"{cnt} · 미국–중국 직결 {uc:.0f} Tbps" if uc else f"{cnt} · 미국–중국 직결 없음"
         x0 = 10 + i * 745
         body.append(f'<rect x="{x0}" y="{top + 5}" width="735" height="745" fill="#fafafa" stroke="#edf2f7" rx="10"/>')
         tot_w, tot_s = sum(n["w"].values()), sum(n["strength"].values())
@@ -211,8 +211,7 @@ def svg(data: dict, standalone: bool = True, built: dict | None = None) -> str:
     lx = 700
     for j, (c, t) in enumerate((("#4e79a7", "미국이 속한 군집"), ("#e15759", "중국이 속한 군집"), ("#8e6bb8", "미국·중국이 같은 군집"), ("#59a14f", "그 밖의 군집"))):
         x = lx + j * 200
-        dots = f'<circle cx="{x}" cy="{ly - 5}" r="7" fill="{c}"/>' + (f'<circle cx="{x + 16}" cy="{ly - 5}" r="7" fill="{PALETTE[3]}"/>' if j == 3 else "")
-        body.append(dots + f'<text x="{x + (28 if j == 3 else 12)}" y="{ly}" font-size="16" fill="#4a5568">{t}</text>')
+        body.append(f'<circle cx="{x}" cy="{ly - 5}" r="7" fill="{c}"/><text x="{x + 12}" y="{ly}" font-size="16" fill="#4a5568">{t}</text>')
     if standalone:
         for i, line in enumerate(data["foot"]):
             body.append(f'<text x="30" y="{H - 30 + 17 * i}" font-size="12.5" fill="#718096">{html.escape(line)}</text>')
@@ -242,6 +241,8 @@ def table(data: dict) -> list[dict]:
         for c in sorted(period_cables(data, key), key=lambda c: (c["rfs"], c["name"])):
             rows.append({"panel": f"시기 {key}", **c})
     return rows
+
+
 
 
 
