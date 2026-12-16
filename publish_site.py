@@ -30,6 +30,7 @@ from pathlib import Path
 
 import ai_coop_site
 import ip_risk_site
+import subsea_site
 
 HERE = Path(__file__).resolve().parent
 LOGS = HERE / "logs"
@@ -83,7 +84,7 @@ class Report:
 # ---- 모든 페이지의 틀(내비·히어로·Last update·푸터)은 여기 page() 하나만 만든다 (2026-10-23).
 # 패널 모듈(ip_risk_site, ai_coop_site)은 히어로 안쪽과 본문만 돌려주고 틀은 쓰지 않는다. 전에는 Industrial Policy
 # 페이지가 손으로 쓴 템플릿에 내비·푸터를 따로 들고 있어서, 다른 페이지에서 지운 Review 메뉴가 그 페이지에만 남았다.
-NAV = [("ip_risk.html", "Industrial Policy"), ("ai_coop.html", "AI Cooperation"),
+NAV = [("ip_risk.html", "Industrial Policy"), ("ai_coop.html", "AI Cooperation"), ("subsea.html", "Subsea Cables"),
        ("data.html", "Data"), ("codebook.html", "Codebook")]
 PANEL2_PAGES = ("ai_coop.html", "records.html", "review.html")   # AI Cooperation 아래 Dashboard · Records · Review 탭
 HOME_ICON = ('<svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5v8a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1z" '
@@ -241,6 +242,7 @@ MILESTONES = [
     ("2026-08-18", "최초 구축"),
     ("2026-10-22", "사이트 이전 (GitHub Pages)"),
     ("2026-10-22", "[패널 추가] 한미 AI 협력 트래커"),
+    ("2026-12-16", "[패널 추가] 해저케이블 망 변화"),
 ]
 
 
@@ -257,6 +259,8 @@ def render_index() -> str:
              '<a class="panel-card" href="ip_risk.html"><span class="eyebrow">Panel 1</span><h2>Distortive Industrial Policy Tracker</h2>'
              '<span class="go">열기 →</span></a>'
              '<a class="panel-card" href="ai_coop.html"><span class="eyebrow">Panel 2</span><h2>한미 AI 협력 트래커</h2>'
+             '<span class="go">열기 →</span></a>'
+             '<a class="panel-card" href="subsea.html"><span class="eyebrow">Panel 3</span><h2>해저케이블 망 변화</h2>'
              '<span class="go">열기 →</span></a></div></div></section>')
     items = "".join(f'<li><span class="d">{html.escape(d)}</span><span>{html.escape(t)}</span></li>' for d, t in MILESTONES)
     changes = ('<section class="section"><div class="wrap"><span class="eyebrow">Recent changes</span>'
@@ -277,6 +281,7 @@ APIS = [
     ("패널 2", "Internet Archive Wayback", "archive.org/wayback/available", "유료벽에 막힌 기사의 보관본을 대신 가져온다.", "필요 시", "없음", "collect_ai_coop.py"),
     ("패널 2", "Anthropic API", "claude-opus-5-5 (effort medium)", "기사를 읽고 사건을 코딩(형태·주체·분야·금액)하고, 기존 사건의 후속·재검토를 제안한다. 반영은 연구자 승인 뒤에만.", "매일", "ANTHROPIC_API_KEY", "collect_ai_coop.py · ai_coop_tasks.py"),
     ("패널 2", "GitHub REST API", "api.github.com/repos/…/issues", "판단 대기 페이지에서 제출한 승인·기각·보류(Issue)를 읽어 반영하고 Issue를 닫는다.", "매일", "GITHUB_TOKEN (Actions 기본)", "ai_coop_tasks.py"),
+    ("패널 3", "TeleGeography Submarine Cable Map", "data/seed/subsea_cables_20261216.json (정적 시드)", "케이블별 개통연도·육양국·소유자·공급사·경로. 2026-12-16 수집본을 저장소에 고정. 퇴역 케이블은 2016년 1월 ArcGIS 공개본에서 보완.", "고정(수동 갱신)", "없음", "subsea_core.py · subsea_site.py"),
     ("공통", "GitHub Release “state”", "gh release download/upload", "GTA 스냅숏·BERT 예측 캐시·기준자료·사건 파일을 보관한다. 매 실행의 시작점이자 결과 저장소.", "매 실행", "GITHUB_TOKEN (Actions 기본)", "pipeline.yml"),
     ("공통", "Gmail SMTP", "smtp.gmail.com:465", "매일 실행 결과와 실패를 메일로 보낸다.", "매일", "MAIL_USER · MAIL_PASS", "pipeline.yml"),
 ]
@@ -285,7 +290,8 @@ APIS = [
 def render_data(reports: list[Report]) -> str:
     repo = REPO_URL
     files = [("ip_risk.json", "패널 1 — 국가·연도별 BSV ideal point·블록·무역비중·GDP, 블록 구성"), ("ip_sectors.json", "패널 1 — 조치 단위 원자료(산점도·회귀)"),
-             ("ai_coop.json", "패널 2 — 사건 목록·집계·기관 목록"), ("ai_coop_events.xlsx", "패널 2 — 사건 레코드 전체(변수 그대로, Excel)")]
+             ("ai_coop.json", "패널 2 — 사건 목록·집계·기관 목록"), ("ai_coop_events.xlsx", "패널 2 — 사건 레코드 전체(변수 그대로, Excel)"),
+             ("subsea.json", "패널 3 — 케이블 단위 원자료(개통연도·육양국·소유·공급사·요충 통과)")]
     rows = "".join(f'<tr><td><a href="{f}" download>{f}</a></td><td>{html.escape(d)}</td></tr>' for f, d in files)
     api_rows = "".join(
         f'<tr><td>{html.escape(panel)}</td><td>{html.escape(n)}<span class="small">{html.escape(ep)}</span><span class="small">{html.escape(where)}</span></td>'
@@ -395,13 +401,14 @@ def build(logs: Path = LOGS, out: Path = SITE, quiet: bool = False) -> Path:
     # 패널 모듈은 자기 JSON 을 쓰고 페이지 사양(file + page() 인자)을 돌려준다. 틀은 여기서 한 번에 씌운다.
     panel1 = ip_risk_site.build(out, STATE.get("data_end_date", "—"))
     panel2 = ai_coop_site.build(out)
-    for spec in panel1 + panel2:
+    panel3 = subsea_site.build(out)
+    for spec in panel1 + panel2 + panel3:
         spec = dict(spec)
         (out / spec.pop("file")).write_text(page(**spec), encoding="utf-8")
 
     if not quiet:
         size = sum(p.stat().st_size for p in out.rglob("*") if p.is_file())
-        print(f"    사이트 생성   리포트 {len(reports)}건, 패널1 {bool(panel1)}, 패널2 {bool(panel2)}, {size / 1024:,.0f}KB")
+        print(f"    사이트 생성   리포트 {len(reports)}건, 패널1 {bool(panel1)}, 패널2 {bool(panel2)}, 패널3 {bool(panel3)}, {size / 1024:,.0f}KB")
     return out
 
 
