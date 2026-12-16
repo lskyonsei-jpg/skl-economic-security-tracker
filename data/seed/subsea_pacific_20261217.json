@@ -1,6 +1,6 @@
 {
  "as_of": "2026-12-17",
- "title": "태평양 주요국 해저케이블 망: 미중 직결이 끊긴 2018년 전후",
+ "title": "태평양 주요국 해저케이블 망: 미중 직결이 있던 시기와 끊긴 시기",
  "periods": {
   "1": [
    2008,
@@ -18,41 +18,16 @@
   "한국",
   "대만",
   "필리핀",
-  "싱가포르"
+  "싱가포르",
+  "인도네시아",
+  "말레이시아",
+  "베트남",
+  "태국",
+  "호주"
  ],
- "pos": {
-  "중국": [
-   0.0,
-   0.25
-  ],
-  "한국": [
-   0.3,
-   0.0
-  ],
-  "일본": [
-   0.76,
-   0.0
-  ],
-  "미국": [
-   1.0,
-   0.42
-  ],
-  "대만": [
-   0.3,
-   0.62
-  ],
-  "필리핀": [
-   0.68,
-   0.8
-  ],
-  "싱가포르": [
-   0.0,
-   1.0
-  ]
- },
  "foot": [
-  "선 굵기와 숫자 = 해당 시기에 개통한 케이블의 설계 용량 합(Tbps, 누적 아님). 홍콩은 중국, 괌은 미국에 포함. 아시아·태평양 밖에 착지하는 케이블과 주요 7개국 밖 구간 제외.",
-  "자료: TeleGeography Submarine Cable Map(2026.12, CC BY-NC-SA 3.0), 설계 용량은 FCC 허가 문서와 운영사·공급사 발표. 형식: Hafner-Burton, Kahler, Montgomery(2009) Figure 1."
+  "노드 크기 = 연결강도, 색 = 군집(가중 Louvain), 배치 = 힘-기반(Fruchterman-Reingold). 선 값 = 그 시기에 개통한 케이블의 설계 용량을 (착지국 수 − 1)로 나눠 더한 값(Tbps, 누적 아님).",
+  "홍콩은 중국, 괌은 미국에 포함. 착지국이 모두 아시아·태평양이고 12개국 중 2개국 이상에 착지하는 국제 케이블. 자료: TeleGeography(2026.12, CC BY-NC-SA 3.0), FCC 허가 문서, 운영사·공급사 발표. 형식: Hafner-Burton 외(2009) Figure 1."
  ],
  "sources": [
   "TeleGeography Submarine Cable Map (CC BY-NC-SA 3.0)",
@@ -72,7 +47,8 @@
    "tbps": 2.56,
    "cap_type": "design",
    "src": "https://www.submarinenetworks.com/en/systems/intra-asia/mcs/matrix-cable-system",
-   "note": ""
+   "note": "",
+   "k": 2
   },
   {
    "name": "Moratelindo International Cable System-1 (MIC-1)",
@@ -86,7 +62,8 @@
    "tbps": 0.01,
    "cap_type": "design",
    "src": "https://www.submarinenetworks.com/en/systems/intra-asia/mic-1/mic-1-cable-system",
-   "note": ""
+   "note": "",
+   "k": 2
   },
   {
    "name": "Telstra Endeavour",
@@ -100,7 +77,8 @@
    "tbps": 1.28,
    "cap_type": "design",
    "src": "https://www.submarinenetworks.com/en/systems/australia-usa/telstra-endeavour/telstra-endeavour-submarine-cable-system",
-   "note": ""
+   "note": "",
+   "k": 2
   },
   {
    "name": "Trans-Pacific Express (TPE) Cable System",
@@ -117,7 +95,8 @@
    "tbps": 5.12,
    "cap_type": "design",
    "src": "https://www.submarinenetworks.com/en/systems/trans-pacific/tpe/tpe-cable-system",
-   "note": "FCC DA-08-66 동일"
+   "note": "FCC DA-08-66 동일",
+   "k": 5
   },
   {
    "name": "Asia-America Gateway (AAG) Cable System",
@@ -136,7 +115,8 @@
    "tbps": 2.88,
    "cap_type": "design",
    "src": "https://www.submarinenetworks.com/en/systems/trans-pacific/aag/aag-cable-system",
-   "note": "하와이-홍콩 구간 1.92"
+   "note": "하와이-홍콩 구간 1.92",
+   "k": 8
   },
   {
    "name": "Batam Dumai Melaka (BDM)",
@@ -150,7 +130,8 @@
    "tbps": 2.56,
    "cap_type": "design",
    "src": "https://www.submarinenetworks.com/en/systems/intra-asia/bdm",
-   "note": ""
+   "note": "",
+   "k": 2
   },
   {
    "name": "Batam Singapore Cable System (BSCS)",
@@ -164,7 +145,8 @@
    "tbps": 0.08,
    "cap_type": "initial",
    "src": "https://submarinenetworks.com/en/systems/intra-asia/bscs",
-   "note": "설계 용량 미공개, 개통 시 용량"
+   "note": "설계 용량 미공개, 개통 시 용량",
+   "k": 2
   },
   {
    "name": "JAKABARE",
@@ -178,7 +160,8 @@
    "tbps": 1.28,
    "cap_type": "design",
    "src": "https://www.nec.com/en/global/prod/nw/submarine/news/2008/20080513.html",
-   "note": ""
+   "note": "",
+   "k": 2
   },
   {
    "name": "PIPE Pacific Cable-1 (PPC-1)",
@@ -192,7 +175,8 @@
    "tbps": 1.92,
    "cap_type": "design",
    "src": "https://www.submarinenetworks.com/en/systems/australia-usa/ppc-1",
-   "note": ""
+   "note": "",
+   "k": 3
   },
   {
    "name": "Tata TGN-Intra Asia (TGN-IA)",
@@ -208,7 +192,8 @@
    "tbps": 3.84,
    "cap_type": "design",
    "src": "https://www.submarinenetworks.com/en/systems/intra-asia/tgn-ia/tgn-ia-cable-system",
-   "note": ""
+   "note": "",
+   "k": 4
   },
   {
    "name": "PGASCOM",
@@ -222,7 +207,8 @@
    "tbps": null,
    "cap_type": "",
    "src": "",
-   "note": ""
+   "note": "",
+   "k": 2
   },
   {
    "name": "Unity",
@@ -236,7 +222,8 @@
    "tbps": 4.8,
    "cap_type": "design",
    "src": "https://www.nec.com/en/global/prod/nw/submarine/news/2010/20100401.html",
-   "note": ""
+   "note": "",
+   "k": 2
   },
   {
    "name": "Asia Submarine-cable Express (ASE)/Cahaya Malaysia",
@@ -253,7 +240,8 @@
    "tbps": 15,
    "cap_type": "design",
    "src": "https://submarinenetworks.com/en/systems/intra-asia/ase",
-   "note": ""
+   "note": "",
+   "k": 5
   },
   {
    "name": "Cross-Straits Cable Network (CSCN)",
@@ -267,7 +255,8 @@
    "tbps": 9.6,
    "cap_type": "design",
    "src": "https://www.submarinenetworks.com/en/nv/news/chunghwa-telecom-to-launch-first-cable-linking-taiwan-and-mainland-china",
-   "note": ""
+   "note": "",
+   "k": 2
   },
   {
    "name": "Jakarta-Bangka-Bintan-Batam-Singapore (B3JS)",
@@ -281,7 +270,8 @@
    "tbps": 3.84,
    "cap_type": "design",
    "src": "https://www.submarinenetworks.com/en/systems/intra-asia/b3js",
-   "note": ""
+   "note": "",
+   "k": 2
   },
   {
    "name": "Guam Okinawa Kyushu Incheon (GOKI)",
@@ -295,7 +285,8 @@
    "tbps": 0.08,
    "cap_type": "design",
    "src": "https://docs.fcc.gov/public/attachments/DA-11-931A1.pdf",
-   "note": ""
+   "note": "",
+   "k": 2
   },
   {
    "name": "Jakarta-Bangka-Batam-Singapore (B2JS)",
@@ -309,7 +300,8 @@
    "tbps": null,
    "cap_type": "",
    "src": "",
-   "note": ""
+   "note": "",
+   "k": 2
   },
   {
    "name": "Southeast Asia-Japan Cable (SJC)",
@@ -325,7 +317,8 @@
    "tbps": 28,
    "cap_type": "design",
    "src": "http://submarinenetworks.com/en/systems/intra-asia/sjc/sjc-cable-system",
-   "note": ""
+   "note": "",
+   "k": 5
   },
   {
    "name": "Taiwan Strait Express-1 (TSE-1)",
@@ -339,7 +332,8 @@
    "tbps": 6.4,
    "cap_type": "design",
    "src": "https://www.c114.com.cn/ftth/2213/a741850.html",
-   "note": ""
+   "note": "",
+   "k": 2
   },
   {
    "name": "Asia Pacific Gateway (APG)",
@@ -359,7 +353,8 @@
    "tbps": 54.8,
    "cap_type": "design",
    "src": "https://www.ntt.com/en/about-us/press-releases/news/article/2011/20111220.html",
-   "note": ""
+   "note": "",
+   "k": 8
   },
   {
    "name": "FASTER",
@@ -374,7 +369,8 @@
    "tbps": 60,
    "cap_type": "design",
    "src": "https://www.nec.com/en/press/201408/global_20140811_01.html",
-   "note": ""
+   "note": "",
+   "k": 3
   },
   {
    "name": "Malaysia-Cambodia-Thailand (MCT) Cable",
@@ -388,7 +384,8 @@
    "tbps": 30,
    "cap_type": "design",
    "src": "https://www.submarinenetworks.com/en/systems/intra-asia/mct",
-   "note": ""
+   "note": "",
+   "k": 3
   },
   {
    "name": "SEA-US",
@@ -403,7 +400,8 @@
    "tbps": 20,
    "cap_type": "design",
    "src": "https://docs.fcc.gov/public/attachments/DA-17-56A1.pdf",
-   "note": ""
+   "note": "",
+   "k": 5
   },
   {
    "name": "Australia-Singapore Cable (ASC)",
@@ -418,7 +416,8 @@
    "tbps": 40,
    "cap_type": "design",
    "src": "https://announcements.asx.com.au/asxpdf/20161206/pdf/43dhv2jlhnn1nh.pdf",
-   "note": ""
+   "note": "",
+   "k": 4
   },
   {
    "name": "Hawaiki",
@@ -432,7 +431,8 @@
    "tbps": 30,
    "cap_type": "design",
    "src": "https://www.submarinenetworks.com/en/systems/australia-usa/hawaiki-cable",
-   "note": "태평양 횡단 구간"
+   "note": "태평양 횡단 구간",
+   "k": 4
   },
   {
    "name": "Indonesia Global Gateway (IGG) System",
@@ -446,7 +446,8 @@
    "tbps": 32,
    "cap_type": "design",
    "src": "https://submarinenetworks.com/en/systems/intra-asia/igg",
-   "note": ""
+   "note": "",
+   "k": 2
   },
   {
    "name": "New Cross Pacific (NCP) Cable System",
@@ -463,7 +464,8 @@
    "tbps": 70,
    "cap_type": "design",
    "src": "https://docs.fcc.gov/public/attachments/DA-17-55A1.pdf",
-   "note": ""
+   "note": "",
+   "k": 5
   },
   {
    "name": "SEAX-1",
@@ -478,7 +480,8 @@
    "tbps": null,
    "cap_type": "",
    "src": "",
-   "note": "1차 출처 없음"
+   "note": "1차 출처 없음",
+   "k": 3
   },
   {
    "name": "INDIGO-West",
@@ -493,7 +496,8 @@
    "tbps": 36,
    "cap_type": "design",
    "src": "http://www.superloop.com/wholesale/our-network/indigo-cable",
-   "note": ""
+   "note": "",
+   "k": 3
   },
   {
    "name": "JUPITER",
@@ -508,7 +512,8 @@
    "tbps": 60,
    "cap_type": "design",
    "src": "https://docs.fcc.gov/public/attachments/DA-20-707A1.pdf",
-   "note": ""
+   "note": "",
+   "k": 3
   },
   {
    "name": "Japan-Guam-Australia North (JGA-N)",
@@ -522,7 +527,8 @@
    "tbps": 24,
    "cap_type": "design",
    "src": "https://docs.fcc.gov/public/attachments/DA-20-789A1.pdf",
-   "note": ""
+   "note": "",
+   "k": 2
   },
   {
    "name": "Japan-Guam-Australia South (JGA-S)",
@@ -536,7 +542,8 @@
    "tbps": 36,
    "cap_type": "design",
    "src": "https://docs.fcc.gov/public/attachments/DA-20-798A1.pdf",
-   "note": ""
+   "note": "",
+   "k": 2
   },
   {
    "name": "Batam Sarawak Internet Cable System (BaSICS)",
@@ -550,7 +557,8 @@
    "tbps": 48,
    "cap_type": "fp_x_rate",
    "src": "https://www.submarinenetworks.com/en/systems/intra-asia/basics",
-   "note": ""
+   "note": "",
+   "k": 2
   },
   {
    "name": "Pacific Light Cable Network (PLCN)",
@@ -565,7 +573,8 @@
    "tbps": 48,
    "cap_type": "design",
    "src": "https://docs.fcc.gov/public/attachments/DA-22-141A1_Rcd.pdf",
-   "note": "홍콩 제외 후 운용 2쌍(미국-필리핀 24, 미국-대만 24). 원설계 144"
+   "note": "홍콩 제외 후 운용 2쌍(미국-필리핀 24, 미국-대만 24). 원설계 144",
+   "k": 3
   },
   {
    "name": "Southern Cross NEXT",
@@ -579,7 +588,8 @@
    "tbps": 72,
    "cap_type": "design",
    "src": "https://docs.fcc.gov/public/attachments/DA-20-744A1.pdf",
-   "note": ""
+   "note": "",
+   "k": 6
   },
   {
    "name": "Topaz",
@@ -593,7 +603,8 @@
    "tbps": 240,
    "cap_type": "design",
    "src": "https://cloud.google.com/blog/products/infrastructure/topaz-subsea-cable-connects-canada-and-asia",
-   "note": ""
+   "note": "",
+   "k": 3
   },
   {
    "name": "Asia Direct Cable (ADC)",
@@ -611,7 +622,8 @@
    "tbps": 160,
    "cap_type": "design",
    "src": "https://www.nec.com/en/press/202412/global_20241219_02.html",
-   "note": ""
+   "note": "",
+   "k": 6
   },
   {
    "name": "Apricot",
@@ -629,7 +641,8 @@
    "tbps": 211,
    "cap_type": "design",
    "src": "https://docs.fcc.gov/public/attachments/DA-25-60A1.pdf",
-   "note": ""
+   "note": "",
+   "k": 6
   },
   {
    "name": "Bifrost",
@@ -645,7 +658,8 @@
    "tbps": 124.8,
    "cap_type": "fp_x_rate",
    "src": "https://docs.fcc.gov/public/attachments/DA-25-79A1.pdf",
-   "note": ""
+   "note": "",
+   "k": 5
   },
   {
    "name": "Echo",
@@ -660,7 +674,8 @@
    "tbps": 144,
    "cap_type": "design",
    "src": "https://www.submarinenetworks.com/en/systems/trans-pacific/echo",
-   "note": ""
+   "note": "",
+   "k": 4
   },
   {
    "name": "JUNO",
@@ -674,7 +689,8 @@
    "tbps": 350,
    "cap_type": "design",
    "src": "https://seren-juno.com/news/400.html",
-   "note": ""
+   "note": "",
+   "k": 2
   },
   {
    "name": "Southeast Asia-Japan Cable 2 (SJC2)",
@@ -693,7 +709,8 @@
    "tbps": 144,
    "cap_type": "design",
    "src": "https://www.nec.com/en/press/201803/global_20180315_01.html",
-   "note": ""
+   "note": "",
+   "k": 7
   },
   {
    "name": "RISING 8",
@@ -707,7 +724,8 @@
    "tbps": 400,
    "cap_type": "design",
    "src": "https://www.submarinenetworks.com/en/systems/intra-asia/rising-8",
-   "note": ""
+   "note": "",
+   "k": 2
   },
   {
    "name": "SEA-H2X",
@@ -723,7 +741,8 @@
    "tbps": 200,
    "cap_type": "design",
    "src": "https://www.cmi.chinamobile.com/en/news-and-events/news/detail?id=4952",
-   "note": ""
+   "note": "",
+   "k": 4
   },
   {
    "name": "TPU",
@@ -738,7 +757,8 @@
    "tbps": 260,
    "cap_type": "design",
    "src": "https://docs.fcc.gov/public/attachments/DA-25-179A1_Rcd.pdf",
-   "note": ""
+   "note": "",
+   "k": 3
   }
  ]
 }

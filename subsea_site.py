@@ -392,6 +392,7 @@ def build(out: Path) -> list[dict]:
     payload = {"as_of": data["as_of"], "sources": data["sources"], "choke_names": res["choke_names"], "ko": KO, "cables": slim}
     (out / "subsea.json").write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     pac_html = ""
+    pac_meta = ("-", "-", 0.0)
     if pac.SEED.is_file():
         pdata = pac.load()
         (out / "subsea_pacific.json").write_text(json.dumps(pdata, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
@@ -402,24 +403,41 @@ def build(out: Path) -> list[dict]:
             return ("<tr><td>%s</td><td>%s</td><td>%s</td><td>%s</td><td style='text-align:right'>%s</td><td>%s%s</td></tr>"
                     % (html.escape(r["panel"]), html.escape(r["name"]), r["rfs"], html.escape(", ".join(r["major"])), tb, link, note))
         trs = "".join(_row(r) for r in pac.table(pdata))
+        built = pac.build(pdata)
+        sm = pac.summary(pdata, built)
         p1, p2 = pdata["periods"]["1"], pdata["periods"]["2"]
+        n2 = built["nets"]["2"]["w"]
+        sg_us, sg_cn = n2.get(("미국", "싱가포르"), 0.0), n2.get(("싱가포르", "중국"), 0.0)
+        pac_meta = (sm["1"]["cables"], sm["2"]["cables"], sm["1"]["us_cn"])
         pac_html = (
             '<section class="section"><div class="wrap"><div class="panel"><div class="panel-head"><span class="panel-title">'
-            f'<span class="fig">핵심</span>태평양 주요국 망, 미중 직결 케이블이 마지막으로 개통한 2018년 전후</span></div>'
-            f'<div class="panel-body"><div style="width:100%;min-width:0">{pac.svg(pdata, standalone=False)}</div>'
-            f'<p class="note" style="margin-top:10px">시기 1({p1[0]}~{p1[1]} 개통)에는 미국과 중국이 같은 망 안에서 직접 이어진다(보라색, TPE·AAG·NCP). '
-            f'시기 2({p2[0]}~{p2[1]} 개통)에는 미중 직결 케이블이 하나도 없어 미국 착지 케이블과 중국 착지 케이블을 따로 그렸다. '
-            '선 굵기와 숫자는 그 시기에 개통한 케이블의 설계 용량 합(Tbps, 누적 아님)이다. 실제 트래픽이 아니라 상한이며, 국가별 실제 트래픽은 공개 자료가 없다. 홍콩은 중국, 괌은 미국에 포함하고, 아시아·태평양 밖에 착지하는 케이블은 뺐다. 형식은 Hafner-Burton, Kahler, Montgomery(2009) Figure 1.</p>'
+            f'태평양 주요 12개국 해저케이블 망: {p1[0]}~{p1[1]}년 개통 vs {p2[0]}~{p2[1]}년 개통</span></div>'
+            f'<div class="panel-body"><div style="width:100%;min-width:0">{pac.svg(pdata, standalone=False, built=built)}</div>'
+            '<ul class="note" style="margin:12px 0 0 18px;padding:0;line-height:1.7">'
+            f'<li>{p1[0]}~{p1[1]}년 개통 케이블에서는 미국과 중국이 일본, 대만, 한국과 함께 한 군집(보라)이다. 미중 직결은 TPE, AAG, NCP 3건, {sm["1"]["us_cn"]:.0f} Tbps.</li>'
+            f'<li>{p2[0]}~{p2[1]}년 개통 케이블에는 미중 직결이 없다. 미국은 일본, 대만, 필리핀과(파랑), 중국은 베트남, 태국, 한국과(빨강) 따로 묶인다. '
+            f'싱가포르는 미국({sg_us:.0f} Tbps)과 중국({sg_cn:.0f} Tbps)에 비슷하게 이어진 다리다.</li>'
+            '<li>한국은 시기 2에 개통한 케이블이 SJC2 1건뿐이라 중국 군집에 들어갔다. 표본이 1건인 결과로, 한국의 진영 선택을 뜻하지 않는다.</li></ul>'
+            '<details style="margin-top:12px"><summary>기준과 검토</summary><div class="note" style="line-height:1.7;margin-top:6px">'
+            '<p><b>시기 경계.</b> 마지막 미중 직결 케이블 NCP(2017년 1월 FCC 허가, 2018년 개통)를 끝으로 잡았다. 이후 신청된 미중·홍콩 직결 4건은 모두 철회됐다(이와타 2026). 개통연도 기준이라 허가·계약 시점과는 몇 년 차이가 있다.</p>'
+            '<p><b>선 굵기.</b> 케이블 설계 용량(Tbps)을 (착지국 수 − 1)로 나눠 국가 쌍마다 더했다(Newman 2001 공저 망 가중). 여러 나라에 착지하는 케이블을 이중으로 세지 않기 위해서다. 설계 용량은 실제 트래픽이 아니라 상한이며, 국가별 실제 트래픽은 공개 자료가 없다. 누적이 아니라 그 시기에 개통한 케이블만 쓴다.</p>'
+            '<p><b>척도.</b> 시기 2의 용량이 시기 1의 몇 배라 Tbps 그대로면 시기 1 구조가 보이지 않는다. 선 굵기와 노드 크기는 그 시기 전체 용량 중 비중으로 맞췄다. 정확한 Tbps는 선에 마우스를 올리면 나온다.</p>'
+            '<p><b>배치와 색.</b> 힘-기반 배치(Fruchterman-Reingold)라 위치는 연결 구조만 반영하고 지리와 무관하다. 색은 가중 Louvain 군집이며 난수 50개에서 모두 같은 군집이 나왔다.</p>'
+            '<p><b>노드.</b> 홍콩은 중국, 괌·북마리아나·미국령 사모아는 미국에 넣었다. 착지국이 모두 아시아·태평양이고 12개국 중 2개국 이상에 착지하는 국제 케이블만 썼다(시기 1 25건, 시기 2 17건, 용량 미상 3건 제외).</p>'
+            '<p><b>민감도.</b> 같은 길이 비교(2011~2018), 용량 분할 안 함, 홍콩 분리, 용량 대신 케이블 수, PLCN 원설계 용량(144 Tbps)으로 바꿔도 시기 1 미중 같은 군집, 시기 2 미중 분리, 한국의 시기 2 군집은 같다.</p>'
+            '<p>형식: Hafner-Burton, Kahler, Montgomery(2009) Figure 1. 자료: TeleGeography(2026.12, CC BY-NC-SA 3.0), FCC 허가 문서, 운영사·공급사 발표.</p></div></details>'
             '<details style="margin-top:10px"><summary>케이블별 설계 용량과 출처</summary><div class="tablebox"><table>'
-            '<thead><tr><th>그림</th><th>케이블</th><th>개통</th><th>주요국 착지</th><th>Tbps</th><th>출처·비고</th></tr></thead>'
-            f'<tbody>{trs}</tbody></table></div></details></div></div></div></section>')
+            '<thead><tr><th>시기</th><th>케이블</th><th>개통</th><th>주요국 착지</th><th>Tbps</th><th>출처·비고</th></tr></thead>'
+            f'<tbody>{trs}</tbody></table></div></details></div></div></div></section>'
+            '<section class="section"><div class="wrap"><h2 style="margin:8px 0 4px">참고: 전 세계 국가 망 비교 (1990~2016 vs 2017~2026, 케이블 수 기준)</h2>'
+            '<p class="note" style="margin:0">아래는 대륙 구분 없이 전 세계 국제 케이블로 만든 이전 비교다. 연도와 지표를 바꿔 볼 수 있다.</p></div></section>')
     A, B = res["by"]["A"], res["by"]["B"]
     kr_a, kr_b = A["nodes"].get("South Korea", {}).get("rs"), B["nodes"].get("South Korea", {}).get("rs")
+    pm = pac_meta if pac_html else ("-", "-", 0.0)
     hero = (f'<span class="eyebrow">Panel 3 · TeleGeography</span><h1>{html.escape(TITLE)}</h1>'
-            f'<p>맨 위는 태평양 주요 7개국 망(2008~2018 vs 2019~2026, 설계 용량 기준). 그 아래는 1990~2016년과 2017~2026년에 지어진 케이블로 전 세계 국가 망을 따로 만들어 비교.</p>'
-            f'<div class="meta"><div>국제 케이블<b>{A["n_intl"]} → {B["n_intl"]}</b></div>'
-            f'<div>국가<b>{A["n_nodes"]} → {B["n_nodes"]}</b></div>'
-            f'<div>한국 연결강도 순위<b>{kr_a}위 → {kr_b}위</b></div></div>')
+            '<p>태평양 주요국 망을 미중 직결 케이블이 있던 시기와 끊긴 시기로 나눠 비교한다.</p>'
+            f'<div class="meta"><div>시기 1 케이블<b>{pm[0]}건</b></div><div>시기 2 케이블<b>{pm[1]}건</b></div>'
+            f'<div>미중 직결 용량<b>{pm[2]:.0f} → 0 Tbps</b></div></div>')
     print(f"[subsea_site] 케이블 {len(slim)}건, 국제 A {A['n_intl']} · B {B['n_intl']}")
     return [{"file": "subsea.html", "title": f"{TITLE} · SKL", "hero": hero, "head": "\n" + STYLE,
              "body": pac_html + BODY + SCRIPT, "current": "subsea.html", "asof": data["as_of"]}]
@@ -427,6 +445,9 @@ def build(out: Path) -> list[dict]:
 
 if __name__ == "__main__":
     print(__doc__)
+
+
+
 
 
 

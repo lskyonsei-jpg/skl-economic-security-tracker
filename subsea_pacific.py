@@ -1,122 +1,251 @@
-"""패널 3 보조: 태평양 주요국 해저케이블 망 (Hafner-Burton, Kahler, Montgomery 2009 Figure 1 형식).
+"""패널 3 맨 위 그림: 태평양 주요국 해저케이블 망, 미중 직결 전후 두 시기.
 
-노드 = 주요국(홍콩은 중국, 괌·북마리아나는 미국에 포함), 선 = 두 나라가 같은 케이블에 착지.
-선 굵기 = 해당 시기에 개통한 케이블들의 설계 용량 합(Tbps). 누적이 아니라 시기별로 따로 계산.
-시기 1 = 2008~2018 개통(미중 직결 케이블이 마지막으로 개통된 해까지), 시기 2 = 2019~2026 개통.
-시기 2는 미국 착지 케이블과 중국 착지 케이블을 각각 따로 그린다.
+노드 = 주요 12개국(홍콩은 중국, 괌·북마리아나·미국령 사모아는 미국에 포함).
+링크 = 두 나라가 같은 케이블에 착지. 값 = 그 시기에 개통한 케이블 설계 용량(Tbps)을 (케이블 착지국 수 − 1)로 나눠 더한 것
+(Newman 2001의 공저 망 가중 방식: 케이블 하나가 한 나라에 주는 몫의 합이 그 케이블 용량과 같아진다). 누적이 아니라 시기별.
+배치 = 가중 힘-기반 배치(Fruchterman & Reingold 1991), 색 = 가중 Louvain 군집(Blondel et al. 2008), 노드 크기 = 연결강도.
 """
 from __future__ import annotations
-import html, json, math
+import html, json, math, random, re
+from collections import defaultdict
 from pathlib import Path
+
+import subsea_core as core
 
 SEED = Path(__file__).parent / "data" / "seed" / "subsea_pacific_20261217.json"
 FONT = "'Malgun Gothic','Noto Sans KR','Apple SD Gothic Neo',sans-serif"
+SMAX = WMAX = 1.0
+PALETTE = ["#4e79a7", "#e15759", "#59a14f", "#edc948", "#b07aa1", "#76b7b2", "#f28e2b"]
 
 
 def load(path: Path = SEED) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def edges(cables: list[dict], nodes: list[str]) -> dict[tuple[str, str], float]:
-    e: dict[tuple[str, str], float] = {}
+def period_cables(data: dict, key: str) -> list[dict]:
+    a, b = data["periods"][key]
+    return [c for c in data["cables"] if a <= c["rfs"] <= b and c.get("tbps") is not None]
+
+
+def network(cables: list[dict], nodes: list[str], fractional: bool = True) -> dict:
+    w: dict[tuple[str, str], float] = defaultdict(float)
+    names: dict[tuple[str, str], list[str]] = defaultdict(list)
     for c in cables:
-        if c.get("tbps") is None:
-            continue
         ms = sorted(m for m in set(c["major"]) if m in nodes)
-        for i, a in enumerate(ms):
-            for b in ms[i + 1:]:
-                e[(a, b)] = e.get((a, b), 0.0) + c["tbps"]
-    return e
+        share = c["tbps"] / max(1, c["k"] - 1) if fractional else c["tbps"]
+        for i, x in enumerate(ms):
+            for y in ms[i + 1:]:
+                w[(x, y)] += share
+                names[(x, y)].append(c["name"])
+    adj: dict[str, dict[str, float]] = {n: {} for n in nodes}
+    for (x, y), v in w.items():
+        adj[x][y] = v; adj[y][x] = v
+    strength = {n: sum(adj[n].values()) for n in nodes}
+    live = {n: nb for n, nb in adj.items() if nb}
+    part = core.louvain(live, seed=7) if live else {}
+    return {"w": dict(w), "names": dict(names), "adj": adj, "strength": strength, "part": part,
+            "q": core.modularity(live, part) if live else 0.0}
 
 
-def subsets(data: dict) -> dict[str, list[dict]]:
-    p1, p2 = data["periods"]["1"], data["periods"]["2"]
-    rel = [c for c in data["cables"] if c["us"] or c["cn"]]
-    return {
-        "p1": [c for c in rel if p1[0] <= c["rfs"] <= p1[1]],
-        "p2us": [c for c in rel if p2[0] <= c["rfs"] <= p2[1] and c["us"]],
-        "p2cn": [c for c in rel if p2[0] <= c["rfs"] <= p2[1] and c["cn"]],
-    }
+def layout(adj: dict, init: dict | None = None, seed: int = 7, iters: int = 700) -> dict[str, tuple[float, float]]:
+    """가중 Fruchterman-Reingold. 가중치는 log1p로 눌러 큰 케이블 하나가 배치를 독점하지 않게 한다."""
+    rng = random.Random(seed)
+    nodes = list(adj)
+    n = len(nodes)
+    wmax = max([max(nb.values()) for nb in adj.values() if nb] or [1.0])
+    W = {(a, b): math.log1p(v) / math.log1p(wmax) for a in adj for b, v in adj[a].items()}
+    pos = {v: list(init[v]) if init and v in init else [rng.random() - .5, rng.random() - .5] for v in nodes}
+    k = 0.8 * math.sqrt(1.0 / n)
+    t = 0.12
+    for it in range(iters):
+        disp = {v: [0.0, 0.0] for v in nodes}
+        for i, a in enumerate(nodes):
+            for b in nodes[i + 1:]:
+                dx, dy = pos[a][0] - pos[b][0], pos[a][1] - pos[b][1]
+                d = math.hypot(dx, dy) or 1e-4
+                f = k * k / d
+                w = W.get((a, b), 0.0)
+                f -= w * d * d / k * 1.6
+                disp[a][0] += dx / d * f; disp[a][1] += dy / d * f
+                disp[b][0] -= dx / d * f; disp[b][1] -= dy / d * f
+        for v in nodes:
+            disp[v][0] -= pos[v][0] * 0.9 * k; disp[v][1] -= pos[v][1] * 0.9 * k   # 중심 인력(떨어진 노드가 멀리 가지 않게)
+            dl = math.hypot(*disp[v]) or 1e-9
+            step = min(dl, t)
+            pos[v][0] += disp[v][0] / dl * step; pos[v][1] += disp[v][1] / dl * step
+        t = max(0.002, t * 0.992)
+    return {v: (p[0], p[1]) for v, p in pos.items()}
 
 
-def width(v: float, wmax: float) -> float:
-    return 1.0 + 15.0 * v / wmax
+def colors(net: dict) -> dict[str, str]:
+    """미국이 속한 군집 = 파랑, 중국이 속한 군집 = 빨강(같으면 보라), 나머지는 큰 군집부터 차례로."""
+    part = net["part"]
+    groups = defaultdict(list)
+    for v, c in part.items():
+        groups[c].append(v)
+    col = {}
+    us, cn = part.get("미국"), part.get("중국")
+    if us is not None and us == cn:
+        col[us] = "#8e6bb8"
+    else:
+        if us is not None: col[us] = PALETTE[0]
+        if cn is not None: col[cn] = PALETTE[1]
+    rest = [p for p in PALETTE[2:]]
+    for c in sorted(groups, key=lambda c: -sum(net["strength"][v] for v in groups[c])):
+        if c not in col:
+            col[c] = rest.pop(0) if rest else "#9aa3ad"
+    return {v: col[c] for v, c in part.items()}
 
 
-def _panel(x0: float, y0: float, w: float, h: float, title: str, sub: str, e: dict, data: dict, wmax: float) -> str:
-    pos, nodes = data["pos"], data["nodes"]
-    P = {n: (x0 + 70 + pos[n][0] * (w - 140), y0 + 90 + pos[n][1] * (h - 150)) for n in nodes}
-    used = {n for k in e for n in k}
-    s = [f'<text x="{x0 + w / 2:.0f}" y="{y0 + 30}" text-anchor="middle" font-size="19" font-weight="700" fill="#1a202c">{html.escape(title)}</text>',
-         f'<text x="{x0 + w / 2:.0f}" y="{y0 + 54}" text-anchor="middle" font-size="13" fill="#4a5568">{html.escape(sub)}</text>']
-    for (a, b), v in sorted(e.items(), key=lambda kv: kv[1]):
+def _panel(x0, y0, w, h, title, sub, net, pos, smax, wmax, ncab=None) -> str:
+    ncab = ncab or {}
+    core_nodes = [v for v in pos if net["strength"][v] >= 0.12 * max(net["strength"].values())] or list(pos)   # 약한 노드는 가장자리로 밀려도 되게 핵심 노드 기준으로 맞춘다
+    xs = [pos[v][0] for v in core_nodes]; ys = [pos[v][1] for v in core_nodes]
+    cx, cy = (max(xs) + min(xs)) / 2, (max(ys) + min(ys)) / 2
+    sc = min((w - 150) / ((max(xs) - min(xs)) or 1), (h - 170) / ((max(ys) - min(ys)) or 1))
+    P = {v: [x0 + w / 2 + (p[0] - cx) * sc, y0 + 95 + (h - 150) / 2 + (p[1] - cy) * sc] for v, p in pos.items()}
+    R = {v: (6 + 26 * math.sqrt(net["strength"][v] / smax)) if net["strength"][v] else 5 for v in P}
+    ncab_ = ncab or {}
+    LW = {v: (len(v) + (8 if ncab_.get(v) == 1 else 0)) * (16 + 8 * math.sqrt(net["strength"][v] / smax)) * 0.95 for v in P}
+    for _ in range(300):   # 화면 좌표에서 원과 이름이 겹치지 않게 밀어낸다
+        moved = False
+        vs = list(P)
+        for i, a in enumerate(vs):
+            for b in vs[i + 1:]:
+                dx, dy = P[b][0] - P[a][0], P[b][1] - P[a][1]
+                d = math.hypot(dx, dy) or 0.01
+                need = R[a] + R[b] + 46
+                if d < need:
+                    m = (need - d) / 2
+                    P[a][0] -= dx / d * m; P[a][1] -= dy / d * m
+                    P[b][0] += dx / d * m; P[b][1] += dy / d * m
+                    moved = True
+                # 원+이름(원 아래)을 감싸는 상자끼리 겹치지 않게 밀어낸다
+                ha, hb = max(R[a], LW[a] / 2), max(R[b], LW[b] / 2)
+                ta, ba_ = P[a][1] - R[a], P[a][1] + R[a] + 28
+                tb, bb_ = P[b][1] - R[b], P[b][1] + R[b] + 28
+                ox = ha + hb + 8 - abs(P[a][0] - P[b][0])
+                oy = min(ba_, bb_) - max(ta, tb) + 4
+                if ox > 0 and oy > 0:
+                    if ox < oy:
+                        sgn = 1 if P[b][0] >= P[a][0] else -1
+                        P[a][0] -= sgn * ox / 2; P[b][0] += sgn * ox / 2
+                    else:
+                        sgn = 1 if P[b][1] >= P[a][1] else -1
+                        P[a][1] -= sgn * oy / 2; P[b][1] += sgn * oy / 2
+                    moved = True
+        for v in vs:
+            P[v][0] = min(max(P[v][0], x0 + 20 + max(R[v], LW[v] / 2)), x0 + w - 20 - max(R[v], LW[v] / 2))
+            P[v][1] = min(max(P[v][1], y0 + 90 + R[v]), y0 + h - 70 - R[v])
+        if not moved:
+            break
+    col = colors(net)
+    s = [f'<text x="{x0 + w / 2:.0f}" y="{y0 + 34}" text-anchor="middle" font-size="22" font-weight="700" fill="#1a202c">{html.escape(title)}</text>',
+         f'<text x="{x0 + w / 2:.0f}" y="{y0 + 60}" text-anchor="middle" font-size="17" fill="#4a5568">{html.escape(sub)}</text>']
+    for (a, b), v in sorted(net["w"].items(), key=lambda kv: kv[1]):
         (x1, y1), (x2, y2) = P[a], P[b]
-        sw = width(v, wmax)
-        col = "#7b3fb5" if {a, b} == {"미국", "중국"} else "#111"
-        s.append(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{col}" stroke-width="{sw:.1f}" stroke-linecap="round" opacity="0.9"/>')
-    placed = [(x, y) for x, y in P.values()]
-    for (a, b), v in sorted(e.items(), key=lambda kv: -kv[1]):
-        (x1, y1), (x2, y2) = P[a], P[b]
-        best = None
-        for t in (0.5, 0.38, 0.62, 0.28, 0.72, 0.45, 0.55):
-            mx, my = x1 + (x2 - x1) * t, y1 + (y2 - y1) * t
-            d = min((abs(mx - px) / 60) ** 2 + (abs(my - py) / 24) ** 2 for px, py in placed)
-            if best is None or d > best[0]:
-                best = (d, mx, my)
-            if d > 1.0:
-                break
-        _, mx, my = best
-        placed.append((mx, my))
-        lab = f"{v:.0f}" if v >= 10 else f"{v:.1f}"
-        col = "#5b2a8c" if {a, b} == {"미국", "중국"} else "#1a202c"
-        s.append(f'<text x="{mx:.1f}" y="{my + 4:.1f}" text-anchor="middle" font-size="12.5" font-weight="700" fill="{col}" paint-order="stroke" stroke="#fff" stroke-width="4">{lab}</text>')
-    for n in nodes:
-        x, y = P[n]
-        fill = {"미국": "#dbe7f5", "중국": "#f8dcd8"}.get(n, "#fff")
-        on = n in used
-        dash = '' if on else 'stroke-dasharray="3 3"'
-        s.append(f'<ellipse cx="{x:.1f}" cy="{y:.1f}" rx="46" ry="21" fill="{fill if on else "#fff"}" stroke="{"#111" if on else "#cbd5e0"}" stroke-width="{1.8 if on else 1.2}" {dash}/>')
-        s.append(f'<text x="{x:.1f}" y="{y + 5:.1f}" text-anchor="middle" font-size="15" fill="{"#111" if on else "#a0aec0"}" font-weight="{700 if n in ("미국", "중국") else 400}">{html.escape(n)}</text>')
+        mx, my = (x1 + x2) / 2, (y1 + y2) / 2
+        dx, dy = x2 - x1, y2 - y1
+        qx, qy = mx - dy * 0.12, my + dx * 0.12
+        c = col.get(a) if col.get(a) == col.get(b) else "#a0aec0"
+        sw = 0.8 + 13 * v / wmax
+        tip = f'{a}–{b} {v:.1f} Tbps: ' + ", ".join(net["names"][(a, b)])
+        s.append(f'<path d="M{x1:.1f},{y1:.1f} Q{qx:.1f},{qy:.1f} {x2:.1f},{y2:.1f}" fill="none" stroke="{c}" stroke-width="{sw:.1f}" '
+                 f'stroke-opacity="0.55" stroke-linecap="round"><title>{html.escape(tip)}</title></path>')
+
+    for v in sorted(P, key=lambda v: net["strength"][v]):
+        x, y = P[v]
+        st = net["strength"][v]
+        if st == 0:
+            s.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="5" fill="#fff" stroke="#cbd5e0" stroke-dasharray="2 2"/>'
+                     f'<text x="{x:.1f}" y="{y - 9:.1f}" text-anchor="middle" font-size="15" fill="#a0aec0">{html.escape(v)}</text>')
+            continue
+        r = R[v]
+        fs = 16 + 8 * math.sqrt(st / smax)
+        bold = 700 if v in ("미국", "중국") else 400
+        s.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r:.1f}" fill="{col[v]}" fill-opacity="0.9" stroke="#fff" stroke-width="1.5">'
+                 f'<title>{html.escape(v)} 연결강도 {st:.0f} Tbps</title></circle>')
+        s.append(f'<text x="{x:.1f}" y="{y + r + fs:.1f}" text-anchor="middle" font-size="{fs:.1f}" font-weight="{bold}" fill="#1a202c" '
+                 f'paint-order="stroke" stroke="#fff" stroke-width="3.5">{html.escape(v)}{" (케이블 1건)" if ncab.get(v) == 1 else ""}</text>')
     return "".join(s)
 
 
-def svg(data: dict, standalone: bool = True) -> str:
-    sub = subsets(data)
-    E = {k: edges(v, data["nodes"]) for k, v in sub.items()}
-    wmax = max(max(e.values()) for e in E.values() if e)
-    p1, p2 = data["periods"]["1"], data["periods"]["2"]
-    W, H = 1500, 640
-    top = 70 if standalone else 0
-    H += top
+def build(data: dict) -> dict:
+    nets = {k: network(period_cables(data, k), data["nodes"]) for k in ("1", "2")}
+    p1 = layout(nets["1"]["adj"])
+    p2 = layout(nets["2"]["adj"], init=p1)
+    return {"nets": nets, "pos": {"1": p1, "2": p2}}
+
+
+def svg(data: dict, standalone: bool = True, built: dict | None = None) -> str:
+    b = built or build(data)
+    nets = b["nets"]
+    # 시기 2 용량이 시기 1의 몇 배라 Tbps 그대로면 시기 1 구조가 안 보인다. 굵기·크기는 그 시기 전체 대비 비중으로 맞춰 두 시기를 같은 척도로 비교한다.
+    global SMAX, WMAX
+    SMAX = max(max(n["strength"].values()) / sum(n["strength"].values()) for n in nets.values())
+    WMAX = max(max(n["w"].values()) / sum(n["w"].values()) for n in nets.values())
+    W, H = 1500, 800
+    top = 64 if standalone else 0
+    H += top + (40 if standalone else 0)
     body = []
     if standalone:
         body.append(f'<text x="30" y="44" font-size="25" font-weight="700" fill="#1a202c">{html.escape(data["title"])}</text>')
-    body.append(f'<rect x="10" y="{top + 5}" width="560" height="{H - top - 60}" fill="#f7f7f8" rx="8"/>')
-    body.append(f'<rect x="590" y="{top + 5}" width="900" height="{H - top - 60}" fill="#f7f7f8" rx="8"/>')
-    n1, n2u, n2c = len(sub["p1"]), len(sub["p2us"]), len(sub["p2cn"])
-    body.append(_panel(10, top + 5, 560, H - top - 60, f"시기 1: {p1[0]}~{p1[1]} 개통", f"미국 또는 중국에 착지하는 케이블 {n1}건", E["p1"], data, wmax))
-    body.append(_panel(590, top + 5, 450, H - top - 60, f"시기 2: {p2[0]}~{p2[1]} 개통, 미국 착지", f"케이블 {n2u}건", E["p2us"], data, wmax))
-    body.append(_panel(1040, top + 5, 450, H - top - 60, f"시기 2: {p2[0]}~{p2[1]} 개통, 중국 착지", f"케이블 {n2c}건", E["p2cn"], data, wmax))
-    body.append(f'<line x1="1040" y1="{top + 75}" x2="1040" y2="{H - 70}" stroke="#a0aec0" stroke-dasharray="6 5"/>')
-    lx = W - 390 if standalone else 30
-    body.append(f'<text x="{lx}" y="{H - 40}" font-size="12.5" fill="#4a5568">선 굵기(Tbps)</text>')
-    for j, v in enumerate((50, 200, 500)):
-        x = lx + 125 + j * 85
-        body.append(f'<line x1="{x}" y1="{H - 44}" x2="{x + 40}" y2="{H - 44}" stroke="#111" stroke-width="{width(v, wmax):.1f}"/>'
-                    f'<text x="{x + 20}" y="{H - 22}" text-anchor="middle" font-size="12" fill="#4a5568">{v}</text>')
-    for i, line in enumerate(data["foot"] if standalone else []):
-        body.append(f'<text x="30" y="{H - 34 + 18 * i}" font-size="12.5" fill="#718096">{html.escape(line)}</text>')
+    for i, key in enumerate(("1", "2")):
+        a, z = data["periods"][key]
+        n = nets[key]
+        uc = n["w"].get(("미국", "중국"), 0.0)
+        sub = (f"케이블 {len(period_cables(data, key))}건 · 미국–중국 직결 {uc:.0f} Tbps" if uc else
+               f"케이블 {len(period_cables(data, key))}건 · 미국–중국 직결 없음")
+        x0 = 10 + i * 745
+        body.append(f'<rect x="{x0}" y="{top + 5}" width="735" height="745" fill="#fafafa" stroke="#edf2f7" rx="10"/>')
+        tot_w, tot_s = sum(n["w"].values()), sum(n["strength"].values())
+        smax = SMAX * tot_s; wmax = WMAX * tot_w       # 두 시기 공통 척도: 그 시기 전체 대비 비중
+        ncab = {v: sum(1 for c in period_cables(data, key) if v in c["major"]) for v in data["nodes"]}
+        body.append(_panel(x0, top + 5, 735, 745, f"시기 {key}: {a}~{z}년 개통", sub, n, b["pos"][key], smax, wmax, ncab))
+    ly = top + 785; lx = 30
+    body.append(f'<text x="{lx}" y="{ly}" font-size="16" fill="#4a5568">선 굵기 = 그 시기 전체 용량 중 비중</text>')
+    for j, v in enumerate((0.02, 0.05, 0.10)):
+        x = lx + 330 + j * 100
+        body.append(f'<line x1="{x}" y1="{ly - 5}" x2="{x + 36}" y2="{ly - 5}" stroke="#718096" stroke-width="{0.8 + 13 * v / WMAX:.1f}" stroke-linecap="round"/>'
+                    f'<text x="{x + 42}" y="{ly}" font-size="15" fill="#4a5568">{v:.0%}</text>')
+    lx = 700
+    for j, (c, t) in enumerate((("#4e79a7", "미국이 속한 군집"), ("#e15759", "중국이 속한 군집"), ("#8e6bb8", "미국·중국이 같은 군집"), ("#59a14f", "그 밖의 군집"))):
+        x = lx + j * 200
+        dots = f'<circle cx="{x}" cy="{ly - 5}" r="7" fill="{c}"/>' + (f'<circle cx="{x + 16}" cy="{ly - 5}" r="7" fill="{PALETTE[3]}"/>' if j == 3 else "")
+        body.append(dots + f'<text x="{x + (28 if j == 3 else 12)}" y="{ly}" font-size="16" fill="#4a5568">{t}</text>')
+    if standalone:
+        for i, line in enumerate(data["foot"]):
+            body.append(f'<text x="30" y="{H - 30 + 17 * i}" font-size="12.5" fill="#718096">{html.escape(line)}</text>')
+    inner = re.sub(r'font-size="([0-9.]+)"', r'style="font-size:\1px"', "".join(body))   # 사이트 CSS(svg text 크기 지정)에 덮이지 않게
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" '
-            f'style="font-family:{FONT};background:#fff;max-width:100%;height:auto;display:block"><rect width="{W}" height="{H}" fill="#fff"/>{"".join(body)}</svg>')
+            f'style="font-family:{FONT};letter-spacing:0;background:#fff;max-width:100%;height:auto;display:block"><rect width="{W}" height="{H}" fill="#fff"/>{inner}</svg>')
+
+
+def summary(data: dict, built: dict | None = None) -> dict:
+    b = built or build(data)
+    out = {}
+    for key, n in b["nets"].items():
+        part = n["part"]
+        groups = defaultdict(list)
+        for v, c in part.items():
+            groups[c].append(v)
+        out[key] = {"cables": len(period_cables(data, key)), "us_cn": round(n["w"].get(("미국", "중국"), 0.0), 1),
+                    "same_cluster": part.get("미국") is not None and part.get("미국") == part.get("중국"),
+                    "q": round(n["q"], 3), "clusters": [sorted(g, key=lambda v: -n["strength"][v]) for g in groups.values()],
+                    "strength": {v: round(s, 1) for v, s in sorted(n["strength"].items(), key=lambda kv: -kv[1])}}
+    return out
 
 
 def table(data: dict) -> list[dict]:
-    sub = subsets(data)
     rows = []
-    for k, lab in (("p1", "시기 1"), ("p2us", "시기 2 미국 착지"), ("p2cn", "시기 2 중국 착지")):
-        for c in sorted(sub[k], key=lambda c: (c["rfs"], c["name"])):
-            rows.append({"panel": lab, **c})
+    for key in ("1", "2"):
+        for c in sorted(period_cables(data, key), key=lambda c: (c["rfs"], c["name"])):
+            rows.append({"panel": f"시기 {key}", **c})
     return rows
+
+
+
+
 
 
 
