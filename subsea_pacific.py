@@ -95,7 +95,7 @@ def colors(net: dict) -> dict[str, str]:
     return {v: col[c] for v, c in part.items()}
 
 
-def _panel(x0, y0, w, h, title, sub, net, pos, smax, wmax, ncab=None) -> str:
+def _panel(x0, y0, w, h, title, sub, net, pos, smax, wmax, ncab=None, ghost=None) -> str:
     ncab = ncab or {}
     core_nodes = [v for v in pos if net["strength"][v] >= 0.12 * max(net["strength"].values())] or list(pos)   # 약한 노드는 가장자리로 밀려도 되게 핵심 노드 기준으로 맞춘다
     xs = [pos[v][0] for v in core_nodes]; ys = [pos[v][1] for v in core_nodes]
@@ -137,7 +137,7 @@ def _panel(x0, y0, w, h, title, sub, net, pos, smax, wmax, ncab=None) -> str:
             P[v][1] = min(max(P[v][1], y0 + 90 + R[v]), y0 + h - 70 - R[v])
         if not moved:
             break
-    col = colors(net)
+    col = colors(net) if not net.get("gray") else {v: "#cbd5e0" for v in P}
     s = [f'<text x="{x0 + w / 2:.0f}" y="{y0 + 34}" text-anchor="middle" font-size="22" font-weight="700" fill="#1a202c">{html.escape(title)}</text>',
          f'<text x="{x0 + w / 2:.0f}" y="{y0 + 60}" text-anchor="middle" font-size="17" fill="#4a5568">{html.escape(sub)}</text>']
     for (a, b), v in sorted(net["w"].items(), key=lambda kv: kv[1]):
@@ -151,6 +151,18 @@ def _panel(x0, y0, w, h, title, sub, net, pos, smax, wmax, ncab=None) -> str:
         s.append(f'<path d="M{x1:.1f},{y1:.1f} Q{qx:.1f},{qy:.1f} {x2:.1f},{y2:.1f}" fill="none" stroke="{c}" stroke-width="{sw:.1f}" '
                  f'stroke-opacity="0.55" stroke-linecap="round"><title>{html.escape(tip)}</title></path>')
 
+    for gi in ghost or []:   # 계획됐다가 사라진 연결: 점선
+        (a, b), v, lab = gi[:3]
+        gcol = gi[3] if len(gi) > 3 else "#1a202c"
+        (x1, y1), (x2, y2) = P[a], P[b]
+        mx, my = (x1 + x2) / 2, (y1 + y2) / 2
+        dx, dy = x2 - x1, y2 - y1
+        qx, qy = mx + dy * 0.18, my - dx * 0.18
+        sw = 1.2 + 2.4 * v          # v = 사라진 케이블 수
+        s.append(f'<path d="M{x1:.1f},{y1:.1f} Q{qx:.1f},{qy:.1f} {x2:.1f},{y2:.1f}" fill="none" stroke="{gcol}" stroke-width="{sw:.1f}" '
+                 f'stroke-opacity="0.85" stroke-dasharray="{max(5, sw * 1.2):.0f} {max(5, sw):.0f}"><title>{html.escape(lab)}</title></path>')
+        if v >= 2:
+            s.append(f'<text x="{qx:.1f}" y="{qy - 6:.1f}" text-anchor="middle" font-size="16" font-weight="700" fill="#1a202c" paint-order="stroke" stroke="#fff" stroke-width="4">{v}건</text>')
     for v in sorted(P, key=lambda v: net["strength"][v]):
         x, y = P[v]
         st = net["strength"][v]
@@ -175,7 +187,7 @@ def build(data: dict) -> dict:
     return {"nets": nets, "pos": {"1": p1, "2": p2}}
 
 
-def svg(data: dict, standalone: bool = True, built: dict | None = None) -> str:
+def svg(data: dict, standalone: bool = True, built: dict | None = None, ghost: dict | None = None, ghost_sub: dict | None = None) -> str:
     b = built or build(data)
     nets = b["nets"]
     # 시기 2 용량이 시기 1의 몇 배라 Tbps 그대로면 시기 1 구조가 안 보인다. 굵기·크기는 그 시기 전체 대비 비중으로 맞춰 두 시기를 같은 척도로 비교한다.
@@ -195,22 +207,28 @@ def svg(data: dict, standalone: bool = True, built: dict | None = None) -> str:
         a_, b_ = data["periods"][key]
         miss = sum(1 for c in data["cables"] if a_ <= c["rfs"] <= b_ and c.get("tbps") is None)
         cnt = f"케이블 {len(period_cables(data, key))}건" + (f"(용량 미상 {miss}건 제외)" if miss else "")
-        sub = f"{cnt} · 미국–중국 직결 {uc:.0f} Tbps" if uc else f"{cnt} · 미국–중국 직결 없음"
+        sub = f"{cnt}, 미국–중국 직결 {uc:.0f} Tbps" if uc else f"{cnt}, 미국–중국 직결 없음"
         x0 = 10 + i * 745
         body.append(f'<rect x="{x0}" y="{top + 5}" width="735" height="745" fill="#fafafa" stroke="#edf2f7" rx="10"/>')
         tot_w, tot_s = sum(n["w"].values()), sum(n["strength"].values())
         smax = SMAX * tot_s; wmax = WMAX * tot_w       # 두 시기 공통 척도: 그 시기 전체 대비 비중
         ncab = {v: sum(1 for c in period_cables(data, key) if v in c["major"]) for v in data["nodes"]}
-        body.append(_panel(x0, top + 5, 735, 745, f"시기 {key}: {a}~{z}년 개통", sub, n, b["pos"][key], smax, wmax, ncab))
+        if ghost_sub and ghost_sub.get(key):
+            sub = ghost_sub[key]
+        body.append(_panel(x0, top + 5, 735, 745, f"시기 {key}: {a}~{z}년 개통", sub, n, b["pos"][key], smax, wmax, ncab,
+                           (ghost or {}).get(key)))
     ly = top + 785; lx = 30
     body.append(f'<text x="{lx}" y="{ly}" font-size="16" fill="#4a5568">선 굵기 = 그 시기 전체 용량 중 비중</text>')
     for j, v in enumerate((0.02, 0.05, 0.10)):
         x = lx + 330 + j * 100
         body.append(f'<line x1="{x}" y1="{ly - 5}" x2="{x + 36}" y2="{ly - 5}" stroke="#718096" stroke-width="{0.8 + 13 * v / WMAX:.1f}" stroke-linecap="round"/>'
                     f'<text x="{x + 42}" y="{ly}" font-size="15" fill="#4a5568">{v:.0%}</text>')
-    lx = 700
-    for j, (c, t) in enumerate((("#4e79a7", "미국이 속한 군집"), ("#e15759", "중국이 속한 군집"), ("#8e6bb8", "미국·중국이 같은 군집"), ("#59a14f", "그 밖의 군집"))):
-        x = lx + j * 200
+    if ghost:
+        body.append(f'<line x1="{lx + 640}" y1="{ly - 5}" x2="{lx + 690}" y2="{ly - 5}" stroke="#1a202c" stroke-width="4" stroke-dasharray="7 6"/>'
+                    f'<text x="{lx + 698}" y="{ly}" font-size="16" fill="#4a5568">계획됐다가 사라진 연결</text>')
+    lx = 690 if not ghost else 900
+    for j, (c, t) in enumerate((("#4e79a7", "미국이 속한 군집"), ("#e15759", "중국이 속한 군집"), ("#8e6bb8", "미국과 중국이 같은 군집"), ("#59a14f", "그 밖의 군집"))):
+        x = lx + ((0, 190, 380, 600)[j] if not ghost else j * 150)
         body.append(f'<circle cx="{x}" cy="{ly - 5}" r="7" fill="{c}"/><text x="{x + 12}" y="{ly}" font-size="16" fill="#4a5568">{t}</text>')
     if standalone:
         for i, line in enumerate(data["foot"]):

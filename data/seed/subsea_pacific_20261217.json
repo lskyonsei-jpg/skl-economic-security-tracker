@@ -3,7 +3,7 @@
  "title": "태평양 주요국 해저케이블 망: 미중 직결이 있던 시기와 끊긴 시기",
  "periods": {
   "1": [
-   2008,
+   2000,
    2018
   ],
   "2": [
@@ -27,7 +27,7 @@
  ],
  "foot": [
   "노드 크기 = 연결강도, 색 = 군집(가중 Louvain), 배치 = 힘-기반(Fruchterman-Reingold). 선 값 = 그 시기에 개통한 케이블의 설계 용량을 (착지국 수 − 1)로 나눠 더한 값(Tbps, 누적 아님).",
-  "홍콩은 중국, 괌은 미국에 포함. 착지국이 모두 아시아·태평양이고 12개국 중 2개국 이상에 착지하는 국제 케이블. 자료: TeleGeography(2026.12, CC BY-NC-SA 3.0), FCC 허가 문서, 운영사·공급사 발표. 형식: Hafner-Burton 외(2009) Figure 1."
+  "홍콩은 중국, 괌은 미국에 포함. 착지국이 모두 아시아와 태평양이고 12개국 중 2개국 이상에 착지하는 국제 케이블. 자료: TeleGeography(2026.12, CC BY-NC-SA 3.0), FCC 허가 문서, 운영사와 공급사 발표. 형식: Hafner-Burton 외(2009) Figure 1."
  ],
  "sources": [
   "TeleGeography Submarine Cable Map (CC BY-NC-SA 3.0)",
@@ -759,6 +759,217 @@
    "src": "https://docs.fcc.gov/public/attachments/DA-25-179A1_Rcd.pdf",
    "note": "",
    "k": 3
+  },
+  {
+   "name": "China-U.S. Cable Network (CHUS)",
+   "rfs": 2000,
+   "major": [
+    "대만",
+    "미국",
+    "일본",
+    "중국",
+    "한국"
+   ],
+   "us": true,
+   "cn": true,
+   "tbps": 0.08,
+   "cap_type": "design",
+   "src": "https://www.submarinenetworks.com/en/systems/trans-pacific/china-us-cn",
+   "note": "80 Gbps design (SDH)",
+   "k": 5
+  },
+  {
+   "name": "Southern Cross Cable Network (SCCN)",
+   "rfs": 2000,
+   "major": [
+    "미국",
+    "호주"
+   ],
+   "us": true,
+   "cn": false,
+   "tbps": 0.24,
+   "cap_type": "design",
+   "src": "https://www.submarinenetworks.com/en/systems/australia-usa/southern-cross",
+   "note": "240 Gbps across the network (120 Gbps protected). The 12 Tbps figure is from the 2013 100G upgrade, so it is excluded",
+   "k": 4
+  },
+  {
+   "name": "Australia-Japan Cable (AJC)",
+   "rfs": 2001,
+   "major": [
+    "미국",
+    "일본",
+    "호주"
+   ],
+   "us": true,
+   "cn": false,
+   "tbps": 1.28,
+   "cap_type": "design",
+   "src": "https://www.submarinenetworks.com/en/systems/asia-australia/ajc",
+   "note": "No Tbps total at construction. Derived: 64 waves x 10 Gbps x 2 fiber pairs = 1.28 Tbps. The page's ~10 Tbps is current, not original design",
+   "k": 3
+  },
+  {
+   "name": "FLAG North Asia Loop/REACH North Asia Loop",
+   "rfs": 2001,
+   "major": [
+    "대만",
+    "일본",
+    "중국",
+    "한국"
+   ],
+   "us": false,
+   "cn": true,
+   "tbps": 6.24,
+   "cap_type": "design",
+   "src": "https://www.submarinenetworks.com/en/systems/intra-asia/fnal-rnal/fnalrnal-submarine-cable-system-overview",
+   "note": "Sum of the two legs (2.40 + 3.84). Page gives no single total. 12 Tbps is the 2011 upgrade, so it is excluded",
+   "k": 4
+  },
+  {
+   "name": "Japan-U.S. Cable Network (JUS)",
+   "rfs": 2001,
+   "major": [
+    "미국",
+    "일본"
+   ],
+   "us": true,
+   "cn": false,
+   "tbps": 0.64,
+   "cap_type": "design",
+   "src": "https://www.submarinenetworks.com/en/systems/trans-pacific/japan-us-cn",
+   "note": "6.4 Tbps after 2013 upgrade is excluded",
+   "k": 2
+  },
+  {
+   "name": "APCN-2",
+   "rfs": 2001,
+   "major": [
+    "대만",
+    "말레이시아",
+    "싱가포르",
+    "일본",
+    "중국",
+    "필리핀",
+    "한국"
+   ],
+   "us": false,
+   "cn": true,
+   "tbps": 2.56,
+   "cap_type": "design",
+   "src": "https://www.submarinenetworks.com/en/systems/intra-asia/apcn-2",
+   "note": "Page calls it 'initial design capacity'",
+   "k": 7
+  },
+  {
+   "name": "EAC-C2C",
+   "rfs": 2002,
+   "major": [
+    "대만",
+    "싱가포르",
+    "일본",
+    "중국",
+    "필리핀",
+    "한국"
+   ],
+   "us": false,
+   "cn": true,
+   "tbps": 17.92,
+   "cap_type": "design",
+   "src": "https://www.submarinenetworks.com/en/systems/intra-asia/eac-c2c",
+   "note": "Combined. Lower bound of the published range 17.92-30.72 Tbps; the page gives no single figure",
+   "k": 6
+  },
+  {
+   "name": "Korea-Japan Cable Network (KJCN)",
+   "rfs": 2002,
+   "major": [
+    "일본",
+    "한국"
+   ],
+   "us": false,
+   "cn": false,
+   "tbps": 2.88,
+   "cap_type": "design",
+   "src": "https://www.submarinenetworks.com/en/systems/intra-asia/kjcn",
+   "note": "Per route; page calls it 'initial design capacity'",
+   "k": 2
+  },
+  {
+   "name": "Tata TGN-Pacific",
+   "rfs": 2002,
+   "major": [
+    "미국",
+    "일본"
+   ],
+   "us": true,
+   "cn": false,
+   "tbps": 7.68,
+   "cap_type": "design",
+   "src": "https://www.submarinenetworks.com/en/systems/trans-pacific/tgn-pacific/tgn-cable-system",
+   "note": "Per route (south route also 7.68 Tbps; 8 fiber pairs x 96x10 Gbps). Other databases list 10.24 Tbps; not verified on primary page",
+   "k": 2
+  },
+  {
+   "name": "Thailand-Indonesia-Singapore (TIS)",
+   "rfs": 2003,
+   "major": [
+    "싱가포르",
+    "인도네시아",
+    "태국"
+   ],
+   "us": false,
+   "cn": false,
+   "tbps": 0.32,
+   "cap_type": "design",
+   "src": "https://www.submarinenetworks.com/en/systems/intra-asia/tis",
+   "note": "Ceiling stated at RFS ('upgradeable up to 320Gbit/s'); 30 Gbps is lit capacity. Treating the ceiling as design is my inference",
+   "k": 3
+  },
+  {
+   "name": "East-West Submarine Cable System",
+   "rfs": 2004,
+   "major": [
+    "말레이시아",
+    "인도네시아"
+   ],
+   "us": false,
+   "cn": false,
+   "tbps": 2.5,
+   "cap_type": "design",
+   "src": "https://cablestatus.com/cables/east-west-submarine-cable-system",
+   "note": "Not on submarinenetworks.com (no page found). Secondary source citing SubTel almanac",
+   "k": 2
+  },
+  {
+   "name": "Dumai-Melaka Cable System (DMCS)",
+   "rfs": 2005,
+   "major": [
+    "말레이시아",
+    "인도네시아"
+   ],
+   "us": false,
+   "cn": false,
+   "tbps": 0.32,
+   "cap_type": "design",
+   "src": "https://www.submarinenetworks.com/en/systems/intra-asia/dmcs",
+   "note": "Page spells it 'Dumai Malaka Cable System'",
+   "k": 2
+  },
+  {
+   "name": "Batam-Rengit Cable System (BRCS)",
+   "rfs": 2007,
+   "major": [
+    "말레이시아",
+    "인도네시아"
+   ],
+   "us": false,
+   "cn": false,
+   "tbps": 0.01,
+   "cap_type": "design",
+   "src": "https://www.connectbase.com/cable-landing-station/batamrengit-cable-system",
+   "note": "Not on submarinenetworks.com (404). Connectbase directory lists design and initial capacity both as 0.01 Tbps. Indonesian Wikipedia gives max 10 Gbit/s",
+   "k": 2
   }
  ]
 }
