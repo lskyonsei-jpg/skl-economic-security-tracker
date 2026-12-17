@@ -98,10 +98,23 @@ def asset_v(name: str) -> str:
     return hashlib.md5((HERE / "assets" / name).read_bytes()).hexdigest()[:8]
 
 
+# 사이트 범위(2026-12-17): 공개(GitHub Pages) = 패널 2(한미 AI 협력)만, 비공개(Cloudflare Pages + Access 로그인) = 패널 1·3.
+# build(scope=...) 가 이 값을 바꾸고, 내비·랜딩·자료·코드북이 모두 이 값을 보고 그 범위의 패널만 싣는다.
+SCOPES = {"public": ("2",), "private": ("1", "3"), "all": ("1", "2", "3")}
+PANEL_OF = {"ip_risk.html": "1", "ai_coop.html": "2", "subsea.html": "3"}
+SCOPE_PANELS: tuple[str, ...] = SCOPES["all"]
+
+
+def in_scope(panel: str) -> bool:
+    """panel = "1"·"2"·"3" 또는 "패널 1" 같은 표기. 공통 항목("공통", "")은 늘 싣는다."""
+    m = re.search(r"[123]", panel or "")
+    return (m.group(0) in SCOPE_PANELS) if m else True
+
+
 def nav(current: str) -> str:
     current = "ai_coop.html" if current in PANEL2_PAGES else current
     cur = ' aria-current="page"'
-    items = "".join(f'<a href="{h}"{cur if h == current else ""}>{t}</a>' for h, t in NAV)
+    items = "".join(f'<a href="{h}"{cur if h == current else ""}>{t}</a>' for h, t in NAV if in_scope(PANEL_OF.get(h, "")))
     return (f'<nav class="site-nav"><div class="wrap"><a class="brand" href="index.html">{HOME_ICON}{html.escape(SITE_TITLE)}</a>'
             f'<div class="links">{items}</div></div></nav>')
 
@@ -245,12 +258,12 @@ def render_report(report: Report) -> str:
 
 
 # 랜딩 "Recent changes" 이정표. 연구자가 정한 세 줄만 쓴다(2026-10-22). 변경 리포트 목록은 넣지 않는다.
-MILESTONES = [
-    ("2026-08-18", "최초 구축"),
-    ("2026-10-22", "사이트 이전 (GitHub Pages)"),
-    ("2026-10-22", "[패널 추가] 한미 AI 협력 트래커"),
-    ("2026-12-16", "[패널 추가] 해저케이블 망 변화"),
-    ("2026-12-17", "[패널 개편] 해저케이블 안보화와 사라진 연결(2000년 이후)"),
+MILESTONES = [   # (날짜, 내용, 패널). 패널이 ""이면 공통
+    ("2026-08-18", "최초 구축", ""),
+    ("2026-10-22", "사이트 이전 (GitHub Pages)", ""),
+    ("2026-10-22", "[패널 추가] 한미 AI 협력 트래커", "2"),
+    ("2026-12-16", "[패널 추가] 해저케이블 망 변화", "3"),
+    ("2026-12-17", "[패널 개편] 해저케이블 안보화와 사라진 연결(2000년 이후)", "3"),
 ]
 
 
@@ -266,7 +279,7 @@ def render_index() -> str:
     """랜딩은 page() 틀을 쓰지 않는다. 전폭 히어로(유리 지구본)와 섹션 구성이 달라서다.
     내비·푸터는 nav()·footer() 를 그대로 쓰고, CSS 는 site.css + landing.css, 움직임은 landing.js."""
     now = datetime.now()
-    pending = ai_coop_site.pending_proposals()
+    pending = ai_coop_site.pending_proposals() if in_scope("2") else []
     by = {k: sum(1 for p in pending if p["task"] == k) for k in "ABC"}
     n = len(pending)
 
@@ -301,7 +314,7 @@ def render_index() -> str:
         f'<div class="top"><span class="no">{no}</span></div>'
         f'<h3>{html.escape(title)}</h3><span class="tag">{html.escape(tag)}</span>'
         '<div class="go"><span>열기</span><span class="arr">↗</span></div></a>'
-        for i, (no, href, title, tag) in enumerate(PANELS))
+        for i, (no, href, title, tag) in enumerate(p for p in PANELS if in_scope(PANEL_OF[p[1]])))
     panels = ('<section class="sec panels" id="panels">'
               '<img class="horizon" src="img/globe.jpg" alt="" aria-hidden="true"><div class="shade"></div>'
               f'<div class="wrap"><span class="pill rv">패널</span><div class="cards">{cards}</div></div></section>')
@@ -309,7 +322,7 @@ def render_index() -> str:
     evs = "".join(
         f'<div class="ev rv" style="--d:.{i * 7 + 5:02d}s"><div class="d">{html.escape(d)}</div>'
         f'<div class="t">{html.escape(t)}</div></div>'
-        for i, (d, t) in enumerate(MILESTONES))
+        for i, (d, t) in enumerate((d, t) for d, t, pn in MILESTONES if in_scope(pn)))
     changes = ('<section class="sec changes-sec" id="changes"><div class="wrap">'
                f'<span class="pill rv">최근 변경</span><div class="tl">{evs}</div></div></section>')
     coda = '<section class="coda"><div class="wrap"><div class="mark-word rv">ECONOMIC<span>SECURITY</span></div></div></section>'
@@ -359,11 +372,11 @@ def render_data(reports: list[Report]) -> str:
     files = [("ip_risk.json", "패널 1 — 국가·연도별 BSV ideal point·블록·무역비중·GDP, 블록 구성"), ("ip_sectors.json", "패널 1 — 조치 단위 원자료(산점도·회귀)"),
              ("ai_coop.json", "패널 2 — 사건 목록·집계·기관 목록"), ("ai_coop_events.xlsx", "패널 2 — 사건 레코드 전체(변수 그대로, Excel)"),
              ("subsea_ghost.json", "패널 3 — 계획됐다가 사라지거나 바뀐 케이블 40건과 우회 거리"), ("subsea_pacific.json", "패널 3 — 태평양 주요국 망: 케이블별 설계 용량(Tbps)과 출처")]
-    rows = "".join(f'<tr><td><a href="{f}" download>{f}</a></td><td>{html.escape(d)}</td></tr>' for f, d in files)
+    rows = "".join(f'<tr><td><a href="{f}" download>{f}</a></td><td>{html.escape(d)}</td></tr>' for f, d in files if in_scope(d.split("—")[0]))
     api_rows = "".join(
         f'<tr><td>{html.escape(panel)}</td><td>{html.escape(n)}<span class="small">{html.escape(ep)}</span><span class="small">{html.escape(where)}</span></td>'
         f'<td>{html.escape(use)}</td><td>{html.escape(when)}</td><td>{html.escape(key)}</td></tr>'
-        for panel, n, ep, use, when, key, where in APIS)
+        for panel, n, ep, use, when, key, where in APIS if in_scope(panel))
     body = (f'<section class="section"><div class="wrap grid grid-2"><div class="panel"><div class="panel-head">사이트 자료 파일</div>'
             f'<div class="panel-body"><table><tbody>{rows}</tbody></table></div></div>'
             f'<div class="panel"><div class="panel-head">저장소</div><div class="panel-body"><p><a href="{repo}">github.com/lskyonsei-jpg/skl-economic-security-tracker</a></p>'
@@ -374,8 +387,9 @@ def render_data(reports: list[Report]) -> str:
             f'<div class="tablebox" style="border:0;margin:0"><table class="api-table"><thead><tr><th style="width:11%">패널</th><th style="width:34%">API · 코드</th><th>무엇을 하나</th><th style="width:11%">주기</th><th style="width:15%">키</th></tr></thead><tbody>{api_rows}</tbody></table></div>'
             f'<div class="panel-body"><p class="note">키는 GitHub Secrets에만 있습니다. 코드에 담지 않습니다.</p></div></div></div></section>')
     items = "".join(f'<li><span class="d">{html.escape(r.data_date)}</span><a href="r/{r.slug}.html">{html.escape(r.meta.get("실행 모드") or "변경 내역")} →</a></li>' for r in reports)
-    body += (f'<section class="section"><div class="wrap"><span class="eyebrow">GTA 변경 리포트</span><div class="panel"><div class="panel-body">'
-             f'<ul class="changes">{items or "<li>없음</li>"}</ul></div></div></div></section>')
+    if in_scope("1"):   # GTA 변경 리포트는 패널 1 자료
+        body += (f'<section class="section"><div class="wrap"><span class="eyebrow">GTA 변경 리포트</span><div class="panel"><div class="panel-body">'
+                 f'<ul class="changes">{items or "<li>없음</li>"}</ul></div></div></div></section>')
     return page(f"자료 · {SITE_TITLE}", '<span class="eyebrow">Data</span><h1>자료의 출처</h1>', body, current="data.html")
 
 
@@ -411,7 +425,9 @@ def render_codebook() -> str:
     gta = re.sub(r"^# .*$", "", gta, count=1, flags=re.M)
     gta = re.sub(r"^### ", "#### ", gta, flags=re.M)
     gta = re.sub(r"^## ", "### ", gta, flags=re.M)
-    gta = "## {#gta} GTA 자료 코드북 (master.parquet 열 정의)\n\n" + gta.strip()
+    gta = "## {#gta} GTA 자료 코드북 (master.parquet 열 정의)\n\n" + gta.strip() if in_scope("1") else ""
+    # 패널 방법론은 h2 절("## {#id} 패널 N ...") 단위로 범위 밖 패널을 뺀다.
+    panels = "".join(s for s in re.split(r"(?m)^(?=## )", panels) if not s.startswith("## ") or in_scope(s.split("\n", 1)[0]))
     for text in (panels, gta):
         if text.strip():
             parts.append(collapse_h2(md_to_html_plain(text)))
@@ -450,9 +466,11 @@ def _force_remove(func, path, error):
         raise error
 
 
-def build(logs: Path = LOGS, out: Path = SITE, quiet: bool = False) -> Path:
-    """site/ 를 통째로 다시 만든다. 반환값은 site 경로. 2026-10-22: 패널 2개 체제."""
-    reports = collect(logs)
+def build(logs: Path = LOGS, out: Path = SITE, quiet: bool = False, scope: str = "public") -> Path:
+    """out 을 통째로 다시 만든다. 반환값은 out 경로. scope: public(패널 2) · private(패널 1·3) · all."""
+    global SCOPE_PANELS
+    SCOPE_PANELS = SCOPES[scope]
+    reports = collect(logs) if in_scope("1") else []
     if out.exists():
         shutil.rmtree(out, onexc=_force_remove)
     (out / "r").mkdir(parents=True)
@@ -469,16 +487,16 @@ def build(logs: Path = LOGS, out: Path = SITE, quiet: bool = False) -> Path:
         (out / "r" / f"{report.slug}.html").write_text(render_report(report), encoding="utf-8")
 
     # 패널 모듈은 자기 JSON 을 쓰고 페이지 사양(file + page() 인자)을 돌려준다. 틀은 여기서 한 번에 씌운다.
-    panel1 = ip_risk_site.build(out, STATE.get("data_end_date", "—"))
-    panel2 = ai_coop_site.build(out)
-    panel3 = subsea_site.build(out)
+    panel1 = ip_risk_site.build(out, STATE.get("data_end_date", "—")) if in_scope("1") else []
+    panel2 = ai_coop_site.build(out) if in_scope("2") else []
+    panel3 = subsea_site.build(out) if in_scope("3") else []
     for spec in panel1 + panel2 + panel3:
         spec = dict(spec)
         (out / spec.pop("file")).write_text(page(**spec), encoding="utf-8")
 
     if not quiet:
         size = sum(p.stat().st_size for p in out.rglob("*") if p.is_file())
-        print(f"    사이트 생성   리포트 {len(reports)}건, 패널1 {bool(panel1)}, 패널2 {bool(panel2)}, 패널3 {bool(panel3)}, {size / 1024:,.0f}KB")
+        print(f"    사이트 생성({scope})   리포트 {len(reports)}건, 패널1 {bool(panel1)}, 패널2 {bool(panel2)}, 패널3 {bool(panel3)}, {size / 1024:,.0f}KB")
     return out
 
 
@@ -486,6 +504,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=f"{SITE_TITLE} 사이트 생성")
     parser.add_argument("--logs", type=Path, default=LOGS)
     parser.add_argument("--out", type=Path, default=SITE)
+    parser.add_argument("--scope", choices=tuple(SCOPES), default="public",
+                        help="public = 패널 2(GitHub Pages), private = 패널 1·3(Cloudflare Pages, 로그인), all = 전부")
     parser.add_argument("--open", action="store_true", help="만든 뒤 브라우저로 열기")
     args = parser.parse_args()
 
@@ -493,7 +513,7 @@ def main() -> int:
         print(f"logs 폴더가 없습니다: {args.logs}")
         return 1
 
-    out = build(args.logs, args.out)
+    out = build(args.logs, args.out, scope=args.scope)
 
     if args.open:
         import webbrowser

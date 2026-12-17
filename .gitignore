@@ -16,3 +16,4 @@ data/*
 !data/seed/
 !data/ai_coop_decisions.csv
 _state/
+site_private/
