@@ -549,3 +549,9 @@ details > summary::before { color: var(--mint); }
 /* 이터레이션: 범례·축 라벨은 본문 서체, 히어로 위 경계 부드럽게 */
 .panel-head .legend { font-family: var(--font); letter-spacing: 0; }
 .hero::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 60px; z-index: -1; background: linear-gradient(180deg, var(--bg), transparent); pointer-events: none; }
+
+/* 비공개 사이트 표시: 브랜드 옆 자물쇠와 Internal */
+.site-nav .brand .internal { display: inline-flex; align-items: center; gap: 5px; margin-left: 4px; padding: 3px 10px 3px 8px; border: 1px solid rgba(255, 255, 255, .18); border-radius: 999px; font-size: 14px; font-weight: 500; color: #aab4c1; }
+body:not(.ln) .site-nav .brand .internal { font-size: 13pt !important; }
+.site-nav .brand .internal .lock { width: 13px; height: 13px; }
+@media (max-width: 700px) { .site-nav .brand .internal { padding: 2px 7px; } }

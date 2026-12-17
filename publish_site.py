@@ -103,6 +103,27 @@ def asset_v(name: str) -> str:
 SCOPES = {"public": ("2",), "private": ("1", "3"), "all": ("1", "2", "3")}
 PANEL_OF = {"ip_risk.html": "1", "ai_coop.html": "2", "subsea.html": "3"}
 SCOPE_PANELS: tuple[str, ...] = SCOPES["all"]
+SCOPE = "all"
+
+# 두 사이트는 이름과 첫 화면이 다르다(2026-12-17). 공개 = 한미 AI 협력 트래커 하나라서 사이트 이름이 곧 트래커 이름이고 패널 번호가 없다.
+# 비공개 = Economic Security Tracker, 패널 번호를 1·2로 다시 매긴다(내부 번호 3 → 화면 2). 첫 화면은 공개 = 유리 지구본, 비공개 = 밤바다 수평선.
+SITE_TITLES = {"public": "SKL Korea–U.S. AI Cooperation Tracker", "private": "SKL Economic Security Tracker", "all": "SKL Economic Security Tracker"}
+HERO_WORDS = {"public": ("Korea–U.S.", "AI Cooperation", "Tracker"), "private": ("Economic Security", "Tracker"), "all": ("Economic Security", "Tracker")}
+CODA_WORDS = {"public": ("AI", "COOPERATION"), "private": ("ECONOMIC", "SECURITY"), "all": ("ECONOMIC", "SECURITY")}
+RELABEL = {   # 화면 글자만 바꾼다(파일·앵커·JSON 은 내부 번호 그대로)
+    "public": (("Panel 2 · AI Cooperation", "AI Cooperation"), ("패널 2 — ", ""), ("<td>패널 2</td>", "<td>AI 협력</td>"),
+               ("패널 1과는 별개의 작업으로 돌아 서로 영향을 주지 않는다. ", "")),
+    "private": (("Panel 3", "Panel 2"), ("패널 3", "패널 2"), ("패널 1·3", "패널 1·2")),
+    "all": (),
+}
+LOCK_ICON = ('<svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/>'
+             '<path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>')
+
+
+def relabel(text: str) -> str:
+    for a, b in RELABEL[SCOPE]:
+        text = text.replace(a, b)
+    return text
 
 
 def in_scope(panel: str) -> bool:
@@ -115,7 +136,8 @@ def nav(current: str) -> str:
     current = "ai_coop.html" if current in PANEL2_PAGES else current
     cur = ' aria-current="page"'
     items = "".join(f'<a href="{h}"{cur if h == current else ""}>{t}</a>' for h, t in NAV if in_scope(PANEL_OF.get(h, "")))
-    return (f'<nav class="site-nav"><div class="wrap"><a class="brand" href="index.html">{HOME_ICON}{html.escape(SITE_TITLE)}</a>'
+    lock = f'<span class="internal">{LOCK_ICON}Internal</span>' if SCOPE == "private" else ""
+    return (f'<nav class="site-nav"><div class="wrap"><a class="brand" href="index.html">{HOME_ICON}{html.escape(SITE_TITLE)}{lock}</a>'
             f'<div class="links">{items}</div></div></nav>')
 
 
@@ -291,9 +313,14 @@ def render_index() -> str:
             f'<a class="signal-pill" href="review.html"><i class="pulse" aria-hidden="true"></i>'
             f'<span>판단 대기 <b>{n}건</b> ↗</span></a></span>')
 
+    *w1, w2 = HERO_WORDS[SCOPE]
+    sea = SCOPE == "private"
+    visual = ('<div class="sea" aria-hidden="true"><img src="img/ocean.jpg" alt=""></div>' if sea else
+              '<div class="globe-par" id="globePar"><div class="globe-float"><img class="globe-img" src="img/globe.jpg" alt="" aria-hidden="true"></div></div>')
     hero = (f'<header class="stage" id="stage">'
-            '<div class="copy"><h1><span class="l1">Economic Security</span><span class="l2">Tracker</span></h1></div>'
-            '<div class="globe-par" id="globePar"><div class="globe-float"><img class="globe-img" src="img/globe.jpg" alt="" aria-hidden="true"></div></div>'
+            '<div class="copy"><h1>' + "".join(f'<span class="l1">{html.escape(w)}</span>' for w in w1)
+            + f'<span class="l2">{html.escape(w2)}</span></h1></div>'
+            f'{visual}'
             '<canvas id="lightfield" aria-hidden="true"></canvas>'
             '<div class="foot"><span></span><a class="scroll-cue" href="#panels" aria-label="패널로 이동"><i>↓</i></a><span></span></div>'
             '</header>')
@@ -309,15 +336,17 @@ def render_index() -> str:
                    '<span class="bt pri">검토 ↗</span></div></a>'
                    '</div></section>')
 
+    shown = [p for p in PANELS if in_scope(PANEL_OF[p[1]])]
     cards = "".join(
         f'<a class="gcard pcard rv" style="--d:.{i + 1}s" href="{href}"><i class="spot"></i>'
-        f'<div class="top"><span class="no">{no}</span></div>'
-        f'<h3>{html.escape(title)}</h3><span class="tag">{html.escape(tag)}</span>'
+        + (f'<div class="top"><span class="no">{i + 1:02d}</span></div>' if len(shown) > 1 else '')
+        + f'<h3>{html.escape(title)}</h3><span class="tag">{html.escape(tag)}</span>'
         '<div class="go"><span>열기</span><span class="arr">↗</span></div></a>'
-        for i, (no, href, title, tag) in enumerate(p for p in PANELS if in_scope(PANEL_OF[p[1]])))
+        for i, (no, href, title, tag) in enumerate(shown))   # 번호는 그 사이트 안에서 1부터 다시 센다
+    horizon = "" if sea else '<img class="horizon" src="img/globe.jpg" alt="" aria-hidden="true">'
     panels = ('<section class="sec panels" id="panels">'
-              '<img class="horizon" src="img/globe.jpg" alt="" aria-hidden="true"><div class="shade"></div>'
-              f'<div class="wrap"><span class="pill rv">패널</span><div class="cards">{cards}</div></div></section>')
+              f'{horizon}<div class="shade"></div>'
+              f'<div class="wrap"><span class="pill rv">패널</span><div class="cards" style="--n:{len(shown)}">{cards}</div></div></section>')
 
     evs = "".join(
         f'<div class="ev rv" style="--d:.{i * 7 + 5:02d}s"><div class="d">{html.escape(d)}</div>'
@@ -325,7 +354,8 @@ def render_index() -> str:
         for i, (d, t) in enumerate((d, t) for d, t, pn in MILESTONES if in_scope(pn)))
     changes = ('<section class="sec changes-sec" id="changes"><div class="wrap">'
                f'<span class="pill rv">최근 변경</span><div class="tl">{evs}</div></div></section>')
-    coda = '<section class="coda"><div class="wrap"><div class="mark-word rv">ECONOMIC<span>SECURITY</span></div></div></section>'
+    c1, c2 = CODA_WORDS[SCOPE]
+    coda = f'<section class="coda"><div class="wrap"><div class="mark-word rv">{c1}<span>{c2}</span></div></div></section>'
     foot = footer(STATE.get("data_end_date", "—"), now.strftime("%Y-%m-%d %H:%M"))
     return f"""<!doctype html>
 <html lang="ko">
@@ -336,7 +366,7 @@ def render_index() -> str:
 <link rel="stylesheet" href="site.css?v={asset_v('site.css')}">
 <link rel="stylesheet" href="landing.css?v={asset_v('landing.css')}">
 </head>
-<body class="ln">
+<body class="ln th-{SCOPE}">
 {chrome_nav}
 {hero}
 {waiting}{panels}{changes}{coda}
@@ -468,8 +498,8 @@ def _force_remove(func, path, error):
 
 def build(logs: Path = LOGS, out: Path = SITE, quiet: bool = False, scope: str = "public") -> Path:
     """out 을 통째로 다시 만든다. 반환값은 out 경로. scope: public(패널 2) · private(패널 1·3) · all."""
-    global SCOPE_PANELS
-    SCOPE_PANELS = SCOPES[scope]
+    global SCOPE_PANELS, SCOPE, SITE_TITLE
+    SCOPE_PANELS, SCOPE, SITE_TITLE = SCOPES[scope], scope, SITE_TITLES[scope]
     reports = collect(logs) if in_scope("1") else []
     if out.exists():
         shutil.rmtree(out, onexc=_force_remove)
@@ -480,11 +510,11 @@ def build(logs: Path = LOGS, out: Path = SITE, quiet: bool = False, scope: str =
     shutil.copy2(HERE / "assets" / "landing.js", out / "landing.js")
     shutil.copytree(HERE / "assets" / "img", out / "img")               # 히어로 실사 이미지(Gemini 생성)
 
-    (out / "index.html").write_text(render_index(), encoding="utf-8")
-    (out / "data.html").write_text(render_data(reports), encoding="utf-8")
-    (out / "codebook.html").write_text(render_codebook(), encoding="utf-8")
+    (out / "index.html").write_text(relabel(render_index()), encoding="utf-8")
+    (out / "data.html").write_text(relabel(render_data(reports)), encoding="utf-8")
+    (out / "codebook.html").write_text(relabel(render_codebook()), encoding="utf-8")
     for report in reports:
-        (out / "r" / f"{report.slug}.html").write_text(render_report(report), encoding="utf-8")
+        (out / "r" / f"{report.slug}.html").write_text(relabel(render_report(report)), encoding="utf-8")
 
     # 패널 모듈은 자기 JSON 을 쓰고 페이지 사양(file + page() 인자)을 돌려준다. 틀은 여기서 한 번에 씌운다.
     panel1 = ip_risk_site.build(out, STATE.get("data_end_date", "—")) if in_scope("1") else []
@@ -492,7 +522,7 @@ def build(logs: Path = LOGS, out: Path = SITE, quiet: bool = False, scope: str =
     panel3 = subsea_site.build(out) if in_scope("3") else []
     for spec in panel1 + panel2 + panel3:
         spec = dict(spec)
-        (out / spec.pop("file")).write_text(page(**spec), encoding="utf-8")
+        (out / spec.pop("file")).write_text(relabel(page(**spec)), encoding="utf-8")
 
     if not quiet:
         size = sum(p.stat().st_size for p in out.rglob("*") if p.is_file())

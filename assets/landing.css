@@ -171,3 +171,21 @@ body.ln { font-size: 20px; line-height: 1.55; background: #05070a; color: #e7ecf
   .stage canvas { display: none; }
 }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* 비공개 사이트(Economic Security, 패널 1·2): 지구본 대신 밤바다 수평선. 공개 사이트(한미 AI 협력)는 유리 지구본 */
+.cards { grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr)); }
+.cards[style*="--n:1"] { max-width: 720px; }
+.th-private .stage { background: radial-gradient(1100px 520px at 50% 100%, rgba(120, 160, 200, .10), transparent 70%), #030405; }
+.th-private .stage .sea { position: absolute; left: 0; right: 0; bottom: 0; height: 74%; z-index: 2; pointer-events: none; overflow: hidden;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 26%); mask-image: linear-gradient(180deg, transparent 0%, #000 26%); }
+.th-private .stage .sea img { position: absolute; left: 50%; bottom: 0; width: max(100%, 228vh); max-width: none; height: auto; transform: translateX(-50%);
+  opacity: 0; filter: brightness(.95) contrast(1.05); animation: seaIn 2.4s .1s cubic-bezier(.2, .7, .2, 1) forwards; }
+@keyframes seaIn { from { opacity: 0; transform: translateX(-50%) translateY(24px); } to { opacity: 1; transform: translateX(-50%); } }
+.th-private .stage .copy { top: 38%; }
+.th-private .mark-word span { color: #2f3a44; }
+.th-private .pcard { background: linear-gradient(180deg, rgba(16, 26, 34, .50), rgba(8, 12, 16, .34)); }
+@media (max-width: 700px) {
+  .th-private .stage .sea { height: 58%; }
+  .th-private .stage .copy { top: 30%; bottom: auto; }
+}
+@media (prefers-reduced-motion: reduce) { .th-private .stage .sea img { animation: none !important; opacity: 1 !important; } }
