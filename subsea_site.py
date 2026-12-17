@@ -16,6 +16,7 @@ TEXT = {'제목': '해저케이블 안보화와 사라진 연결',
  '첫 문장': '2017년 이후 발표된 중국 포함 해저케이블 계획 7건 중 원안대로 개통된 사례는 없다. 이 가운데 4건이 취소되었으며, 그중 3건은 미국 심사 과정에서 철회되었다.',
  '1 제목': '2000년 이후 태평양 해저케이블 망',
  '1 설명': '2019년 이후 개통된 케이블에서는 미국과 중국의 직접 연결 노선이 사라지면서 양국의 군집 분리가 나타났으며, 2030년까지 개통 예정인 계획 케이블을 추가하더라도 이 분리 구조는 유지된다. 2000년부터 2018년 사이에 개통된 케이블에서는 미국과 중국이 같은 군집에 속했으나, 2019년부터 2026년 사이에 개통된 케이블에는 양국을 직접 연결하는 노선이 없다. 2030년까지의 계획 케이블을 더한 결과에서도 미국과 중국을 직접 연결하는 노선은 없으며, 한국과 호주는 미국 군집에, 말레이시아와 베트남, 태국은 중국 군집에 속하고 싱가포르와 인도네시아는 별도의 군집을 이룬다.',
+ '1B 설명': '연결 강도를 케이블 수 기준으로 측정하더라도 2019년 이후 미국과 중국 간 직접 연결이 사라지면서 양국은 기존과 달리 서로 다른 군집으로 분리된다. 2000년부터 2018년까지는 미국과 중국을 직접 잇는 케이블이 4건이었고 양국은 같은 군집에 속했다. 그러나 2019년 이후에는 두 나라를 직접 잇는 케이블이 없으며, 2030년까지의 계획 케이블을 포함하면 미국, 일본, 대만, 한국, 호주가 하나의 군집을 이루고 중국은 필리핀, 싱가포르, 인도네시아, 말레이시아, 베트남, 태국과 함께 별도의 군집에 속한다.',
  '2 제목': '사라진 연결: 계획되었으나 개통되지 않은 케이블',
  '2 설명': '완공된 케이블만 분석하면 무산된 계획의 규모를 파악할 수 없으므로, TeleGeography 지도에 계획으로 등재되었던 케이블 40건을 2026년 지도와 대조하여 최종 결과를 분류했다.',
  '2-1 제목': '해저케이블 망에 나타난 사라진 연결',
@@ -35,7 +36,8 @@ TEXT = {'제목': '해저케이블 안보화와 사라진 연결',
  '기준 5': '우회 거리는 케이블 경로 좌표상 두 착지점 사이의 최단 경로를 두 지점 간의 직선 거리로 나눈 값으로 산출했다. 경로 좌표는 지도 표시용 개략도이므로 실제 길이와 차이가 있을 수 있으며, Echo의 아시아 구간은 아직 운용되지 않는다.',
  '기준 6': '네트워크 그림에서 원의 크기는 연결 강도를, 선의 굵기는 해당 시기 전체 용량 중 비중을 나타낸다. 선의 값은 케이블 설계 용량을 착지국 수에서 1을 뺀 값으로 나누어 합산한 수치이며, 원이 한가운데에 가까울수록 그 시기 연결 중심성이 높다(중심에서의 거리 = √(1 − 연결 중심성), 그 시기 최댓값 = 1). 원의 방향은 세 시기에 같게 두고 같은 군집끼리 모았으며, 방향 자체는 해석하지 않는다.',
  '기준 7': '지도에 최초 등재된 날짜는 실제 공식 발표일과 다를 수 있으며, 2022년 7월부터 2024년 3월까지는 지도 기록이 존재하지 않는다. 계획 용량이 확인되는 사례는 미국과 홍콩을 연결하는 4건뿐이므로 사라진 연결의 규모는 케이블 수로 집계했다.',
- '기준 8': '시기 2-2는 2019년부터 2026년까지 개통된 케이블에 TeleGeography 2026년 12월 지도에 계획으로 등재된 케이블 21건(개통 예정 2026~2030년)을 더해 구성한 연결망이다. 분석에서는 설계 용량이 공개되지 않은 5건을 제외했고, 운영사가 최소 설계 용량만 밝힌 경우에는 해당 값을 적용했다.'}
+ '기준 8': '시기 2-2는 2019년부터 2026년까지 개통된 케이블에 TeleGeography 2026년 12월 지도에 계획으로 등재된 케이블 21건(개통 예정 2026~2030년)을 더해 구성한 연결망이다. 분석에서는 설계 용량이 공개되지 않은 5건을 제외했고, 운영사가 최소 설계 용량만 밝힌 경우에는 해당 값을 적용했다.',
+ '기준 9': 'B 버전은 두 국가에 함께 착지한 케이블 수를 선의 값으로 설정해 용량 미공개 케이블까지 빠짐없이 포함하고 세 시기를 같은 척도로 비교하도록 구성했다. 설계 용량을 쓰지 않으므로 용량이 공개되지 않은 케이블 8건이 분석에 포함되며, 선의 굵기와 원의 크기가 케이블 수를 그대로 나타내므로 세 시기의 연결 구조를 같은 기준으로 비교할 수 있다. 군집은 가중 Louvain 방법을 난수 50개로 반복 실행해 모듈성이 가장 높은 분할을 선택했다.'}
 
 SOURCES = [
     ("TeleGeography Submarine Cable Map 저장소 기록(2011.9~2022.6, 361회)", "https://github.com/cee-mnitin/www.submarinecablemap.com"),
@@ -61,6 +63,13 @@ STYLE = """<style>
 .sc-sub { margin: 34px 0 8px; }
 .sc-src p { margin: 0 0 8px; line-height: 1.7; }
 #sc-tab td { white-space: nowrap; }
+.sc-ab > input { position: absolute; opacity: 0; pointer-events: none; }
+.sc-ab > label { display: inline-block; margin: 0 8px 16px 0; padding: 6px 18px; border: 1px solid var(--line-strong); border-radius: 999px; color: var(--ink-2); cursor: pointer; }
+.sc-ab > input:checked + label { background: var(--title); border-color: var(--title); color: #05070a; }
+.sc-ab > input:focus-visible + label { outline: 2px solid var(--ink-2); outline-offset: 2px; }
+.sc-ab .sc-vb { display: none; }
+#pac-b:checked ~ .sc-va { display: none; }
+#pac-b:checked ~ .sc-vb { display: block; }
 </style>"""
 
 
@@ -82,7 +91,14 @@ def build(out: Path) -> list[dict]:
     (out / "subsea_pacific.json").write_text(json.dumps(pdata, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     (out / "subsea_ghost.json").write_text(json.dumps({k: v for k, v in d.items() if k != "map"}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     T = TEXT
-    sec1 = _panel(T["1 제목"], '<div class="sc-fig">' + pac.svg(pdata, standalone=False, built=built) + "</div>" + _p(T["1 설명"]))
+    # 망 그림 A(선 = 설계 용량)와 B(선 = 케이블 수, TeleGeography 단일 출처, 79건 전부)를 같은 자리에서 바꿔 본다(2026-12-17).
+    pdata_b = pac.count_version(pdata)
+    fig_a = '<div class="sc-fig">' + pac.svg(pdata, standalone=False, built=built) + "</div>" + _p(T["1 설명"])
+    fig_b = '<div class="sc-fig">' + pac.svg(pdata_b, standalone=False, built=pac.build(pdata_b)) + "</div>" + _p(T["1B 설명"])
+    sec1 = _panel(T["1 제목"], '<div class="sc-ab">'
+                  '<input type="radio" name="pac" id="pac-a" checked><label for="pac-a">A 설계 용량</label>'
+                  '<input type="radio" name="pac" id="pac-b"><label for="pac-b">B 케이블 수</label>'
+                  f'<div class="sc-va">{fig_a}</div><div class="sc-vb">{fig_b}</div></div>')
     figs = [("2-1", gh.fig_net(pac, pdata, built, d)), ("2-2", gh.fig_fate(d)), ("2-3", gh.fig_timeline(d)), ("2-4", gh.fig_map(d)), ("2-5", gh.fig_detour(d))]
     inner = _p(T["2 설명"])
     for k, svg in figs:
@@ -96,7 +112,7 @@ def build(out: Path) -> list[dict]:
                  f'<td>{html.escape(e["fate"])}</td><td>{"중국 포함" if e["cn"] else ""}</td><td>{html.escape(e.get("reason", ""))} {src}</td></tr>')
     table = ('<div class="tablebox"><table id="sc-tab"><thead><tr><th>케이블</th><th>지도 첫 등재</th><th>처음 예정</th><th>실제 개통</th>'
              '<th>결과</th><th>계획</th><th>사유</th></tr></thead><tbody>' + rows + "</tbody></table></div>")
-    crit = "".join("<p>" + html.escape(T[f"기준 {i}"]) + "</p>" for i in range(1, 9))
+    crit = "".join("<p>" + html.escape(T[f"기준 {i}"]) + "</p>" for i in range(1, 10))
     srcs = "".join("<p>" + (f'<a href="{html.escape(u)}" target="_blank" rel="noopener">{html.escape(s)}</a>' if u else html.escape(s)) + "</p>" for s, u in SOURCES)
     sec3 = _panel("기준과 출처", f'<details><summary>기준</summary><div class="sc-src" style="margin-top:8px">{crit}</div></details>'
                   f'<details style="margin-top:10px"><summary>케이블 {len(d["events"])}건</summary>{table}</details>'

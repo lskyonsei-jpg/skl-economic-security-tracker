@@ -33,11 +33,25 @@ def period_cables(data: dict, key: str) -> list[dict]:
     return [c for c in period_all(data, key) if c.get("tbps") is not None]
 
 
+def count_version(data: dict) -> dict:
+    """B 버전: 선 값 = 두 나라가 함께 착지한 케이블 수(용량을 쓰지 않아 용량 미공개 케이블도 모두 넣는다).
+    출처는 TeleGeography 한 곳(착지국, 개통 연도)으로 끝난다. A 버전(설계 용량)과 같은 틀로 그린다."""
+    out = json.loads(json.dumps(data))
+    out["metric"] = "count"
+    for c in out["cables"]:
+        c["tbps_design"], c["tbps"] = c.get("tbps"), 1.0
+    return out
+
+
+def is_count(data: dict) -> bool:
+    return data.get("metric") == "count"
+
+
 def label(data: dict, key: str) -> str:
     return data.get("labels", {}).get(key, key)
 
 
-def network(cables: list[dict], nodes: list[str], fractional: bool = True) -> dict:
+def network(cables: list[dict], nodes: list[str], fractional: bool = True, unit: str = "Tbps") -> dict:
     w: dict[tuple[str, str], float] = defaultdict(float)
     names: dict[tuple[str, str], list[str]] = defaultdict(list)
     for c in cables:
@@ -52,8 +66,14 @@ def network(cables: list[dict], nodes: list[str], fractional: bool = True) -> di
         adj[x][y] = v; adj[y][x] = v
     strength = {n: sum(adj[n].values()) for n in nodes}
     live = {n: nb for n, nb in adj.items() if nb}
-    part = core.louvain(live, seed=7) if live else {}
-    return {"w": dict(w), "names": dict(names), "adj": adj, "strength": strength, "part": part,
+    # Louvain 은 노드 순서에 따라 결과가 달라질 수 있어 난수 50개로 돌려 모듈성이 가장 높은 분할을 쓴다(A 버전은 50번 모두 같은 결과).
+    part, best = {}, None
+    for sd in range(50) if live else ():
+        p = core.louvain(live, seed=sd)
+        q = core.modularity(live, p)
+        if best is None or q > best + 1e-12:
+            part, best = p, q
+    return {"w": dict(w), "names": dict(names), "adj": adj, "strength": strength, "part": part, "unit": unit,
             "q": core.modularity(live, part) if live else 0.0}
 
 
@@ -173,7 +193,7 @@ def _panel(x0, y0, w, h, title, sub, net, pos, smax, wmax, ncab=None, ghost=None
         qx, qy = mx - dy * 0.12, my + dx * 0.12
         c = col.get(a) if col.get(a) == col.get(b) else "#a0aec0"
         sw = 0.8 + 13 * v / wmax
-        tip = f'{a}–{b} {v:.1f} Tbps: ' + ", ".join(net["names"][(a, b)])
+        tip = (f'{a}–{b} {v:.0f}건: ' if net.get("unit") == "건" else f'{a}–{b} {v:.1f} Tbps: ') + ", ".join(net["names"][(a, b)])
         s.append(f'<path d="M{x1:.1f},{y1:.1f} Q{qx:.1f},{qy:.1f} {x2:.1f},{y2:.1f}" fill="none" stroke="{c}" stroke-width="{sw:.1f}" '
                  f'stroke-opacity="0.55" stroke-linecap="round"><title>{html.escape(tip)}</title></path>')
 
@@ -202,7 +222,7 @@ def _panel(x0, y0, w, h, title, sub, net, pos, smax, wmax, ncab=None, ghost=None
         fs = 16 + 8 * math.sqrt(st / smax)
         bold = 700 if v in ("미국", "중국") else 400
         s.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r:.1f}" fill="{col[v]}" fill-opacity="0.9" stroke="#fff" stroke-width="1.5">'
-                 f'<title>{html.escape(v)} 연결강도 {st:.0f} Tbps</title></circle>')
+                 f'<title>{html.escape(v)} 연결강도 {st:.0f}{"건" if net.get("unit") == "건" else " Tbps"}</title></circle>')
         tx, ty, anc = x, y + r + fs, "middle"
         if C and math.hypot(x - C[0], y - C[1]) > 1:   # 이름은 중심 바깥쪽으로
             ux, uy = (x - C[0]) / math.hypot(x - C[0], y - C[1]), (y - C[1]) / math.hypot(x - C[0], y - C[1])
@@ -219,7 +239,8 @@ def _panel(x0, y0, w, h, title, sub, net, pos, smax, wmax, ncab=None, ghost=None
 
 
 def build(data: dict) -> dict:
-    nets = {k: network(period_cables(data, k), data["nodes"]) for k in data["periods"]}
+    cnt = is_count(data)   # B 버전: 케이블 하나 = 그 케이블이 잇는 국가쌍마다 1건(나누지 않음)
+    nets = {k: network(period_cables(data, k), data["nodes"], fractional=not cnt, unit="건" if cnt else "Tbps") for k in data["periods"]}
     # 원 위치는 모든 시기 망을 합쳐 한 번만 정한다. 시기마다 전체 용량이 달라 각 시기 선 값을 그 시기 합으로 나눠 더한다.
     adj = {v: {} for v in data["nodes"]}
     for n in nets.values():
@@ -314,6 +335,9 @@ def svg(data: dict, standalone: bool = True, built: dict | None = None, ghost: d
     global SMAX, WMAX
     SMAX = max(max(n["strength"].values()) / sum(n["strength"].values()) for n in nets.values())
     WMAX = max(max(n["w"].values()) / sum(n["w"].values()) for n in nets.values())
+    if is_count(data):   # B 버전: 굵기와 크기 = 케이블 수 그대로(세 시기 같은 척도)
+        SMAX = max(max(n["strength"].values()) for n in nets.values())
+        WMAX = max(max(n["w"].values()) for n in nets.values())
     keys = list(data["periods"])
     # 칸 배치: 시기 1 | 시기 2-1, 그 아래 시기 2-2 는 2-1 밑에 두어 위아래로 비교한다. 범례는 빈 왼쪽 아래 칸.
     cell = {k: ((0, 0), (1, 0), (1, 1))[i] for i, k in enumerate(keys)}
@@ -332,12 +356,15 @@ def svg(data: dict, standalone: bool = True, built: dict | None = None, ghost: d
         miss = sum(1 for c in allc if c.get("tbps") is None)
         npl = sum(1 for c in period_cables(data, key) if c.get("planned"))
         cnt = f"케이블 {len(period_cables(data, key))}건" + (f"(계획 {npl}건 포함)" if npl else "") + (f", 용량 미상 {miss}건 제외" if miss else "")
-        sub = f"{cnt}, 미국–중국 직결 {uc:.0f} Tbps" if uc else f"{cnt}, 미국–중국 직결 없음"
+        unit = "건" if is_count(data) else " Tbps"
+        sub = f"{cnt}, 미국–중국 직결 {uc:.0f}{unit}" if uc else f"{cnt}, 미국–중국 직결 없음"
         x0 = 10 + cell[key][0] * 745
         y0 = top + 5 + cell[key][1] * 745
         body.append(f'<rect x="{x0}" y="{y0}" width="735" height="735" fill="#fafafa" stroke="#edf2f7" rx="10"/>')
         tot_w, tot_s = sum(n["w"].values()), sum(n["strength"].values())
         smax = SMAX * tot_s; wmax = WMAX * tot_w       # 모든 시기 공통 척도: 그 시기 전체 대비 비중
+        if is_count(data):
+            smax, wmax = SMAX, WMAX
         ncab = {v: sum(1 for c in period_cables(data, key) if v in c["major"]) for v in data["nodes"]}
         if ghost_sub and ghost_sub.get(key):
             sub = ghost_sub[key]
@@ -367,11 +394,12 @@ def svg(data: dict, standalone: bool = True, built: dict | None = None, ghost: d
 
 def _svg_grid_legend(data, body, W, H, top, standalone, ghost) -> str:
     lx, ly = 70, top + 5 + 745 + 120
-    body.append(f'<text x="{lx}" y="{ly}" font-size="20" fill="#4a5568">선 굵기 = 그 시기 전체 용량 중 비중</text>')
-    for j, v in enumerate((0.02, 0.05, 0.10)):
+    cnt = is_count(data)
+    body.append(f'<text x="{lx}" y="{ly}" font-size="20" fill="#4a5568">{"선 굵기 = 케이블 수" if cnt else "선 굵기 = 그 시기 전체 용량 중 비중"}</text>')
+    for j, v in enumerate((1, 3, 6) if cnt else (0.02, 0.05, 0.10)):
         y = ly + 50 + j * 42
         body.append(f'<line x1="{lx}" y1="{y - 6}" x2="{lx + 60}" y2="{y - 6}" stroke="#718096" stroke-width="{0.8 + 13 * v / WMAX:.1f}" stroke-linecap="round"/>'
-                    f'<text x="{lx + 76}" y="{y}" font-size="19" fill="#4a5568">{v:.0%}</text>')
+                    f'<text x="{lx + 76}" y="{y}" font-size="19" fill="#4a5568">{f"{v}건" if cnt else f"{v:.0%}"}</text>')
     ly += 50 + 3 * 42 + 40
     for j, (c, t) in enumerate((("#4e79a7", "미국이 속한 군집"), ("#e15759", "중국이 속한 군집"), ("#8e6bb8", "미국과 중국이 같은 군집"), ("#59a14f", "그 밖의 군집"))):
         y = ly + j * 42
