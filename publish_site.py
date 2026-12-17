@@ -264,13 +264,15 @@ def render_index() -> str:
     n = len(pending)
 
     chrome_nav = nav("index.html")
-    if n:   # 내비 오른쪽 판단 대기 알림
+    if n:   # 판단 대기는 패널 2(AI Cooperation) 하위라서 그 메뉴 바로 아래에 단다
         chrome_nav = chrome_nav.replace(
-            "</div></nav>",
+            '<a href="ai_coop.html">AI Cooperation</a>',
+            '<span class="nv-ai"><a href="ai_coop.html">AI Cooperation</a>'
             f'<a class="signal-pill" href="review.html"><i class="pulse" aria-hidden="true"></i>'
-            f'<span><span class="hm">판단 대기 </span><b>{n}건</b> ↗</span></a></div></nav>')
+            f'<span>판단 대기 <b>{n}건</b> ↗</span></a></span>')
 
-    hero = (f'<header class="stage" id="stage"><h1 class="sr-only">{html.escape(SITE_TITLE)}</h1>'
+    hero = (f'<header class="stage" id="stage">'
+            '<div class="copy"><h1><span class="l1">Economic Security</span><span class="l2">Tracker</span></h1></div>'
             '<div class="globe-par" id="globePar"><div class="globe-float"><img class="globe-img" src="img/globe.jpg" alt="" aria-hidden="true"></div></div>'
             '<canvas id="lightfield" aria-hidden="true"></canvas>'
             '<div class="foot"><span></span><a class="scroll-cue" href="#panels" aria-label="패널로 이동"><i>↓</i></a><span></span></div>'

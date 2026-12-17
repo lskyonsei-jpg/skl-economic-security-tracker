@@ -3,17 +3,22 @@ body.ln { font-size: 20px; line-height: 1.55; background: #05070a; color: #e7ecf
 .ln .wrap { max-width: 1360px; padding: 0 56px; }
 .ln a:hover { text-decoration: none; }
 
-/* 내비: 고정 유리 띠, 오른쪽 판단 대기 알림 pill */
+/* 내비: 고정 유리 띠. 판단 대기 pill 은 AI Cooperation(패널 2) 메뉴 바로 아래에 단다 */
 .ln .site-nav { position: fixed; left: 0; right: 0; top: 0; background: transparent; border-bottom: 1px solid transparent; backdrop-filter: none; -webkit-backdrop-filter: none; transition: background .4s, border-color .4s, backdrop-filter .4s; }
 .ln .site-nav.scrolled { background: rgba(5, 7, 10, .6); border-bottom-color: rgba(255, 255, 255, .06); backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%); }
 .ln .site-nav .wrap { max-width: none; padding: 0 40px; min-height: 76px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
 .ln .site-nav .brand { font-size: 16px; }
 .ln .site-nav .links { justify-self: center; }
 .ln .site-nav .links a { font-size: 15px; padding: 7px 16px; }
-.signal-pill { justify-self: end; display: inline-flex; align-items: center; gap: 10px; padding: 8px 18px 8px 14px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .16); background: rgba(255, 255, 255, .04); backdrop-filter: blur(10px); font-size: 15px; color: #e7ecf3; transition: border-color .25s, background .25s; white-space: nowrap; }
+.nv-ai { position: relative; display: inline-flex; }
+.ln .site-nav .links .signal-pill { position: absolute; top: calc(100% + 14px); left: 50%; transform: translateX(-50%); padding: 6px 14px 6px 11px; gap: 8px; font-size: 14px; font-weight: 400; color: #e7ecf3; background: rgba(5, 7, 10, .55); }
+.ln .site-nav .links .signal-pill { transition: opacity .35s, visibility .35s, background .25s, border-color .25s; }
+.ln .site-nav.scrolled .links .signal-pill { opacity: 0; visibility: hidden; }
+.ln .site-nav .links .signal-pill:hover { background: rgba(255, 255, 255, .08); }
+.signal-pill { display: inline-flex; align-items: center; gap: 10px; padding: 8px 18px 8px 14px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .16); background: rgba(255, 255, 255, .04); backdrop-filter: blur(10px); font-size: 15px; color: #e7ecf3; transition: border-color .25s, background .25s; white-space: nowrap; }
 .signal-pill:hover { border-color: rgba(200, 225, 255, .6); background: rgba(255, 255, 255, .08); }
 .signal-pill b { font-weight: 600; font-variant-numeric: tabular-nums; }
-.signal-pill .pulse { width: 8px; height: 8px; border-radius: 50%; background: #f3a77e; box-shadow: 0 0 0 0 rgba(243, 167, 126, .6); animation: pulse 2.2s ease-out infinite; }
+.signal-pill .pulse { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #f3a77e; box-shadow: 0 0 0 0 rgba(243, 167, 126, .6); animation: pulse 2.2s ease-out infinite; }
 @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(243, 167, 126, .55); } 100% { box-shadow: 0 0 0 10px rgba(243, 167, 126, 0); } }
 
 /* 히어로 */
@@ -23,13 +28,18 @@ body.ln { font-size: 20px; line-height: 1.55; background: #05070a; color: #e7ecf
 .stage .globe-float { position: absolute; inset: 0; animation: drift 11s ease-in-out infinite; }
 @keyframes drift { 0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); } 50% { transform: translate3d(-6px, -16px, 0) rotate(-1.2deg); } }
 .stage .globe-img {
-  --gw: 92vw; --gx: 50vw; --gy: 47vh; filter: brightness(.9) contrast(1.08);
+  --gw: 92vw; --gx: 72vw; --gy: 49vh; filter: brightness(.9) contrast(1.08);
   position: absolute; width: var(--gw); max-width: none; height: auto;
   left: calc(var(--gx) - .63 * var(--gw)); top: calc(var(--gy) - .5 * .5625 * var(--gw));
   opacity: 0; animation: globeIn 2.2s .15s cubic-bezier(.2, .7, .2, 1) forwards;
 }
 @keyframes globeIn { from { opacity: 0; transform: scale(1.06); filter: blur(10px); } to { opacity: 1; transform: none; filter: none; } }
 .stage canvas { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.stage .copy { position: absolute; z-index: 4; left: 56px; top: 50%; transform: translateY(-50%); pointer-events: none; }
+.stage h1 { margin: 0; font-family: "Pretendard Variable", sans-serif; font-weight: 600; font-size: clamp(44px, 5.4vw, 92px); line-height: 1.02; letter-spacing: -0.045em; color: #f5f7fa; }
+.stage h1 span { display: block; white-space: nowrap; opacity: 0; transform: translateY(40px); animation: rise 1.3s cubic-bezier(.2, .7, .2, 1) forwards; }
+.stage h1 .l2 { color: #5d636d; animation-delay: .18s; }
+@keyframes rise { to { opacity: 1; transform: none; } }
 .pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 16px; border: 1px solid rgba(255, 255, 255, .15); border-radius: 999px; font-size: 14px; color: #9aa3b0; background: rgba(255, 255, 255, .02); letter-spacing: 0; }
 
 .stage .foot { position: absolute; z-index: 4; left: 56px; right: 56px; bottom: 44px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; }
@@ -134,11 +144,12 @@ body.ln { font-size: 20px; line-height: 1.55; background: #05070a; color: #e7ecf
   .ln .site-nav .wrap { padding: 0 18px; min-height: 64px; }
   .ln .site-nav .brand { font-size: 14px; gap: 8px; }
   .signal-pill { font-size: 13px; padding: 6px 12px 6px 10px; gap: 6px; }
-  .signal-pill .hm { display: none; }
   .ln .site-nav .brand { white-space: nowrap; font-size: 13px; }
   .stage .pill { background: rgba(5, 7, 10, .55); backdrop-filter: blur(8px); }
   .stage { min-height: 780px; height: 100svh; }
-  .stage .globe-img { --gw: 250vw; --gx: 50vw; --gy: 42vh; }
+  .stage .globe-img { --gw: 250vw; --gx: 50vw; --gy: 36vh; }
+  .stage .copy { left: 22px; right: 22px; top: auto; bottom: 120px; transform: none; }
+  .stage h1 { font-size: min(46px, 10.2vw); }
   .stage .foot { left: 22px; right: 22px; bottom: 28px; }
   .tracks { display: none; }
   .intro { justify-self: start; }
@@ -155,7 +166,7 @@ body.ln { font-size: 20px; line-height: 1.55; background: #05070a; color: #e7ecf
   .ln .site-footer .wrap { padding: 22px; flex-direction: column; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .stage .globe-float, .stage .globe-img, .signal-pill .pulse, .scroll-cue i { animation: none !important; opacity: 1 !important; transform: none !important; filter: none !important; }
+  .stage .globe-float, .stage .globe-img, .stage h1 span, .signal-pill .pulse, .scroll-cue i { animation: none !important; opacity: 1 !important; transform: none !important; filter: none !important; }
   .rv { opacity: 1; transform: none; transition: none; }
   .stage canvas { display: none; }
 }
