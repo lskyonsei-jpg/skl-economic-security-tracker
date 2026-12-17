@@ -1,4 +1,4 @@
-"""패널 3 맨 위 그림: 태평양 주요국 해저케이블 망, 미중 직결 전후 두 시기.
+"""패널 3 맨 위 그림: 태평양 주요국 해저케이블 망. 시기 1(미중 직결 있음), 2-1(직결 끊김 후 개통), 2-2(2-1 + TeleGeography 계획 케이블).
 
 노드 = 주요 12개국(홍콩은 중국, 괌·북마리아나·미국령 사모아는 미국에 포함).
 링크 = 두 나라가 같은 케이블에 착지. 값 = 그 시기에 개통한 케이블 설계 용량(Tbps)을 (케이블 착지국 수 − 1)로 나눠 더한 것
@@ -22,9 +22,19 @@ def load(path: Path = SEED) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def period_cables(data: dict, key: str) -> list[dict]:
+def period_all(data: dict, key: str) -> list[dict]:
+    """그 시기 케이블 전체(용량 미상 포함). with_planned 에 든 시기만 계획(planned) 케이블을 넣는다."""
     a, b = data["periods"][key]
-    return [c for c in data["cables"] if a <= c["rfs"] <= b and c.get("tbps") is not None]
+    plan = key in data.get("with_planned", ())
+    return [c for c in data["cables"] if a <= c["rfs"] <= b and (plan or not c.get("planned"))]
+
+
+def period_cables(data: dict, key: str) -> list[dict]:
+    return [c for c in period_all(data, key) if c.get("tbps") is not None]
+
+
+def label(data: dict, key: str) -> str:
+    return data.get("labels", {}).get(key, key)
 
 
 def network(cables: list[dict], nodes: list[str], fractional: bool = True) -> dict:
@@ -209,8 +219,8 @@ def _panel(x0, y0, w, h, title, sub, net, pos, smax, wmax, ncab=None, ghost=None
 
 
 def build(data: dict) -> dict:
-    nets = {k: network(period_cables(data, k), data["nodes"]) for k in ("1", "2")}
-    # 원 위치는 두 시기 망을 합쳐 한 번만 정한다. 시기마다 전체 용량이 달라 각 시기 선 값을 그 시기 합으로 나눠 더한다.
+    nets = {k: network(period_cables(data, k), data["nodes"]) for k in data["periods"]}
+    # 원 위치는 모든 시기 망을 합쳐 한 번만 정한다. 시기마다 전체 용량이 달라 각 시기 선 값을 그 시기 합으로 나눠 더한다.
     adj = {v: {} for v in data["nodes"]}
     for n in nets.values():
         tot = sum(n["w"].values()) or 1.0
@@ -218,7 +228,7 @@ def build(data: dict) -> dict:
             adj[a][b] = adj[a].get(b, 0.0) + v / tot
             adj[b][a] = adj[b].get(a, 0.0) + v / tot
     p = layout(adj)
-    built = {"nets": nets, "pos": {"1": p, "2": p}}
+    built = {"nets": nets, "pos": {k: p for k in nets}}
     built["fixed"] = radial_positions(data, built)
     return built
 
@@ -227,7 +237,7 @@ def radial_positions(data: dict, built: dict, w: float = 735, h: float = 735) ->
     """원 위치 = 중심(0,0)에서의 거리가 √(1 − 연결 중심성)(그 시기 최댓값 = 1). 중심성이 가장 높은 나라가 한가운데.
     제곱근은 상위국이 가운데에 몰리지 않게 펴는 것이고, 순서는 그대로다.
 
-    방향은 두 시기에 같게 둔다(12개국 30도 간격). 같은 군집은 두 시기 모두 이웃한 방향에 모으고,
+    방향은 모든 시기에 같게 둔다(12개국 30도 간격). 같은 군집은 모든 시기에 이웃한 방향에 모으고,
     그 안에서 원끼리 덜 겹치는 순서를 고른다. 방향은 해석하지 않는다.
     """
     nets = built["nets"]
@@ -262,7 +272,7 @@ def radial_positions(data: dict, built: dict, w: float = 735, h: float = 735) ->
                     c += max(0.0, rad[k][a] + rad[k][b] + 40 - d) ** 2
         return c
 
-    # 같은 색 군집은 두 시기 모두 이웃한 방향에 모은다. 두 시기 군집을 겹쳐 나눈 조각(atom)의 순서만 바꿔 보며,
+    # 같은 색 군집은 모든 시기에 이웃한 방향에 모은다. 시기별 군집을 겹쳐 나눈 조각(atom)의 순서만 바꿔 보며,
     # 각 시기의 군집이 끊기지 않는 순서 가운데 원 겹침이 가장 적은 것을 고른다(난수 없음).
     col = {k: colors(n) for k, n in nets.items()}
     keys = sorted(nets)
@@ -300,33 +310,42 @@ def radial_positions(data: dict, built: dict, w: float = 735, h: float = 735) ->
 def svg(data: dict, standalone: bool = True, built: dict | None = None, ghost: dict | None = None, ghost_sub: dict | None = None) -> str:
     b = built or build(data)
     nets = b["nets"]
-    # 시기 2 용량이 시기 1의 몇 배라 Tbps 그대로면 시기 1 구조가 안 보인다. 굵기·크기는 그 시기 전체 대비 비중으로 맞춰 두 시기를 같은 척도로 비교한다.
+    # 시기 2 용량이 시기 1의 몇 배라 Tbps 그대로면 시기 1 구조가 안 보인다. 굵기와 크기는 그 시기 전체 대비 비중으로 맞춰 시기끼리 같은 척도로 비교한다.
     global SMAX, WMAX
     SMAX = max(max(n["strength"].values()) / sum(n["strength"].values()) for n in nets.values())
     WMAX = max(max(n["w"].values()) / sum(n["w"].values()) for n in nets.values())
-    W, H = 1500, 800
+    keys = list(data["periods"])
+    # 칸 배치: 시기 1 | 시기 2-1, 그 아래 시기 2-2 는 2-1 밑에 두어 위아래로 비교한다. 범례는 빈 왼쪽 아래 칸.
+    cell = {k: ((0, 0), (1, 0), (1, 1))[i] for i, k in enumerate(keys)}
+    rows = 1 + max(r for _, r in cell.values())
+    W, H = 1500, 745 * rows + (55 if rows == 1 else 0)
     top = 64 if standalone else 0
     H += top + (40 if standalone else 0)
     body = []
     if standalone:
         body.append(f'<text x="30" y="44" font-size="25" font-weight="700" fill="#1a202c">{html.escape(data["title"])}</text>')
-    for i, key in enumerate(("1", "2")):
+    for key in keys:
         a, z = data["periods"][key]
         n = nets[key]
         uc = n["w"].get(("미국", "중국"), 0.0)
-        a_, b_ = data["periods"][key]
-        miss = sum(1 for c in data["cables"] if a_ <= c["rfs"] <= b_ and c.get("tbps") is None)
-        cnt = f"케이블 {len(period_cables(data, key))}건" + (f"(용량 미상 {miss}건 제외)" if miss else "")
+        allc = period_all(data, key)
+        miss = sum(1 for c in allc if c.get("tbps") is None)
+        npl = sum(1 for c in period_cables(data, key) if c.get("planned"))
+        cnt = f"케이블 {len(period_cables(data, key))}건" + (f"(계획 {npl}건 포함)" if npl else "") + (f", 용량 미상 {miss}건 제외" if miss else "")
         sub = f"{cnt}, 미국–중국 직결 {uc:.0f} Tbps" if uc else f"{cnt}, 미국–중국 직결 없음"
-        x0 = 10 + i * 745
-        body.append(f'<rect x="{x0}" y="{top + 5}" width="735" height="735" fill="#fafafa" stroke="#edf2f7" rx="10"/>')
+        x0 = 10 + cell[key][0] * 745
+        y0 = top + 5 + cell[key][1] * 745
+        body.append(f'<rect x="{x0}" y="{y0}" width="735" height="735" fill="#fafafa" stroke="#edf2f7" rx="10"/>')
         tot_w, tot_s = sum(n["w"].values()), sum(n["strength"].values())
-        smax = SMAX * tot_s; wmax = WMAX * tot_w       # 두 시기 공통 척도: 그 시기 전체 대비 비중
+        smax = SMAX * tot_s; wmax = WMAX * tot_w       # 모든 시기 공통 척도: 그 시기 전체 대비 비중
         ncab = {v: sum(1 for c in period_cables(data, key) if v in c["major"]) for v in data["nodes"]}
         if ghost_sub and ghost_sub.get(key):
             sub = ghost_sub[key]
-        body.append(_panel(x0, top + 5, 735, 735, f"시기 {key}: {a}~{z}년 개통", sub, n, b["pos"][key], smax, wmax, ncab,
+        ttl = f"시기 {label(data, key)}: {a}~{z}년 개통" + (" 및 계획" if key in data.get("with_planned", ()) else "")
+        body.append(_panel(x0, y0, 735, 735, ttl, sub, n, b["pos"][key], smax, wmax, ncab,
                            (ghost or {}).get(key), (b.get("fixed") or {}).get(key)))
+    if rows > 1:   # 왼쪽 아래 빈 칸에 범례를 세로로 둔다
+        return _svg_grid_legend(data, body, W, H, top, standalone, ghost)
     ly = top + 775; lx = 30
     body.append(f'<text x="{lx}" y="{ly}" font-size="16" fill="#4a5568">선 굵기 = 그 시기 전체 용량 중 비중</text>')
     for j, v in enumerate((0.02, 0.05, 0.10)):
@@ -343,6 +362,27 @@ def svg(data: dict, standalone: bool = True, built: dict | None = None, ghost: d
     if standalone:
         for i, line in enumerate(data["foot"]):
             body.append(f'<text x="30" y="{H - 30 + 17 * i}" font-size="12.5" fill="#718096">{html.escape(line)}</text>')
+    return _wrap(body, W, H)
+
+
+def _svg_grid_legend(data, body, W, H, top, standalone, ghost) -> str:
+    lx, ly = 70, top + 5 + 745 + 120
+    body.append(f'<text x="{lx}" y="{ly}" font-size="20" fill="#4a5568">선 굵기 = 그 시기 전체 용량 중 비중</text>')
+    for j, v in enumerate((0.02, 0.05, 0.10)):
+        y = ly + 50 + j * 42
+        body.append(f'<line x1="{lx}" y1="{y - 6}" x2="{lx + 60}" y2="{y - 6}" stroke="#718096" stroke-width="{0.8 + 13 * v / WMAX:.1f}" stroke-linecap="round"/>'
+                    f'<text x="{lx + 76}" y="{y}" font-size="19" fill="#4a5568">{v:.0%}</text>')
+    ly += 50 + 3 * 42 + 40
+    for j, (c, t) in enumerate((("#4e79a7", "미국이 속한 군집"), ("#e15759", "중국이 속한 군집"), ("#8e6bb8", "미국과 중국이 같은 군집"), ("#59a14f", "그 밖의 군집"))):
+        y = ly + j * 42
+        body.append(f'<circle cx="{lx + 10}" cy="{y - 6}" r="9" fill="{c}"/><text x="{lx + 30}" y="{y}" font-size="20" fill="#4a5568">{t}</text>')
+    if standalone:
+        for i, line in enumerate(data["foot"]):
+            body.append(f'<text x="30" y="{H - 30 + 17 * i}" font-size="12.5" fill="#718096">{html.escape(line)}</text>')
+    return _wrap(body, W, H)
+
+
+def _wrap(body: list[str], W: int, H: int) -> str:
     inner = re.sub(r'font-size="([0-9.]+)"', r'style="font-size:\1px"', "".join(body))   # 사이트 CSS(svg text 크기 지정)에 덮이지 않게
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" '
             f'style="font-family:{FONT};letter-spacing:0;background:#fff;max-width:100%;height:auto;display:block"><rect width="{W}" height="{H}" fill="#fff"/>{inner}</svg>')
@@ -365,9 +405,9 @@ def summary(data: dict, built: dict | None = None) -> dict:
 
 def table(data: dict) -> list[dict]:
     rows = []
-    for key in ("1", "2"):
+    for key in data["periods"]:
         for c in sorted(period_cables(data, key), key=lambda c: (c["rfs"], c["name"])):
-            rows.append({"panel": f"시기 {key}", **c})
+            rows.append({"panel": f"시기 {label(data, key)}", **c})
     return rows
 
 
