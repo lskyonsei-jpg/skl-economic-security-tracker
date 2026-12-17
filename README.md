@@ -9,7 +9,7 @@
 
 | 화면 | 내용 | 코드 |
 |---|---|---|
-| `index.html` | 랜딩 — 핵심 수치, 패널 2개, 판단 대기 배너, 최근 변경 리포트 | `publish_site.py` |
+| `index.html` | 랜딩 — 지구본 히어로, 판단 대기 수치, 패널 3개, 최근 변경 (2026-12-17 개편, `assets/landing.css`·`landing.js`) | `publish_site.py` |
 | `ip_risk.html` 패널 1 | Distortive Industrial Policy Tracker — GTA(매일 API) × BSV ideal point × IMF DOTS·WDI. 산점도·회귀, 블록 구성 (지도·순위·추이·HS 필터는 2026-10-22 삭제) | `ip_risk_site.py`(자료) + `ip_risk_template.html`(패널 CSS·본문·스크립트) |
 | `ai_coop.html` 패널 2 | 한미 AI 협력 트래커 Dashboard — 거래 타임라인(단계별 날짜, 같은 거래는 선으로 연결, 점 클릭 → 거래 목록의 그 행), 단계(lifecycle)별 건수, 이행 사다리(첫 관측 단계 → 현재 단계), 분야×단계, 주체 조합 | `ai_coop_site.py` |
 | `records.html` | 거래 목록(레코드 1개 = 거래 1건, 스키마 v2 2026-10-26) — 열 이름은 변수명 그대로(lifecycle·canceled 포함). title 클릭 → 나머지 변수(단계별 날짜·summary·note·merged_from·updates·sources 등), 기관명 클릭 → 그 기관의 현황. `ai_coop_events.xlsx`(레코드 전체, rejected 제외) 다운로드 | `ai_coop_site.py` |
@@ -19,9 +19,9 @@
 | `codebook.html` | 화면 산식·코딩 규칙(`문서/코드북_패널.md`) + GTA 열 정의(`문서/코드북.md`) | `publish_site.py` |
 | `r/*.html` | GTA 변경 리포트 | `publish_site.py` |
 
-모든 페이지의 틀(내비·히어로 띠·Last update·푸터)은 `publish_site.page()` 하나가 만든다. 패널 모듈은 JSON 과 본문만 만들고 페이지 사양을 돌려준다(2026-10-23, 패널 1 만 손으로 쓴 내비를 들고 있다가 어긋난 일 이후).
+랜딩을 뺀 모든 페이지의 틀(내비·히어로·Last update·푸터)은 `publish_site.page()` 하나가 만든다. 랜딩은 `render_index()` 가 같은 nav()·footer() 로 직접 쓴다. 패널 모듈은 JSON 과 본문만 만들고 페이지 사양을 돌려준다(2026-10-23, 패널 1 만 손으로 쓴 내비를 들고 있다가 어긋난 일 이후).
 
-화면 글자는 본문 15pt·보조 13pt, 제목은 Noto Serif KR + 제목색(`--title`). SVG 차트 글자는 viewBox 단위 21px 로 따로 둔다(`assets/site.css`, 연구자 지시 2026-10-22). 주체 표기 `정부(미국)` 은 자료 표준이고 화면에서만 `미국(정부)` 로 보인다(`ai_coop_site.disp`).
+화면 글자는 본문 15pt·보조 13pt, 서체는 Pretendard(2026-12-17 개편, `문서/20261022_디자인시스템.md`). SVG 차트 글자는 viewBox 단위 21px 로 따로 둔다(`assets/site.css`, 연구자 지시 2026-10-22). 주체 표기 `정부(미국)` 은 자료 표준이고 화면에서만 `미국(정부)` 로 보인다(`ai_coop_site.disp`).
 2026-10-22 반도체 지도·석유·태양광·석유 검증 화면과 Comtrade 수집은 삭제했다(git 이력에 남아 있다).
 
 ## 파이프라인 (`.github/workflows/pipeline.yml`)

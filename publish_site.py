@@ -5,7 +5,7 @@ logs/change_report_*.md 를 읽어 site/ 아래에 HTML을 쓴다. 비밀값은 
 GitHub Pages 로 올린다(2026-10-22, Cloudflare Pages 에서 이전).
 
   site/
-    index.html              랜딩(띠 + 패널 2개 + 최근 변경)
+    index.html              랜딩(지구본 히어로 + 판단 대기 + 패널 3개 + 최근 변경). landing.css·landing.js·img/
     ip_risk.html, ai_coop.html, records.html, review.html, data.html
     codebook.html           문서/코드북_패널.md + 문서/코드북.md 를 접힌 절로
     r/<stamp>.html          변경 리포트 하나
@@ -247,26 +247,82 @@ MILESTONES = [
 ]
 
 
+# 패널 카드: (번호, 파일, 제목, 보조 라벨)
+PANELS = [
+    ("01", "ip_risk.html", "Distortive Industrial Policy Tracker", "GTA × BSV"),
+    ("02", "ai_coop.html", "한미 AI 협력 트래커", "AI Cooperation"),
+    ("03", "subsea.html", "해저케이블 안보화와 사라진 연결", "Subsea Cables"),
+]
+
+
 def render_index() -> str:
-    hero = f'<span class="eyebrow">Research Dashboard</span><h1>{html.escape(SITE_TITLE)}</h1>'
+    """랜딩은 page() 틀을 쓰지 않는다. 전폭 히어로(유리 지구본)와 섹션 구성이 달라서다.
+    내비·푸터는 nav()·footer() 를 그대로 쓰고, CSS 는 site.css + landing.css, 움직임은 landing.js."""
+    now = datetime.now()
     pending = ai_coop_site.pending_proposals()
-    banner = ""
-    if pending:
-        by = {k: sum(1 for p in pending if p["task"] == k) for k in "ABC"}
-        banner = (f'<section class="section" style="padding:20px 0"><div class="wrap"><a class="panel-card muted" href="review.html" style="min-height:0;padding:18px 24px">'
-                  f'<span class="eyebrow" style="margin-bottom:6px">판단 대기</span><h2 style="margin:0"><span class="alert-dot" aria-hidden="true">⚠</span>제안 {len(pending)}건 — 새 사건 {by["A"]} · 갱신 {by["B"]} · 재검토 {by["C"]}</h2>'
-                  f'<span class="go">열기 →</span></a></div></section>')
-    cards = ('<section class="section"><div class="wrap"><span class="eyebrow">Panels</span><div class="grid grid-2">'
-             '<a class="panel-card" href="ip_risk.html"><span class="eyebrow">Panel 1</span><h2>Distortive Industrial Policy Tracker</h2>'
-             '<span class="go">열기 →</span></a>'
-             '<a class="panel-card" href="ai_coop.html"><span class="eyebrow">Panel 2</span><h2>한미 AI 협력 트래커</h2>'
-             '<span class="go">열기 →</span></a>'
-             '<a class="panel-card" href="subsea.html"><span class="eyebrow">Panel 3</span><h2>해저케이블 안보화와 사라진 연결</h2>'
-             '<span class="go">열기 →</span></a></div></div></section>')
-    items = "".join(f'<li><span class="d">{html.escape(d)}</span><span>{html.escape(t)}</span></li>' for d, t in MILESTONES)
-    changes = ('<section class="section"><div class="wrap"><span class="eyebrow">Recent changes</span>'
-               f'<div class="panel"><div class="panel-body"><ul class="changes">{items}</ul></div></div></div></section>')
-    return page(SITE_TITLE, hero, banner + cards + changes, current="index.html")
+    by = {k: sum(1 for p in pending if p["task"] == k) for k in "ABC"}
+    n = len(pending)
+
+    chrome_nav = nav("index.html")
+    if n:   # 내비 오른쪽 판단 대기 알림
+        chrome_nav = chrome_nav.replace(
+            "</div></nav>",
+            f'<a class="signal-pill" href="review.html"><i class="pulse" aria-hidden="true"></i>'
+            f'<span><span class="hm">판단 대기 </span><b>{n}건</b> ↗</span></a></div></nav>')
+
+    hero = (f'<header class="stage" id="stage"><h1 class="sr-only">{html.escape(SITE_TITLE)}</h1>'
+            '<div class="globe-par" id="globePar"><div class="globe-float"><img class="globe-img" src="img/globe.jpg" alt="" aria-hidden="true"></div></div>'
+            '<canvas id="lightfield" aria-hidden="true"></canvas>'
+            '<div class="foot"><span></span><a class="scroll-cue" href="#panels" aria-label="패널로 이동"><i>↓</i></a><span></span></div>'
+            '</header>')
+
+    waiting = ""
+    if n:
+        rows = "".join(f'<div class="row"><span class="k"><i>{k}</i>{label}</span><b>{by[k]}</b></div>'
+                       for k, label in (("A", "새 사건"), ("B", "갱신"), ("C", "재검토")))
+        waiting = ('<section class="sec waiting" id="waiting"><div class="wrap">'
+                   '<div><span class="pill rv">판단 대기</span>'
+                   f'<div class="big rv" style="--d:.12s"><span class="n" id="bigN" data-n="{n}">{n}</span><span class="u">건</span></div></div>'
+                   f'<a class="gcard rv" style="--d:.24s" href="review.html"><div class="rows">{rows}'
+                   '<span class="bt pri">검토 ↗</span></div></a>'
+                   '</div></section>')
+
+    cards = "".join(
+        f'<a class="gcard pcard rv" style="--d:.{i + 1}s" href="{href}"><i class="spot"></i>'
+        f'<div class="top"><span class="no">{no}</span></div>'
+        f'<h3>{html.escape(title)}</h3><span class="tag">{html.escape(tag)}</span>'
+        '<div class="go"><span>열기</span><span class="arr">↗</span></div></a>'
+        for i, (no, href, title, tag) in enumerate(PANELS))
+    panels = ('<section class="sec panels" id="panels">'
+              '<img class="horizon" src="img/globe.jpg" alt="" aria-hidden="true"><div class="shade"></div>'
+              f'<div class="wrap"><span class="pill rv">패널</span><div class="cards">{cards}</div></div></section>')
+
+    evs = "".join(
+        f'<div class="ev rv" style="--d:.{i * 7 + 5:02d}s"><div class="d">{html.escape(d)}</div>'
+        f'<div class="t">{html.escape(t)}</div></div>'
+        for i, (d, t) in enumerate(MILESTONES))
+    changes = ('<section class="sec changes-sec" id="changes"><div class="wrap">'
+               f'<span class="pill rv">최근 변경</span><div class="tl">{evs}</div></div></section>')
+    coda = '<section class="coda"><div class="wrap"><div class="mark-word rv">ECONOMIC<span>SECURITY</span></div></div></section>'
+    foot = footer(STATE.get("data_end_date", "—"), now.strftime("%Y-%m-%d %H:%M"))
+    return f"""<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{html.escape(SITE_TITLE)}</title>
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="landing.css">
+</head>
+<body class="ln">
+{chrome_nav}
+{hero}
+{waiting}{panels}{changes}{coda}
+{foot}
+<script src="landing.js"></script>
+</body>
+</html>
+"""
 
 
 # 파이프라인이 실제로 호출하는 외부 API. 코드의 상수와 같이 바뀌어야 한다.
@@ -393,6 +449,9 @@ def build(logs: Path = LOGS, out: Path = SITE, quiet: bool = False) -> Path:
     (out / "r").mkdir(parents=True)
     (out / ".nojekyll").write_text("", encoding="utf-8")   # GitHub Pages 의 Jekyll 처리 끄기
     shutil.copy2(HERE / "assets" / "site.css", out / "site.css")
+    shutil.copy2(HERE / "assets" / "landing.css", out / "landing.css")   # 랜딩 전용(2026-12-17)
+    shutil.copy2(HERE / "assets" / "landing.js", out / "landing.js")
+    shutil.copytree(HERE / "assets" / "img", out / "img")               # 히어로 실사 이미지(Gemini 생성)
 
     (out / "index.html").write_text(render_index(), encoding="utf-8")
     (out / "data.html").write_text(render_data(reports), encoding="utf-8")
