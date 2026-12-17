@@ -262,14 +262,16 @@ def radial_positions(data: dict, built: dict, w: float = 735, h: float = 735) ->
                     c += max(0.0, rad[k][a] + rad[k][b] + 40 - d) ** 2
         return c
 
-    rng = random.Random(7)
     best, bc = order[:], cost(order)
-    for _ in range(4000):
-        i, j = rng.sample(range(len(best)), 2)
-        cand = best[:]; cand[i], cand[j] = cand[j], cand[i]
-        cc = cost(cand)
-        if cc < bc:
-            best, bc = cand, cc
+    improved = True
+    while improved:   # 두 나라 자리 바꾸기를 차례로 시도해 겹침이 줄면 받아들인다(난수 없음)
+        improved = False
+        for i in range(len(best)):
+            for j in range(i + 1, len(best)):
+                cand = best[:]; cand[i], cand[j] = cand[j], cand[i]
+                cc = cost(cand)
+                if cc < bc - 1e-9:
+                    best, bc, improved = cand, cc, True
     out = {}
     for k in nets:
         out[k] = dict(xy(k, best))
