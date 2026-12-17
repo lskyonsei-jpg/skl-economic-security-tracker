@@ -75,11 +75,11 @@ def fig_net(pac, pdata: dict, built: dict, d: dict) -> str:
         sec = sum(1 for r in cab.values() if r == "안보")
         sub = f"사라진 계획 {len(cab)}건, 이 중 안보 사유 확인 {sec}건"
         x0 = 10 + i * 745
-        body.append(f'<rect x="{x0}" y="5" width="735" height="745" fill="#fafafa" stroke="#edf2f7" rx="10"/>')
+        body.append(f'<rect x="{x0}" y="5" width="735" height="735" fill="#fafafa" stroke="#edf2f7" rx="10"/>')
         tot_s = sum(n["strength"].values())
-        body.append(pac._panel(x0, 5, 735, 745, f"개통 예정 {a}~{z}년: 계획됐다가 사라진 연결", sub, fake, built["pos"][key],
-                               smax * tot_s, wmax * sum(n["w"].values()), {}, G[key], built.get("fixed")))
-    ly = 785
+        body.append(pac._panel(x0, 5, 735, 735, f"개통 예정 {a}~{z}년: 계획됐다가 사라진 연결", sub, fake, built["pos"][key],
+                               smax * tot_s, wmax * sum(n["w"].values()), {}, G[key], (built.get("fixed") or {}).get(key)))
+    ly = 775
     lx = 40
     for col, t in ((RCOL["안보"], "안보 사유 확인"), (RCOL["혼합"], "안보와 상업 사유가 섞임"), ("#718096", "상업 사유 또는 사유 미상")):
         body.append(f'<line x1="{lx}" y1="{ly - 5}" x2="{lx + 50}" y2="{ly - 5}" stroke="{col}" stroke-width="4" stroke-dasharray="7 6"/>')

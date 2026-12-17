@@ -140,16 +140,22 @@ def _place(pos, strength, R, LW, x0, y0, w, h):
 
 def _panel(x0, y0, w, h, title, sub, net, pos, smax, wmax, ncab=None, ghost=None, fixed=None) -> str:
     ncab = ncab or {}
-    R = {v: (6 + 26 * math.sqrt(net["strength"][v] / smax)) if net["strength"][v] else 5 for v in pos}
+    R = {v: (6 + 20 * math.sqrt(net["strength"][v] / smax)) if net["strength"][v] else 5 for v in pos}
     ncab_ = ncab or {}
     LW = {v: (len(v) + (8 if ncab_.get(v) == 1 else 0)) * (16 + 8 * math.sqrt(net["strength"][v] / smax)) * 0.95 for v in pos}
-    if fixed:   # 두 시기 공통 화면 좌표(fixed_positions)
+    if fixed:   # 중심성 원형 배치(radial_positions)
         P = {v: [x0 + fixed[v][0], y0 + fixed[v][1]] for v in pos}
     else:
         P = _place(pos, net["strength"], R, LW, x0, y0, w, h)
     col = colors(net) if not net.get("gray") else {v: "#cbd5e0" for v in P}
     s = [f'<text x="{x0 + w / 2:.0f}" y="{y0 + 34}" text-anchor="middle" font-size="22" font-weight="700" fill="#1a202c">{html.escape(title)}</text>',
          f'<text x="{x0 + w / 2:.0f}" y="{y0 + 60}" text-anchor="middle" font-size="17" fill="#4a5568">{html.escape(sub)}</text>']
+    C = (x0 + fixed["_c"][0], y0 + fixed["_c"][1]) if fixed and "_c" in fixed else None
+    if C:   # 중심성 눈금: 그 시기 최댓값 대비 0.75, 0.5, 0.25, 0
+        for q in (0.75, 0.5, 0.25, 0.0):
+            rr = fixed["_rm"] * math.sqrt(1 - q)
+            s.append(f'<circle cx="{C[0]:.1f}" cy="{C[1]:.1f}" r="{rr:.1f}" fill="none" stroke="#e2e8f0" stroke-width="1"/>'
+                     f'<text x="{C[0] + rr * 0.7071 + 4:.1f}" y="{C[1] + rr * 0.7071 + 14:.1f}" font-size="12" fill="#a0aec0">{q:g}</text>')
     for (a, b), v in sorted(net["w"].items(), key=lambda kv: kv[1]):
         (x1, y1), (x2, y2) = P[a], P[b]
         mx, my = (x1 + x2) / 2, (y1 + y2) / 2
@@ -187,7 +193,16 @@ def _panel(x0, y0, w, h, title, sub, net, pos, smax, wmax, ncab=None, ghost=None
         bold = 700 if v in ("미국", "중국") else 400
         s.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r:.1f}" fill="{col[v]}" fill-opacity="0.9" stroke="#fff" stroke-width="1.5">'
                  f'<title>{html.escape(v)} 연결강도 {st:.0f} Tbps</title></circle>')
-        s.append(f'<text x="{x:.1f}" y="{y + r + fs:.1f}" text-anchor="middle" font-size="{fs:.1f}" font-weight="{bold}" fill="#1a202c" '
+        tx, ty, anc = x, y + r + fs, "middle"
+        if C and math.hypot(x - C[0], y - C[1]) > 1:   # 이름은 중심 바깥쪽으로
+            ux, uy = (x - C[0]) / math.hypot(x - C[0], y - C[1]), (y - C[1]) / math.hypot(x - C[0], y - C[1])
+            tx, ty = x + ux * (r + 5), y + uy * (r + 5)
+            anc = "middle" if abs(ux) < 0.4 else ("start" if ux > 0 else "end")
+            ty += fs * 0.85 if uy > 0.4 else (-2 if uy < -0.4 else fs * 0.35)
+            lw = LW[v] / 0.95 * 0.9
+            if (anc == "end" and tx - lw < x0 + 8) or (anc == "start" and tx + lw > x0 + w - 8):   # 패널 밖으로 나가면 원 아래로
+                tx, ty, anc = x, y + r + fs, "middle"
+        s.append(f'<text x="{tx:.1f}" y="{ty:.1f}" text-anchor="{anc}" font-size="{fs:.1f}" font-weight="{bold}" fill="#1a202c" '
                  f'paint-order="stroke" stroke="#fff" stroke-width="3.5">{html.escape(v)}{" (케이블 1건)" if ncab.get(v) == 1 else ""}</text>')
     s += top_labels
     return "".join(s)
@@ -204,25 +219,62 @@ def build(data: dict) -> dict:
             adj[b][a] = adj[b].get(a, 0.0) + v / tot
     p = layout(adj)
     built = {"nets": nets, "pos": {"1": p, "2": p}}
-    built["fixed"] = fixed_positions(data, built)
+    built["fixed"] = radial_positions(data, built)
     return built
 
 
-def fixed_positions(data: dict, built: dict, w: float = 735, h: float = 745) -> dict:
-    """두 시기 패널에 같은 화면 좌표를 쓴다. 겹침 판정은 두 시기 중 큰 원과 긴 이름 기준."""
+def radial_positions(data: dict, built: dict, w: float = 735, h: float = 735) -> dict:
+    """원 위치 = 중심(0,0)에서의 거리가 √(1 − 연결 중심성)(그 시기 최댓값 = 1). 중심성이 가장 높은 나라가 한가운데.
+    제곱근은 상위국이 가운데에 몰리지 않게 펴는 것이고, 순서는 그대로다.
+
+    방향은 두 시기에 같게 둔다(12개국 30도 간격). 나라 순서는 합친 망 배치의 각도 순에서 시작해,
+    두 시기 모두 원끼리 덜 겹치도록 자리만 바꿔 정한다. 방향은 해석하지 않는다.
+    """
     nets = built["nets"]
+    nodes = list(data["nodes"])
     smax = max(max(n["strength"].values()) / sum(n["strength"].values()) for n in nets.values())
-    R, LW, share = {}, {}, {}
-    for key, n in nets.items():
-        tot = sum(n["strength"].values())
-        ncab = {v: sum(1 for c in period_cables(data, key) if v in c["major"]) for v in data["nodes"]}
-        for v in data["nodes"]:
-            sh = n["strength"][v] / tot
-            r = (6 + 26 * math.sqrt(sh / smax)) if sh else 5
-            lw = (len(v) + (8 if ncab.get(v) == 1 else 0)) * (16 + 8 * math.sqrt(sh / smax)) * 0.95
-            R[v] = max(R.get(v, 0), r); LW[v] = max(LW.get(v, 0), lw); share[v] = max(share.get(v, 0), sh)
-    P = _place(built["pos"]["1"], share, R, LW, 0, 0, w, h)
-    return {v: (x, y) for v, (x, y) in P.items()}
+    cen, rad = {}, {}
+    for k, n in nets.items():
+        mx, tot = max(n["strength"].values()), sum(n["strength"].values())
+        cen[k] = {v: n["strength"][v] / mx for v in nodes}
+        rad[k] = {v: (6 + 20 * math.sqrt(n["strength"][v] / tot / smax)) if n["strength"][v] else 5 for v in nodes}
+    cx, cy = w / 2, 80 + (h - 80) / 2
+    rm = min(w, h - 80) / 2 - 58
+    pos = built["pos"]["1"]
+    gx = sum(p[0] for p in pos.values()) / len(pos); gy = sum(p[1] for p in pos.values()) / len(pos)
+    order = sorted(nodes, key=lambda v: math.atan2(pos[v][1] - gy, pos[v][0] - gx))
+
+    def xy(k, od):
+        out = {}
+        for i, v in enumerate(od):
+            t = 2 * math.pi * i / len(od) - math.pi / 2
+            r = rm * math.sqrt(1 - cen[k][v])
+            out[v] = (cx + r * math.cos(t), cy + r * math.sin(t))
+        return out
+
+    def cost(od):
+        c = 0.0
+        for k in nets:
+            P = xy(k, od)
+            for i, a in enumerate(od):
+                for b in od[i + 1:]:
+                    d = math.hypot(P[a][0] - P[b][0], P[a][1] - P[b][1])
+                    c += max(0.0, rad[k][a] + rad[k][b] + 40 - d) ** 2
+        return c
+
+    rng = random.Random(7)
+    best, bc = order[:], cost(order)
+    for _ in range(4000):
+        i, j = rng.sample(range(len(best)), 2)
+        cand = best[:]; cand[i], cand[j] = cand[j], cand[i]
+        cc = cost(cand)
+        if cc < bc:
+            best, bc = cand, cc
+    out = {}
+    for k in nets:
+        out[k] = dict(xy(k, best))
+        out[k]["_c"] = (cx, cy); out[k]["_rm"] = rm
+    return out
 
 
 def svg(data: dict, standalone: bool = True, built: dict | None = None, ghost: dict | None = None, ghost_sub: dict | None = None) -> str:
@@ -247,15 +299,15 @@ def svg(data: dict, standalone: bool = True, built: dict | None = None, ghost: d
         cnt = f"케이블 {len(period_cables(data, key))}건" + (f"(용량 미상 {miss}건 제외)" if miss else "")
         sub = f"{cnt}, 미국–중국 직결 {uc:.0f} Tbps" if uc else f"{cnt}, 미국–중국 직결 없음"
         x0 = 10 + i * 745
-        body.append(f'<rect x="{x0}" y="{top + 5}" width="735" height="745" fill="#fafafa" stroke="#edf2f7" rx="10"/>')
+        body.append(f'<rect x="{x0}" y="{top + 5}" width="735" height="735" fill="#fafafa" stroke="#edf2f7" rx="10"/>')
         tot_w, tot_s = sum(n["w"].values()), sum(n["strength"].values())
         smax = SMAX * tot_s; wmax = WMAX * tot_w       # 두 시기 공통 척도: 그 시기 전체 대비 비중
         ncab = {v: sum(1 for c in period_cables(data, key) if v in c["major"]) for v in data["nodes"]}
         if ghost_sub and ghost_sub.get(key):
             sub = ghost_sub[key]
-        body.append(_panel(x0, top + 5, 735, 745, f"시기 {key}: {a}~{z}년 개통", sub, n, b["pos"][key], smax, wmax, ncab,
-                           (ghost or {}).get(key), b.get("fixed")))
-    ly = top + 785; lx = 30
+        body.append(_panel(x0, top + 5, 735, 735, f"시기 {key}: {a}~{z}년 개통", sub, n, b["pos"][key], smax, wmax, ncab,
+                           (ghost or {}).get(key), (b.get("fixed") or {}).get(key)))
+    ly = top + 775; lx = 30
     body.append(f'<text x="{lx}" y="{ly}" font-size="16" fill="#4a5568">선 굵기 = 그 시기 전체 용량 중 비중</text>')
     for j, v in enumerate((0.02, 0.05, 0.10)):
         x = lx + 330 + j * 100
