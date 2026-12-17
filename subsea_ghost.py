@@ -78,7 +78,7 @@ def fig_net(pac, pdata: dict, built: dict, d: dict) -> str:
         body.append(f'<rect x="{x0}" y="5" width="735" height="745" fill="#fafafa" stroke="#edf2f7" rx="10"/>')
         tot_s = sum(n["strength"].values())
         body.append(pac._panel(x0, 5, 735, 745, f"개통 예정 {a}~{z}년: 계획됐다가 사라진 연결", sub, fake, built["pos"][key],
-                               smax * tot_s, wmax * sum(n["w"].values()), {}, G[key]))
+                               smax * tot_s, wmax * sum(n["w"].values()), {}, G[key], built.get("fixed")))
     ly = 785
     lx = 40
     for col, t in ((RCOL["안보"], "안보 사유 확인"), (RCOL["혼합"], "안보와 상업 사유가 섞임"), ("#718096", "상업 사유 또는 사유 미상")):

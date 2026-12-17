@@ -95,16 +95,13 @@ def colors(net: dict) -> dict[str, str]:
     return {v: col[c] for v, c in part.items()}
 
 
-def _panel(x0, y0, w, h, title, sub, net, pos, smax, wmax, ncab=None, ghost=None) -> str:
-    ncab = ncab or {}
-    core_nodes = [v for v in pos if net["strength"][v] >= 0.12 * max(net["strength"].values())] or list(pos)   # 약한 노드는 가장자리로 밀려도 되게 핵심 노드 기준으로 맞춘다
+def _place(pos, strength, R, LW, x0, y0, w, h):
+    """힘 기반 좌표를 패널 화면 좌표로 옮기고 원과 이름이 겹치지 않게 밀어낸다."""
+    core_nodes = [v for v in pos if strength[v] >= 0.12 * max(strength.values())] or list(pos)   # 약한 노드는 가장자리로 밀려도 되게 핵심 노드 기준으로 맞춘다
     xs = [pos[v][0] for v in core_nodes]; ys = [pos[v][1] for v in core_nodes]
     cx, cy = (max(xs) + min(xs)) / 2, (max(ys) + min(ys)) / 2
     sc = min((w - 150) / ((max(xs) - min(xs)) or 1), (h - 170) / ((max(ys) - min(ys)) or 1))
     P = {v: [x0 + w / 2 + (p[0] - cx) * sc, y0 + 95 + (h - 150) / 2 + (p[1] - cy) * sc] for v, p in pos.items()}
-    R = {v: (6 + 26 * math.sqrt(net["strength"][v] / smax)) if net["strength"][v] else 5 for v in P}
-    ncab_ = ncab or {}
-    LW = {v: (len(v) + (8 if ncab_.get(v) == 1 else 0)) * (16 + 8 * math.sqrt(net["strength"][v] / smax)) * 0.95 for v in P}
     for _ in range(300):   # 화면 좌표에서 원과 이름이 겹치지 않게 밀어낸다
         moved = False
         vs = list(P)
@@ -137,6 +134,19 @@ def _panel(x0, y0, w, h, title, sub, net, pos, smax, wmax, ncab=None, ghost=None
             P[v][1] = min(max(P[v][1], y0 + 90 + R[v]), y0 + h - 70 - R[v])
         if not moved:
             break
+
+    return P
+
+
+def _panel(x0, y0, w, h, title, sub, net, pos, smax, wmax, ncab=None, ghost=None, fixed=None) -> str:
+    ncab = ncab or {}
+    R = {v: (6 + 26 * math.sqrt(net["strength"][v] / smax)) if net["strength"][v] else 5 for v in pos}
+    ncab_ = ncab or {}
+    LW = {v: (len(v) + (8 if ncab_.get(v) == 1 else 0)) * (16 + 8 * math.sqrt(net["strength"][v] / smax)) * 0.95 for v in pos}
+    if fixed:   # 두 시기 공통 화면 좌표(fixed_positions)
+        P = {v: [x0 + fixed[v][0], y0 + fixed[v][1]] for v in pos}
+    else:
+        P = _place(pos, net["strength"], R, LW, x0, y0, w, h)
     col = colors(net) if not net.get("gray") else {v: "#cbd5e0" for v in P}
     s = [f'<text x="{x0 + w / 2:.0f}" y="{y0 + 34}" text-anchor="middle" font-size="22" font-weight="700" fill="#1a202c">{html.escape(title)}</text>',
          f'<text x="{x0 + w / 2:.0f}" y="{y0 + 60}" text-anchor="middle" font-size="17" fill="#4a5568">{html.escape(sub)}</text>']
@@ -151,6 +161,7 @@ def _panel(x0, y0, w, h, title, sub, net, pos, smax, wmax, ncab=None, ghost=None
         s.append(f'<path d="M{x1:.1f},{y1:.1f} Q{qx:.1f},{qy:.1f} {x2:.1f},{y2:.1f}" fill="none" stroke="{c}" stroke-width="{sw:.1f}" '
                  f'stroke-opacity="0.55" stroke-linecap="round"><title>{html.escape(tip)}</title></path>')
 
+    top_labels = []   # 건수 표기는 원과 이름 위에 그린다
     for gi in ghost or []:   # 계획됐다가 사라진 연결: 점선
         (a, b), v, lab = gi[:3]
         gcol = gi[3] if len(gi) > 3 else "#1a202c"
@@ -162,7 +173,8 @@ def _panel(x0, y0, w, h, title, sub, net, pos, smax, wmax, ncab=None, ghost=None
         s.append(f'<path d="M{x1:.1f},{y1:.1f} Q{qx:.1f},{qy:.1f} {x2:.1f},{y2:.1f}" fill="none" stroke="{gcol}" stroke-width="{sw:.1f}" '
                  f'stroke-opacity="0.85" stroke-dasharray="{max(5, sw * 1.2):.0f} {max(5, sw):.0f}"><title>{html.escape(lab)}</title></path>')
         if v >= 2:
-            s.append(f'<text x="{qx:.1f}" y="{qy - 6:.1f}" text-anchor="middle" font-size="16" font-weight="700" fill="#1a202c" paint-order="stroke" stroke="#fff" stroke-width="4">{v}건</text>')
+            tx, ty = 0.25 * x1 + 0.5 * qx + 0.25 * x2, 0.25 * y1 + 0.5 * qy + 0.25 * y2   # 곡선의 가운데 점
+            top_labels.append(f'<text x="{tx + 14:.1f}" y="{ty + 5:.1f}" text-anchor="start" font-size="16" font-weight="700" fill="#1a202c" paint-order="stroke" stroke="#fff" stroke-width="4">{v}건</text>')
     for v in sorted(P, key=lambda v: net["strength"][v]):
         x, y = P[v]
         st = net["strength"][v]
@@ -177,14 +189,40 @@ def _panel(x0, y0, w, h, title, sub, net, pos, smax, wmax, ncab=None, ghost=None
                  f'<title>{html.escape(v)} 연결강도 {st:.0f} Tbps</title></circle>')
         s.append(f'<text x="{x:.1f}" y="{y + r + fs:.1f}" text-anchor="middle" font-size="{fs:.1f}" font-weight="{bold}" fill="#1a202c" '
                  f'paint-order="stroke" stroke="#fff" stroke-width="3.5">{html.escape(v)}{" (케이블 1건)" if ncab.get(v) == 1 else ""}</text>')
+    s += top_labels
     return "".join(s)
 
 
 def build(data: dict) -> dict:
     nets = {k: network(period_cables(data, k), data["nodes"]) for k in ("1", "2")}
-    p1 = layout(nets["1"]["adj"])
-    p2 = layout(nets["2"]["adj"], init=p1)
-    return {"nets": nets, "pos": {"1": p1, "2": p2}}
+    # 원 위치는 두 시기 망을 합쳐 한 번만 정한다. 시기마다 전체 용량이 달라 각 시기 선 값을 그 시기 합으로 나눠 더한다.
+    adj = {v: {} for v in data["nodes"]}
+    for n in nets.values():
+        tot = sum(n["w"].values()) or 1.0
+        for (a, b), v in n["w"].items():
+            adj[a][b] = adj[a].get(b, 0.0) + v / tot
+            adj[b][a] = adj[b].get(a, 0.0) + v / tot
+    p = layout(adj)
+    built = {"nets": nets, "pos": {"1": p, "2": p}}
+    built["fixed"] = fixed_positions(data, built)
+    return built
+
+
+def fixed_positions(data: dict, built: dict, w: float = 735, h: float = 745) -> dict:
+    """두 시기 패널에 같은 화면 좌표를 쓴다. 겹침 판정은 두 시기 중 큰 원과 긴 이름 기준."""
+    nets = built["nets"]
+    smax = max(max(n["strength"].values()) / sum(n["strength"].values()) for n in nets.values())
+    R, LW, share = {}, {}, {}
+    for key, n in nets.items():
+        tot = sum(n["strength"].values())
+        ncab = {v: sum(1 for c in period_cables(data, key) if v in c["major"]) for v in data["nodes"]}
+        for v in data["nodes"]:
+            sh = n["strength"][v] / tot
+            r = (6 + 26 * math.sqrt(sh / smax)) if sh else 5
+            lw = (len(v) + (8 if ncab.get(v) == 1 else 0)) * (16 + 8 * math.sqrt(sh / smax)) * 0.95
+            R[v] = max(R.get(v, 0), r); LW[v] = max(LW.get(v, 0), lw); share[v] = max(share.get(v, 0), sh)
+    P = _place(built["pos"]["1"], share, R, LW, 0, 0, w, h)
+    return {v: (x, y) for v, (x, y) in P.items()}
 
 
 def svg(data: dict, standalone: bool = True, built: dict | None = None, ghost: dict | None = None, ghost_sub: dict | None = None) -> str:
@@ -216,7 +254,7 @@ def svg(data: dict, standalone: bool = True, built: dict | None = None, ghost: d
         if ghost_sub and ghost_sub.get(key):
             sub = ghost_sub[key]
         body.append(_panel(x0, top + 5, 735, 745, f"시기 {key}: {a}~{z}년 개통", sub, n, b["pos"][key], smax, wmax, ncab,
-                           (ghost or {}).get(key)))
+                           (ghost or {}).get(key), b.get("fixed")))
     ly = top + 785; lx = 30
     body.append(f'<text x="{lx}" y="{ly}" font-size="16" fill="#4a5568">선 굵기 = 그 시기 전체 용량 중 비중</text>')
     for j, v in enumerate((0.02, 0.05, 0.10)):
