@@ -6,7 +6,7 @@
 배치 = 가중 힘-기반 배치(Fruchterman & Reingold 1991), 색 = 가중 Louvain 군집(Blondel et al. 2008), 노드 크기 = 연결강도.
 """
 from __future__ import annotations
-import html, json, math, random, re
+import html, itertools, json, math, random, re
 from collections import defaultdict
 from pathlib import Path
 
@@ -227,8 +227,8 @@ def radial_positions(data: dict, built: dict, w: float = 735, h: float = 735) ->
     """원 위치 = 중심(0,0)에서의 거리가 √(1 − 연결 중심성)(그 시기 최댓값 = 1). 중심성이 가장 높은 나라가 한가운데.
     제곱근은 상위국이 가운데에 몰리지 않게 펴는 것이고, 순서는 그대로다.
 
-    방향은 두 시기에 같게 둔다(12개국 30도 간격). 나라 순서는 합친 망 배치의 각도 순에서 시작해,
-    두 시기 모두 원끼리 덜 겹치도록 자리만 바꿔 정한다. 방향은 해석하지 않는다.
+    방향은 두 시기에 같게 둔다(12개국 30도 간격). 같은 군집은 두 시기 모두 이웃한 방향에 모으고,
+    그 안에서 원끼리 덜 겹치는 순서를 고른다. 방향은 해석하지 않는다.
     """
     nets = built["nets"]
     nodes = list(data["nodes"])
@@ -262,16 +262,34 @@ def radial_positions(data: dict, built: dict, w: float = 735, h: float = 735) ->
                     c += max(0.0, rad[k][a] + rad[k][b] + 40 - d) ** 2
         return c
 
-    best, bc = order[:], cost(order)
-    improved = True
-    while improved:   # 두 나라 자리 바꾸기를 차례로 시도해 겹침이 줄면 받아들인다(난수 없음)
-        improved = False
-        for i in range(len(best)):
-            for j in range(i + 1, len(best)):
-                cand = best[:]; cand[i], cand[j] = cand[j], cand[i]
-                cc = cost(cand)
-                if cc < bc - 1e-9:
-                    best, bc, improved = cand, cc, True
+    # 같은 색 군집은 두 시기 모두 이웃한 방향에 모은다. 두 시기 군집을 겹쳐 나눈 조각(atom)의 순서만 바꿔 보며,
+    # 각 시기의 군집이 끊기지 않는 순서 가운데 원 겹침이 가장 적은 것을 고른다(난수 없음).
+    col = {k: colors(n) for k, n in nets.items()}
+    keys = sorted(nets)
+    atoms = {}
+    for v in order:
+        atoms.setdefault(tuple(col[k][v] for k in keys), []).append(v)
+    atoms = list(atoms.values())
+
+    def contiguous(seq):
+        for k in keys:
+            labs = [col[k][v] for v in seq]
+            breaks = sum(1 for i in range(len(labs)) if labs[i] != labs[i - 1])
+            if breaks > len(set(labs)) or (len(set(labs)) == 1 and breaks):
+                return False
+        return True
+
+    best, bc = order[:], None
+    first, rest = atoms[0], atoms[1:]
+    for perm in itertools.permutations(rest):
+        seq_atoms = [first] + list(perm)
+        if not contiguous([v for at in seq_atoms for v in at]):
+            continue
+        for inner in itertools.product(*[list(itertools.permutations(at)) for at in seq_atoms]):
+            cand = [v for at in inner for v in at]
+            cc = cost(cand)
+            if bc is None or cc < bc - 1e-9:
+                best, bc = cand, cc
     out = {}
     for k in nets:
         out[k] = dict(xy(k, best))
