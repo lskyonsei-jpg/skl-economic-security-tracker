@@ -19,6 +19,7 @@ escape 하고 `&`·`<` 는 통과시킨다. 'R&D' 같은 흔한 제목이 그대
 from __future__ import annotations
 
 import argparse
+import hashlib
 import html
 import json
 import os
@@ -91,6 +92,12 @@ HOME_ICON = ('<svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="
              'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>')
 
 
+
+def asset_v(name: str) -> str:
+    """CSS·JS 링크 뒤에 붙이는 내용 해시. 브라우저가 옛 파일을 캐시해 새 HTML 과 어긋나는 일을 막는다."""
+    return hashlib.md5((HERE / "assets" / name).read_bytes()).hexdigest()[:8]
+
+
 def nav(current: str) -> str:
     current = "ai_coop.html" if current in PANEL2_PAGES else current
     cur = ' aria-current="page"'
@@ -126,7 +133,7 @@ def page(title: str, hero: str, body: str, *, current: str = "", asof: str | Non
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)}</title>
-<link rel="stylesheet" href="{up}site.css">{head}
+<link rel="stylesheet" href="{up}site.css?v={asset_v('site.css')}">{head}
 </head>
 <body>
 {chrome_nav}
@@ -313,15 +320,15 @@ def render_index() -> str:
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(SITE_TITLE)}</title>
-<link rel="stylesheet" href="site.css">
-<link rel="stylesheet" href="landing.css">
+<link rel="stylesheet" href="site.css?v={asset_v('site.css')}">
+<link rel="stylesheet" href="landing.css?v={asset_v('landing.css')}">
 </head>
 <body class="ln">
 {chrome_nav}
 {hero}
 {waiting}{panels}{changes}{coda}
 {foot}
-<script src="landing.js"></script>
+<script src="landing.js?v={asset_v('landing.js')}"></script>
 </body>
 </html>
 """
