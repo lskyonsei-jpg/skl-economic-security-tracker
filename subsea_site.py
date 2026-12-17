@@ -67,9 +67,9 @@ STYLE = """<style>
 .sc-ab > label { display: inline-block; margin: 0 8px 16px 0; padding: 6px 18px; border: 1px solid var(--line-strong); border-radius: 999px; color: var(--ink-2); cursor: pointer; }
 .sc-ab > input:checked + label { background: var(--title); border-color: var(--title); color: #05070a; }
 .sc-ab > input:focus-visible + label { outline: 2px solid var(--ink-2); outline-offset: 2px; }
-.sc-ab .sc-vb { display: none; }
-#pac-b:checked ~ .sc-va { display: none; }
-#pac-b:checked ~ .sc-vb { display: block; }
+.sc-ab .sc-va { display: none; }
+#pac-a:checked ~ .sc-vb { display: none; }
+#pac-a:checked ~ .sc-va { display: block; }
 </style>"""
 
 
@@ -96,8 +96,8 @@ def build(out: Path) -> list[dict]:
     fig_a = '<div class="sc-fig">' + pac.svg(pdata, standalone=False, built=built) + "</div>" + _p(T["1 설명"])
     fig_b = '<div class="sc-fig">' + pac.svg(pdata_b, standalone=False, built=pac.build(pdata_b)) + "</div>" + _p(T["1B 설명"])
     sec1 = _panel(T["1 제목"], '<div class="sc-ab">'
-                  '<input type="radio" name="pac" id="pac-a" checked><label for="pac-a">A 설계 용량</label>'
-                  '<input type="radio" name="pac" id="pac-b"><label for="pac-b">B 케이블 수</label>'
+                  '<input type="radio" name="pac" id="pac-b" checked><label for="pac-b">B 케이블 수</label>'
+                  '<input type="radio" name="pac" id="pac-a"><label for="pac-a">A 설계 용량(보조)</label>'
                   f'<div class="sc-va">{fig_a}</div><div class="sc-vb">{fig_b}</div></div>')
     figs = [("2-1", gh.fig_net(pac, pdata, built, d)), ("2-2", gh.fig_fate(d)), ("2-3", gh.fig_timeline(d)), ("2-4", gh.fig_map(d)), ("2-5", gh.fig_detour(d))]
     inner = _p(T["2 설명"])

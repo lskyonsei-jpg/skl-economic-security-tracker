@@ -175,6 +175,22 @@ def _panel(x0, y0, w, h, title, sub, net, pos, smax, wmax, ncab=None, ghost=None
     LW = {v: (len(v) + (8 if ncab_.get(v) == 1 else 0)) * (16 + 8 * math.sqrt(net["strength"][v] / smax)) * 0.95 for v in pos}
     if fixed:   # 중심성 원형 배치(radial_positions)
         P = {v: [x0 + fixed[v][0], y0 + fixed[v][1]] for v in pos}
+        if "_c" in fixed:   # 원끼리 겹치면 중심성이 낮은 쪽을 같은 방향으로 바깥으로만 밀어낸다(방향과 순서는 그대로)
+            cx_, cy_ = x0 + fixed["_c"][0], y0 + fixed["_c"][1]
+            vs = sorted(P, key=lambda v: -net["strength"][v])
+            for _ in range(60):
+                moved = False
+                for i, a in enumerate(vs):
+                    for b in vs[i + 1:]:
+                        need = R[a] + R[b] + 16
+                        d = math.hypot(P[a][0] - P[b][0], P[a][1] - P[b][1])
+                        if d < need:
+                            ux, uy = P[b][0] - cx_, P[b][1] - cy_
+                            ul = math.hypot(ux, uy) or 1.0
+                            P[b][0] += ux / ul * (need - d) * 1.05; P[b][1] += uy / ul * (need - d) * 1.05
+                            moved = True
+                if not moved:
+                    break
     else:
         P = _place(pos, net["strength"], R, LW, x0, y0, w, h)
     col = colors(net) if not net.get("gray") else {v: "#cbd5e0" for v in P}
@@ -186,6 +202,26 @@ def _panel(x0, y0, w, h, title, sub, net, pos, smax, wmax, ncab=None, ghost=None
             rr = fixed["_rm"] * math.sqrt(1 - q)
             s.append(f'<circle cx="{C[0]:.1f}" cy="{C[1]:.1f}" r="{rr:.1f}" fill="none" stroke="#e2e8f0" stroke-width="1"/>'
                      f'<text x="{C[0] + rr * 0.7071 + 4:.1f}" y="{C[1] + rr * 0.7071 + 14:.1f}" font-size="12" fill="#a0aec0">{q:g}</text>')
+    if C and fixed.get("_ang") and not net.get("gray"):   # 같은 군집 = 같은 부채꼴 배경
+        ang = fixed["_ang"]
+        step = 2 * math.pi / len(ang)
+        R0 = fixed["_rm"] + 40
+        groups = defaultdict(list)
+        for v, c in net["part"].items():
+            if v in ang:
+                groups[c].append(v)
+        for c, vs in groups.items():
+            ts = sorted(ang[v] for v in vs)
+            gaps = [(ts[(i + 1) % len(ts)] - ts[i]) % (2 * math.pi) for i in range(len(ts))]
+            j = max(range(len(ts)), key=lambda i: gaps[i])          # 가장 큰 빈 틈 다음이 덩어리의 시작
+            t0 = ts[(j + 1) % len(ts)] - step * 0.46
+            t1 = t0 + (sum(gaps) - gaps[j]) + step * 0.92
+            large = 1 if (t1 - t0) > math.pi else 0
+            x0_, y0_ = C[0] + R0 * math.cos(t0), C[1] + R0 * math.sin(t0)
+            x1_, y1_ = C[0] + R0 * math.cos(t1), C[1] + R0 * math.sin(t1)
+            fc = col.get(vs[0], "#cbd5e0")
+            s.append(f'<path d="M{C[0]:.1f},{C[1]:.1f} L{x0_:.1f},{y0_:.1f} A{R0:.1f},{R0:.1f} 0 {large} 1 {x1_:.1f},{y1_:.1f} Z" '
+                     f'fill="{fc}" fill-opacity="0.10" stroke="none"/>')
     for (a, b), v in sorted(net["w"].items(), key=lambda kv: kv[1]):
         (x1, y1), (x2, y2) = P[a], P[b]
         mx, my = (x1 + x2) / 2, (y1 + y2) / 2
@@ -293,38 +329,72 @@ def radial_positions(data: dict, built: dict, w: float = 735, h: float = 735) ->
                     c += max(0.0, rad[k][a] + rad[k][b] + 40 - d) ** 2
         return c
 
-    # 같은 색 군집은 모든 시기에 이웃한 방향에 모은다. 시기별 군집을 겹쳐 나눈 조각(atom)의 순서만 바꿔 보며,
-    # 각 시기의 군집이 끊기지 않는 순서 가운데 원 겹침이 가장 적은 것을 고른다(난수 없음).
-    col = {k: colors(n) for k, n in nets.items()}
+    # 같은 군집은 그 시기 안에서 반드시 이웃한 방향(끊기지 않는 한 덩어리)에 둔다(2026-12-17).
+    # 1) 세 시기 모두 군집이 끊기지 않는 공통 순서가 있으면 그 순서를 세 시기에 같이 쓴다(A 버전은 여기서 끝난다).
+    # 2) 없으면(B 버전) 끊김이 가장 적은 공통 순서를 기준으로 두고, 끊기는 시기만 군집 덩어리를 다시 이어 붙인다.
+    #    이때 각 나라가 기준 방향에서 덜 움직이는 배치를 고른다(난수 없음).
+    part = {k: {v: n["part"].get(v, "iso-" + v) for v in nodes} for k, n in nets.items()}
     keys = sorted(nets)
     atoms = {}
     for v in order:
-        atoms.setdefault(tuple(col[k][v] for k in keys), []).append(v)
+        atoms.setdefault(tuple(part[k][v] for k in keys), []).append(v)
     atoms = list(atoms.values())
 
-    def contiguous(seq):
-        for k in keys:
-            labs = [col[k][v] for v in seq]
-            breaks = sum(1 for i in range(len(labs)) if labs[i] != labs[i - 1])
-            if breaks > len(set(labs)) or (len(set(labs)) == 1 and breaks):
-                return False
-        return True
+    def excess(seq, k):
+        labs = [part[k][v] for v in seq]
+        nc = len(set(labs))
+        br = sum(1 for i in range(len(labs)) if labs[i] != labs[i - 1])
+        return br - (nc if nc > 1 else 0)
 
-    best, bc = order[:], None
+    best, bk = order[:], None
     first, rest = atoms[0], atoms[1:]
     for perm in itertools.permutations(rest):
         seq_atoms = [first] + list(perm)
-        if not contiguous([v for at in seq_atoms for v in at]):
+        flat = [v for at in seq_atoms for v in at]
+        ex = sum(excess(flat, k) for k in keys)
+        if bk is not None and ex > bk[0]:
             continue
         for inner in itertools.product(*[list(itertools.permutations(at)) for at in seq_atoms]):
             cand = [v for at in inner for v in at]
-            cc = cost(cand)
-            if bc is None or cc < bc - 1e-9:
-                best, bc = cand, cc
+            key = (ex, cost(cand))
+            if bk is None or key < bk:
+                best, bk = cand, key
+
+    def regroup(k, base):
+        """그 시기 군집을 끊기지 않는 덩어리로 다시 잇는다. 덩어리 안 순서와 덩어리 순서는 기준 방향을 따르고,
+        회전은 기준에서 움직인 칸 수의 합이 가장 작은 것을 고른다."""
+        n = len(base)
+        idx = {v: i for i, v in enumerate(base)}
+        groups = {}
+        for v in base:
+            groups.setdefault(part[k][v], []).append(v)
+
+        def circ_mean(vs):
+            sx = sum(math.cos(2 * math.pi * idx[v] / n) for v in vs); sy = sum(math.sin(2 * math.pi * idx[v] / n) for v in vs)
+            return math.atan2(sy, sx) % (2 * math.pi)
+
+        blocks = []
+        for g in groups.values():
+            m = circ_mean(g)
+            blocks.append(sorted(g, key=lambda v: ((2 * math.pi * idx[v] / n - m + math.pi) % (2 * math.pi))))
+        cands = []
+        for perm in itertools.permutations(blocks[1:]):
+            seq = [v for bl in [blocks[0]] + list(perm) for v in bl]
+            for r in range(n):
+                rot = seq[r:] + seq[:r]
+                disp = sum(min(abs(i - idx[v]), n - abs(i - idx[v])) for i, v in enumerate(rot))
+                cands.append((disp, rot))
+        dmin = min(c[0] for c in cands)
+        pool = [c[1] for c in cands if c[0] == dmin]
+        return min(pool, key=lambda od: sum(max(0.0, rad[k][a] + rad[k][b] + 40 - math.hypot(*(p - q for p, q in zip(xy(k, od)[a], xy(k, od)[b])))) ** 2
+                                           for i, a in enumerate(od) for b in od[i + 1:]))
+
     out = {}
     for k in nets:
-        out[k] = dict(xy(k, best))
+        od = best if excess(best, k) == 0 else regroup(k, best)
+        out[k] = dict(xy(k, od))
         out[k]["_c"] = (cx, cy); out[k]["_rm"] = rm
+        out[k]["_ang"] = {v: 2 * math.pi * i / len(od) - math.pi / 2 for i, v in enumerate(od)}   # 군집 배경 부채꼴용
     return out
 
 
