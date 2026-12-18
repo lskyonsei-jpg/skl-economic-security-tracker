@@ -295,7 +295,7 @@ MILESTONES = [   # (날짜, 내용, 패널). 패널이 ""이면 공통
 PANELS = [
     ("01", "ip_risk.html", "Distortive Industrial Policy Tracker", "GTA × BSV"),
     ("02", "ai_coop.html", "한미 AI 협력 트래커", "AI Cooperation"),
-    ("03", "subsea.html", "태평양 해저케이블 재편", "Subsea Cables"),
+    ("03", "subsea.html", "태평양 해저케이블 네트워크", "Subsea Cables"),
 ]
 
 

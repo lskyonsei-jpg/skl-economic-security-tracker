@@ -12,8 +12,8 @@ from pathlib import Path
 import subsea_ghost as gh
 import subsea_pacific as pac
 
-TEXT = {'제목': '태평양 해저케이블 재편',
- '첫 문장': '2017년 이후 발표된 중국 포함 해저케이블 계획 7건 중 원안대로 개통된 사례는 없다. 이 가운데 4건이 취소되었으며, 그중 3건은 미국 심사 과정에서 철회되었다.',
+TEXT = {'제목': '태평양 해저케이블 네트워크',
+ '태그': ['해저케이블 네트워크의 안보화', '미중 클럽 간 분절화', '연결국가의 부상'],
  '1 제목': '2000년 이후 태평양 해저케이블 망',
  '1 설명': '2019년 이후 개통된 케이블에서는 미국과 중국의 직접 연결 노선이 사라지면서 양국의 군집 분리가 나타났으며, 2030년까지 개통 예정인 계획 케이블을 추가하더라도 이 분리 구조는 유지된다. 2000년부터 2018년 사이에 개통된 케이블에서는 미국과 중국이 같은 군집에 속했으나, 2019년부터 2026년 사이에 개통된 케이블에는 양국을 직접 연결하는 노선이 없다. 2030년까지의 계획 케이블을 더한 결과에서도 미국과 중국을 직접 연결하는 노선은 없으며, 한국과 호주는 미국 군집에, 말레이시아와 베트남, 태국은 중국 군집에 속하고 싱가포르와 인도네시아는 별도의 군집을 이룬다.',
  '1B 설명': '연결 강도를 케이블 수 기준으로 측정하더라도 2019년 이후 미국과 중국 간 직접 연결이 사라지면서 양국은 기존과 달리 서로 다른 군집으로 분리된다. 2000년부터 2018년까지는 미국과 중국을 직접 잇는 케이블이 4건이었고 양국은 같은 군집에 속했다. 그러나 2019년 이후에는 두 나라를 직접 잇는 케이블이 없으며, 2030년까지의 계획 케이블을 포함하면 미국, 일본, 대만, 한국, 호주가 하나의 군집을 이루고 중국은 필리핀, 싱가포르, 인도네시아, 말레이시아, 베트남, 태국과 함께 별도의 군집에 속한다.',
@@ -55,6 +55,7 @@ SOURCES = [
 STYLE = """<style>
 .sc-fig svg { display: block; width: 100%; height: auto; }
 .sc-p { margin: 14px 0 0; line-height: 1.8; }
+.sc-tags { display: flex; flex-wrap: wrap; gap: 6px 22px; }
 .sc-sub { margin: 34px 0 8px; }
 .sc-src p { margin: 0 0 8px; line-height: 1.7; }
 #sc-tab td { white-space: nowrap; }
@@ -115,7 +116,7 @@ def build(out: Path) -> list[dict]:
     sec3 = _panel("기준과 출처", f'<details><summary>기준</summary><div class="sc-src" style="margin-top:8px">{crit}</div></details>'
                   f'<details style="margin-top:10px"><summary>케이블 {len(d["events"])}건</summary>{table}</details>'
                   f'<details style="margin-top:10px"><summary>출처</summary><div class="sc-src" style="margin-top:8px">{srcs}</div></details>')
-    hero = (f'<span class="eyebrow">Panel 3</span><h1>{html.escape(T["제목"])}</h1><p>{html.escape(T["첫 문장"])}</p>')
+    hero = (f'<span class="eyebrow">Panel 3</span><h1>{html.escape(T["제목"])}</h1><p class="sc-tags">' + "".join(f'<span>#{html.escape(t)}</span>' for t in T["태그"]) + '</p>')
     print(f"[subsea_site] 계획 {len(d['events'])}건, 망 케이블 {len(pdata['cables'])}건")
     return [{"file": "subsea.html", "title": "해저케이블 · SKL", "hero": hero, "head": "\n" + STYLE,
              "body": sec1 + sec2 + sec3, "current": "subsea.html", "asof": d["as_of"]}]
