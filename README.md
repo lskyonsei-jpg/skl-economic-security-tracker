@@ -24,6 +24,14 @@
 화면 글자는 본문 15pt·보조 13pt, 서체는 Pretendard(2026-12-17 개편, `문서/20261022_디자인시스템.md`). SVG 차트 글자는 viewBox 단위 21px 로 따로 둔다(`assets/site.css`, 연구자 지시 2026-10-22). 주체 표기 `정부(미국)` 은 자료 표준이고 화면에서만 `미국(정부)` 로 보인다(`ai_coop_site.disp`).
 2026-10-22 반도체 지도·석유·태양광·석유 검증 화면과 Comtrade 수집은 삭제했다(git 이력에 남아 있다).
 
+## 비공개 사이트 로그인
+
+- 주소 https://skl-tracker-private.pages.dev (Cloudflare Pages `skl-tracker-private`, 패널 1과 해저케이블). 로그인은 아이디와 비밀번호(`functions/_middleware.js`, 2026-12-18).
+- 계정: 관리자가 `/admin` 에서 만들고, 비밀번호를 다시 정하고, 지운다. 각자 `/account`(내비 Account)에서 비밀번호 변경과 로그아웃. 비밀번호가 바뀌거나 계정이 지워지면 기존 로그인은 끊긴다.
+- 저장: KV `skl-private-users`(바인딩 `USERS`, PBKDF2 해시), 세션 서명 비밀값 `SESSION_SECRET`(Pages 설정의 Secret). 둘 중 하나가 없으면 사이트가 닫힌다. Functions 무료 한도를 넘으면 열지 않고 닫힌다(Fail closed).
+- 같은 아이디로 15분 안에 8번 틀리면 15분 동안 막는다.
+- 배포별 미리보기 주소(`*.skl-tracker-private.pages.dev`)는 예전 배포가 로그인 없이 열리지 않게 Cloudflare Access(이메일 코드, 연구자 계정만)로 막아 둔다.
+
 ## 파이프라인 (`.github/workflows/pipeline.yml`)
 
 패널 1과 패널 2는 독립된 작업(job)으로 병렬로 돈다. 한쪽이 실패해도 다른 쪽과 사이트 배포는 진행된다(실패한 패널은 어제 자료 그대로).

@@ -137,6 +137,8 @@ def nav(current: str) -> str:
     cur = ' aria-current="page"'
     items = "".join(f'<a href="{h}"{cur if h == current else ""}>{t}</a>' for h, t in NAV if in_scope(PANEL_OF.get(h, "")))
     lock = f'<span class="internal">{LOCK_ICON}Internal</span>' if SCOPE == "private" else ""
+    if SCOPE == "private":   # 로그인 계정 화면(functions/_middleware.js): 비밀번호 변경, 로그아웃, 계정 관리
+        items += '<a href="/account">Account</a>'
     return (f'<nav class="site-nav"><div class="wrap"><a class="brand" href="index.html">{HOME_ICON}{html.escape(SITE_TITLE)}{lock}</a>'
             f'<div class="links">{items}</div></div></nav>')
 
@@ -157,7 +159,7 @@ def page(title: str, hero: str, body: str, *, current: str = "", asof: str | Non
     chrome_nav = nav(current)
     foot = footer(STATE.get("data_end_date", "—") if asof is None else asof, now.strftime("%Y-%m-%d %H:%M"))
     if depth:
-        chrome_nav = chrome_nav.replace('href="', f'href="{up}')
+        chrome_nav = chrome_nav.replace('href="', f'href="{up}').replace(f'href="{up}/', 'href="/')
         foot = foot.replace('href="', f'href="{up}')
     if hero:   # Last update = 사이트를 마지막으로 만든 날 (자료 기준일은 푸터)
         hero = (f'<header class="hero"><div class="wrap">{hero}</div></header>\n'
