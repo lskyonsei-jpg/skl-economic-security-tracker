@@ -62,14 +62,16 @@ STYLE = """<style>
 .sc-ab > label { display: inline-block; margin: 0 8px 16px 0; padding: 6px 18px; border: 1px solid var(--line-strong); border-radius: 999px; color: var(--ink-2); cursor: pointer; }
 .sc-ab > input:checked + label { background: var(--title); border-color: var(--title); color: #05070a; }
 .sc-ab > input:focus-visible + label { outline: 2px solid var(--ink-2); outline-offset: 2px; }
+/* 망 그림(가로 세 시기) 패널만 본문 폭보다 넓게 화면 폭에 맞춘다 */
+.sc-wide .wrap { max-width: min(2100px, calc(100vw - 32px)); }
 .sc-ab .sc-va { display: none; }
 #pac-a:checked ~ .sc-vb { display: none; }
 #pac-a:checked ~ .sc-va { display: block; }
 </style>"""
 
 
-def _panel(title: str, inner: str) -> str:
-    return ('<section class="section"><div class="wrap"><div class="panel"><div class="panel-head"><span class="panel-title">'
+def _panel(title: str, inner: str, cls: str = "") -> str:
+    return ('<section class="section' + (' ' + cls if cls else '') + '"><div class="wrap"><div class="panel"><div class="panel-head"><span class="panel-title">'
             + html.escape(title) + '</span></div><div class="panel-body">' + inner + "</div></div></div></section>")
 
 
@@ -94,7 +96,7 @@ def build(out: Path) -> list[dict]:
     sec1 = _panel(T["1 제목"], '<div class="sc-ab">'
                   '<input type="radio" name="pac" id="pac-b" checked><label for="pac-b">A 케이블 수</label>'
                   '<input type="radio" name="pac" id="pac-a"><label for="pac-a">B 설계 용량(보조)</label>'
-                  f'<div class="sc-va">{fig_a}</div><div class="sc-vb">{fig_b}</div></div>')
+                  f'<div class="sc-va">{fig_a}</div><div class="sc-vb">{fig_b}</div></div>', "sc-wide")
     figs = [("2-1", gh.fig_net(pac, pdata, built, d)), ("2-4", gh.fig_map(d)), ("2-5", gh.fig_detour(d))]
     inner = ""
     for k, svg in figs:

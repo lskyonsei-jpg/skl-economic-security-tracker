@@ -194,8 +194,8 @@ def _panel(x0, y0, w, h, title, sub, net, pos, smax, wmax, ncab=None, ghost=None
     else:
         P = _place(pos, net["strength"], R, LW, x0, y0, w, h)
     col = colors(net) if not net.get("gray") else {v: "#cbd5e0" for v in P}
-    s = [f'<text x="{x0 + w / 2:.0f}" y="{y0 + 34}" text-anchor="middle" font-size="22" font-weight="700" fill="#1a202c">{html.escape(title)}</text>',
-         f'<text x="{x0 + w / 2:.0f}" y="{y0 + 60}" text-anchor="middle" font-size="17" fill="#4a5568">{html.escape(sub)}</text>']
+    s = [f'<text x="{x0 + w / 2:.0f}" y="{y0 + 40}" text-anchor="middle" font-size="22" font-weight="700" fill="#1a202c">{html.escape(title)}</text>',
+         f'<text x="{x0 + w / 2:.0f}" y="{y0 + 74}" text-anchor="middle" font-size="{17 if len(sub) <= 34 else 16}" fill="#4a5568">{html.escape(sub)}</text>']
     C = (x0 + fixed["_c"][0], y0 + fixed["_c"][1]) if fixed and "_c" in fixed else None
     if C:   # 중심성 눈금: 그 시기 최댓값 대비 0.75, 0.5, 0.25, 0
         for q in (0.75, 0.5, 0.25, 0.0):
@@ -247,6 +247,7 @@ def _panel(x0, y0, w, h, title, sub, net, pos, smax, wmax, ncab=None, ghost=None
         if v >= 2:
             tx, ty = 0.25 * x1 + 0.5 * qx + 0.25 * x2, 0.25 * y1 + 0.5 * qy + 0.25 * y2   # 곡선의 가운데 점
             top_labels.append(f'<text x="{tx + 14:.1f}" y="{ty + 5:.1f}" text-anchor="start" font-size="16" font-weight="700" fill="#1a202c" paint-order="stroke" stroke="#fff" stroke-width="4">{v}건</text>')
+    labs = []
     for v in sorted(P, key=lambda v: net["strength"][v]):
         x, y = P[v]
         st = net["strength"][v]
@@ -268,8 +269,39 @@ def _panel(x0, y0, w, h, title, sub, net, pos, smax, wmax, ncab=None, ghost=None
             lw = LW[v] / 0.95 * 0.9
             if (anc == "end" and tx - lw < x0 + 8) or (anc == "start" and tx + lw > x0 + w - 8):   # 패널 밖으로 나가면 원 아래로
                 tx, ty, anc = x, y + r + fs, "middle"
+        labs.append((st, v, x, y, r, fs, bold, tx, ty, anc, v + (" (케이블 1건)" if ncab.get(v) == 1 else "")))
+    # 이름표 겹침 풀기: 연결이 강한 나라부터 자리를 잡고, 겹치는 이름표는 원 아래, 원 위, 바깥쪽 순으로 옮긴다.
+    # 글자 폭은 화면 배율(LABEL_SCALE, 가로 세 칸 그림의 글자 확대)까지 넣어 어림한다.
+    def box(tx, ty, anc, fs, text):
+        k = fs * LABEL_SCALE
+        wd = sum(0.95 if ord(ch) > 0x3000 else 0.55 for ch in text) * k
+        x1 = tx - wd / 2 if anc == "middle" else (tx if anc == "start" else tx - wd)
+        return (x1, ty - k * 0.85, x1 + wd, ty + k * 0.2)
+
+    def hit(b, c):
+        return b[0] < c[2] and c[0] < b[2] and b[1] < c[3] and c[1] < b[3]
+
+    circles = [(x - r, y - r, x + r, y + r) for (_, _, x, y, r, *_) in labs]
+    placed = []
+    for st, v, x, y, r, fs, bold, tx, ty, anc, text in sorted(labs, key=lambda t: -t[0]):
+        k = fs * LABEL_SCALE
+        own = (x - r, y - r, x + r, y + r)
+        cands = [(tx, ty, anc), (x, y + r + k * 0.95, "middle"), (x, y - r - 5, "middle")]
+        if C:
+            ux, uy = x - C[0], y - C[1]; ul = math.hypot(ux, uy) or 1.0
+            cands += [(tx + ux / ul * d, ty + uy / ul * d, anc) for d in (14, 28, 42)]
+        best = None
+        for c in cands:
+            b = box(c[0], c[1], c[2], fs, text)
+            n = sum(hit(b, q) for q in placed) + sum(hit(b, q) for q in circles if q != own)
+            if best is None or n < best[0]:
+                best = (n, c, b)
+            if n == 0:
+                break
+        (tx, ty, anc), b = best[1], best[2]
+        placed.append(b)
         s.append(f'<text x="{tx:.1f}" y="{ty:.1f}" text-anchor="{anc}" font-size="{fs:.1f}" font-weight="{bold}" fill="#1a202c" '
-                 f'paint-order="stroke" stroke="#fff" stroke-width="3.5">{html.escape(v)}{" (케이블 1건)" if ncab.get(v) == 1 else ""}</text>')
+                 f'paint-order="stroke" stroke="#fff" stroke-width="3.5">{html.escape(text)}</text>')
     s += top_labels
     return "".join(s)
 
@@ -409,10 +441,10 @@ def svg(data: dict, standalone: bool = True, built: dict | None = None, ghost: d
         SMAX = max(max(n["strength"].values()) for n in nets.values())
         WMAX = max(max(n["w"].values()) for n in nets.values())
     keys = list(data["periods"])
-    # 칸 배치: 시기 1 | 시기 2-1, 그 아래 시기 2-2 는 2-1 밑에 두어 위아래로 비교한다. 범례는 빈 왼쪽 아래 칸.
-    cell = {k: ((0, 0), (1, 0), (1, 1))[i] for i, k in enumerate(keys)}
-    rows = 1 + max(r for _, r in cell.values())
-    W, H = 1500, 745 * rows + (55 if rows == 1 else 0)
+    # 칸 배치: 세 시기를 가로 한 줄로 둔다(2026-12-18 연구자 지시, 세 그림을 한눈에). 범례는 그 아래 한 줄.
+    cell = {k: (i, 0) for i, k in enumerate(keys)}
+    rows = 1
+    W, H = 10 + 745 * len(keys), 745 + 80
     top = 64 if standalone else 0
     H += top + (40 if standalone else 0)
     body = []
@@ -441,8 +473,8 @@ def svg(data: dict, standalone: bool = True, built: dict | None = None, ghost: d
         ttl = f"시기 {label(data, key)}: {a}~{z}년 개통" + (" 및 계획" if key in data.get("with_planned", ()) else "")
         body.append(_panel(x0, y0, 735, 735, ttl, sub, n, b["pos"][key], smax, wmax, ncab,
                            (ghost or {}).get(key), (b.get("fixed") or {}).get(key)))
-    if rows > 1:   # 왼쪽 아래 빈 칸에 범례를 세로로 둔다
-        return _svg_grid_legend(data, body, W, H, top, standalone, ghost)
+    if not ghost:   # 가로 한 줄 배치: 범례도 그림 아래 한 줄
+        return _svg_row_legend(data, body, W, H, top, standalone)
     ly = top + 775; lx = 30
     body.append(f'<text x="{lx}" y="{ly}" font-size="16" fill="#4a5568">선 굵기 = 그 시기 전체 용량 중 비중</text>')
     for j, v in enumerate((0.02, 0.05, 0.10)):
@@ -460,6 +492,29 @@ def svg(data: dict, standalone: bool = True, built: dict | None = None, ghost: d
         for i, line in enumerate(data["foot"]):
             body.append(f'<text x="30" y="{H - 30 + 17 * i}" font-size="12.5" fill="#718096">{html.escape(line)}</text>')
     return _wrap(body, W, H)
+
+
+ROW_FS = 1.35   # 가로 세 칸은 화면에서 더 작게 줄어들므로 글자를 키운다(viewBox 기준)
+LABEL_SCALE = ROW_FS   # 이름표 폭 어림에 쓰는 글자 배율
+
+
+def _svg_row_legend(data, body, W, H, top, standalone) -> str:
+    cnt = is_count(data)
+    ly, lx = top + 5 + 745 + 50, 40
+    body.append(f'<text x="{lx}" y="{ly}" font-size="20" fill="#4a5568">{"선 굵기 = 케이블 수" if cnt else "선 굵기 = 그 시기 전체 용량 중 비중"}</text>')
+    x = lx + 30 + 20 * ROW_FS * 0.82 * len("선 굵기 = 케이블 수" if cnt else "선 굵기 = 그 시기 전체 용량 중 비중")
+    for v in ((1, 3, 6) if cnt else (0.02, 0.05, 0.10)):
+        body.append(f'<line x1="{x}" y1="{ly - 7}" x2="{x + 56}" y2="{ly - 7}" stroke="#718096" stroke-width="{0.8 + 13 * v / WMAX:.1f}" stroke-linecap="round"/>'
+                    f'<text x="{x + 68}" y="{ly}" font-size="19" fill="#4a5568">{f"{v}건" if cnt else f"{v:.0%}"}</text>')
+        x += 135
+    x += 80
+    for c, t in (("#4e79a7", "미국이 속한 군집"), ("#e15759", "중국이 속한 군집"), ("#8e6bb8", "미국과 중국이 같은 군집"), ("#59a14f", "그 밖의 군집")):
+        body.append(f'<circle cx="{x + 10}" cy="{ly - 7}" r="9" fill="{c}"/><text x="{x + 28}" y="{ly}" font-size="20" fill="#4a5568">{t}</text>')
+        x += 28 + 20 * ROW_FS * 0.85 * len(t) + 40
+    if standalone:
+        for i, line in enumerate(data["foot"]):
+            body.append(f'<text x="30" y="{H - 30 + 17 * i}" font-size="12.5" fill="#718096">{html.escape(line)}</text>')
+    return _wrap(body, W, H, ROW_FS)
 
 
 def _svg_grid_legend(data, body, W, H, top, standalone, ghost) -> str:
@@ -480,8 +535,9 @@ def _svg_grid_legend(data, body, W, H, top, standalone, ghost) -> str:
     return _wrap(body, W, H)
 
 
-def _wrap(body: list[str], W: int, H: int) -> str:
-    inner = re.sub(r'font-size="([0-9.]+)"', r'style="font-size:\1px"', "".join(body))   # 사이트 CSS(svg text 크기 지정)에 덮이지 않게
+def _wrap(body: list[str], W: int, H: int, fs: float = 1.0) -> str:
+    # 사이트 CSS(svg text 크기 지정)에 덮이지 않게 style 로 옮기고, 필요하면 글자만 fs 배로 키운다
+    inner = re.sub(r'font-size="([0-9.]+)"', lambda m: f'style="font-size:{float(m.group(1)) * fs:.1f}px"', "".join(body))
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" '
             f'style="font-family:{FONT};letter-spacing:0;background:#fff;max-width:100%;height:auto;display:block"><rect width="{W}" height="{H}" fill="#fff"/>{inner}</svg>')
 
