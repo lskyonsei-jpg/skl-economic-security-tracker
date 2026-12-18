@@ -34,8 +34,8 @@ def period_cables(data: dict, key: str) -> list[dict]:
 
 
 def count_version(data: dict) -> dict:
-    """B 버전: 선 값 = 두 나라가 함께 착지한 케이블 수(용량을 쓰지 않아 용량 미공개 케이블도 모두 넣는다).
-    출처는 TeleGeography 한 곳(착지국, 개통 연도)으로 끝난다. A 버전(설계 용량)과 같은 틀로 그린다."""
+    """A 버전: 선 값 = 두 나라가 함께 착지한 케이블 수(용량을 쓰지 않아 용량 미공개 케이블도 모두 넣는다).
+    출처는 TeleGeography 한 곳(착지국, 개통 연도)으로 끝난다. B 버전(설계 용량)과 같은 틀로 그린다."""
     out = json.loads(json.dumps(data))
     out["metric"] = "count"
     for c in out["cables"]:
@@ -66,7 +66,7 @@ def network(cables: list[dict], nodes: list[str], fractional: bool = True, unit:
         adj[x][y] = v; adj[y][x] = v
     strength = {n: sum(adj[n].values()) for n in nodes}
     live = {n: nb for n, nb in adj.items() if nb}
-    # Louvain 은 노드 순서에 따라 결과가 달라질 수 있어 난수 50개로 돌려 모듈성이 가장 높은 분할을 쓴다(A 버전은 50번 모두 같은 결과).
+    # Louvain 은 노드 순서에 따라 결과가 달라질 수 있어 난수 50개로 돌려 모듈성이 가장 높은 분할을 쓴다(B 버전은 50번 모두 같은 결과).
     part, best = {}, None
     for sd in range(50) if live else ():
         p = core.louvain(live, seed=sd)
@@ -275,7 +275,7 @@ def _panel(x0, y0, w, h, title, sub, net, pos, smax, wmax, ncab=None, ghost=None
 
 
 def build(data: dict) -> dict:
-    cnt = is_count(data)   # B 버전: 케이블 하나 = 그 케이블이 잇는 국가쌍마다 1건(나누지 않음)
+    cnt = is_count(data)   # A 버전: 케이블 하나 = 그 케이블이 잇는 국가쌍마다 1건(나누지 않음)
     nets = {k: network(period_cables(data, k), data["nodes"], fractional=not cnt, unit="건" if cnt else "Tbps") for k in data["periods"]}
     # 원 위치는 모든 시기 망을 합쳐 한 번만 정한다. 시기마다 전체 용량이 달라 각 시기 선 값을 그 시기 합으로 나눠 더한다.
     adj = {v: {} for v in data["nodes"]}
@@ -330,8 +330,8 @@ def radial_positions(data: dict, built: dict, w: float = 735, h: float = 735) ->
         return c
 
     # 같은 군집은 그 시기 안에서 반드시 이웃한 방향(끊기지 않는 한 덩어리)에 둔다(2026-12-17).
-    # 1) 세 시기 모두 군집이 끊기지 않는 공통 순서가 있으면 그 순서를 세 시기에 같이 쓴다(A 버전은 여기서 끝난다).
-    # 2) 없으면(B 버전) 끊김이 가장 적은 공통 순서를 기준으로 두고, 끊기는 시기만 군집 덩어리를 다시 이어 붙인다.
+    # 1) 세 시기 모두 군집이 끊기지 않는 공통 순서가 있으면 그 순서를 세 시기에 같이 쓴다(B 버전은 여기서 끝난다).
+    # 2) 없으면(A 버전) 끊김이 가장 적은 공통 순서를 기준으로 두고, 끊기는 시기만 군집 덩어리를 다시 이어 붙인다.
     #    이때 각 나라가 기준 방향에서 덜 움직이는 배치를 고른다(난수 없음).
     part = {k: {v: n["part"].get(v, "iso-" + v) for v in nodes} for k, n in nets.items()}
     keys = sorted(nets)
@@ -405,7 +405,7 @@ def svg(data: dict, standalone: bool = True, built: dict | None = None, ghost: d
     global SMAX, WMAX
     SMAX = max(max(n["strength"].values()) / sum(n["strength"].values()) for n in nets.values())
     WMAX = max(max(n["w"].values()) / sum(n["w"].values()) for n in nets.values())
-    if is_count(data):   # B 버전: 굵기와 크기 = 케이블 수 그대로(세 시기 같은 척도)
+    if is_count(data):   # A 버전: 굵기와 크기 = 케이블 수 그대로(세 시기 같은 척도)
         SMAX = max(max(n["strength"].values()) for n in nets.values())
         WMAX = max(max(n["w"].values()) for n in nets.values())
     keys = list(data["periods"])
