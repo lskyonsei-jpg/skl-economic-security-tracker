@@ -209,8 +209,8 @@ def fig_maps(d: dict) -> str:
     # 육지와 지구 윤곽은 한 번만 정의하고 지도마다 <use>로 옮겨 쓴다(파일 크기).
     outline0 = [P0(-180, la) for la in range(-90, 91, 5)] + [P0(180, la) for la in range(90, -91, -5)]
     land_d = "".join("M" + " L".join("{:.1f},{:.1f}".format(*P0(lo, la)) for lo, la in ring) + "Z" for ring in d["land"])
-    body.append('<defs><path id="shx-globe" d="M' + " L".join(f"{x:.1f},{y:.1f}" for x, y in outline0) + 'Z" fill="#f7fafc" stroke="#e2e8f0"/>'
-                f'<path id="shx-land" d="{land_d}" fill="#e8e5dc"/></defs>')
+    body.append('<defs><path id="shx-globe" d="M' + " L".join(f"{x:.1f},{y:.1f}" for x, y in outline0) + 'Z"/>'
+                f'<path id="shx-land" d="{land_d}"/></defs>')
     ecol = {"G": GB, "U": US, "B": BOTH, "O": GRAY}
     for i, sn in enumerate(d["snaps"]):
         ox = 10 + (i % cols) * (cw + gap)
@@ -223,7 +223,9 @@ def fig_maps(d: dict) -> str:
             return ox + (x / sx + 1) / 2 * mw, mt + (1 - (y / sy + 1) / 2) * mh
 
         body.append(_t(ox, oy + 24, f'{sn["y"] - 29}~{sn["y"]}', 21, INK, weight="700"))
-        body.append(f'<use href="#shx-globe" transform="translate({ox},{mt:.1f})"/><use href="#shx-land" transform="translate({ox},{mt:.1f})"/>')
+        # 색은 <use>에 둔다. 사이트 어두운 화면 CSS가 [fill=...] 선택자로 바꿔 칠할 수 있게(<defs> 안은 선택자가 닿지 않음).
+        body.append(f'<use href="#shx-globe" fill="#f7fafc" stroke="#e2e8f0" transform="translate({ox},{mt:.1f})"/>'
+                    f'<use href="#shx-land" fill="#e2e8f0" transform="translate({ox},{mt:.1f})"/>')
         for e in sorted(sn["edges"], key=lambda e: e["c"] != "O"):
             a, b = cen.get(e["a"]), cen.get(e["b"])
             if not a or not b:
@@ -249,7 +251,7 @@ def fig_maps(d: dict) -> str:
             c = GB if n["s"] == "GBR" else US if n["s"] == "USA" else "#4a5568"
             body.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{1.4 + 6.5 * math.sqrt(n["d"] / mx):.1f}" fill="{c}" fill-opacity="0.85"/>')
         top = sorted(sn["nodes"], key=lambda n: -n["d"])[:3]
-        body.append(_t(ox, mt + mh + 28, f'케이블 {sn["nc"]}건, 연결 상위 ' + ", ".join(f'{n["k"]} {n["d"]}' for n in top), 18, SUB))
+        body.append(_t(ox, mt + mh + 28, f'케이블 {sn["nc"]}건, 연결 상위 ' + ", ".join(f'{n["k"]} {n["d"]}' for n in top), 16, SUB))
     return _svg(W, H, body)
 
 
