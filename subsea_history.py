@@ -251,7 +251,7 @@ def fig_maps(d: dict) -> str:
             c = GB if n["s"] == "GBR" else US if n["s"] == "USA" else "#4a5568"
             body.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{1.4 + 6.5 * math.sqrt(n["d"] / mx):.1f}" fill="{c}" fill-opacity="0.85"/>')
         top = sorted(sn["nodes"], key=lambda n: -n["d"])[:3]
-        body.append(_t(ox, mt + mh + 28, f'케이블 {sn["nc"]}건, 연결 상위 ' + ", ".join(f'{n["k"]} {n["d"]}' for n in top), 16, SUB))
+        body.append(_t(ox, mt + mh + 28, f'케이블 {sn["nc"]}건, 상위 ' + ", ".join(f'{n["k"]} {n["d"]}' for n in top), 16, SUB))
     return _svg(W, H, body)
 
 
