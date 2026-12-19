@@ -1,0 +1,505 @@
+{
+ "as_of": "2026-12-19",
+ "rules": "README 1절(E2): 계획 = 정부 허가 신청, 양허, 계약, 의회 법안, 정부 간 공식 제안. 결과 = 취소, 착지 거부, 경로 변경, 지연(2년 이상). 우선순위 착지 거부 > 경로 변경 > 취소 > 지연",
+ "cases": [
+  {
+   "id": "UC01",
+   "name": "영국 태평양 케이블(Pacific Cable Board) 하와이 착지(Necker 또는 Bird 섬 조차) 계획",
+   "plan_year": 1894,
+   "planned_landings": [
+    {
+     "place": "Vancouver Island (Bamfield/Victoria)",
+     "iso3": "CAN"
+    },
+    {
+     "place": "Necker Island 또는 Nihoa(Bird Island), 하와이 제도 + Honolulu 지선",
+     "iso3": "HAW*",
+     "note": "당시 하와이 공화국(ISO3 없음, 현 USA)"
+    },
+    {
+     "place": "Fiji",
+     "iso3": "GBR"
+    },
+    {
+     "place": "Norfolk Island, Queensland, New Zealand",
+     "iso3": "AUS/NZL"
+    }
+   ],
+   "outcome": "경로 변경",
+   "actual_landings": [
+    {
+     "place": "Bamfield",
+     "iso3": "CAN"
+    },
+    {
+     "place": "Fanning Island",
+     "iso3": "GBR",
+     "note": "당시 영국령, 현 KIR"
+    },
+    {
+     "place": "Suva, Fiji",
+     "iso3": "GBR"
+    },
+    {
+     "place": "Norfolk Island",
+     "iso3": "AUS"
+    },
+    {
+     "place": "Southport(Queensland)",
+     "iso3": "AUS"
+    },
+    {
+     "place": "Doubtless Bay",
+     "iso3": "NZL"
+    }
+   ],
+   "actual_year": 1902,
+   "reason_class": "안보·전략",
+   "reason_ko": "캐나다 보조금 조건이 영국 통제 지점에만 착지하는 것이었고, 하와이는 미국과의 호혜조약 4조 때문에 미국 동의 없이 섬을 조차할 수 없어 착지 후보가 하와이에서 영국령 Fanning 섬으로 바뀌었다.",
+   "quote": [
+    {
+     "text": "Prior to this trip the Dominion Parliament adopted a resolution to the effect that the cable to be laid from Victoria to the Colonies, in order to secure a subsidy from Canada, should only land at points which were under British control.",
+     "source": "FRUS 1894, Appendix II, Document 511 (Willis to Gresham, Oct. 19, 1894, 신문 동봉), p. 1379",
+     "url": "https://history.state.gov/historicaldocuments/frus1894app2/d511"
+    },
+    {
+     "text": "Both the Hawaiian Government and the representatives of Great Britain in this negotiation concede that the proposed lease can not be effected without the consent of the United States, for the reason that in our reciprocity treaty with the King of Hawaii he agreed that as long-as said treaty remained in force he would not “lease or otherwise dispose of or create any lien upon any port, harbor, or other territory in his dominion, or grant any special privilege or right of use therein to any other power, state, or government.”",
+     "source": "FRUS 1894, Appendix II, Document 507 (Cleveland 대통령 의회 교서, Jan. 9, 1895), p. 1375",
+     "url": "https://history.state.gov/historicaldocuments/frus1894app2/d507"
+    },
+    {
+     "text": "Sandford Fleming attempted to plant the British flag on Necker Island, a speck of land at the western end of the Hawaiian archipelago that would have served as a convenient cable station between Vancouver Island and British-owned Fanning Island. But Colonial Secretary Ripon made him back down, and the Hawaiian government, which had given exclusive cable landing rights to the United States, quickly sent a ship to annex the island instead.",
+     "source": "Headrick (1991), p. 96",
+     "url": "https://archive.org/details/invisibleweapont0000head/page/96"
+    },
+    {
+     "text": "Sandford Fleming's October suggestion that the British government be requested to supply a loan equal to the additional cost of a cable, now forced to touch Fanning Island rather than Necker Island, was rejected by Tupper.",
+     "source": "Richeson (1972), p. 236",
+     "url": "https://archive.org/details/Richeson1972"
+    }
+   ],
+   "source": "FRUS 1894 App. II pp. 1375, 1379; Headrick (1991) p. 96; Richeson (1972) p. 236",
+   "url": "https://history.state.gov/historicaldocuments/frus1894app2/d507",
+   "checked": true,
+   "uk_us": {
+    "direct": true,
+    "why": "영국 제국 케이블의 착지를 미국의 하와이 조약상 거부권(동의권)이 막았다."
+   }
+  },
+  {
+   "id": "UC02",
+   "name": "뉴칼레도니아-피지-사모아-하와이-샌프란시스코 케이블 연장 계획(Coote 안)",
+   "plan_year": 1893,
+   "planned_landings": [
+    {
+     "place": "Bundaberg, Queensland",
+     "iso3": "AUS",
+     "note": "당시 영국 식민지 Queensland"
+    },
+    {
+     "place": "New Caledonia",
+     "iso3": "FRA"
+    },
+    {
+     "place": "Fiji",
+     "iso3": "GBR"
+    },
+    {
+     "place": "Samoa",
+     "iso3": "WSM",
+     "note": "1889 베를린 조약 체제(미·영·독 공동 관여)"
+    },
+    {
+     "place": "Hawaii",
+     "iso3": "HAW*",
+     "note": "당시 하와이 임시정부, 현 USA"
+    },
+    {
+     "place": "San Francisco",
+     "iso3": "USA"
+    }
+   ],
+   "outcome": "취소",
+   "actual_landings": [
+    {
+     "place": "Bundaberg",
+     "iso3": "AUS"
+    },
+    {
+     "place": "New Caledonia",
+     "iso3": "FRA"
+    }
+   ],
+   "actual_year": 1893,
+   "reason_class": "혼합",
+   "reason_ko": "영국 식민장관 Ripon이 캐나다행 케이블은 영국령만 거쳐야 한다(All-Red)고 반대했고, 그 뒤에는 기존 Eastern 계열(Pender)의 상업적 반대가 있어 뉴칼레도니아 이후 연장은 실현되지 않았다.",
+   "quote": [
+    {
+     "text": "Its promoters, especially Australian cable lobbyist Audley Coote, did not see it as just a short feeder to the Eastern network, but as the first link in a cable to Fiji, Samoa, Hawaii, and San Francisco. That aroused the opposition of the government of Victoria and of British Colonial Secretary Lord Ripon, who insisted that the cable to Canada be all-British.",
+     "source": "Headrick (1991), p. 94",
+     "url": "https://archive.org/details/invisibleweapont0000head/page/94"
+    },
+    {
+     "text": "Behind that patriotic British opposition lay another more commercial concern.",
+     "source": "Headrick (1991), p. 94",
+     "url": "https://archive.org/details/invisibleweapont0000head/page/94"
+    },
+    {
+     "text": "At the 1893 Australasian Conference held in Sydney the Postmaster General of New South Wales suggested laying a cable from New Caledonia (then about to be linked to Australia by a French cable) to Fiji, Honolulu and San Francisco. The cost, estimated at £3,000,000, was to be shared between the respective Colonial Governments. Nothing came of it",
+     "source": "atlantic-cable.com, Pacific Cable 1902-1926 (Glover), 쪽수 없음(웹)",
+     "url": "https://atlantic-cable.com/Cables/1902PacificGB/"
+    }
+   ],
+   "source": "Headrick (1991) p. 94; atlantic-cable.com Pacific Cable 1902-1926",
+   "url": "https://archive.org/details/invisibleweapont0000head/page/94",
+   "checked": true,
+   "uk_us": {
+    "direct": false,
+    "why": "미국(샌프란시스코) 착지를 포함한 경로를 영국이 All-British 원칙으로 거부했으나 미국 정부는 당사자가 아니다(간접)."
+   }
+  },
+  {
+   "id": "UC03",
+   "name": "Halifax-Bermuda-West Indies 영국 전략 케이블",
+   "plan_year": 1877,
+   "planned_landings": [
+    {
+     "place": "Halifax",
+     "iso3": "CAN"
+    },
+    {
+     "place": "Bermuda",
+     "iso3": "GBR"
+    },
+    {
+     "place": "West Indies(Jamaica)",
+     "iso3": "GBR"
+    }
+   ],
+   "outcome": "지연",
+   "actual_landings": [
+    {
+     "place": "Halifax",
+     "iso3": "CAN"
+    },
+    {
+     "place": "Bermuda",
+     "iso3": "GBR"
+    },
+    {
+     "place": "Jamaica",
+     "iso3": "GBR",
+     "note": "1898 연장"
+    }
+   ],
+   "actual_year": "1890(Bermuda), 1898(Jamaica)",
+   "reason_class": "상업",
+   "reason_ko": "해군성이 1877년부터 권고했으나 상업 가치가 낮아 재정 이유로 거듭 거부되어 13년 늦게 버뮤다까지, 1896년 영미 베네수엘라 국경 분쟁으로 서인도 통신이 미국 육상선에 의존함이 드러난 뒤에야 자메이카까지 이어졌다.",
+   "quote": [
+    {
+     "text": "As early as 1877 the Admiralty had recommended a cable from Halifax to Bermuda and on to the West Indies. The suggestion was renewed by the Carnarvon Commission in 1880, and by the Admiralty and the War and Colonial Offices in 1882, but each time it was vetoed on financial grounds, for it would have little commercial value to help defray its expense.",
+     "source": "Headrick (1991), p. 77",
+     "url": "https://archive.org/details/invisibleweapont0000head/page/77"
+    },
+    {
+     "text": "In 1896, when Great Britain and the United States got involved in a dispute over the border between British Guiana and Venezuela, the British government realized that all its communications with the West Indies passed through American land lines and the Key West—Havana cable. It therefore hastily prolonged the Halifax—Bermuda cable to Jamaica, at a cost of £8,000 per year.",
+     "source": "Headrick (1991), p. 78",
+     "url": "https://archive.org/details/invisibleweapont0000head/page/78"
+    }
+   ],
+   "source": "Headrick (1991) pp. 77-78",
+   "url": "https://archive.org/details/invisibleweapont0000head/page/77",
+   "checked": true,
+   "uk_us": {
+    "direct": true,
+    "why": "목적이 미국 육상선과 Key West-Havana 경유를 피하는 것이었고, 마지막 구간은 1896 영미 분쟁이 촉발했다."
+   }
+  },
+  {
+   "id": "UC04",
+   "name": "미국 태평양(하와이-아시아) 케이블 계획들(Field 1870년대, Hartwell 1890년대 초, Spalding 1895, 정부 소유안 1899~1901)",
+   "plan_year": "1870년대 초",
+   "planned_landings": [
+    {
+     "place": "San Francisco",
+     "iso3": "USA"
+    },
+    {
+     "place": "Hawaii",
+     "iso3": "HAW*",
+     "note": "1898 합병 전 하와이 왕국/공화국"
+    },
+    {
+     "place": "Japan, Russia(Field 안)",
+     "iso3": "JPN/RUS"
+    }
+   ],
+   "outcome": "지연",
+   "actual_landings": [
+    {
+     "place": "San Francisco",
+     "iso3": "USA"
+    },
+    {
+     "place": "Honolulu",
+     "iso3": "USA"
+    },
+    {
+     "place": "Midway",
+     "iso3": "USA"
+    },
+    {
+     "place": "Guam",
+     "iso3": "USA"
+    },
+    {
+     "place": "Manila",
+     "iso3": "USA",
+     "note": "당시 미국령 필리핀, 현 PHL"
+    }
+   ],
+   "actual_year": "1903(Manila), 1906(Japan, China)",
+   "reason_class": "혼합",
+   "reason_ko": "기술·정치적 어려움으로 Field 안이 무산되고, 보조금 법안이 하원에서 부결되며, 1899~1901년 18개 법안이 공영과 민영 사이 교착으로 모두 폐기되어 30년 가까이 늦어졌고, 결국 무보조 민간 Commercial Pacific(지분 절반이 영국 Eastern 계열)이 부설했다.",
+   "quote": [
+    {
+     "text": "In the early 1870s Cyrus Field, promoter of the Atlantic cables, proposed cables to Japan and Russia, but had to abandon the scheme in the face of technical and political difficulties. Several times during the 1870s, Congress discussed the proposal, but appropriated no money.",
+     "source": "Headrick (1991), p. 99",
+     "url": "https://archive.org/details/invisibleweapont0000head/page/99"
+    },
+    {
+     "text": "Several bills involving an American subsidy for a Pacific cable passed the Senate but were defeated in the House of Representatives.",
+     "source": "Headrick (1991), p. 99",
+     "url": "https://archive.org/details/invisibleweapont0000head/page/99"
+    },
+    {
+     "text": "But it was all in vain, for Congress, deadlocked between the public and the private cable proposals and not yet convinced that an empire cost money to maintain, rejected them all.",
+     "source": "Headrick (1991), p. 100",
+     "url": "https://archive.org/details/invisibleweapont0000head/page/100"
+    },
+    {
+     "text": "his son Clarence Mackay admitted that the Commercial Pacific Cable Company was only one-quarter owned by the Commercial Cable Company; another 25 percent belonged to the Great Northern Company, and the remaining 50 percent to the Eastern and Eastern Extension companies.",
+     "source": "Headrick (1991), p. 101",
+     "url": "https://archive.org/details/invisibleweapont0000head/page/101"
+    }
+   ],
+   "source": "Headrick (1991) pp. 99-101",
+   "url": "https://archive.org/details/invisibleweapont0000head/page/99",
+   "checked": true,
+   "uk_us": {
+    "direct": false,
+    "why": "지연 사유는 미 의회 내부 교착이다. 영국 관련성은 Pender의 Spalding 비밀 후원과 결과 케이블의 영국 지분(간접)."
+   }
+  },
+  {
+   "id": "UC05",
+   "name": "International Ocean Telegraph Company(Scrymser) 브라질 착지 계획",
+   "plan_year": 1868,
+   "planned_landings": [
+    {
+     "place": "Brazil",
+     "iso3": "BRA"
+    },
+    {
+     "place": "(미국 측 연결점 미확인)",
+     "iso3": "USA"
+    }
+   ],
+   "outcome": "착지 거부",
+   "actual_landings": [],
+   "actual_year": "개통 없음(1873년 영국 Western Telegraph가 브라질-유럽 30년 양허 획득)",
+   "reason_class": "미확인",
+   "reason_ko": "브라질이 1868년 미국 회사의 착지권을 거부했고 1873년 같은 권리를 영국 Pender 계열에 주었으나, 거부 사유는 원문에 없다.",
+   "quote": [
+    {
+     "text": "By 1868 his firm, the International Ocean Telegraph Company, was operating a cable at a profit. Due to disagreements among the partners, however, it did not seek landing rights in the British West Indian colonies, and in 1868 it was refused a landing right in Brazil.",
+     "source": "Headrick (1991), p. 41",
+     "url": "https://archive.org/details/invisibleweapont0000head/page/41"
+    },
+    {
+     "text": "In 1873 his Western Telegraph Company got what Scrymser had been refused: a thirty-year concession to connect Brazil to Europe.",
+     "source": "Headrick (1991), p. 41",
+     "url": "https://archive.org/details/invisibleweapont0000head/page/41"
+    }
+   ],
+   "source": "Headrick (1991) p. 41",
+   "url": "https://archive.org/details/invisibleweapont0000head/page/41",
+   "checked": true,
+   "uk_us": {
+    "direct": false,
+    "why": "미국 회사가 거부된 착지권을 영국 회사가 얻었으나 결정 주체는 브라질이다(간접). 이 양허가 UC07 분쟁의 뿌리."
+   }
+  },
+  {
+   "id": "UC06",
+   "name": "독일 대서양 케이블(Emden/Borkum-Azores-New York, 1903 부설분)의 뉴욕 단 Halifax 전환",
+   "plan_year": 1903,
+   "planned_landings": [
+    {
+     "place": "Borkum/Emden",
+     "iso3": "DEU"
+    },
+    {
+     "place": "Horta, Azores",
+     "iso3": "PRT"
+    },
+    {
+     "place": "New York (Coney Island)",
+     "iso3": "USA"
+    }
+   ],
+   "outcome": "경로 변경",
+   "actual_landings": [
+    {
+     "place": "Penzance/Porthcurno",
+     "iso3": "GBR"
+    },
+    {
+     "place": "Horta, Azores",
+     "iso3": "PRT"
+    },
+    {
+     "place": "Halifax",
+     "iso3": "CAN"
+    }
+   ],
+   "actual_year": 1917,
+   "reason_class": "안보·전략",
+   "reason_ko": "1914년 영국이 독일 케이블을 절단한 뒤 1917년 미국 참전 후 뉴욕 단을 끊어 영국령 Halifax로 돌려 영국 정부 소유 첫 대서양 케이블로 만들었고, 파리강화회의에서 윌슨이 미국에 큰 불편을 줬다고 말했다.",
+   "quote": [
+    {
+     "text": "There had been a cable line from Emden by the Azores to New York. The European end had been diverted to Brest, and the American End to Halifax. This had caused great inconvenience to the United States",
+     "source": "FRUS 1919, Paris Peace Conference, Vol. IV, Document 27 (BC-59, May 1, 1919), pp. 485-486 (Wilson 발언)",
+     "url": "https://history.state.gov/historicaldocuments/frus1919Parisv04/d27"
+    },
+    {
+     "text": "One Borkum—Azores cable was diverted to Penzance, where it connected Britain to the Azores; its continuation to New York was cut by the British in 1917 after the United States joined the war, and diverted to Halifax to become the first Atlantic cable owned by the British government.",
+     "source": "Headrick (1991), p. 143",
+     "url": "https://archive.org/details/invisibleweapont0000head/page/143"
+    },
+    {
+     "text": "1903 Azores - New York. Diverted into Halifax, Nova Scotia, by CS Colonia in 1917 and operated by the GPO until 1929, then handed over to Cable & Wireless",
+     "source": "atlantic-cable.com, 1904 German Atlantic Cable, 쪽수 없음(웹)",
+     "url": "https://atlantic-cable.com/Cables/1904GermanAtlantic/index.htm"
+    }
+   ],
+   "source": "FRUS 1919 Paris Peace Conference Vol. IV pp. 485-486; Headrick (1991) pp. 143, 174; atlantic-cable.com",
+   "url": "https://history.state.gov/historicaldocuments/frus1919Parisv04/d27",
+   "checked": true,
+   "uk_us": {
+    "direct": true,
+    "why": "미국 착지 케이블을 영국이 영국령으로 돌렸고 미국 대통령이 공식 회의에서 이의를 제기했다."
+   }
+  },
+  {
+   "id": "UC07",
+   "name": "Western Union Miami-Barbados 케이블(Western Telegraph Barbados-Maranham 연결)",
+   "plan_year": 1919,
+   "planned_landings": [
+    {
+     "place": "Miami Beach",
+     "iso3": "USA"
+    },
+    {
+     "place": "Barbados",
+     "iso3": "GBR"
+    },
+    {
+     "place": "(연결) Maranham, Brazil",
+     "iso3": "BRA"
+    }
+   ],
+   "outcome": "착지 거부",
+   "actual_landings": [
+    {
+     "place": "Miami",
+     "iso3": "USA"
+    },
+    {
+     "place": "Barbados",
+     "iso3": "GBR"
+    }
+   ],
+   "actual_year": 1922,
+   "reason_class": "혼합",
+   "reason_ko": "미 국무부가 연결 상대인 영국 Western Telegraph의 브라질 독점이 미국 회사를 배제하고 미국인의 전보를 지연·누설해 영국 이익을 돕는다며 착지 허가를 거부했고, 해군이 부설을 물리적으로 막았으며, 독점 포기 후 1922년 8월에야 허가됐다.",
+   "quote": [
+    {
+     "text": "The Company desires to land a cable at Miami, Florida, which will connect at the Island of Barbados with a cable belonging to the Western Telegraph Company, a British cable company which has a monopoly of cable facilities in Brazil, to the rigorous exclusion of competing American lines. There has been much complaint from Americans doing business in territory served by this Company, that private messages have been postponed in delivery and their contents revealed, to promote British interests at the expense of American.",
+     "source": "FRUS 1920, Vol. II, Document 572 (Colby to Wilson, July 17, 1920), p. 686",
+     "url": "https://history.state.gov/historicaldocuments/frus1920v02/d572"
+    },
+    {
+     "text": "representatives of the Western Union Telegraph Company were informed that this Department could not recommend to the President that he issue a permit for the landing of its cable from Barbados at Miami Beach, Florida, as this line would constitute a link in the proposed line of the British cable company to Brazil.",
+     "source": "FRUS 1921, Vol. I, Document 764 (Jan. 25, 1921), pp. 817-818",
+     "url": "https://history.state.gov/historicaldocuments/frus1921v01/d764"
+    },
+    {
+     "text": "in March 1920 it refused a landing license to Western Union. When Carlton, who had already ordered the cable, decided to lay it anyway, the Navy deployed a warship off Miami, chased the cableship out to sea, and cut the cable.",
+     "source": "Headrick (1991), p. 179",
+     "url": "https://archive.org/details/invisibleweapont0000head/page/179"
+    },
+    {
+     "text": "In August 1922 the U.S. government granted the Miami landing license",
+     "source": "Headrick (1991), p. 180",
+     "url": "https://archive.org/details/invisibleweapont0000head/page/180"
+    }
+   ],
+   "source": "FRUS 1920 Vol. II p. 686; FRUS 1921 Vol. I pp. 817-818; Headrick (1991) pp. 179-180",
+   "url": "https://history.state.gov/historicaldocuments/frus1920v02/d572",
+   "checked": true,
+   "uk_us": {
+    "direct": true,
+    "why": "미국 정부가 영국 케이블 회사의 독점망 연결을 이유로 착지를 거부했다. 이 분쟁이 1921 Cable Landing License Act(42 Stat. 8)로 이어졌다."
+   }
+  }
+ ],
+ "excluded": [
+  {
+   "name": "1869 프랑스 대서양 케이블(Brest-St Pierre-Duxbury)",
+   "status": "제외(규칙상 해당 없음)",
+   "why": "원문 확인함. Grant 행정부가 반대했으나 1869년 7월 조건부로 착지를 허용해 계획대로 개통됨. 취소, 착지 거부, 경로 변경, 2년 이상 지연에 해당하지 않음.",
+   "source": "Swett (2022), Law and History Review 40, p. 410: \"Grant’s administration nevertheless allowed the cable to land in July 1869 on condition that the company relinquish the monopoly that the French government had granted\""
+  },
+  {
+   "name": "1896 United States and Haiti 케이블(프랑스계)의 Coney Island 무허가 착지",
+   "status": "제외",
+   "why": "원문 확인함(Moore 1906, Digest Vol. II §227, p. 461). 착지와 운용은 이뤄졌고 영미 경쟁과 무관(미-프)."
+  },
+  {
+   "name": "Direct United States Cable 미국 단(Rye Beach) 폐쇄와 1922년 Halifax 재부설",
+   "status": "미확인(사유)",
+   "why": "Headrick (1991) p. 201은 영국 정부가 1922년 이 케이블을 사서 Halifax로 재부설했다고 적고, atlantic-cable.com은 Rye 국이 1921년 닫혔다고 적으나 미국 착지를 뺀 직접 사유 문장이 없음."
+  },
+  {
+   "name": "1873 Direct US Cable의 영국-미국 직통 계획 → Tor Bay(노바스코샤) 경유로 변경",
+   "status": "제외",
+   "why": "atlantic-cable.com(Glover)에 \"working speed of the cable would be too slow, and the idea was abandoned\" 확인. 기술 사유 경로 변경이나 미국 착지는 유지되어 착지국이 빠지지 않음."
+  },
+  {
+   "name": "COMPAC(1963) 착지를 Fanning 섬 대신 하와이로 결정",
+   "status": "미확인",
+   "why": "atlantic-cable.com에 \"The decision to land COMPAC at Hawaii instead of Fanning Island\" 문장만 있고 계획 단계 기록과 사유 원문을 못 찾음."
+  },
+  {
+   "name": "Yap 섬 케이블(Yap-Guam 등) 1919~1922 미일 분쟁",
+   "status": "제외",
+   "why": "FRUS 1919 Paris Vol. IV p. 486 확인. 케이블 경로는 유지되고 소유와 사용권 분쟁이어서 규칙상 해당 없음. 영미가 아니라 미일 문제."
+  },
+  {
+   "name": "Pernambuco-Monrovia 독일 케이블(프랑스 전환, 미국 요청으로 사용 중지)",
+   "status": "제외",
+   "why": "FRUS 1919 Paris Vol. IV p. 487 확인. 미국 착지 없음, 영국 무관."
+  },
+  {
+   "name": "Kennedy (1971), Hills (2002), Winkler (2008), Hugill (1999)",
+   "status": "못 엶",
+   "why": "archive.org 대출 전용(본문 검색 403), JSTOR 비공개. Headrick (1991)만 archive.org 본문 검색으로 원문 문장과 인쇄 쪽수를 확인함."
+  },
+  {
+   "name": "Koerper (1975) \"Cable Imbroglio in the Pacific\", Hawaiian Journal of History",
+   "status": "못 엶",
+   "why": "eVols(하와이대) PDF가 Cloudflare Turnstile 확인으로 내려받기 차단. UC01은 FRUS와 Headrick, Richeson으로 확인."
+  }
+ ]
+}

@@ -358,7 +358,7 @@ tr.ev-row.hl td { background: var(--hl); }
 .comp-label { fill: var(--navy) !important; font-weight: 600; }
 .rank-control { background: var(--surface-2) !important; }
 
-/* ---- 패널 3 (subsea) 정적 SVG: 밝은 판 색을 콘솔 색으로 다시 칠한다 ---- */
+/* ---- 패널 3·4 (subsea, subsea_ukus) 정적 SVG: 밝은 판 색을 콘솔 색으로 다시 칠한다 ---- */
 .sc-fig svg { background: var(--surface) !important; }
 .sc-fig svg [fill="#fff"], .sc-fig svg [fill="#fafafa"], .sc-fig svg [fill="#f7fafc"] { fill: var(--surface); }
 .sc-fig svg [fill="#fff5f5"] { fill: var(--warn-bg); }
@@ -471,7 +471,7 @@ h1, h2, h3, h4 { font-family: var(--font-title); font-weight: 500; letter-spacin
 .hero p { max-width: 760px; color: var(--ink-2); line-height: 1.65; }
 .hero .meta b { font-family: var(--font); font-weight: 400; color: var(--title); letter-spacing: -0.02em; }
 /* 페이지별 실사 */
-body:has(nav a[aria-current][href="subsea.html"]) .hero::before { background: url("img/ocean.jpg") no-repeat 70% 100% / cover; opacity: .9; }
+body:has(nav a[aria-current][href="subsea.html"]) .hero::before, body:has(nav a[aria-current][href="subsea_ukus.html"]) .hero::before { background: url("img/ocean.jpg") no-repeat 70% 100% / cover; opacity: .9; }
 body:has(nav a[aria-current][href="ai_coop.html"]) .hero::before { background-position: 104% 14%; background-size: auto 300%; }
 body:has(nav a[aria-current][href="data.html"]) .hero::before,
 body:has(nav a[aria-current][href="codebook.html"]) .hero::before { opacity: .5; background-position: 112% 70%; background-size: auto 230%; }

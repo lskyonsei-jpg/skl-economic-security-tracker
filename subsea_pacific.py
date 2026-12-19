@@ -107,14 +107,22 @@ def layout(adj: dict, init: dict | None = None, seed: int = 7, iters: int = 700)
     return {v: (p[0], p[1]) for v, p in pos.items()}
 
 
+PAIR = ("미국", "중국")   # 경쟁 쌍. 영-미 패널은 자료에 "pair": ["미국", "영국"] 을 두고 같은 함수를 쓴다(2026-12-19).
+
+
+def pair_of(data: dict) -> tuple[str, str]:
+    return tuple(data.get("pair", PAIR))
+
+
 def colors(net: dict) -> dict[str, str]:
-    """미국이 속한 군집 = 파랑, 중국이 속한 군집 = 빨강(같으면 보라), 나머지 군집은 모두 초록."""
+    """미국이 속한 군집 = 파랑, 경쟁국(기본 중국)이 속한 군집 = 빨강(같으면 보라), 나머지 군집은 모두 초록."""
     part = net["part"]
     groups = defaultdict(list)
     for v, c in part.items():
         groups[c].append(v)
     col = {}
-    us, cn = part.get("미국"), part.get("중국")
+    pa, pb = net.get("pair", PAIR)
+    us, cn = part.get(pa), part.get(pb)
     if us is not None and us == cn:
         col[us] = "#8e6bb8"
     else:
@@ -229,7 +237,7 @@ def _panel(x0, y0, w, h, title, sub, net, pos, smax, wmax, ncab=None, ghost=None
         qx, qy = mx - dy * 0.12, my + dx * 0.12
         c = col.get(a) if col.get(a) == col.get(b) else "#a0aec0"
         sw = 0.8 + 13 * v / wmax
-        tip = (f'{a}–{b} {v:.0f}건: ' if net.get("unit") == "건" else f'{a}–{b} {v:.1f} Tbps: ') + ", ".join(net["names"][(a, b)])
+        tip = (f'{a}–{b} {v:.0f}건: ' if net.get("unit") == "건" else f'{a}–{b} {v:,.1f} {net.get("unit", "Tbps")}: ') + ", ".join(net["names"][(a, b)][:12]) + (" 외" if len(net["names"][(a, b)]) > 12 else "")
         s.append(f'<path d="M{x1:.1f},{y1:.1f} Q{qx:.1f},{qy:.1f} {x2:.1f},{y2:.1f}" fill="none" stroke="{c}" stroke-width="{sw:.1f}" '
                  f'stroke-opacity="0.55" stroke-linecap="round"><title>{html.escape(tip)}</title></path>')
 
@@ -257,9 +265,9 @@ def _panel(x0, y0, w, h, title, sub, net, pos, smax, wmax, ncab=None, ghost=None
             continue
         r = R[v]
         fs = 16 + 8 * math.sqrt(st / smax)
-        bold = 700 if v in ("미국", "중국") else 400
+        bold = 700 if v in net.get("pair", PAIR) else 400
         s.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r:.1f}" fill="{col[v]}" fill-opacity="0.9" stroke="#fff" stroke-width="1.5">'
-                 f'<title>{html.escape(v)} 연결강도 {st:.0f}{"건" if net.get("unit") == "건" else " Tbps"}</title></circle>')
+                 f'<title>{html.escape(v)} 연결강도 {st:,.0f}{"건" if net.get("unit") == "건" else " " + net.get("unit", "Tbps")}</title></circle>')
         tx, ty, anc = x, y + r + fs, "middle"
         if C and math.hypot(x - C[0], y - C[1]) > 1:   # 이름은 중심 바깥쪽으로
             ux, uy = (x - C[0]) / math.hypot(x - C[0], y - C[1]), (y - C[1]) / math.hypot(x - C[0], y - C[1])
@@ -308,7 +316,9 @@ def _panel(x0, y0, w, h, title, sub, net, pos, smax, wmax, ncab=None, ghost=None
 
 def build(data: dict) -> dict:
     cnt = is_count(data)   # A 버전: 케이블 하나 = 그 케이블이 잇는 국가쌍마다 1건(나누지 않음)
-    nets = {k: network(period_cables(data, k), data["nodes"], fractional=not cnt, unit="건" if cnt else "Tbps") for k in data["periods"]}
+    nets = {k: network(period_cables(data, k), data["nodes"], fractional=not cnt, unit="건" if cnt else data.get("unit", "Tbps")) for k in data["periods"]}
+    for n in nets.values():
+        n["pair"] = pair_of(data)
     # 원 위치는 모든 시기 망을 합쳐 한 번만 정한다. 시기마다 전체 용량이 달라 각 시기 선 값을 그 시기 합으로 나눠 더한다.
     adj = {v: {} for v in data["nodes"]}
     for n in nets.values():
@@ -453,13 +463,15 @@ def svg(data: dict, standalone: bool = True, built: dict | None = None, ghost: d
     for key in keys:
         a, z = data["periods"][key]
         n = nets[key]
-        uc = n["w"].get(("미국", "중국"), 0.0)
+        pa, pb = pair_of(data)
+        uc = n["w"].get(tuple(sorted((pa, pb))), 0.0)
         allc = period_all(data, key)
         miss = sum(1 for c in allc if c.get("tbps") is None)
         npl = sum(1 for c in period_cables(data, key) if c.get("planned"))
-        cnt = f"케이블 {len(period_cables(data, key))}건" + (f"(계획 {npl}건 포함)" if npl else "") + (f", 용량 미상 {miss}건 제외" if miss else "")
-        unit = "건" if is_count(data) else " Tbps"
-        sub = f"{cnt}, 미국–중국 직결 {uc:.0f}{unit}" if uc else f"{cnt}, 미국–중국 직결 없음"
+        cnt = f"케이블 {len(period_cables(data, key))}건" + (f"(계획 {npl}건 포함)" if npl else "") + (f", {data.get('miss_label', '용량 미상')} {miss}건 제외" if miss else "")
+        unit = "건" if is_count(data) else " " + data.get("unit", "Tbps")
+        pl = data.get("pair_label", f"{pa}–{pb}")
+        sub = f"{cnt}, {pl} 직결 {uc:,.0f}{unit}" if uc else f"{cnt}, {pl} 직결 없음"
         x0 = 10 + cell[key][0] * 745
         y0 = top + 5 + cell[key][1] * 745
         body.append(f'<rect x="{x0}" y="{y0}" width="735" height="735" fill="#fafafa" stroke="#edf2f7" rx="10"/>')
@@ -470,7 +482,7 @@ def svg(data: dict, standalone: bool = True, built: dict | None = None, ghost: d
         ncab = {v: sum(1 for c in period_cables(data, key) if v in c["major"]) for v in data["nodes"]}
         if ghost_sub and ghost_sub.get(key):
             sub = ghost_sub[key]
-        ttl = f"시기 {label(data, key)}: {a}~{z}년 개통" + (" 및 계획" if key in data.get("with_planned", ()) else "")
+        ttl = data.get("period_titles", {}).get(key) or (f"시기 {label(data, key)}: {a}~{z}년 개통" + (" 및 계획" if key in data.get("with_planned", ()) else ""))
         body.append(_panel(x0, y0, 735, 735, ttl, sub, n, b["pos"][key], smax, wmax, ncab,
                            (ghost or {}).get(key), (b.get("fixed") or {}).get(key)))
     if not ghost:   # 가로 한 줄 배치: 범례도 그림 아래 한 줄
@@ -501,14 +513,16 @@ LABEL_SCALE = ROW_FS   # 이름표 폭 어림에 쓰는 글자 배율
 def _svg_row_legend(data, body, W, H, top, standalone) -> str:
     cnt = is_count(data)
     ly, lx = top + 5 + 745 + 50, 40
-    body.append(f'<text x="{lx}" y="{ly}" font-size="20" fill="#4a5568">{"선 굵기 = 케이블 수" if cnt else "선 굵기 = 그 시기 전체 용량 중 비중"}</text>')
-    x = lx + 30 + 20 * ROW_FS * 0.82 * len("선 굵기 = 케이블 수" if cnt else "선 굵기 = 그 시기 전체 용량 중 비중")
+    wlab = "선 굵기 = 케이블 수" if cnt else data.get("width_label", "선 굵기 = 그 시기 전체 용량 중 비중")
+    body.append(f'<text x="{lx}" y="{ly}" font-size="20" fill="#4a5568">{wlab}</text>')
+    x = lx + 30 + 20 * ROW_FS * 0.82 * len(wlab)
     for v in ((1, 3, 6) if cnt else (0.02, 0.05, 0.10)):
         body.append(f'<line x1="{x}" y1="{ly - 7}" x2="{x + 56}" y2="{ly - 7}" stroke="#718096" stroke-width="{0.8 + 13 * v / WMAX:.1f}" stroke-linecap="round"/>'
                     f'<text x="{x + 68}" y="{ly}" font-size="19" fill="#4a5568">{f"{v}건" if cnt else f"{v:.0%}"}</text>')
         x += 135
     x += 80
-    for c, t in (("#4e79a7", "미국이 속한 군집"), ("#e15759", "중국이 속한 군집"), ("#8e6bb8", "미국과 중국이 같은 군집"), ("#59a14f", "그 밖의 군집")):
+    pa, pb = pair_of(data)
+    for c, t in (("#4e79a7", f"{pa}이 속한 군집"), ("#e15759", f"{pb}이 속한 군집"), ("#8e6bb8", f"{pa}과 {pb}이 같은 군집"), ("#59a14f", "그 밖의 군집")):
         body.append(f'<circle cx="{x + 10}" cy="{ly - 7}" r="9" fill="{c}"/><text x="{x + 28}" y="{ly}" font-size="20" fill="#4a5568">{t}</text>')
         x += 28 + 20 * ROW_FS * 0.85 * len(t) + 40
     if standalone:

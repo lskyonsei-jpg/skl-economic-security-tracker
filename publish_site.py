@@ -85,7 +85,8 @@ class Report:
 # ---- 모든 페이지의 틀(내비·히어로·Last update·푸터)은 여기 page() 하나만 만든다 (2026-10-23).
 # 패널 모듈(ip_risk_site, ai_coop_site)은 히어로 안쪽과 본문만 돌려주고 틀은 쓰지 않는다. 전에는 Industrial Policy
 # 페이지가 손으로 쓴 템플릿에 내비·푸터를 따로 들고 있어서, 다른 페이지에서 지운 Review 메뉴가 그 페이지에만 남았다.
-NAV = [("ip_risk.html", "Industrial Policy"), ("ai_coop.html", "AI Cooperation"), ("subsea.html", "Subsea Cables"),
+NAV = [("ip_risk.html", "Industrial Policy"), ("ai_coop.html", "AI Cooperation"), ("subsea.html", "Subsea US–China"),
+       ("subsea_ukus.html", "Subsea UK–US"),
        ("data.html", "Data"), ("codebook.html", "Codebook")]
 PANEL2_PAGES = ("ai_coop.html", "records.html", "review.html")   # AI Cooperation 아래 Dashboard · Records · Review 탭
 HOME_ICON = ('<svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5v8a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1z" '
@@ -98,22 +99,23 @@ def asset_v(name: str) -> str:
     return hashlib.md5((HERE / "assets" / name).read_bytes()).hexdigest()[:8]
 
 
-# 사이트 범위(2026-12-17): 공개(GitHub Pages) = 패널 2(한미 AI 협력)만, 비공개(Cloudflare Pages + Access 로그인) = 패널 1·3.
+# 사이트 범위(2026-12-17): 공개(GitHub Pages) = 패널 2(한미 AI 협력)만, 비공개(Cloudflare Pages + Access 로그인) = 패널 1·3·4.
+# 2026-12-19: 해저케이블을 미-중(패널 3, subsea.html)과 영-미(패널 4, subsea_ukus.html) 두 패널로 나눴다.
 # build(scope=...) 가 이 값을 바꾸고, 내비·랜딩·자료·코드북이 모두 이 값을 보고 그 범위의 패널만 싣는다.
-SCOPES = {"public": ("2",), "private": ("1", "3"), "all": ("1", "2", "3")}
-PANEL_OF = {"ip_risk.html": "1", "ai_coop.html": "2", "subsea.html": "3"}
+SCOPES = {"public": ("2",), "private": ("1", "3", "4"), "all": ("1", "2", "3", "4")}
+PANEL_OF = {"ip_risk.html": "1", "ai_coop.html": "2", "subsea.html": "3", "subsea_ukus.html": "4"}
 SCOPE_PANELS: tuple[str, ...] = SCOPES["all"]
 SCOPE = "all"
 
 # 두 사이트는 이름과 첫 화면이 다르다(2026-12-17). 공개 = 한미 AI 협력 트래커 하나라서 사이트 이름이 곧 트래커 이름이고 패널 번호가 없다.
-# 비공개 = Economic Security Tracker, 패널 번호를 1·2로 다시 매긴다(내부 번호 3 → 화면 2). 첫 화면은 공개 = 유리 지구본, 비공개 = 밤바다 수평선.
+# 비공개 = Economic Security Tracker, 패널 번호를 1·2·3으로 다시 매긴다(내부 번호 3 → 화면 2, 4 → 3). 첫 화면은 공개 = 유리 지구본, 비공개 = 밤바다 수평선.
 SITE_TITLES = {"public": "SKL Korea–U.S. AI Cooperation Tracker", "private": "SKL Economic Security Tracker", "all": "SKL Economic Security Tracker"}
 HERO_WORDS = {"public": ("Korea–U.S.", "AI Cooperation", "Tracker"), "private": ("Economic Security", "Tracker"), "all": ("Economic Security", "Tracker")}
 CODA_WORDS = {"public": ("AI", "COOPERATION"), "private": ("ECONOMIC", "SECURITY"), "all": ("ECONOMIC", "SECURITY")}
 RELABEL = {   # 화면 글자만 바꾼다(파일·앵커·JSON 은 내부 번호 그대로)
     "public": (("Panel 2 · AI Cooperation", "AI Cooperation"), ("패널 2 — ", ""), ("<td>패널 2</td>", "<td>AI 협력</td>"),
                ("패널 1과는 별개의 작업으로 돌아 서로 영향을 주지 않는다. ", "")),
-    "private": (("Panel 3", "Panel 2"), ("패널 3", "패널 2"), ("패널 1·3", "패널 1·2")),
+    "private": (("Panel 3", "Panel 2"), ("Panel 4", "Panel 3"), ("패널 1·3·4", "패널 1·2·3"), ("패널 3", "패널 2"), ("패널 4", "패널 3")),
     "all": (),
 }
 LOCK_ICON = ('<svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/>'
@@ -127,8 +129,8 @@ def relabel(text: str) -> str:
 
 
 def in_scope(panel: str) -> bool:
-    """panel = "1"·"2"·"3" 또는 "패널 1" 같은 표기. 공통 항목("공통", "")은 늘 싣는다."""
-    m = re.search(r"[123]", panel or "")
+    """panel = "1"~"4" 또는 "패널 1" 같은 표기. 공통 항목("공통", "")은 늘 싣는다."""
+    m = re.search(r"[1234]", panel or "")
     return (m.group(0) in SCOPE_PANELS) if m else True
 
 
@@ -288,6 +290,7 @@ MILESTONES = [   # (날짜, 내용, 패널). 패널이 ""이면 공통
     ("2026-10-22", "[패널 추가] 한미 AI 협력 트래커", "2"),
     ("2026-12-16", "[패널 추가] 해저케이블 망 변화", "3"),
     ("2026-12-17", "[패널 개편] 해저케이블 안보화와 사라진 연결(2000년 이후)", "3"),
+    ("2026-12-19", "[패널 분리] 해저케이블 미-중과 영-미 두 패널로 나누고 서로의 분석 방법 이식", "4"),
 ]
 
 
@@ -295,7 +298,8 @@ MILESTONES = [   # (날짜, 내용, 패널). 패널이 ""이면 공통
 PANELS = [
     ("01", "ip_risk.html", "Distortive Industrial Policy Tracker", "GTA × BSV"),
     ("02", "ai_coop.html", "한미 AI 협력 트래커", "AI Cooperation"),
-    ("03", "subsea.html", "태평양 해저케이블 네트워크", "Subsea Cables"),
+    ("03", "subsea.html", "태평양 해저케이블 네트워크", "Subsea US–China"),
+    ("04", "subsea_ukus.html", "해저케이블 네트워크의 중심 이동", "Subsea UK–US"),
 ]
 
 
@@ -394,7 +398,9 @@ APIS = [
     ("패널 2", "GitHub REST API", "api.github.com/repos/…/issues", "판단 대기 페이지에서 제출한 승인·기각·보류(Issue)를 읽어 반영하고 Issue를 닫는다.", "매일", "GITHUB_TOKEN (Actions 기본)", "ai_coop_tasks.py"),
     ("패널 3", "TeleGeography Submarine Cable Map 저장소 기록, Internet Archive 사본, 공개 문서", "data/seed/subsea_ghost_20261217.json (정적 시드)", "2011년 9월 이후 지도에 계획으로 오른 아시아와 태평양 케이블 40건의 처음 계획과 결과, 사유, 우회 거리. 2026-12-17 수집.", "고정(수동 갱신)", "없음", "subsea_ghost.py, subsea_site.py"),
     ("패널 3", "FCC 육양 허가 문서, 운영사와 공급사 발표", "data/seed/subsea_pacific_20261217.json (정적 시드)", "2000년 이후 개통한 태평양 케이블 58건의 설계 용량(Tbps)과 출처. 2026-12-17 수집.", "고정(수동 갱신)", "없음", "subsea_pacific.py"),
-    ("패널 3", "Bill Glover, Cable Timeline(atlantic-cable.com), Pike(2022) 표 3.2, 3.3", "data/seed/subsea_history_20261219.json (정적 시드)", "1850~2026년 국제 또는 대양횡단 케이블 구간 1,243건의 착지 지역, 당시 주권국, 운영사와 제조사 국적, 해역. 2026-12-19 수집.", "고정(수동 갱신)", "없음", "subsea_history.py"),
+    ("패널 4", "Bill Glover, Cable Timeline(atlantic-cable.com), Pike(2022) 표 3.2, 3.3", "data/seed/subsea_history_20261219.json (정적 시드)", "1850~2026년 국제 또는 대양횡단 케이블 구간 1,243건의 착지 지역, 당시 주권국, 운영사와 제조사 국적, 길이, 해역. 2026-12-19 수집.", "고정(수동 갱신)", "없음", "subsea_history.py"),
+    ("패널 4", "Headrick(1991), FRUS(1894, 1919, 1920, 1921), Richeson(1972), atlantic-cable.com", "data/seed/subsea_ukus_ghost_20261219.json (정적 시드)", "영국 또는 미국이 관련된 1850~1955년 계획 케이블 중 취소, 착지 거부, 경로 변경, 지연 7건과 원문 인용. 2026-12-19 수집.", "고정(수동 갱신)", "없음", "subsea_history.py, subsea_site.py"),
+    ("패널 3", "TeleGeography API v3, GLEIF LEI, 회사 공식 자료와 공시, IHO Sea Areas v3(Marine Regions)", "data/seed/subsea_uscn_20261219.json (정적 시드)", "망 그림과 같은 79건의 소유사와 공급사 국적, 해역별 경로 km, 미국과 중국의 비중과 중개 중심성. 2026-12-19 수집.", "고정(수동 갱신)", "없음", "subsea_uscn.py"),
     ("공통", "GitHub Release “state”", "gh release download/upload", "GTA 스냅숏·BERT 예측 캐시·기준자료·사건 파일을 보관한다. 매 실행의 시작점이자 결과 저장소.", "매 실행", "GITHUB_TOKEN (Actions 기본)", "pipeline.yml"),
     ("공통", "Gmail SMTP", "smtp.gmail.com:465", "매일 실행 결과와 실패를 메일로 보낸다.", "매일", "MAIL_USER · MAIL_PASS", "pipeline.yml"),
 ]
@@ -405,7 +411,8 @@ def render_data(reports: list[Report]) -> str:
     files = [("ip_risk.json", "패널 1 — 국가·연도별 BSV ideal point·블록·무역비중·GDP, 블록 구성"), ("ip_sectors.json", "패널 1 — 조치 단위 원자료(산점도·회귀)"),
              ("ai_coop.json", "패널 2 — 사건 목록·집계·기관 목록"), ("ai_coop_events.xlsx", "패널 2 — 사건 레코드 전체(변수 그대로, Excel)"),
              ("subsea_ghost.json", "패널 3 — 계획됐다가 사라지거나 바뀐 케이블 40건과 우회 거리"), ("subsea_pacific.json", "패널 3 — 태평양 주요국 망: 케이블별 설계 용량(Tbps)과 출처"),
-             ("subsea_history.json", "패널 3 — 1850년 이후 국제 케이블 구간 1,243건: 착지 지역, 당시 주권국, 운영사와 제조사 국적, 해역")]
+             ("subsea_history.json", "패널 4 — 1850년 이후 국제 케이블 구간 1,243건: 착지 지역, 당시 주권국, 운영사와 제조사 국적, 해역"),
+             ("subsea_uscn.json", "패널 3 — 태평양 79건: 소유사와 공급사 국적(근거), 해역, 미국과 중국의 비중과 중개 중심성"), ("subsea_ukus_ghost.json", "패널 4 — 영미 관련 사라진 연결 7건과 원문 인용")]
     rows = "".join(f'<tr><td><a href="{f}" download>{f}</a></td><td>{html.escape(d)}</td></tr>' for f, d in files if in_scope(d.split("—")[0]))
     api_rows = "".join(
         f'<tr><td>{html.escape(panel)}</td><td>{html.escape(n)}<span class="small">{html.escape(ep)}</span><span class="small">{html.escape(where)}</span></td>'
@@ -501,7 +508,7 @@ def _force_remove(func, path, error):
 
 
 def build(logs: Path = LOGS, out: Path = SITE, quiet: bool = False, scope: str = "public") -> Path:
-    """out 을 통째로 다시 만든다. 반환값은 out 경로. scope: public(패널 2) · private(패널 1·3) · all."""
+    """out 을 통째로 다시 만든다. 반환값은 out 경로. scope: public(패널 2) · private(패널 1·3·4) · all."""
     global SCOPE_PANELS, SCOPE, SITE_TITLE
     SCOPE_PANELS, SCOPE, SITE_TITLE = SCOPES[scope], scope, SITE_TITLES[scope]
     reports = collect(logs) if in_scope("1") else []
@@ -523,9 +530,11 @@ def build(logs: Path = LOGS, out: Path = SITE, quiet: bool = False, scope: str =
     # 패널 모듈은 자기 JSON 을 쓰고 페이지 사양(file + page() 인자)을 돌려준다. 틀은 여기서 한 번에 씌운다.
     panel1 = ip_risk_site.build(out, STATE.get("data_end_date", "—")) if in_scope("1") else []
     panel2 = ai_coop_site.build(out) if in_scope("2") else []
-    panel3 = subsea_site.build(out) if in_scope("3") else []
+    panel3 = subsea_site.build(out) if (in_scope("3") or in_scope("4")) else []   # 미-중(3)과 영-미(4) 두 페이지
+    panel3 = [s for s in panel3 if in_scope(s.get("panel", "3"))]
     for spec in panel1 + panel2 + panel3:
         spec = dict(spec)
+        spec.pop("panel", None)
         (out / spec.pop("file")).write_text(relabel(page(**spec)), encoding="utf-8")
 
     if not quiet:
@@ -539,7 +548,7 @@ def main() -> int:
     parser.add_argument("--logs", type=Path, default=LOGS)
     parser.add_argument("--out", type=Path, default=SITE)
     parser.add_argument("--scope", choices=tuple(SCOPES), default="public",
-                        help="public = 패널 2(GitHub Pages), private = 패널 1·3(Cloudflare Pages, 로그인), all = 전부")
+                        help="public = 패널 2(GitHub Pages), private = 패널 1·3·4(Cloudflare Pages, 로그인), all = 전부")
     parser.add_argument("--open", action="store_true", help="만든 뒤 브라우저로 열기")
     args = parser.parse_args()
 
