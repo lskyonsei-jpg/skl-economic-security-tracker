@@ -87,10 +87,11 @@ class Report:
 # ---- 모든 페이지의 틀(내비·히어로·Last update·푸터)은 여기 page() 하나만 만든다 (2026-10-23).
 # 패널 모듈(ip_risk_site, ai_coop_site)은 히어로 안쪽과 본문만 돌려주고 틀은 쓰지 않는다. 전에는 Industrial Policy
 # 페이지가 손으로 쓴 템플릿에 내비·푸터를 따로 들고 있어서, 다른 페이지에서 지운 Review 메뉴가 그 페이지에만 남았다.
-NAV = [("ip_risk.html", "Industrial Policy"), ("ai_coop.html", "AI Cooperation"), ("subsea.html", "Subsea US–China"),
-       ("subsea_ukus.html", "Subsea UK–US"), ("subsea_figs.html", "Subsea Figures"), ("research_security.html", "Research Security"),
+NAV = [("ip_risk.html", "Industrial Policy"), ("ai_coop.html", "AI Cooperation"), ("subsea.html", "Subsea Cables"),
+       ("research_security.html", "Research Security"),
        ("data.html", "Data"), ("codebook.html", "Codebook")]
 PANEL2_PAGES = ("ai_coop.html", "records.html", "review.html")   # AI Cooperation 아래 Dashboard · Records · Review 탭
+SUBSEA_PAGES = ("subsea.html", "subsea_ukus.html", "subsea_figs.html")   # Subsea Cables 아래 US–China · UK–US · Figures 탭(2026-12-21)
 HOME_ICON = ('<svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5v8a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1z" '
              'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>')
 
@@ -103,9 +104,10 @@ def asset_v(name: str) -> str:
 
 # 사이트 범위(2026-12-17): 공개(GitHub Pages) = 패널 2(한미 AI 협력)만, 비공개(Cloudflare Pages + Access 로그인) = 패널 1·3·4·5.
 # 2026-12-19: 해저케이블을 미-중(패널 3, subsea.html)과 영-미(패널 4, subsea_ukus.html) 두 패널로 나눴다.
+# 2026-12-21: 다시 한 패널(3, Subsea Cables)로 묶고 미-중, 영-미, 그림(subsea_figs.html) 세 쪽을 하위 탭으로 둔다. 패널 4 번호는 비운다.
 # build(scope=...) 가 이 값을 바꾸고, 내비·랜딩·자료·코드북이 모두 이 값을 보고 그 범위의 패널만 싣는다.
-SCOPES = {"public": ("2",), "private": ("1", "3", "4", "5"), "all": ("1", "2", "3", "4", "5")}
-PANEL_OF = {"ip_risk.html": "1", "ai_coop.html": "2", "subsea.html": "3", "subsea_ukus.html": "4", "subsea_figs.html": "3", "research_security.html": "5"}
+SCOPES = {"public": ("2",), "private": ("1", "3", "5"), "all": ("1", "2", "3", "5")}
+PANEL_OF = {"ip_risk.html": "1", "ai_coop.html": "2", "subsea.html": "3", "subsea_ukus.html": "3", "subsea_figs.html": "3", "research_security.html": "5"}
 SCOPE_PANELS: tuple[str, ...] = SCOPES["all"]
 SCOPE = "all"
 
@@ -117,7 +119,7 @@ CODA_WORDS = {"public": ("AI", "COOPERATION"), "private": ("ECONOMIC", "SECURITY
 RELABEL = {   # 화면 글자만 바꾼다(파일·앵커·JSON 은 내부 번호 그대로)
     "public": (("Panel 2 · AI Cooperation", "AI Cooperation"), ("패널 2 — ", ""), ("<td>패널 2</td>", "<td>AI 협력</td>"),
                ("패널 1과는 별개의 작업으로 돌아 서로 영향을 주지 않는다. ", "")),
-    "private": (("Panel 3", "Panel 2"), ("Panel 4", "Panel 3"), ("Panel 5", "Panel 4"), ("패널 1·3·4·5", "패널 1·2·3·4"), ("패널 1·3·4", "패널 1·2·3"), ("패널 3", "패널 2"), ("패널 4", "패널 3"), ("패널 5", "패널 4")),
+    "private": (("Panel 3", "Panel 2"), ("Panel 5", "Panel 3"), ("패널 1·3·5", "패널 1·2·3"), ("패널 3", "패널 2"), ("패널 5", "패널 3")),
     "all": (),
 }
 LOCK_ICON = ('<svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/>'
@@ -137,7 +139,7 @@ def in_scope(panel: str) -> bool:
 
 
 def nav(current: str) -> str:
-    current = "ai_coop.html" if current in PANEL2_PAGES else current
+    current = "ai_coop.html" if current in PANEL2_PAGES else "subsea.html" if current in SUBSEA_PAGES else current
     cur = ' aria-current="page"'
     items = "".join(f'<a href="{h}"{cur if h == current else ""}>{t}</a>' for h, t in NAV if in_scope(PANEL_OF.get(h, "")))
     lock = f'<span class="internal">{LOCK_ICON}Internal</span>' if SCOPE == "private" else ""
@@ -292,8 +294,9 @@ MILESTONES = [   # (날짜, 내용, 패널). 패널이 ""이면 공통
     ("2026-10-22", "[패널 추가] 한미 AI 협력 트래커", "2"),
     ("2026-12-16", "[패널 추가] 해저케이블 망 변화", "3"),
     ("2026-12-17", "[패널 개편] 해저케이블 안보화(2000년 이후)", "3"),
-    ("2026-12-19", "[패널 분리] 해저케이블 미-중과 영-미 두 패널로 나누고 서로의 분석 방법 이식", "4"),
-    ("2026-12-21", "[그림 추가] 해저케이블 통화량 대 직결 용량, 정책 선언·결정·개통 연표", "3"),
+    ("2026-12-19", "[패널 분리] 해저케이블 미-중과 영-미 두 패널로 나누고 서로의 분석 방법 이식", "3"),
+    ("2026-12-21", "[그림 추가] 해저케이블 같은 해 통화량 대 직결 용량(연도 슬라이더), 정책 선언·결정·개통 연표(원자료 링크)", "3"),
+    ("2026-12-21", "[패널 정리] 해저케이블 미-중, 영-미, 그림을 Subsea Cables 한 패널의 세 쪽으로 묶음", "3"),
     ("2026-12-21", "[패널 추가] 연구안보의 전개와 국제 프레임워크", "5"),
 ]
 
@@ -302,8 +305,7 @@ MILESTONES = [   # (날짜, 내용, 패널). 패널이 ""이면 공통
 PANELS = [
     ("01", "ip_risk.html", "Distortive Industrial Policy Tracker", "GTA × BSV"),
     ("02", "ai_coop.html", "한미 AI 협력 트래커", "AI Cooperation"),
-    ("03", "subsea.html", "태평양 해저케이블 네트워크", "Subsea US–China"),
-    ("04", "subsea_ukus.html", "해저케이블 네트워크의 중심 이동", "Subsea UK–US"),
+    ("03", "subsea.html", "해저케이블 안보화: 네트워크, 중심 이동, 그림", "Subsea Cables"),
     ("05", "research_security.html", "연구안보의 전개와 국제 프레임워크", "Research Security"),
 ]
 
@@ -402,7 +404,7 @@ APIS = [
     ("패널 2", "Anthropic API", "claude-opus-5-5 (effort medium)", "기사를 읽고 사건을 코딩(형태·주체·분야·금액)하고, 기존 사건의 후속·재검토를 제안한다. 반영은 연구자 승인 뒤에만.", "매일", "ANTHROPIC_API_KEY", "collect_ai_coop.py · ai_coop_tasks.py"),
     ("패널 2", "GitHub REST API", "api.github.com/repos/…/issues", "판단 대기 페이지에서 제출한 승인·기각·보류(Issue)를 읽어 반영하고 Issue를 닫는다.", "매일", "GITHUB_TOKEN (Actions 기본)", "ai_coop_tasks.py"),
     ("패널 3", "FCC 육양 허가 문서, 운영사와 공급사 발표", "data/seed/subsea_pacific_20261217.json (정적 시드)", "2000년 이후 개통한 태평양 케이블 58건의 설계 용량(Tbps)과 출처. 2026-12-17 수집.", "고정(수동 갱신)", "없음", "subsea_pacific.py"),
-    ("패널 4", "Bill Glover, Cable Timeline(atlantic-cable.com), Pike(2022) 표 3.2, 3.3", "data/seed/subsea_history_20261219.json (정적 시드)", "1850~2026년 국제 또는 대양횡단 케이블 구간 1,243건의 착지 지역, 당시 주권국, 운영사와 제조사 국적, 길이, 해역. 2026-12-19 수집.", "고정(수동 갱신)", "없음", "subsea_history.py"),
+    ("패널 3", "Bill Glover, Cable Timeline(atlantic-cable.com), Pike(2022) 표 3.2, 3.3", "data/seed/subsea_history_20261219.json (정적 시드)", "1850~2026년 국제 또는 대양횡단 케이블 구간 1,243건의 착지 지역, 당시 주권국, 운영사와 제조사 국적, 길이, 해역. 2026-12-19 수집.", "고정(수동 갱신)", "없음", "subsea_history.py"),
     ("패널 3", "FCC 2013 International Telecommunications Data(Table A1), 중국·미국 정책 문서와 보도자료", "data/seed/subsea_figs_20261221.json (정적 시드)", "미국 쌍별 음성 통화량(분, 청구 기준) 11개국, 정책 선언·결정 사건 14건과 출처. 2026-12-21 수집.", "고정(수동 갱신)", "없음", "subsea_figs.py"),
     ("패널 3", "TeleGeography API v3, GLEIF LEI, 회사 공식 자료와 공시, IHO Sea Areas v3(Marine Regions)", "data/seed/subsea_uscn_20261219.json (정적 시드)", "망 그림과 같은 79건의 소유사와 공급사 국적, 해역별 경로 km, 미국과 중국의 비중과 중개 중심성. 2026-12-19 수집.", "고정(수동 갱신)", "없음", "subsea_uscn.py"),
     ("패널 5", "각국 정부와 국제기구의 공식 문서(정책 문서, 법령, 성명, 보고서)", "data/seed/research_security_20261221.json (정적 시드)", "7개국의 위협 인식, 전략, 거버넌스 시점과 국제 프레임워크 14건의 날짜와 근거 문서. 2026-12-21 수집.", "고정(수동 갱신)", "없음", "research_security_site.py"),
@@ -416,7 +418,7 @@ def render_data(reports: list[Report]) -> str:
     files = [("ip_risk.json", "패널 1 — 국가·연도별 BSV ideal point·블록·무역비중·GDP, 블록 구성"), ("ip_sectors.json", "패널 1 — 조치 단위 원자료(산점도·회귀)"),
              ("ai_coop.json", "패널 2 — 사건 목록·집계·기관 목록"), ("ai_coop_events.xlsx", "패널 2 — 사건 레코드 전체(변수 그대로, Excel)"),
              ("subsea_pacific.json", "패널 3 — 태평양 주요국 망: 케이블별 설계 용량(Tbps)과 출처"),
-             ("subsea_history.json", "패널 4 — 1850년 이후 국제 케이블 구간 1,243건: 착지 지역, 당시 주권국, 운영사와 제조사 국적, 해역"),
+             ("subsea_history.json", "패널 3 — 1850년 이후 국제 케이블 구간 1,243건: 착지 지역, 당시 주권국, 운영사와 제조사 국적, 해역"),
              ("subsea_uscn.json", "패널 3 — 태평양 79건: 소유사와 공급사 국적(근거), 해역, 미국과 중국의 비중과 중개 중심성"),
              ("subsea_figs.json", "패널 3 — 그림 두 장 자료: 미국 쌍별 통화량(FCC 2013)과 연도별 직결 용량, 정책 연표 사건"),
              ("research_security.json", "패널 5 — 7개국의 위협, 전략, 거버넌스 시점과 국제 프레임워크 14건(근거 문서 링크 포함)")]
@@ -537,8 +539,8 @@ def build(logs: Path = LOGS, out: Path = SITE, quiet: bool = False, scope: str =
     # 패널 모듈은 자기 JSON 을 쓰고 페이지 사양(file + page() 인자)을 돌려준다. 틀은 여기서 한 번에 씌운다.
     panel1 = ip_risk_site.build(out, STATE.get("data_end_date", "—")) if in_scope("1") else []
     panel2 = ai_coop_site.build(out) if in_scope("2") else []
-    panel3 = subsea_site.build(out) if (in_scope("3") or in_scope("4")) else []   # 미-중(3)과 영-미(4) 두 페이지
-    panel3 += subsea_figs.build(out) if in_scope("3") else []   # 그림 두 장(2026-12-21, 패널 3 소속)
+    panel3 = subsea_site.build(out) if in_scope("3") else []   # 미-중과 영-미 두 페이지(둘 다 패널 3)
+    panel3 += subsea_figs.build(out) if in_scope("3") else []   # 그림(2026-12-21, 패널 3 소속)
     panel3 = [s for s in panel3 if in_scope(s.get("panel", "3"))]
     panel5 = research_security_site.build(out) if in_scope("5") else []   # Research Security(패널 5)
     for spec in panel1 + panel2 + panel3 + panel5:

@@ -1,7 +1,7 @@
 """해저케이블 두 패널(틀은 publish_site.page()).
 
 - 패널 3 미-중(subsea.html): 2000년 이후 태평양 망, 미국과 중국의 위치(비중, 중개 중심성, 해역, 지도).
-- 패널 4 영-미(subsea_ukus.html): 1850년 이후 주권국 망, 중심 이동(비중, 중개 중심성, 해역, 지도).
+- 패널 3 아래 영-미(subsea_ukus.html): 1850년 이후 주권국 망, 중심 이동(비중, 중개 중심성, 해역, 지도).
 2026-12-21 두 패널에서 요약 문단과 '사라진 연결' 절(그림, 표, 기준, 출처, 자료)을 모두 뺐다. 출처는 그림별로 묶어 펼쳐 둔다.
 그림: subsea_pacific.py(망), subsea_history.py(영-미 시계열, 지도), subsea_uscn.py(미-중 시계열, 지도).
 """
@@ -59,7 +59,7 @@ SOURCES_C = [
     ]),
 ]
 
-# ---------------- 패널 4 영-미 ----------------
+# ---------------- 패널 3 아래 영-미 ----------------
 TEXT_U = {'제목': '해저케이블 네트워크의 중심 이동',
  '태그': ['해저케이블 패권의 이행', '착지 통제의 전략화', '중개 중심의 이동'],
  '1 제목': '1850년 이후 주권국 간 해저케이블 망',
@@ -128,9 +128,22 @@ def _sub(title: str, svg: str, text: str) -> str:
     return f'<h3 class="sc-sub">{html.escape(title)}</h3><div class="sc-fig">{svg}</div>' + _p(text)
 
 
-def _hero(panel: str, T: dict) -> str:
-    return (f'<span class="eyebrow">Panel {panel}</span><h1>{html.escape(T["제목"])}</h1><p class="sc-tags">'
-            + "".join(f'<span>#{html.escape(t)}</span>' for t in T["태그"]) + '</p>')
+SUBSEA_TABS = [("subsea.html", "US–China"), ("subsea_ukus.html", "UK–US"), ("subsea_figs.html", "Figures")]   # Subsea Cables 패널 아래 세 쪽(2026-12-21)
+
+
+def subnav(current: str) -> str:
+    cur = ' aria-current="page"'
+    return '<nav class="subnav">' + "".join(f'<a href="{h}"{cur if h == current else ""}>{t}</a>' for h, t in SUBSEA_TABS) + "</nav>"
+
+
+def hero(current: str, title: str, tags) -> str:
+    """세 쪽 공통 히어로: 패널 이름, 제목과 하위 탭, 태그."""
+    return (f'<span class="eyebrow">Panel 3 · Subsea Cables</span><div class="hero-row"><h1>{html.escape(title)}</h1>{subnav(current)}</div>'
+            '<p class="sc-tags">' + "".join(f'<span>#{html.escape(t)}</span>' for t in tags) + '</p>')
+
+
+def _hero(current: str, T: dict) -> str:
+    return hero(current, T["제목"], T["태그"])
 
 
 def _srcs(groups) -> str:
@@ -190,7 +203,7 @@ def _page_c(out: Path) -> dict | None:
     sec3 = _panel("기준과 출처", f'<details><summary>기준</summary><div class="sc-src" style="margin-top:8px">{crit}</div></details>'
                   f'<details open style="margin-top:10px"><summary>출처</summary><div class="sc-src" style="margin-top:8px">{_srcs(SOURCES_C)}</div></details>')
     print(f"[subsea_site] 미-중: 망 케이블 {len(pdata['cables'])}건")
-    return {"file": "subsea.html", "panel": "3", "title": "해저케이블 미-중 · SKL", "hero": _hero("3", T), "head": "\n" + STYLE,
+    return {"file": "subsea.html", "panel": "3", "title": "해저케이블 미-중 · SKL", "hero": _hero("subsea.html", T), "head": "\n" + STYLE,
             "body": sec1 + sec_u + sec3, "current": "subsea.html", "asof": pdata.get("as_of") or (u["as_of"] if sec_u else "")}
 
 
@@ -215,7 +228,7 @@ def _page_u(out: Path) -> dict | None:
     sec4 = _panel("기준과 출처", f'<details><summary>기준</summary><div class="sc-src" style="margin-top:8px">{crit}</div></details>'
                   f'<details open style="margin-top:10px"><summary>출처</summary><div class="sc-src" style="margin-top:8px">{_srcs(SOURCES_U)}</div></details>')
     print(f"[subsea_site] 영-미: 구간 {hd['n']}건")
-    return {"file": "subsea_ukus.html", "panel": "4", "title": "해저케이블 영-미 · SKL", "hero": _hero("4", T), "head": "\n" + STYLE,
+    return {"file": "subsea_ukus.html", "panel": "3", "title": "해저케이블 영-미 · SKL", "hero": _hero("subsea_ukus.html", T), "head": "\n" + STYLE,
             "body": sec1 + sec3 + sec4, "current": "subsea_ukus.html", "asof": hd["as_of"]}
 
 

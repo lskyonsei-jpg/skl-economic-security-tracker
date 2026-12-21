@@ -1,55 +1,957 @@
 {
-  "as_of": "2026-12-21",
-  "fcc": {
-    "year": 2013,
-    "source": "FCC, 2013 International Telecommunications Data, Table A1 (Message Telephone Service, All United States Carriers), DOC-334395A2",
-    "url": "https://docs.fcc.gov/public/attachments/DOC-334395A2.pdf",
-    "unit": "분(minutes), [미국 청구, 외국 청구]",
-    "note": "청구 기준이라 실제 발신 방향과 다를 수 있다. 2013년이 마지막으로 확인된 연도다(2014년 이후 fcc.gov는 접속 차단).",
-    "pairs": {
-      "중국": [707473342, 201507166],
-      "일본": [431881757, 159403856],
-      "한국": [144641107, 96367491],
-      "대만": [247203921, 48904054],
-      "필리핀": [1957515715, 124975956],
-      "싱가포르": [329464615, 109694319],
-      "인도네시아": [103314795, 18560183],
-      "말레이시아": [109497005, 17655032],
-      "베트남": [253447602, 34620696],
-      "태국": [410510906, 35443644],
-      "호주": [401513481, 121524364]
-    }
-  },
-  "events": [
-    {"lane": "us", "row": "선언", "t": 2020.26, "date": "2020-04-04", "shape": "diamond", "label": "EO 13913", "dx": -12, "dy": -14, "anchor": "end", "src": "Iwata(2026), White House EO 13913(2020-04-04)"},
-    {"lane": "us", "row": "선언", "t": 2021.94, "date": "2021-12-10", "shape": "diamond", "label": "NSA 연결점 다변화", "dx": 12, "dy": 22, "anchor": "start", "src": "Iwata(2026); CRS R47237"},
-    {"lane": "us", "row": "결정", "t": 1998.64, "date": "1998-08-21", "shape": "dot", "label": "CUCN 승인", "dx": 0, "dy": -16, "anchor": "middle", "src": "Iwata(2026) 표 1"},
-    {"lane": "us", "row": "결정", "t": 2008.03, "date": "2008-01-10", "shape": "dot", "label": "", "src": "Iwata(2026) 표 1 (TPE)"},
-    {"lane": "us", "row": "결정", "t": 2008.5, "lt": 2008.3, "date": "2008-07-02", "shape": "dot", "label": "TPE, AAG 승인", "dx": 0, "dy": -16, "anchor": "middle", "src": "Iwata(2026) 표 1 (AAG)"},
-    {"lane": "us", "row": "결정", "t": 2017.03, "date": "2017-01-12", "shape": "dot", "label": "NCP 승인", "dx": -12, "dy": -16, "anchor": "end", "src": "Iwata(2026) 표 1"},
-    {"lane": "us", "row": "결정", "t": 2017.3, "t2": 2019.9, "lt": 2018.6, "date": "2017-04 ~ 2019", "shape": "band", "label": "홍콩 4건 무허가", "dx": 0, "dy": 30, "anchor": "middle", "src": "Iwata(2026): PLCN, HKA, BtoBE, HK-G 신청 후 모두 허가 없이 철회"},
-    {"lane": "us", "row": "결정", "t": 2020.46, "date": "2020-06-17", "shape": "hdiamond", "label": "PLCN 홍콩 불허 권고", "dx": 14, "dy": 5, "anchor": "start", "src": "U.S. DOJ(2020-06-17)"},
-    {"lane": "cn", "row": "선언", "t": 2013.5, "date": "2013", "shape": "diamond", "label": "일대일로 제안", "dx": 0, "dy": -16, "anchor": "middle", "src": "국가발전개혁위, 국가해양국(2017)"},
-    {"lane": "cn", "row": "선언", "t": 2015.24, "date": "2015-03-28", "shape": "diamond", "label": "비전과 행동", "dx": 0, "dy": 24, "anchor": "middle", "src": "국가발전개혁위, 외교부, 상무부(2015): 洲际海底光缆 건설 명시"},
-    {"lane": "cn", "row": "선언", "t": 2017.87, "date": "2017-11", "shape": "diamond", "label": "해상합작 구상", "dx": 12, "dy": -14, "anchor": "start", "src": "국가발전개혁위, 국가해양국(2017-11): 海底光缆 공동 건설"},
-    {"lane": "cn", "row": "결정", "t": 2017.79, "date": "2017-10-17", "shape": "dot", "label": "PEACE MOU", "dx": -12, "dy": -14, "anchor": "end", "src": "PEACE 보도자료(2017-10-19)"},
-    {"lane": "cn", "row": "결정", "t": 2018.82, "date": "2018-10-25", "shape": "dot", "label": "PCCW 협약", "dx": 12, "dy": 22, "anchor": "start", "src": "PCCW Global, Hengtong 보도자료(2018-10-25)"},
-    {"lane": "cn", "row": "개통", "t": 2022.95, "date": "2022-12", "shape": "tri", "label": "PEACE 상용화", "dx": 14, "dy": 5, "anchor": "start", "src": "중국신식통신연구원(2025)"}
+ "as_of": "2026-12-21",
+ "fcc": {
+  "years": [
+   2005,
+   2006,
+   2007,
+   2008,
+   2009,
+   2010,
+   2011,
+   2012,
+   2013
   ],
-  "sources": [
-    {"fig": "통화량 비중 대 직결 용량 비중", "items": [
-      {"t": "FCC(2015), 2013 International Telecommunications Data, Table A1, DOC-334395A2", "u": "https://docs.fcc.gov/public/attachments/DOC-334395A2.pdf"},
-      {"t": "TeleGeography Submarine Cable Map(2026.12 수집, CC BY-NC-SA 3.0), 케이블별 설계 용량은 패널 3 태평양 망과 같은 자료", "u": "https://www.submarinecablemap.com/"}
-    ]},
-    {"fig": "정책 선언, 결정, 개통 연표", "items": [
-      {"t": "岩田一郎(2026), 米中直接接続海底ケーブルに対する米国の拒否判断", "u": ""},
-      {"t": "U.S. DOJ(2020-06-17), Team Telecom Recommends that the FCC Deny Pacific Light Cable Network System's Hong Kong Undersea Cable Connection to the United States", "u": "https://www.justice.gov/opa/pr/team-telecom-recommends-fcc-deny-pacific-light-cable-network-system-s-hong-kong-undersea"},
-      {"t": "CRS(2022), Undersea Telecommunication Cables: Technology Overview and Issues for Congress, R47237", "u": "https://www.congress.gov/crs-product/R47237"},
-      {"t": "国家发展改革委, 外交部, 商务部(2015-03-28), 推动共建丝绸之路经济带和21世纪海上丝绸之路的愿景与行动", "u": "https://www.mfa.gov.cn/web/zyxw/201503/t20150328_332173.shtml"},
-      {"t": "国家发展改革委, 国家海洋局(2017-11), “一带一路”建设海上合作设想", "u": "https://www.gov.cn/xinwen/2017-11/17/5240325/files/13f35a0e00a845a2b8c5655eb0e95df5.pdf"},
-      {"t": "PEACE Cable(2017-10-19), Consortium Signs MOU for PEACE Submarine Cable Project", "u": "http://www.peacecable.com/article/152.html"},
-      {"t": "PCCW Global, HENGTONG(2018-10-25), PEACE cable project cooperation agreement", "u": "http://www.peacecable.com/article/140.html"},
-      {"t": "中国信息通信研究院(2025), 中国参与国际通信海缆建设和保护相关情况报告", "u": "https://www.caict.ac.cn/kxyj/qwfb/ztbg/202503/P020250324487194932705.pdf"}
-    ]}
-  ]
+  "basis": "FCC 43.61 International Telecommunications Data, Table A1(Message Telephone Service, All United States Carriers). 값 = [미국 청구 분, 외국 청구 분]. 합이 쌍의 통화량.",
+  "note": "2014년 보고서부터 VoIP를 처음 포함해 정의가 바뀌어(중국 미국 청구 7.1억 분에서 12.0억 분) 2013년까지만 같은 정의다. 2017년에 신고 의무 폐지 절차가 시작됐다.",
+  "docs": {
+   "2005": {
+    "id": "DOC-272545A2",
+    "url": "https://docs.fcc.gov/public/attachments/DOC-272545A2.pdf"
+   },
+   "2006": {
+    "id": "DOC-284321A2",
+    "url": "https://docs.fcc.gov/public/attachments/DOC-284321A2.pdf"
+   },
+   "2007": {
+    "id": "DOC-291391A2",
+    "url": "https://docs.fcc.gov/public/attachments/DOC-291391A2.pdf"
+   },
+   "2008": {
+    "id": "DOC-297269A2",
+    "url": "https://docs.fcc.gov/public/attachments/DOC-297269A2.pdf"
+   },
+   "2009": {
+    "id": "DOC-305657A1",
+    "url": "https://docs.fcc.gov/public/attachments/DOC-305657A1.pdf"
+   },
+   "2010": {
+    "id": "DOC-313286A2",
+    "url": "https://docs.fcc.gov/public/attachments/DOC-313286A2.pdf"
+   },
+   "2011": {
+    "id": "DOC-320545A1",
+    "url": "https://docs.fcc.gov/public/attachments/DOC-320545A1.pdf"
+   },
+   "2012": {
+    "id": "DOC-326545A2",
+    "url": "https://docs.fcc.gov/public/attachments/DOC-326545A2.pdf"
+   },
+   "2013": {
+    "id": "DOC-334395A2",
+    "url": "https://docs.fcc.gov/public/attachments/DOC-334395A2.pdf"
+   }
+  },
+  "pairs": {
+   "중국": {
+    "2005": [
+     1268442232,
+     166139579
+    ],
+    "2006": [
+     881779820,
+     196464096
+    ],
+    "2007": [
+     1092737171,
+     277711293
+    ],
+    "2008": [
+     1359049211,
+     257712501
+    ],
+    "2009": [
+     1546940369,
+     237126173
+    ],
+    "2010": [
+     1051104866,
+     220479539
+    ],
+    "2011": [
+     929486476,
+     229062706
+    ],
+    "2012": [
+     939732978,
+     233659921
+    ],
+    "2013": [
+     707473342,
+     201507166
+    ]
+   },
+   "일본": {
+    "2005": [
+     1098091020,
+     568779899
+    ],
+    "2006": [
+     919490326,
+     508762063
+    ],
+    "2007": [
+     781641203,
+     509121370
+    ],
+    "2008": [
+     693460379,
+     450359916
+    ],
+    "2009": [
+     522084922,
+     389042561
+    ],
+    "2010": [
+     432360902,
+     352915940
+    ],
+    "2011": [
+     421302009,
+     304887330
+    ],
+    "2012": [
+     392681752,
+     184704740
+    ],
+    "2013": [
+     431881757,
+     159403856
+    ]
+   },
+   "한국": {
+    "2005": [
+     422864280,
+     379450653
+    ],
+    "2006": [
+     321985779,
+     400711693
+    ],
+    "2007": [
+     557965655,
+     362041593
+    ],
+    "2008": [
+     586035667,
+     437396006
+    ],
+    "2009": [
+     423362538,
+     362450141
+    ],
+    "2010": [
+     284275690,
+     306869248
+    ],
+    "2011": [
+     250437197,
+     227063825
+    ],
+    "2012": [
+     201877689,
+     111643244
+    ],
+    "2013": [
+     144641107,
+     96367491
+    ]
+   },
+   "대만": {
+    "2005": [
+     354326917,
+     219554419
+    ],
+    "2006": [
+     361301915,
+     265623912
+    ],
+    "2007": [
+     424182816,
+     199847420
+    ],
+    "2008": [
+     638778440,
+     204046581
+    ],
+    "2009": [
+     494144249,
+     156276432
+    ],
+    "2010": [
+     321764907,
+     136132904
+    ],
+    "2011": [
+     361846008,
+     121909635
+    ],
+    "2012": [
+     400861504,
+     74556191
+    ],
+    "2013": [
+     247203921,
+     48904054
+    ]
+   },
+   "필리핀": {
+    "2005": [
+     2258228855,
+     113424463
+    ],
+    "2006": [
+     2812811787,
+     122465840
+    ],
+    "2007": [
+     2424799173,
+     135968238
+    ],
+    "2008": [
+     2972484872,
+     179764335
+    ],
+    "2009": [
+     2603937192,
+     237966984
+    ],
+    "2010": [
+     2073035963,
+     277894337
+    ],
+    "2011": [
+     1774441221,
+     214033118
+    ],
+    "2012": [
+     1809696179,
+     131445296
+    ],
+    "2013": [
+     1957515715,
+     124975956
+    ]
+   },
+   "싱가포르": {
+    "2005": [
+     136278058,
+     103923748
+    ],
+    "2006": [
+     138168390,
+     96530431
+    ],
+    "2007": [
+     183925246,
+     117424736
+    ],
+    "2008": [
+     343724497,
+     124139560
+    ],
+    "2009": [
+     237100612,
+     134434636
+    ],
+    "2010": [
+     201626457,
+     118324464
+    ],
+    "2011": [
+     255157381,
+     122626120
+    ],
+    "2012": [
+     320549425,
+     106486157
+    ],
+    "2013": [
+     329464615,
+     109694319
+    ]
+   },
+   "인도네시아": {
+    "2005": [
+     189501002,
+     20028870
+    ],
+    "2006": [
+     182317401,
+     20028739
+    ],
+    "2007": [
+     227279080,
+     19502623
+    ],
+    "2008": [
+     209159795,
+     26036584
+    ],
+    "2009": [
+     147169441,
+     32155734
+    ],
+    "2010": [
+     118907610,
+     20764616
+    ],
+    "2011": [
+     141333145,
+     21366789
+    ],
+    "2012": [
+     132852615,
+     30153296
+    ],
+    "2013": [
+     103314795,
+     18560183
+    ]
+   },
+   "말레이시아": {
+    "2005": [
+     234937663,
+     68917906
+    ],
+    "2006": [
+     288775566,
+     110501639
+    ],
+    "2007": [
+     188751154,
+     78332437
+    ],
+    "2008": [
+     306927277,
+     68375774
+    ],
+    "2009": [
+     196916666,
+     61377658
+    ],
+    "2010": [
+     134182463,
+     48382126
+    ],
+    "2011": [
+     136018905,
+     50547012
+    ],
+    "2012": [
+     126668140,
+     28311383
+    ],
+    "2013": [
+     109497005,
+     17655032
+    ]
+   },
+   "베트남": {
+    "2005": [
+     267569126,
+     21495379
+    ],
+    "2006": [
+     289950722,
+     14120845
+    ],
+    "2007": [
+     433326403,
+     24507254
+    ],
+    "2008": [
+     507114150,
+     74618114
+    ],
+    "2009": [
+     388436830,
+     84946178
+    ],
+    "2010": [
+     229713967,
+     58535546
+    ],
+    "2011": [
+     274490929,
+     47637255
+    ],
+    "2012": [
+     256339016,
+     25272401
+    ],
+    "2013": [
+     253447602,
+     34620696
+    ]
+   },
+   "태국": {
+    "2005": [
+     171575517,
+     114192078
+    ],
+    "2006": [
+     211607625,
+     91606926
+    ],
+    "2007": [
+     273417511,
+     148842187
+    ],
+    "2008": [
+     290406252,
+     251295437
+    ],
+    "2009": [
+     194744739,
+     83774855
+    ],
+    "2010": [
+     170596982,
+     56527996
+    ],
+    "2011": [
+     342821864,
+     58957327
+    ],
+    "2012": [
+     409463525,
+     46867638
+    ],
+    "2013": [
+     410510906,
+     35443644
+    ]
+   },
+   "호주": {
+    "2005": [
+     664169147,
+     344375521
+    ],
+    "2006": [
+     651106124,
+     370534954
+    ],
+    "2007": [
+     786566081,
+     437156079
+    ],
+    "2008": [
+     802742857,
+     483422601
+    ],
+    "2009": [
+     788392573,
+     580292680
+    ],
+    "2010": [
+     530605573,
+     436399622
+    ],
+    "2011": [
+     514945498,
+     175906693
+    ],
+    "2012": [
+     439047572,
+     113154340
+    ],
+    "2013": [
+     401513481,
+     121524364
+    ]
+   }
+  }
+ },
+ "events": [
+  {
+   "id": "u1",
+   "lane": "us",
+   "row": "선언",
+   "date": "2001-11-08",
+   "shape": "diamond",
+   "label": "허가 절차 개정",
+   "title": "FCC 해저케이블 육양 허가 절차 개정(FCC 01-332)",
+   "desc": "국무부 승인과 행정부 자문(행정명령 10530)을 유지한 채 일부 신청을 간소 심사하는 기준을 채택했다. 채택 2001-11-08, 공표 2001-12-14.",
+   "links": [
+    {
+     "t": "FCC 01-332 Report and Order",
+     "u": "https://docs.fcc.gov/public/attachments/FCC-01-332A1.pdf",
+     "k": "FCC 원문"
+    }
+   ]
+  },
+  {
+   "id": "u2",
+   "lane": "us",
+   "row": "선언",
+   "date": "2020-04-04",
+   "shape": "diamond",
+   "label": "EO 13913",
+   "title": "행정명령 13913: 통신 부문 외국 참여 심사 위원회(Team Telecom) 설치",
+   "desc": "법무부 장관이 의장을 맡고 국방부 장관, 국토안보부 장관 등이 참여하는 위원회가 외국 기업의 통신 서비스 참여와 해저케이블 면허를 심사한다.",
+   "links": [
+    {
+     "t": "Federal Register, 85 FR 19643(2020-04-08)",
+     "u": "https://www.federalregister.gov/documents/2020/04/08/2020-07530/establishing-the-committee-for-the-assessment-of-foreign-participation-in-the-united-states",
+     "k": "관보"
+    },
+    {
+     "t": "백악관 보관본, Executive Order 13913",
+     "u": "https://trumpwhitehouse.archives.gov/presidential-actions/executive-order-establishing-committee-assessment-foreign-participation-united-states-telecommunications-services-sector/",
+     "k": "백악관"
+    }
+   ]
+  },
+  {
+   "id": "u3",
+   "lane": "us",
+   "row": "선언",
+   "date": "2020-08-05",
+   "shape": "diamond",
+   "label": "Clean Cable",
+   "title": "국무장관 성명: Clean Network 확대에 Clean Cable 포함",
+   "desc": "중국이 해저케이블로 대규모 정보 수집을 하지 못하도록 막겠다는 목표를 밝히고, 외국 파트너와 함께 다른 나라의 해저케이블도 같은 위험에서 지키겠다고 했다.",
+   "links": [
+    {
+     "t": "국무부, Announcing the Expansion of the Clean Network(Pompeo, 2020-08-05)",
+     "u": "https://2017-2021.state.gov/announcing-the-expansion-of-the-clean-network-to-safeguard-americas-assets/",
+     "k": "국무부"
+    }
+   ]
+  },
+  {
+   "id": "u4",
+   "lane": "us",
+   "row": "선언",
+   "date": "2021-12-10",
+   "shape": "diamond",
+   "label": "NSA 연결점 다변화",
+   "title": "구글·메타 국가안보협정: 아시아 상호접속점 다변화 조항",
+   "desc": "PLCN 대만·필리핀 구간 허가를 전제로 한 협정이다. 인도네시아, 필리핀, 태국, 싱가포르, 베트남 등으로 상호접속점을 다변화하고 최종 목적지 가까이 설비를 두도록 했다.",
+   "links": [
+    {
+     "t": "법무부, National Security Agreement(2021-12-10)",
+     "u": "https://www.justice.gov/archives/opa/press-release/file/1457291/dl?inline=",
+     "k": "DOJ 원문"
+    },
+    {
+     "t": "법무부 보도자료(2021-12-17)",
+     "u": "https://www.justice.gov/archives/opa/pr/team-telecom-recommends-fcc-grant-google-and-meta-licenses-undersea-cable",
+     "k": "DOJ"
+    }
+   ]
+  },
+  {
+   "id": "u5",
+   "lane": "us",
+   "row": "선언",
+   "date": "2024-11-21",
+   "shape": "diamond",
+   "label": "FCC NPRM",
+   "title": "FCC 규칙 제정 공고(NPRM): 해저케이블 면허 규칙과 절차 개정안",
+   "desc": "국가안보, 법 집행, 외교, 통상 위험을 평가하도록 면허 규칙을 고치는 안을 공고했다. 채택 2024-11-21, 공표 2024-11-22.",
+   "links": [
+    {
+     "t": "FCC 24-119, Notice of Proposed Rulemaking",
+     "u": "https://docs.fcc.gov/public/attachments/FCC-24-119A1.pdf",
+     "k": "FCC 원문"
+    }
+   ]
+  },
+  {
+   "id": "u6",
+   "lane": "us",
+   "row": "선언",
+   "date": "2025-08-07",
+   "shape": "diamond",
+   "label": "FCC 신규칙",
+   "title": "FCC 보고서와 명령(FCC 25-49): 외국 적대국 관련 신청의 사전 결격 조건 도입",
+   "desc": "외국 적대국 정의와 사전 결격 조건을 포함한 새 규칙을 채택하고 추가 공고를 냈다. 채택 2025-08-07, 공표 2025-08-13.",
+   "links": [
+    {
+     "t": "FCC 25-49, Report and Order and Further NPRM",
+     "u": "https://docs.fcc.gov/public/attachments/FCC-25-49A1.pdf",
+     "k": "FCC 원문"
+    }
+   ]
+  },
+  {
+   "id": "ud1",
+   "lane": "us",
+   "row": "결정",
+   "date": "1998-08-21",
+   "shape": "dot",
+   "label": "CUCN 승인",
+   "title": "China-U.S. Cable Network(CUCN) 육양 허가",
+   "desc": "AT&T, MCI, Sprint 등이 신청한 미국, 중국, 일본, 한국, 대만, 괌 연결 케이블에 비공통 사업자 조건으로 허가를 냈다.",
+   "links": [
+    {
+     "t": "FCC DA 98-1711, China-U.S. Cable Network 허가(1998-08-21)",
+     "u": "https://www.fcc.gov/document/att-corporation-mci-international-inc-sbci-pacific-networks-inc",
+     "k": "FCC 문서"
+    },
+    {
+     "t": "FCC DA 98-1711 본문 사본(fcc.report, FCC IBFS 문서)",
+     "u": "https://fcc.report/IBFS/SCL-LIC-19980301-00037/975397.pdf",
+     "k": "FCC 사본"
+    }
+   ]
+  },
+  {
+   "id": "ud2",
+   "lane": "us",
+   "row": "결정",
+   "date": "2008-01-10",
+   "shape": "dot",
+   "label": "",
+   "title": "TPE(Trans-Pacific Express) 육양 허가",
+   "desc": "미국, 중국 본토, 한국, 대만을 직접 잇는 케이블. 컨소시엄은 Verizon, China Netcom, China Telecom, China Unicom, 중화텔레콤, KT 6사다.",
+   "links": [
+    {
+     "t": "FCC DA 08-66, TPE 허가(Report SCL-00052, 2008-01-11)",
+     "u": "https://docs.fcc.gov/public/attachments/DA-08-66A1.pdf",
+     "k": "FCC 원문"
+    },
+    {
+     "t": "FCC 신청 공고 SCL-LIC-20070222-00002(2007-04-02)",
+     "u": "https://docs.fcc.gov/public/attachments/DOC-272000A1.pdf",
+     "k": "FCC 신청"
+    }
+   ]
+  },
+  {
+   "id": "ud3",
+   "lane": "us",
+   "row": "결정",
+   "date": "2008-07-02",
+   "shape": "dot",
+   "label": "TPE, AAG 승인",
+   "title": "AAG(Asia America Gateway) 육양 허가",
+   "desc": "말레이시아, 싱가포르, 태국, 브루나이, 베트남, 홍콩, 필리핀과 미국을 잇는 18개 회원 컨소시엄 케이블에 허가를 냈다.",
+   "links": [
+    {
+     "t": "FCC DA 08-1580, AAG 허가(Report SCL-00068, 2008-07-03)",
+     "u": "https://docs.fcc.gov/public/attachments/DA-08-1580A1.pdf",
+     "k": "FCC 원문"
+    }
+   ]
+  },
+  {
+   "id": "ud4",
+   "lane": "us",
+   "row": "결정",
+   "date": "2017-01-12",
+   "shape": "dot",
+   "label": "NCP 승인",
+   "title": "NCP(New Cross-Pacific) 육양 허가: 중국 3사 참여, 국토안보부 조건부",
+   "desc": "Microsoft와 China Mobile, China Telecom, China Unicom, 중화텔레콤, KT가 신청(2015-11-04). 국토안보부와 법무부가 요구한 국가안보협정(2017-01-12)을 조건으로 허가했고, 2018-02-22 상용 개시를 통보했다.",
+   "links": [
+    {
+     "t": "FCC DA 17-55, NCP 허가(Report SCL-00193, 2017-01-13)",
+     "u": "https://docs.fcc.gov/public/attachments/DA-17-55A1.pdf",
+     "k": "FCC 원문"
+    },
+    {
+     "t": "FCC 신청 공고 SCL-LIC-20151104-00029(2015-12-02)",
+     "u": "https://docs.fcc.gov/public/attachments/DOC-336686A1.pdf",
+     "k": "FCC 신청"
+    },
+    {
+     "t": "FCC DA 18-873, NCP 상용 개시 통보(2018-02-22)",
+     "u": "https://docs.fcc.gov/public/attachments/DA-18-873A1.pdf",
+     "k": "FCC 통보"
+    }
+   ]
+  },
+  {
+   "id": "ud5",
+   "lane": "us",
+   "row": "기간",
+   "date": "2017-04-21",
+   "date2": "2022-04-30",
+   "shape": "band",
+   "label": "홍콩 직결 4건 불허, 철회",
+   "title": "홍콩 직결 케이블 4건: 허가 없이 종결(2017-04 ~ 2022-04)",
+   "desc": "PLCN(신청 2017-04), HKA(2018-07), BtoBE(2018-11), HK-G(2019-11) 모두 미국 허가를 받지 못하고 철회됐다. 4건의 종결 시점은 HK-G 2020-11, HKA 2021-03, BtoBE 2022-04이고, PLCN은 홍콩을 뺀 안으로 재신청했다(岩田 2026).",
+   "links": [
+    {
+     "t": "PLCN 신청 공고 SCL-00204S(2017-11-01)",
+     "u": "https://docs.fcc.gov/public/attachments/DOC-347540A1.pdf",
+     "k": "FCC 신청"
+    },
+    {
+     "t": "BtoBE 신청 공고 SCL-00232S(2018-12-26)",
+     "u": "https://docs.fcc.gov/public/attachments/DOC-355714A1.pdf",
+     "k": "FCC 신청"
+    },
+    {
+     "t": "HKA 임시허가 신청 공고 SCL-00300NS(2021-02-12)",
+     "u": "https://docs.fcc.gov/public/attachments/DOC-369910A1.pdf",
+     "k": "FCC 신청"
+    },
+    {
+     "t": "HKA 철회 통지 SCL-00305(2021-03-12)",
+     "u": "https://docs.fcc.gov/public/attachments/DA-21-303A1.pdf",
+     "k": "FCC 철회"
+    },
+    {
+     "t": "BtoBE를 CAP-1(미국-필리핀)으로 재신청 SCL-00284NS(2020-09-30)",
+     "u": "https://docs.fcc.gov/public/attachments/DOC-367222A1.pdf",
+     "k": "FCC 신청"
+    },
+    {
+     "t": "CAP-1 소유자에서 China Mobile 제외 SCL-00328NS(2021-08-13)",
+     "u": "https://docs.fcc.gov/public/attachments/DOC-374897A1.pdf",
+     "k": "FCC 신청"
+    }
+   ]
+  },
+  {
+   "id": "ud6",
+   "lane": "us",
+   "row": "결정",
+   "date": "2020-06-17",
+   "shape": "hdiamond",
+   "label": "PLCN 홍콩 불허 권고",
+   "title": "Team Telecom, PLCN 홍콩 구간 불허 권고",
+   "desc": "NTIA가 위원회를 대표해 홍콩 구간은 불허하고, 대만과 필리핀 구간은 완화 조치를 조건으로 허가하라고 FCC에 권고했다. 같은 해 8월 27일 신청자는 2017년 신청을 철회하고 홍콩을 뺀 안을 다시 냈다.",
+   "links": [
+    {
+     "t": "법무부 보도자료(2020-06-17)",
+     "u": "https://www.justice.gov/archives/opa/pr/team-telecom-recommends-fcc-deny-pacific-light-cable-network-system-s-hong-kong-undersea",
+     "k": "DOJ"
+    },
+    {
+     "t": "FCC DA 22-141, 경과 요약 포함(Report SCL-00359)",
+     "u": "https://docs.fcc.gov/public/attachments/DA-22-141A1.pdf",
+     "k": "FCC 원문"
+    }
+   ]
+  },
+  {
+   "id": "ud7",
+   "lane": "us",
+   "row": "결정",
+   "date": "2022-01-26",
+   "shape": "dot",
+   "label": "PLCN 대만, 필리핀만 승인",
+   "title": "PLCN 육양 허가: 미국-대만-필리핀 구간만",
+   "desc": "홍콩을 뺀 재신청안에 허가를 냈다. 허가 행위일 2022-01-26, 공고 2022-02-11. 임시허가는 2020년부터 부여됐다.",
+   "links": [
+    {
+     "t": "FCC DA 22-141, PLCN 허가(Report SCL-00359)",
+     "u": "https://docs.fcc.gov/public/attachments/DA-22-141A1.pdf",
+     "k": "FCC 원문"
+    }
+   ]
+  },
+  {
+   "id": "c1",
+   "lane": "cn",
+   "row": "선언",
+   "date": "2013-09",
+   "shape": "diamond",
+   "label": "일대일로 제안",
+   "title": "시진핑 주석, 실크로드 경제벨트와 21세기 해상 실크로드 제안(2013-09, 2013-10)",
+   "desc": "두 구상을 합친 일대일로의 출발점이다. 2015년 〈비전과 행동〉 서문이 시진핑 주석의 제안 시점을 2013년 9월과 10월로 적고 있다.",
+   "links": [
+    {
+     "t": "〈推动共建丝绸之路经济带和21世纪海上丝绸之路的愿景与行动〉(서문)",
+     "u": "https://www.mfa.gov.cn/web/zyxw/201503/t20150328_332173.shtml",
+     "k": "외교부"
+    }
+   ]
+  },
+  {
+   "id": "c2",
+   "lane": "cn",
+   "row": "선언",
+   "date": "2015-03-28",
+   "shape": "diamond",
+   "label": "비전과 행동",
+   "title": "〈일대일로 비전과 행동〉: 대륙간 해저케이블 사업 규획",
+   "desc": "\"국경 간 광케이블 건설을 함께 추진하고, 대륙간 해저케이블 사업을 규획 건설한다(规划建设洲际海底光缆项目)\"고 명시했다.",
+   "links": [
+    {
+     "t": "국가발전개혁위, 외교부, 상무부(2015-03-28)",
+     "u": "https://www.mfa.gov.cn/web/zyxw/201503/t20150328_332173.shtml",
+     "k": "외교부"
+    }
+   ]
+  },
+  {
+   "id": "c3",
+   "lane": "cn",
+   "row": "선언",
+   "date": "2016-07-27",
+   "shape": "diamond",
+   "label": "정보화 전략",
+   "title": "〈국가정보화발전전략강요〉: 미주, 유럽, 아프리카 방향 해저케이블 건설 추진",
+   "desc": "\"해저광케이블과 국경 간 육상 광케이블 건설을 통합 계획하고, 미주, 유럽, 아프리카 등의 방향 해저케이블 건설을 적극 추진한다\"고 적었다.",
+   "links": [
+    {
+     "t": "중공중앙판공청, 국무원판공청(2016-07-27)",
+     "u": "https://www.gov.cn/zhengce/2016-07/27/content_5095336.htm",
+     "k": "중국 정부망"
+    }
+   ]
+  },
+  {
+   "id": "c4",
+   "lane": "cn",
+   "row": "선언",
+   "date": "2016-12-27",
+   "shape": "diamond",
+   "label": "13차 5개년 정보화",
+   "title": "〈13차 5개년 국가정보화규획〉: 미주, 유럽, 동남아, 아프리카 방향 해저케이블 참여",
+   "desc": "\"미주, 유럽, 동남아, 아프리카 방향 해저케이블 건설에 적극 참여한다\"고 규정했다. 문서 작성 2016-12-15, 공개 2016-12-27.",
+   "links": [
+    {
+     "t": "국무원 국발〔2016〕73호",
+     "u": "https://www.gov.cn/zhengce/content/2016-12/27/content_5153411.htm",
+     "k": "중국 정부망"
+    }
+   ]
+  },
+  {
+   "id": "c5",
+   "lane": "cn",
+   "row": "선언",
+   "date": "2017-06-20",
+   "shape": "diamond",
+   "label": "해상합작 구상",
+   "title": "〈일대일로 해상합작 구상〉: 해저케이블 사업 공동 기획",
+   "desc": "\"공동으로 해저광케이블 사업을 기획 건설하여 국제 통신 연결성을 높인다\"고 규정했다. 국가발전개혁위와 국가해양국이 발개서부〔2017〕1026호로 발표했다.",
+   "links": [
+    {
+     "t": "중국 일대일로망, 공식 발표(2017-06-20)",
+     "u": "https://www.yidaiyilu.gov.cn/p/16623.html",
+     "k": "일대일로망"
+    },
+    {
+     "t": "중국 정부망 게재본(PDF)",
+     "u": "https://www.gov.cn/xinwen/2017-11/17/5240325/files/13f35a0e00a845a2b8c5655eb0e95df5.pdf",
+     "k": "중국 정부망"
+    }
+   ]
+  },
+  {
+   "id": "c6",
+   "lane": "cn",
+   "row": "선언",
+   "date": "2021-12-12",
+   "shape": "diamond",
+   "label": "14차 5개년 디지털경제",
+   "title": "〈14차 5개년 디지털경제발전규획〉: 일대일로 국가와 국경 간 광케이블 협력",
+   "desc": "\"일대일로 공동 건설 국가와 국경 간 광케이블 건설 협력을 추진한다\"고 규정했다. 문서 작성 2021-12-12, 공개 2022-01-12.",
+   "links": [
+    {
+     "t": "국무원 국발〔2021〕29호",
+     "u": "https://www.gov.cn/zhengce/content/2022-01/12/content_5667817.htm",
+     "k": "중국 정부망"
+    }
+   ]
+  },
+  {
+   "id": "ce1",
+   "lane": "cn",
+   "row": "결정",
+   "date": "2017-10-17",
+   "shape": "dot",
+   "label": "PEACE MOU",
+   "title": "PEACE 케이블 사업 양해각서 체결",
+   "desc": "Tropic Science, 중국-아세안 정보항, 중국건설은행, Huawei Marine이 제3회 아시아태평양 해저네트워크 포럼에서 서명했다(2017-10-17). 파키스탄과 동아프리카(지부티, 케냐)를 잇는 약 6,800km 구간이고, 건설은행이 자금을 대며 2019년 3분기 개통을 목표로 했다.",
+   "links": [
+    {
+     "t": "PEACE Cable 보도자료(2017-10-19)",
+     "u": "http://www.peacecable.com/article/152.html",
+     "k": "사업자 발표"
+    }
+   ]
+  },
+  {
+   "id": "ce2",
+   "lane": "cn",
+   "row": "결정",
+   "date": "2018-10-25",
+   "shape": "dot",
+   "label": "PCCW 협약",
+   "title": "PCCW Global과 Hengtong, PEACE 사업 협력 협약",
+   "desc": "홍콩의 PCCW Global과 중국 Hengtong이 아시아, 아프리카, 유럽을 잇는 PEACE 사업에 협력하기로 했다(2018-10-25).",
+   "links": [
+    {
+     "t": "PEACE Cable 보도자료(2018-10-26)",
+     "u": "http://www.peacecable.com/article/140.html",
+     "k": "사업자 발표"
+    },
+    {
+     "t": "PCCW 보도자료(2018-10-25)",
+     "u": "https://www.pccw.com/staticfiles/PCCWCorpsite/Press%20Release/2018/Oct/20181025e%20Global%20PEACE.pdf",
+     "k": "PCCW"
+    }
+   ]
+  },
+  {
+   "id": "ce3",
+   "lane": "cn",
+   "row": "결정",
+   "date": "2019-04-27",
+   "shape": "dot",
+   "label": "이집트 육양 협정",
+   "title": "Telecom Egypt, Hengtong, PCCW Global: PEACE 육양 당사자 협정",
+   "desc": "2019-04-27 베이징에서 서명했다. PEACE의 이집트 육양을 위한 협정이다.",
+   "links": [
+    {
+     "t": "PEACE Cable 보도자료(2019-04-29)",
+     "u": "http://www.peacecable.com/article/135.html",
+     "k": "사업자 발표"
+    }
+   ]
+  },
+  {
+   "id": "co1",
+   "lane": "cn",
+   "row": "개통",
+   "date": "2022-12",
+   "shape": "tri",
+   "label": "PEACE 일부 구간 상용",
+   "title": "PEACE: 프랑스, 이집트, 케냐, 파키스탄 구간 상용 개시(2022-12)",
+   "desc": "중국신식통신연구원 보고서는 2022년 12월부터 이 구간이 상용 중이라고 적었다. 정확한 일은 원문에 없다.",
+   "links": [
+    {
+     "t": "中国信息通信研究院(2025-03), 中国参与国际通信海缆建设和保护相关情况报告",
+     "u": "https://www.caict.ac.cn/kxyj/qwfb/ztbg/202503/P020250324487194932705.pdf",
+     "k": "CAICT"
+    }
+   ]
+  },
+  {
+   "id": "co2",
+   "lane": "cn",
+   "row": "개통",
+   "date": "2024-09-19",
+   "shape": "tri",
+   "label": "PEACE 전 구간",
+   "title": "PEACE: 싱가포르 구간 연결, 싱가포르에서 프랑스까지 전 구간 상용",
+   "desc": "중국 업체(华海通信)가 시공한 싱가포르 구간이 2024-09-19 연결되어 총 길이 2만 2000km 이상인 시스템이 전 구간 상용 상태가 됐다. 같은 보고서는 설계 용량을 192 Tbps로 적었다.",
+   "links": [
+    {
+     "t": "中国信息通信研究院(2025-03), 同上",
+     "u": "https://www.caict.ac.cn/kxyj/qwfb/ztbg/202503/P020250324487194932705.pdf",
+     "k": "CAICT"
+    }
+   ]
+  }
+ ]
 }
