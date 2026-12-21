@@ -1,0 +1,56 @@
+{
+  "as_of": "2026-12-21",
+  "countries": [
+    {"id": "USA", "ko": "미국", "grp": "A", "st": [
+      {"k": "T", "y": 2018, "ym": "2018.08", "t": "NIH 원장 서한, 외국의 연구자·심사위원 영향 공작 경고", "u": "https://www.congress.gov/crs-product/R48541"},
+      {"k": "S", "y": 2021, "ym": "2021.01", "t": "NSPM-33, 연방 지원 R&D 보호 국가안보 정책", "u": "https://www.congress.gov/crs-product/R48541"},
+      {"k": "G", "y": 2022, "ym": "2022.08", "t": "CHIPS and Science Act 10631~10633조, 악의적 외국 인재 프로그램 인증과 연구보안 교육 의무", "u": "https://www.congress.gov/bill/117th-congress/house-bill/4346"}
+    ]},
+    {"id": "GBR", "ko": "영국", "grp": "A", "st": [
+      {"k": "T", "y": 2019, "ym": "2019.09", "t": "Trusted Research 캠페인 개시(CPNI, NCSC)", "u": "https://www.npsa.gov.uk/system/files/NPSA%20TR%20Guidance%20for%20Academics_2025.pdf"},
+      {"k": "S", "y": 2020, "ym": "2020.10", "t": "UUK 지침 '국제화 위험 관리: 보안 이슈'(정부 지원)", "u": "https://www.universitiesuk.ac.uk/sites/default/files/uploads/Reports/managing-risks-in-internationalisation.pdf"},
+      {"k": "G", "y": 2021, "ym": "2021.05", "t": "ATAS를 연구자까지 확대, 연구협력자문팀(RCAT) 신설 발표", "u": "https://www.gov.uk/government/publications/government-response-to-the-isc-china-report/government-response-to-the-intelligence-and-security-committee-of-parliament-report-china-html"}
+    ]},
+    {"id": "NLD", "ko": "네덜란드", "grp": "B", "st": [
+      {"k": "T", "y": 2019, "ym": "2019.04", "t": "AIVD 2018 연례보고서, 학술 공동연구 안에서 연구 성과 절취 경고", "u": "https://www.aivd.nl/site/binaries/site-content/collections/documents/2019/04/02/jaarverslag-aivd-2018/AIVD+jaarverslag+2018.pdf"},
+      {"k": "S", "y": 2020, "ym": "2020.11", "t": "지식안보 정책의 윤곽 제시(OCW)", "u": "https://www.clingendael.org/sites/default/files/2024-03/Report_Dutch_Collaboration_with_CSC_PhD_students_final.pdf"},
+      {"k": "G", "y": 2022, "ym": "2022", "t": "지식안보 국가 창구 설립, 모든 지식기관에 지식안보 담당 임원과 자문팀 의무", "u": "https://english.rvo.nl/topics/national-contact-point-knowledge-security"}
+    ]},
+    {"id": "CAN", "ko": "캐나다", "grp": "B", "st": [
+      {"k": "T", "y": 2020, "ym": "2020.05", "t": "CSE·CSIS 공동 성명, 연구 부문 대상 외국 간섭과 첩보 위험 경고", "u": "https://www.publicsafety.gc.ca/cnt/rsrcs/pblctns/2021-rsi-psr-ma/index-en.aspx"},
+      {"k": "S", "y": 2021, "ym": "2021.07", "t": "연구 파트너십 국가안보 가이드라인", "u": "https://publications.gc.ca/collections/collection_2024/parl/xc79-1/XC79-1-1-441-10-eng.pdf"},
+      {"k": "G", "y": 2024, "ym": "2024.01", "t": "민감기술연구·우려기관 정책(STRAC), 연구비 신청 자격 요건", "u": "https://www.publicsafety.gc.ca/cnt/trnsprnc/brfng-mtrls/prlmntry-bndrs/20240813/03-en.aspx"}
+    ]},
+    {"id": "JPN", "ko": "일본", "grp": "C", "st": [
+      {"k": "T", "y": 2020, "ym": "2020.07", "t": "통합이노베이션전략 2020(각의 결정), 2021.04 방침이 근거로 든 문서", "u": "https://www.mext.go.jp/content/20211201-mxt_kagkoku-000019002_1.pdf"},
+      {"k": "S", "y": 2021, "ym": "2021.04", "t": "연구 인테그리티 확보 대응 방침(통합이노베이션전략추진회의)", "u": "https://www.mext.go.jp/content/20211201-mxt_kagkoku-000019002_1.pdf"},
+      {"k": "G", "y": 2025, "ym": "2025.12", "t": "연구 시큐리티 확보 절차서(내각부) 공표, 2026.04 운용", "u": "https://www8.cao.go.jp/cstp/kokusaiteki/integrity/yushikisha/guidelines_v1.pdf"}
+    ]},
+    {"id": "EU", "ko": "EU", "grp": "C", "st": [
+      {"k": "T", "y": 2021, "ym": "2021.05", "t": "연구혁신 글로벌 접근 통보문, 외국 간섭 대응 지침 예고", "u": "https://ec.europa.eu/commission/presscorner/detail/en/ip_21_2465"},
+      {"k": "S", "y": 2023, "ym": "2023.06", "t": "유럽 경제안보 전략, 기술 유출 위험 적시", "u": "https://ec.europa.eu/commission/presscorner/api/files/document/print/en/ip_23_3358/IP_23_3358_EN.pdf"},
+      {"k": "G", "y": 2024, "ym": "2024.05", "t": "연구안보 강화 이사회 권고(비구속)", "u": "https://eur-lex.europa.eu/eli/C/2024/3510/oj/eng"}
+    ]},
+    {"id": "KOR", "ko": "한국", "grp": "D", "st": [
+      {"k": "T", "y": 2023, "ym": "2023.07", "t": "과기정통부 연구보안 TF 구성, 2018~2022 산업기술 해외유출 93건(국정원)", "u": "https://www.msit.go.kr/ssm/file/fileDown.do?atchFileNo=42667&fileOrd=3"},
+      {"k": "S", "y": 2023, "ym": "2023.09", "t": "신뢰받는 연구생태계 조성을 위한 연구보안 체계 내실화 방안", "u": "https://www.msit.go.kr/ssm/file/fileDown.do?atchFileNo=44519&fileOrd=3"},
+      {"k": "G", "y": 2026, "ym": "2026.02", "t": "국가연구개발혁신법 21조 개정(보안과제, 민감과제), 2026.08 시행령 개정", "u": "https://www.law.go.kr/LSW//lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1027220825"}
+    ]}
+  ],
+  "frameworks": [
+    {"lane": "safety", "y": 1975, "ym": "1975.02", "n": "아실로마 회의", "t": "재조합 DNA 아실로마 회의(과학계 자율 규율)", "u": ""},
+    {"lane": "safety", "y": 1983, "ym": "1983", "n": "WHO 생물안전 지침", "t": "WHO 실험실 생물안전 매뉴얼 초판", "u": "https://iris.who.int/server/api/core/bitstreams/41034b03-94b4-4fd6-9c6b-7662117127ac/content"},
+    {"lane": "safety", "y": 2000, "ym": "2000.01", "n": "카르타헤나 의정서", "t": "생명공학 생물안전 카르타헤나 의정서 채택", "u": "https://www.cbd.int/doc/legal/cartagena-protocol-en.pdf"},
+    {"lane": "safety", "y": 2010, "ym": "2010.09", "n": "싱가포르 선언", "t": "연구 무결성 싱가포르 선언(51개국 340명)", "u": "https://www.wcrif.org/guidance/singapore-statement"},
+    {"lane": "security", "y": 2004, "ym": "2004", "n": "핑크 보고서", "t": "미국 NRC 핑크 보고서, 이중용도 연구의 오용 위험(생물테러)", "u": "https://www.ncbi.nlm.nih.gov/books/n/nap24761/ch1"},
+    {"lane": "security", "y": 2012, "ym": "2012.02", "n": "WHO 이중용도 협의", "t": "WHO 이중용도 우려 연구(DURC) 기술 협의", "u": "https://cdn.who.int/media/docs/default-source/research-for-health/durc_feb2013_full_mtg_report.pdf"},
+    {"lane": "security", "y": 2021, "ym": "2021.06", "n": "G7 연구 컴팩트", "t": "G7 연구 컴팩트, 연구 생태계 보안·무결성 작업반(SIGRE) 설립", "u": "https://www.gov.uk/government/publications/g7-2021-research-compact/g7-2021-research-compact"},
+    {"lane": "security", "y": 2022, "ym": "2022.09", "n": "WHO 생명과학 지침", "t": "WHO 생명과학 책임 활용 글로벌 지침 틀", "u": "https://iris.who.int/server/api/core/bitstreams/4f495bfb-769a-458a-92e3-ea6d3e37d749/content"},
+    {"lane": "nsec", "y": 1996, "ym": "1996", "n": "바세나르 체제", "t": "바세나르 체제(이중용도 수출통제), 연구 활동 자체는 대상 밖", "u": "", "hollow": true},
+    {"lane": "nsec", "y": 2022, "ym": "2022.06", "n": "OECD 보고서", "t": "OECD 연구 무결성·보안 보고서, 국가·경제안보 보호를 전면에", "u": "https://www.oecd.org/en/publications/integrity-and-security-in-the-global-research-ecosystem_1c416f43-en.html"},
+    {"lane": "nsec", "y": 2022, "ym": "2022.06", "n": "G7 공통 가치와 원칙", "t": "G7 연구보안·무결성 공통 가치와 원칙", "u": "https://science.gc.ca/site/science/en/safeguarding-your-research/general-information-research-security/international-research-security-resources/g7-common-values-and-principles-research-security-and-research-integrity"},
+    {"lane": "nsec", "y": 2023, "ym": "2023.06", "n": "EU 경제안보 전략", "t": "유럽 경제안보 전략, 기술 유출을 4대 위험의 하나로 적시", "u": "https://ec.europa.eu/commission/presscorner/api/files/document/print/en/ip_23_3358/IP_23_3358_EN.pdf"},
+    {"lane": "nsec", "y": 2024, "ym": "2024.02", "n": "G7 모범 사례", "t": "G7 안전·개방 연구 모범 사례(SIGRE)", "u": "https://www.science.gc.ca/site/science/en/safeguarding-your-research/general-information-research-security/international-research-security-resources/g7-best-practices-secure-and-open-research"},
+    {"lane": "nsec", "y": 2024, "ym": "2024.05", "n": "EU 이사회 권고", "t": "연구안보 강화 EU 이사회 권고", "u": "https://eur-lex.europa.eu/eli/C/2024/3510/oj/eng"}
+  ]
+}

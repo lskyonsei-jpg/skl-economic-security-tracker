@@ -16,6 +16,7 @@
 | `review.html` | 판단 대기 — 자동 제안(A 새 사건·B 갱신·C 재검토)에 승인·기각·보류를 적어 GitHub Issue 로 제출 | `ai_coop_site.py` |
 | `subsea.html` 패널 3 | 해저케이블 미-중. 태평양 12개국 망(2000~2018, 2019~2026, 2019~2030 계획 포함. A 케이블 수 기본, B 설계 용량 보조), 미국과 중국의 위치(운영사, 제조사, 착지 비중, 중개 중심성, 해역, 시기별 지도. 2026-12-19 영-미 방법 이식). | `subsea_site.py`, `subsea_uscn.py` |
 | `subsea_ukus.html` 패널 4 | 해저케이블 영-미(2026-12-19 분리). 1850년 이후 주권국 망(전신, 동축 전화, 광케이블. A 케이블 수, B 길이), 중심 이동(비중, 중개 중심성, 해역, 최근 30년 망 지도). | `subsea_site.py`, `subsea_history.py` |
+| `research_security.html` 패널 5 | Research Security(2026-12-21 추가). 주요국 7개국의 위협, 전략, 거버넌스 시점(연도 × 국가)과 국제 프레임워크의 안전, 보안, 안보 이동(가설). | `research_security_site.py` |
 | `data.html` | 사이트 JSON, 저장소, 연결된 API 목록, GTA 변경 리포트 목록 | `publish_site.py` (`APIS`) |
 | `codebook.html` | 화면 산식·코딩 규칙(`문서/코드북_패널.md`) + GTA 열 정의(`문서/코드북.md`) | `publish_site.py` |
 | `r/*.html` | GTA 변경 리포트 | `publish_site.py` |
