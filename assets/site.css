@@ -472,8 +472,8 @@ h1, h2, h3, h4 { font-family: var(--font-title); font-weight: 500; letter-spacin
 .hero .meta b { font-family: var(--font); font-weight: 400; color: var(--title); letter-spacing: -0.02em; }
 /* 페이지별 실사 */
 body:has(nav a[aria-current][href="subsea.html"]) .hero::before, body:has(nav a[aria-current][href="subsea_ukus.html"]) .hero::before { background: url("img/ocean.jpg") no-repeat 70% 100% / cover; opacity: .9; }
-/* Research Security(패널 5): 지구본 대신 세 겹의 유리막과 걸러지는 빛줄기(research_security_hero.py, 2026-12-21) */
-body:has(nav a[aria-current][href="research_security.html"]) .hero::before { background: url("img/research_security_hero.svg") no-repeat 50% 50% / 100% auto; opacity: .95; }
+/* Research Security(패널 5): 지구본 대신 세 겹의 유리막과 걸러지는 빛줄기(Gemini 생성, 2026-12-21) */
+body:has(nav a[aria-current][href="research_security.html"]) .hero::before { background: url("img/research_security.jpg") no-repeat 100% 45% / auto 150%; }
 body:has(nav a[aria-current][href="ai_coop.html"]) .hero::before { background-position: 104% 14%; background-size: auto 300%; }
 body:has(nav a[aria-current][href="data.html"]) .hero::before,
 body:has(nav a[aria-current][href="codebook.html"]) .hero::before { opacity: .5; background-position: 112% 70%; background-size: auto 230%; }
