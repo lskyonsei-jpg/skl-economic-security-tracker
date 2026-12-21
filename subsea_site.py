@@ -128,7 +128,7 @@ def _sub(title: str, svg: str, text: str) -> str:
     return f'<h3 class="sc-sub">{html.escape(title)}</h3><div class="sc-fig">{svg}</div>' + _p(text)
 
 
-SUBSEA_TABS = [("subsea.html", "US–China"), ("subsea_ukus.html", "UK–US"), ("subsea_figs.html", "Figures")]   # Subsea Cables 패널 아래 세 쪽(2026-12-21)
+SUBSEA_TABS = [("subsea.html", "US–China"), ("subsea_ukus.html", "UK–US"), ("subsea_figs.html", "Figures"), ("subsea_figs2.html", "Figures 2")]   # Subsea Cables 패널 아래 네 쪽(2026-12-21)
 
 
 def subnav(current: str) -> str:
