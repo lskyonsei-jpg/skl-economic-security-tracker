@@ -31,6 +31,7 @@ from pathlib import Path
 
 import ai_coop_site
 import ip_risk_site
+import subsea_figs
 import subsea_site
 
 HERE = Path(__file__).resolve().parent
@@ -86,7 +87,7 @@ class Report:
 # 패널 모듈(ip_risk_site, ai_coop_site)은 히어로 안쪽과 본문만 돌려주고 틀은 쓰지 않는다. 전에는 Industrial Policy
 # 페이지가 손으로 쓴 템플릿에 내비·푸터를 따로 들고 있어서, 다른 페이지에서 지운 Review 메뉴가 그 페이지에만 남았다.
 NAV = [("ip_risk.html", "Industrial Policy"), ("ai_coop.html", "AI Cooperation"), ("subsea.html", "Subsea US–China"),
-       ("subsea_ukus.html", "Subsea UK–US"),
+       ("subsea_ukus.html", "Subsea UK–US"), ("subsea_figs.html", "Subsea Figures"),
        ("data.html", "Data"), ("codebook.html", "Codebook")]
 PANEL2_PAGES = ("ai_coop.html", "records.html", "review.html")   # AI Cooperation 아래 Dashboard · Records · Review 탭
 HOME_ICON = ('<svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5v8a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1z" '
@@ -103,7 +104,7 @@ def asset_v(name: str) -> str:
 # 2026-12-19: 해저케이블을 미-중(패널 3, subsea.html)과 영-미(패널 4, subsea_ukus.html) 두 패널로 나눴다.
 # build(scope=...) 가 이 값을 바꾸고, 내비·랜딩·자료·코드북이 모두 이 값을 보고 그 범위의 패널만 싣는다.
 SCOPES = {"public": ("2",), "private": ("1", "3", "4"), "all": ("1", "2", "3", "4")}
-PANEL_OF = {"ip_risk.html": "1", "ai_coop.html": "2", "subsea.html": "3", "subsea_ukus.html": "4"}
+PANEL_OF = {"ip_risk.html": "1", "ai_coop.html": "2", "subsea.html": "3", "subsea_ukus.html": "4", "subsea_figs.html": "3"}
 SCOPE_PANELS: tuple[str, ...] = SCOPES["all"]
 SCOPE = "all"
 
@@ -291,6 +292,7 @@ MILESTONES = [   # (날짜, 내용, 패널). 패널이 ""이면 공통
     ("2026-12-16", "[패널 추가] 해저케이블 망 변화", "3"),
     ("2026-12-17", "[패널 개편] 해저케이블 안보화(2000년 이후)", "3"),
     ("2026-12-19", "[패널 분리] 해저케이블 미-중과 영-미 두 패널로 나누고 서로의 분석 방법 이식", "4"),
+    ("2026-12-21", "[그림 추가] 해저케이블 통화량 대 직결 용량, 정책 선언·결정·개통 연표", "3"),
 ]
 
 
@@ -398,6 +400,7 @@ APIS = [
     ("패널 2", "GitHub REST API", "api.github.com/repos/…/issues", "판단 대기 페이지에서 제출한 승인·기각·보류(Issue)를 읽어 반영하고 Issue를 닫는다.", "매일", "GITHUB_TOKEN (Actions 기본)", "ai_coop_tasks.py"),
     ("패널 3", "FCC 육양 허가 문서, 운영사와 공급사 발표", "data/seed/subsea_pacific_20261217.json (정적 시드)", "2000년 이후 개통한 태평양 케이블 58건의 설계 용량(Tbps)과 출처. 2026-12-17 수집.", "고정(수동 갱신)", "없음", "subsea_pacific.py"),
     ("패널 4", "Bill Glover, Cable Timeline(atlantic-cable.com), Pike(2022) 표 3.2, 3.3", "data/seed/subsea_history_20261219.json (정적 시드)", "1850~2026년 국제 또는 대양횡단 케이블 구간 1,243건의 착지 지역, 당시 주권국, 운영사와 제조사 국적, 길이, 해역. 2026-12-19 수집.", "고정(수동 갱신)", "없음", "subsea_history.py"),
+    ("패널 3", "FCC 2013 International Telecommunications Data(Table A1), 중국·미국 정책 문서와 보도자료", "data/seed/subsea_figs_20261221.json (정적 시드)", "미국 쌍별 음성 통화량(분, 청구 기준) 11개국, 정책 선언·결정 사건 14건과 출처. 2026-12-21 수집.", "고정(수동 갱신)", "없음", "subsea_figs.py"),
     ("패널 3", "TeleGeography API v3, GLEIF LEI, 회사 공식 자료와 공시, IHO Sea Areas v3(Marine Regions)", "data/seed/subsea_uscn_20261219.json (정적 시드)", "망 그림과 같은 79건의 소유사와 공급사 국적, 해역별 경로 km, 미국과 중국의 비중과 중개 중심성. 2026-12-19 수집.", "고정(수동 갱신)", "없음", "subsea_uscn.py"),
     ("공통", "GitHub Release “state”", "gh release download/upload", "GTA 스냅숏·BERT 예측 캐시·기준자료·사건 파일을 보관한다. 매 실행의 시작점이자 결과 저장소.", "매 실행", "GITHUB_TOKEN (Actions 기본)", "pipeline.yml"),
     ("공통", "Gmail SMTP", "smtp.gmail.com:465", "매일 실행 결과와 실패를 메일로 보낸다.", "매일", "MAIL_USER · MAIL_PASS", "pipeline.yml"),
@@ -410,7 +413,8 @@ def render_data(reports: list[Report]) -> str:
              ("ai_coop.json", "패널 2 — 사건 목록·집계·기관 목록"), ("ai_coop_events.xlsx", "패널 2 — 사건 레코드 전체(변수 그대로, Excel)"),
              ("subsea_pacific.json", "패널 3 — 태평양 주요국 망: 케이블별 설계 용량(Tbps)과 출처"),
              ("subsea_history.json", "패널 4 — 1850년 이후 국제 케이블 구간 1,243건: 착지 지역, 당시 주권국, 운영사와 제조사 국적, 해역"),
-             ("subsea_uscn.json", "패널 3 — 태평양 79건: 소유사와 공급사 국적(근거), 해역, 미국과 중국의 비중과 중개 중심성")]
+             ("subsea_uscn.json", "패널 3 — 태평양 79건: 소유사와 공급사 국적(근거), 해역, 미국과 중국의 비중과 중개 중심성"),
+             ("subsea_figs.json", "패널 3 — 그림 두 장 자료: 미국 쌍별 통화량(FCC 2013)과 연도별 직결 용량, 정책 연표 사건")]
     rows = "".join(f'<tr><td><a href="{f}" download>{f}</a></td><td>{html.escape(d)}</td></tr>' for f, d in files if in_scope(d.split("—")[0]))
     api_rows = "".join(
         f'<tr><td>{html.escape(panel)}</td><td>{html.escape(n)}<span class="small">{html.escape(ep)}</span><span class="small">{html.escape(where)}</span></td>'
@@ -529,6 +533,7 @@ def build(logs: Path = LOGS, out: Path = SITE, quiet: bool = False, scope: str =
     panel1 = ip_risk_site.build(out, STATE.get("data_end_date", "—")) if in_scope("1") else []
     panel2 = ai_coop_site.build(out) if in_scope("2") else []
     panel3 = subsea_site.build(out) if (in_scope("3") or in_scope("4")) else []   # 미-중(3)과 영-미(4) 두 페이지
+    panel3 += subsea_figs.build(out) if in_scope("3") else []   # 그림 두 장(2026-12-21, 패널 3 소속)
     panel3 = [s for s in panel3 if in_scope(s.get("panel", "3"))]
     for spec in panel1 + panel2 + panel3:
         spec = dict(spec)

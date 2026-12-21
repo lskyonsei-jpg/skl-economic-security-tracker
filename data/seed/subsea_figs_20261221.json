@@ -1,0 +1,55 @@
+{
+  "as_of": "2026-12-21",
+  "fcc": {
+    "year": 2013,
+    "source": "FCC, 2013 International Telecommunications Data, Table A1 (Message Telephone Service, All United States Carriers), DOC-334395A2",
+    "url": "https://docs.fcc.gov/public/attachments/DOC-334395A2.pdf",
+    "unit": "분(minutes), [미국 청구, 외국 청구]",
+    "note": "청구 기준이라 실제 발신 방향과 다를 수 있다. 2013년이 마지막으로 확인된 연도다(2014년 이후 fcc.gov는 접속 차단).",
+    "pairs": {
+      "중국": [707473342, 201507166],
+      "일본": [431881757, 159403856],
+      "한국": [144641107, 96367491],
+      "대만": [247203921, 48904054],
+      "필리핀": [1957515715, 124975956],
+      "싱가포르": [329464615, 109694319],
+      "인도네시아": [103314795, 18560183],
+      "말레이시아": [109497005, 17655032],
+      "베트남": [253447602, 34620696],
+      "태국": [410510906, 35443644],
+      "호주": [401513481, 121524364]
+    }
+  },
+  "events": [
+    {"lane": "us", "row": "선언", "t": 2020.26, "date": "2020-04-04", "shape": "diamond", "label": "EO 13913", "dx": -12, "dy": -14, "anchor": "end", "src": "Iwata(2026), White House EO 13913(2020-04-04)"},
+    {"lane": "us", "row": "선언", "t": 2021.94, "date": "2021-12-10", "shape": "diamond", "label": "NSA 연결점 다변화", "dx": 12, "dy": 22, "anchor": "start", "src": "Iwata(2026); CRS R47237"},
+    {"lane": "us", "row": "결정", "t": 1998.64, "date": "1998-08-21", "shape": "dot", "label": "CUCN 승인", "dx": 0, "dy": -16, "anchor": "middle", "src": "Iwata(2026) 표 1"},
+    {"lane": "us", "row": "결정", "t": 2008.03, "date": "2008-01-10", "shape": "dot", "label": "", "src": "Iwata(2026) 표 1 (TPE)"},
+    {"lane": "us", "row": "결정", "t": 2008.5, "lt": 2008.3, "date": "2008-07-02", "shape": "dot", "label": "TPE, AAG 승인", "dx": 0, "dy": -16, "anchor": "middle", "src": "Iwata(2026) 표 1 (AAG)"},
+    {"lane": "us", "row": "결정", "t": 2017.03, "date": "2017-01-12", "shape": "dot", "label": "NCP 승인", "dx": -12, "dy": -16, "anchor": "end", "src": "Iwata(2026) 표 1"},
+    {"lane": "us", "row": "결정", "t": 2017.3, "t2": 2019.9, "lt": 2018.6, "date": "2017-04 ~ 2019", "shape": "band", "label": "홍콩 4건 무허가", "dx": 0, "dy": 30, "anchor": "middle", "src": "Iwata(2026): PLCN, HKA, BtoBE, HK-G 신청 후 모두 허가 없이 철회"},
+    {"lane": "us", "row": "결정", "t": 2020.46, "date": "2020-06-17", "shape": "hdiamond", "label": "PLCN 홍콩 불허 권고", "dx": 14, "dy": 5, "anchor": "start", "src": "U.S. DOJ(2020-06-17)"},
+    {"lane": "cn", "row": "선언", "t": 2013.5, "date": "2013", "shape": "diamond", "label": "일대일로 제안", "dx": 0, "dy": -16, "anchor": "middle", "src": "국가발전개혁위, 국가해양국(2017)"},
+    {"lane": "cn", "row": "선언", "t": 2015.24, "date": "2015-03-28", "shape": "diamond", "label": "비전과 행동", "dx": 0, "dy": 24, "anchor": "middle", "src": "국가발전개혁위, 외교부, 상무부(2015): 洲际海底光缆 건설 명시"},
+    {"lane": "cn", "row": "선언", "t": 2017.87, "date": "2017-11", "shape": "diamond", "label": "해상합작 구상", "dx": 12, "dy": -14, "anchor": "start", "src": "국가발전개혁위, 국가해양국(2017-11): 海底光缆 공동 건설"},
+    {"lane": "cn", "row": "결정", "t": 2017.79, "date": "2017-10-17", "shape": "dot", "label": "PEACE MOU", "dx": -12, "dy": -14, "anchor": "end", "src": "PEACE 보도자료(2017-10-19)"},
+    {"lane": "cn", "row": "결정", "t": 2018.82, "date": "2018-10-25", "shape": "dot", "label": "PCCW 협약", "dx": 12, "dy": 22, "anchor": "start", "src": "PCCW Global, Hengtong 보도자료(2018-10-25)"},
+    {"lane": "cn", "row": "개통", "t": 2022.95, "date": "2022-12", "shape": "tri", "label": "PEACE 상용화", "dx": 14, "dy": 5, "anchor": "start", "src": "중국신식통신연구원(2025)"}
+  ],
+  "sources": [
+    {"fig": "통화량 비중 대 직결 용량 비중", "items": [
+      {"t": "FCC(2015), 2013 International Telecommunications Data, Table A1, DOC-334395A2", "u": "https://docs.fcc.gov/public/attachments/DOC-334395A2.pdf"},
+      {"t": "TeleGeography Submarine Cable Map(2026.12 수집, CC BY-NC-SA 3.0), 케이블별 설계 용량은 패널 3 태평양 망과 같은 자료", "u": "https://www.submarinecablemap.com/"}
+    ]},
+    {"fig": "정책 선언, 결정, 개통 연표", "items": [
+      {"t": "岩田一郎(2026), 米中直接接続海底ケーブルに対する米国の拒否判断", "u": ""},
+      {"t": "U.S. DOJ(2020-06-17), Team Telecom Recommends that the FCC Deny Pacific Light Cable Network System's Hong Kong Undersea Cable Connection to the United States", "u": "https://www.justice.gov/opa/pr/team-telecom-recommends-fcc-deny-pacific-light-cable-network-system-s-hong-kong-undersea"},
+      {"t": "CRS(2022), Undersea Telecommunication Cables: Technology Overview and Issues for Congress, R47237", "u": "https://www.congress.gov/crs-product/R47237"},
+      {"t": "国家发展改革委, 外交部, 商务部(2015-03-28), 推动共建丝绸之路经济带和21世纪海上丝绸之路的愿景与行动", "u": "https://www.mfa.gov.cn/web/zyxw/201503/t20150328_332173.shtml"},
+      {"t": "国家发展改革委, 国家海洋局(2017-11), “一带一路”建设海上合作设想", "u": "https://www.gov.cn/xinwen/2017-11/17/5240325/files/13f35a0e00a845a2b8c5655eb0e95df5.pdf"},
+      {"t": "PEACE Cable(2017-10-19), Consortium Signs MOU for PEACE Submarine Cable Project", "u": "http://www.peacecable.com/article/152.html"},
+      {"t": "PCCW Global, HENGTONG(2018-10-25), PEACE cable project cooperation agreement", "u": "http://www.peacecable.com/article/140.html"},
+      {"t": "中国信息通信研究院(2025), 中国参与国际通信海缆建设和保护相关情况报告", "u": "https://www.caict.ac.cn/kxyj/qwfb/ztbg/202503/P020250324487194932705.pdf"}
+    ]}
+  ]
+}
