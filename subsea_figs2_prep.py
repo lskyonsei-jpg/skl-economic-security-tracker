@@ -283,13 +283,14 @@ def fig1(D: dict, s: int, sample: str = "pacific", mode: str = "all") -> dict:
         pred = m[2] + b1 * (x1 - m[0]) + b2 * (dist[uc] - m[1])
         cap = stock(uc, t)
         act = math.log1p(cap)
-        out["A"].append({"act": round(act, 3), "pred": round(pred, 3), "res": round(act - pred, 3)})
+        out["A"].append({"act": round(act, 3), "pred": round(pred, 3), "res": round(act - pred, 3), "exp": round(math.expm1(pred), 1)})
         dem_idx = D["gdp"]["USA"][t] * D["gdp"]["CHN"][t] / base_dem * 100
         cap_idx = cap / base_cap * 100 if base_cap else None
         out["B"].append({"cap": None if cap_idx is None else round(cap_idx, 1), "dem": round(dem_idx, 1),
                          "gap": None if cap_idx is None else round(cap_idx - dem_idx, 1)})
         out["cap"].append(round(cap, 1))
         out["gdp_prod"].append(round(D["gdp"]["USA"][t] * D["gdp"]["CHN"][t] / 1000, 1))
+    out["deficit_from"] = next((t for t in years if t >= 2005 and all(out["A"][years.index(u)]["res"] < 0 for u in years if u >= t)), None)
     real = [o for o in opens if o["y"] < plan_from]
     plan = [o for o in opens if o["y"] >= plan_from]
     lo = max((o["y"] for o in real), default=None)
@@ -524,12 +525,28 @@ def fig3(D: dict, sample: str, s: int, weight: str, mode: str, bw: int = 1) -> d
             did[key] = [dict(coef(m["res"], m["pos"][j], 0.1), n=m["res"]["n"], G=m["res"]["G"]) for j in range(len(defs)) if j in m["pos"]]
         except ValueError:
             did[key] = []
+    # 집단별 실제 평균(처치값이 있는 나라와 나머지)과 중국을 뺀 DiD: 계수가 어느 쪽 변화에서 나오는지 본다
+    def avg(keep, a: int, b: int) -> list:
+        v = [r[2] for r in rows_d if keep(r[0]) and a <= r[1] <= b]
+        return [round(sum(v) / len(v), 3) if v else None, len(v)]
+
+    spans = ((T_END + 1, 2012), (2013, 2016), (2017, 2100))
+    grp = {"treated": [avg(lambda x: T[x] > 0, a, b) for a, b in spans], "other": [avg(lambda x: T[x] <= 0, a, b) for a, b in spans],
+           "treated_in": sorted({r[0] for r in rows_d if T[r[0]] > 0})}
+    no_chn = []
+    try:
+        rc = [r for r in rows_d if r[0] != "CHN"]
+        yc = sorted({r[1] for r in rc})
+        m = fe_reg(rc, T, [("a", lambda t: 1.0 if 2013 <= t <= 2016 else 0.0), ("b", lambda t: 1.0 if t >= 2017 else 0.0)], yc, yc[0])
+        no_chn = [coef(m["res"], m["pos"][j], 0.1) for j in range(2) if j in m["pos"]]
+    except (ValueError, IndexError):
+        pass
     pre = [r[2] for r in rows if r[1] < 2013]
     post = [r[2] for r in rows if r[1] >= 2013]
     ts = sorted(T.values())
     return {"n_rows": len(rows), "n_rows_did": len(rows_d), "n_countries": len({r[0] for r in rows}), "n_T": len(T), "years": [years[0], years[-1]],
             "mean_pre": round(sum(pre) / max(len(pre), 1), 3), "mean_post": round(sum(post) / max(len(post), 1), 3), "bw": bw,
-            "T_median": round(ts[len(ts) // 2], 3), "es": es, "did": did, "ally_in": sorted(x for x in T if x in ALLY), "countries": sorted(T)}
+            "T_median": round(ts[len(ts) // 2], 3), "es": es, "did": did, "grp": grp, "no_chn": no_chn, "ally_in": sorted(x for x in T if x in ALLY), "countries": sorted(T)}
 
 
 # ------------------------------------------------------------------ 요약 문장(결과 숫자에서 만든다. 화면에 하드코딩하지 않는다)
@@ -559,118 +576,50 @@ def is_sig(o: dict | None) -> bool:
     return bool(o and o.get("p") is not None and o["p"] < 0.05)
 
 
-def summ1(f: dict) -> dict:
-    ys, pf, op = f["years"], f["plan_from"], f["opens"]
-    real = [(t, a["res"]) for t, a in zip(ys, f["A"]) if t < pf]
-    plan = [(t, a["res"]) for t, a in zip(ys, f["A"]) if t >= pf]
-    pk = max(real, key=lambda x: x[1])
-    neg_plan = [t for t, r in plan if r < 0]
-    a = ""
-    if op["last"] is not None:
-        a += f"미중 직결 마지막 개통은 {op['last']}년({', '.join(op['last_names'])}), 이후 {pf - 1}년까지 신규 {op['n_after_last']}건."
-    a += f" 잔차는 {pk[0]}년 {sg(pk[1])}(최대)에서 {real[-1][0]}년 {sg(real[-1][1])}로 내려왔다."
-    if plan:
-        a += f" 계획 구간 {plan[0][0]}~{plan[-1][0]}년은 " + (f"{sg(min(r for _, r in plan))}까지 내려가 {rng(neg_plan)}년이 0 아래." if neg_plan else "0 아래로 내려가지 않는다.")
-        a += f" 계획 직결 개통 {op['n_plan']}건."
-    gp = [(t, b["gap"]) for t, b in zip(ys, f["B"]) if b["gap"] is not None]
-    real_g = [(t, g) for t, g in gp if t < pf]
-    plan_g = [(t, g) for t, g in gp if t >= pf]
-    neg_g = [t for t, g in real_g if g < 0 and t >= 2005]
-    pkg = max(real_g, key=lambda x: x[1])
-    fg = next((t for t, g in plan_g if g < 0), None)
-    b = f"수요지수(2010=100)는 {real_g[-1][0]}년 {f['B'][ys.index(real_g[-1][0])]['dem']:.0f}까지 올랐고, 용량지수와의 차이(용량-수요)는 {pkg[0]}년 {sg(pkg[1], 0)}(최대), {real_g[-1][0]}년 {sg(real_g[-1][1], 0)}."
-    b += f" 개통분 구간에서 수요가 앞선(차이<0) 해는 {rng(neg_g)}." if neg_g else ""
-    b += f" 계획분을 넣으면 {fg}년부터 0 아래." if fg else ""
-    return {"A": a, "B": b}
+DEF3 = {"pacific": ("cap", "wt"), "global": ("count", "wt")}   # 그림 2-3 기본 설정: RFS-3년 보정, 비동맹 가중(태평양은 용량 비중, 전 세계는 건수 비중)
 
 
-def summ2(f: dict, name: str) -> dict:
-    ser = f["series"]
-    st = sum(1 for o in ser if o["star"])
-    ns = [o["end"] for o in ser if not o["star"]]
-    base = f"{name} 경제 규모(GDP 곱) 논리: 5년 창 {len(ser)}개 중 {st}개에서 유의(★)." + (" 기준선으로 유지된다." if st == len(ser) else f" 유의하지 않은 창(끝 연도): {rng(ns)}.")
-    it = f["int"]["series"]
-    neg = [o["end"] for o in it if o["neg"]]
-    pos = [o["end"] for o in it if o["star"] and o["b"] > 0]
-    t = f"{name} GDP × 지정학적 거리: 창 {len(it)}개 중 음(−)의 ★ {len(neg)}개" + (f"({rng(neg)})" if neg else "") + f", 양(+)의 ★ {len(pos)}개" + (f"({rng(pos)})" if pos else "") + "."
-    if neg:
-        t += f" 지정학적 거리가 먼 쌍일수록 GDP가 커도 덜 잇는 창은 끝 연도 {neg[0]}년부터다."
-    elif it:
-        t += " 지정학적 거리가 먼 쌍이 GDP에 비해 덜 이어진다는 증거는 이 표본에서 나오지 않는다."
-    rv = f["rival"]["series"]
-    rneg = [o["end"] for o in rv if o["neg"]]
-    rpos = [o["end"] for o in rv if o["star"] and o["b"] > 0]
-    r = f"{name} GDP × 경쟁 쌍(미국 또는 조약 동맹국 × 중국 또는 러시아, {f['rival']['n_pairs']}쌍): 창 {len(rv)}개 중 음(−)의 ★ {len(rneg)}개" + (f"({rng(rneg)})" if rneg else "") + f", 양(+)의 ★ {len(rpos)}개" + (f"({rng(rpos)})" if rpos else "") + "."
-    return {"gdp": base, "int": t, "rival": r}
-
-
-def summ3(f: dict) -> str:
-    if not f or f.get("empty") or not f.get("did") or not f["did"].get("joint"):
-        return "추정 가능한 표본이 부족하다."
-    d = f["did"]
-    j = d["joint"]
-    p13, p17 = d["post13"][0], d["post17"][0]
-    def lab(o: dict) -> str:
-        return "유의하지 않음" if not is_sig(o) else ("유의, 양(+)" if o["b"] > 0 else "유의, 음(−)")
-
-    t = ""
-    if len(j) == 2:
-        t = f"조기 신호(2013~16) {sg(j[0]['b'] * 100)}%p({pv(j[0]['p'])}, {lab(j[0])}), 전면 분절(2017+) {sg(j[1]['b'] * 100)}%p({pv(j[1]['p'])}, {lab(j[1])})."
-        pos13 = is_sig(j[0]) and j[0]["b"] > 0
-        pos17 = is_sig(j[1]) and j[1]["b"] > 0
-        if pos17 and not pos13:
-            t += " 양(+)의 우회 효과는 2017년 이후에만 나타난다."
-        elif pos17 and pos13:
-            t += " 2013~16년에 이미 신호가 있고 2017년 이후 " + ("더 커진다." if j[1]["b"] > j[0]["b"] else "더 커지지는 않는다.")
-        elif pos13:
-            t += " 양(+)의 효과는 2013~16년에만 나타난다."
-        else:
-            t += " 양(+)의 우회 효과는 어느 구간에서도 확인되지 않는다."
-    t += f" 단일 기점 모형은 Post13 {sg(p13['b'] * 100)}%p({pv(p13['p'])}), Post17 {sg(p17['b'] * 100)}%p({pv(p17['p'])})."
-    es = [e for e in f["es"] if not e.get("base") and e.get("p") is not None]
-    pre = [e for e in es if e["y1"] <= 2012 and not e["ovl"]]
-    post = [e for e in es if e["y0"] >= 2013]
-    if pre:
-        t += f" 사전 추세(2009~2012년 구간 {len(pre)}개) 중 {sum(1 for e in pre if e['p'] < 0.05)}개가 0과 다르다."
-    if post:
-        up = sum(1 for e in post if e["p"] < 0.05 and e["b"] > 0)
-        dn = sum(1 for e in post if e["p"] < 0.05 and e["b"] < 0)
-        t += f" 2013년 이후 계수 {len(post)}개 중 유의한 양(+) {up}개, 음(−) {dn}개."
-    return t
-
-
-def lead(R: dict) -> list:
-    g2 = R["f2"]["global"]["lag0"]["ind"]
-    ser = g2["series"]
-    st = sum(1 for o in ser if o["star"])
-    it = g2["int"]["series"]
-    neg = [o["end"] for o in it if o["neg"]]
-    l1 = f"1. 전 세계 신규 직결은 지금도 경제 규모(GDP 곱)가 큰 쌍에 몰린다: 5년 창 {len(ser)}개 중 {st}개에서 유의(★)." if st else "1. 전 세계 표본에서 GDP 곱의 설명력이 유의하게 나오지 않는다."
-    l1 += (f" 지정학적 거리 상호작용은 끝 연도 {rng(neg)}의 {len(neg)}개 창에서 음(−)의 ★." if neg else " 지정학적 거리 상호작용은 어느 창에서도 음(−)으로 유의하지 않다.")
+def compact(R: dict) -> dict:
+    """화면에 쓰는 짧은 문장. 화면의 기본 상태(그림 2-1: 태평양 RFS 원본 전체 쌍, 그림 2-2: 전 세계 RFS 원본, 그림 2-3: 태평양 RFS-3년 보정 비동맹 가중 용량)와 같은 숫자로 만든다."""
     f1 = R["f1"]["lag0"]["pacific"]["all"]
-    pf, op = f1["plan_from"], f1["opens"]
-    plan = [(t, a["res"]) for t, a in zip(f1["years"], f1["A"]) if t >= pf]
-    neg_plan = [t for t, r in plan if r < 0]
-    l2 = f"2. 미중 쌍은 이 법칙에서 이탈한다: 마지막 직결 개통은 {op['last']}년({', '.join(op['last_names'])}) 이후 신규 {op['n_after_last']}건이고, 2026년 잔차는 {sg(f1['A'][f1['years'].index(LAST)]['res'], 2)}"
-    l2 += (f", 계획 구간 {rng(neg_plan)}년은 0 아래." if neg_plan else ", 계획 구간에서도 0 아래로 내려가지 않는다.")
-    l2 += f" (태평양 설계용량 기준, R\u00b2 {f1['r2']:.3f}로 설명력은 낮다.)"
-    tot = e17 = e13 = 0
-    best = []
-    for sm in R["f3"]:
-        for w, d in R["f3"][sm]["lag3"].items():
-            for md, f in d.items():
-                j = f.get("did", {}).get("joint", []) if f and not f.get("empty") else []
-                if len(j) != 2:
-                    continue
-                tot += 1
-                e17 += 1 if is_sig(j[1]) and j[1]["b"] > 0 else 0
-                e13 += 1 if is_sig(j[0]) and j[0]["b"] > 0 else 0
-                if is_sig(j[1]) and j[1]["b"] > 0:
-                    best.append((sm, w, md, j[0], j[1]))
-    l3 = f"3. 우회와 분절의 시기: RFS-3년 보정 {tot}개 설정 중 2017년 이후(2017+)가 유의한 양(+)인 설정 {e17}개, 2013~16년(조기 신호)이 유의한 양(+)인 설정 {e13}개."
-    if best:
-        l3 += " 2017+가 유의한 설정은 " + ", ".join(f"{'태평양' if sm == 'pacific' else '전 세계'} {'용량' if w == 'cap' else '건수'} {dict(all='동맹 구분 없음', wt='비동맹 가중', noally='동맹국 제외')[md]}({sg(j17['b'] * 100)}%p)" for sm, w, md, j13, j17 in best) + "."
-    return [l1, l2, l3]
+    op, ys = f1["opens"], f1["years"]
+    cap = f1["cap"][-1] / 1000
+    ex = f1["A"][-1]["exp"] / 1000
+    df = f1["deficit_from"]
+    s1 = f"미중 직결 용량은 {op['last']}년({', '.join(op['last_names'])}) 이후 {cap:.0f} Tbps에서 멈췄고, 기대 용량({ex:.0f} Tbps, 2030년)에 못 미치는 구간은 " + (f"{df}~2030년." if df else "없다.")
+    f2 = {}
+    for sm, nm in (("pacific", "태평양"), ("global", "전 세계")):
+        ser = R["f2"][sm]["lag0"]["ind"]["series"]
+        st = sum(1 for o in ser if o["star"])
+        f2[sm] = f"{nm} 5년 창 {len(ser)}개 중 {st}개에서 GDP 계수가 유의(★)하다." + ("" if st == len(ser) else f" 유의하지 않은 창(끝 연도): {rng([o['end'] for o in ser if not o['star']])}.")
+    f3 = {}
+    d3 = {}
+    for sm, (w, md) in DEF3.items():
+        f = R["f3"][sm]["lag3"][w][md]
+        j = f["did"]["joint"]
+        late = j[1]
+        early = j[0]
+        g = f["grp"]
+        t0, t1, o0, o1 = (g[k][i][0] * 100 for k in ("treated", "other") for i in (0, 2))
+        t = f"비미국 노선 비중: 비동맹 고의존국 {t0:.0f}%→{t1:.0f}%, 비교국(동맹국 등) {o0:.0f}%→{o1:.0f}%(2009~12년→2017년 이후)."
+        if len(f["no_chn"]) == 2:
+            c = f["no_chn"][1]
+            t += f" 중국을 빼면 2017+ 상대 효과는 {sg(c['b'] * 100)}%p({pv(c['p'])})."
+        f3[sm] = t
+        d3[sm] = (early, late, t1 - t0, o1 - o0)
+    n2 = R["f2"]["global"]["lag0"]["ind"]["series"]
+    st2 = sum(1 for o in n2 if o["star"])
+    _, l, dt, do = d3["pacific"]
+    if not (is_sig(l) and l["b"] > 0):
+        l3 = "2017년 이후 비동맹 고의존국의 비미국 노선 비중은 비교국과 유의하게 다르지 않다."
+    elif dt > 0:
+        l3 = f"2017년 이후 비동맹 고의존국은 비미국 노선 비중을 비교국보다 더 늘렸다(상대 효과 {sg(l['b'] * 100)}%p)."
+    else:
+        l3 = f"2017년 이후 태평양 동맹국 등은 대미로 기울고, 비동맹 고의존국은 비미국 노선을 지켰다({sg(l['b'] * 100)}%p)."
+    lead = [f"전 세계 해저케이블은 지금도 GDP가 큰 국가쌍에 몰린다({st2}/{len(n2)}개 창 유의)." if st2 else "전 세계 표본에서 GDP 계수는 유의하지 않다.",
+            f"미중 직결은 {op['last']}년({', '.join(op['last_names'])}) 이후 멈춰, {df}년부터 기대 용량에 못 미친다." if df else f"미중 직결은 {op['last']}년 이후 멈췄지만 기대 용량 아래로 내려가지는 않는다.",
+            l3]
+    return {"lead": lead, "f1": s1, "f2": f2, "f3": f3}
 
 
 def main() -> None:
@@ -692,10 +641,7 @@ def main() -> None:
             for w in (("count", "cap") if sample == "pacific" else ("count",)):
                 R["f3"][sample][k][w] = {md: fig3(D, sample, s, w, md, bw) for md in ("all", "wt", "noally")}
         print("lag", s, "done")
-    R["sum"] = {"f1": {k: {sm: {md: summ1(v) for md, v in R["f1"][k][sm].items()} for sm in R["f1"][k]} for k in R["f1"]},
-                "f2": {sm: {k: {dv: summ2(v, "태평양" if sm == "pacific" else "전 세계") for dv, v in R["f2"][sm][k].items()} for k in R["f2"][sm]} for sm in R["f2"]},
-                "f3": {sm: {k: {w: {md: summ3(v) for md, v in R["f3"][sm][k][w].items()} for w in R["f3"][sm][k]} for k in R["f3"][sm]} for sm in R["f3"]}}
-    R["sum"]["lead"] = lead(R)
+    R["sum"] = compact(R)
     OUT.write_text(json.dumps(R, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print("wrote", OUT.name, OUT.stat().st_size, "bytes")
 
