@@ -1,6 +1,6 @@
 """해저케이블 패널(subsea.html) 한 쪽. 틀은 publish_site.page().
 
-네 그림: 전 세계 구조도 → 통신 수요와 용량 → 지리적 거리와 용량 → 주요 시점. 계산은 subsea_panel_prep.py 가 만든 JSON 이고 여기서는 그리기만 한다.
+다섯 그림: 전 세계 구조도 → 중국의 연결 변화 → 통신 수요와 용량 → 지리적 거리와 용량 → 주요 시점. 계산은 subsea_panel_prep.py 가 만든 JSON 이고 여기서는 그리기만 한다.
 화면 글은 번호와 제목, 그림 안의 이름뿐이다(부제목과 설명을 두지 않는다). 산식과 한계는 코드북 {#subsea}.
 2026-12-23: 미-중, 영-미, 그림, 그림 2 네 쪽을 이 한 쪽으로 합쳤다.
 """
@@ -29,6 +29,8 @@ KO = {"USA": "미국", "CHN": "중국", "JPN": "일본", "KOR": "한국", "TWN":
 # 산점도에서만 더 적는 나라(1번 구조도의 이름은 KO 만 쓴다)
 KO2 = KO | {"RUS": "러시아", "TUR": "튀르키예", "NLD": "네덜란드", "POL": "폴란드", "BEL": "벨기에", "ARG": "아르헨티나", "IRL": "아일랜드", "SWE": "스웨덴", "ISR": "이스라엘",
             "NOR": "노르웨이", "DNK": "덴마크", "CHL": "칠레", "PER": "페루", "PAK": "파키스탄", "HKG": "홍콩"}
+
+KO3 = KO2 | {"GRC": "그리스", "QAT": "카타르", "OMN": "오만", "YEM": "예멘", "DJI": "지부티", "KHM": "캄보디아", "MMR": "미얀마"}   # 1-2번에서 중국의 연결국에 적는 이름
 
 NAMES: dict = {}   # 도구설명용 나라 이름(한국어가 없으면 영어)
 
@@ -86,38 +88,36 @@ def section(no, title: str, body: str) -> str:
 
 
 # ---------------- 1 전체 망 ----------------
-PERIODS = ((2001, 2018), (2019, 2030))
-
-
-def fig_world(R: dict) -> str:
-    """두 기간에 새로 개통한 케이블의 국가망을 나란히 둔다. 나라 자리와 원, 선의 척도는 두 그림이 같다."""
+def fig_world(R: dict, periods: tuple, focus: str = "") -> str:
+    """두 기간에 새로 개통한 케이블의 국가망을 나란히 둔다. 나라 자리와 원, 선의 척도는 두 그림이 같다. focus 를 주면 그 나라의 선만 색으로 두고 그 나라의 연결국부터 이름을 적는다."""
     w, W, H = R["world"], 690, 760
     P = {n: (x / 1400 * W, y) for n, (x, y) in R["layout"].items()}
     halo = ' stroke="#05070a" stroke-width="5" paint-order="stroke"'
-    colour = {"USA": BLUE, "CHN": RED}
+    colour = {n: c for n, c in (("USA", BLUE), ("CHN", RED)) if focus in ("", n)}
     out = []
-    for a, b in PERIODS:
+    for a, b in periods:
         cs = [c for y, c in w["cables"] if a <= y <= b]
         deg, pair = Counter(n for c in cs for n in c), Counter(p for c in cs for p in combinations(sorted(c), 2))
         edges, dots, words, put = [], [], [], []
-        for (m, n), k in sorted(pair.items(), key=lambda e: (len({"USA", "CHN"} & set(e[0])) == 1, e[1], e[0])):
-            own = {"USA", "CHN"} & {m, n}
+        for (m, n), k in sorted(pair.items(), key=lambda e: (len(set(colour) & set(e[0])) == 1, e[1], e[0])):
+            own = set(colour) & {m, n}
             c = colour[next(iter(own))] if len(own) == 1 else "#66738a"
             (x1, y1), (x2, y2) = P[m], P[n]
-            edges.append(f'<path d="M{x1:.1f} {y1:.1f}L{x2:.1f} {y2:.1f}" stroke="{c}" stroke-width="{.2 + .5 * min(k, 9):.1f}" opacity="{.6 if len(own) == 1 else .2}"/>')
-        order = sorted(deg, key=lambda n: (n not in colour, -deg[n], n))
+            edges.append(f'<path d="M{x1:.1f} {y1:.1f}L{x2:.1f} {y2:.1f}" stroke="{c}" stroke-width="{.2 + .5 * min(k, 9) + bool(focus and own):.1f}" opacity="{(.8 if focus else .6) if len(own) == 1 else .2}"/>')
+        mate = {n for p in pair if focus in p for n in p} - {focus}
+        order = sorted(deg, key=lambda n: (n not in colour, n not in mate, -deg[n], n))
         rad = {n: 2 + math.sqrt(deg[n]) * 1.9 for n in deg}
         for n in reversed(order):
             dots.append(f'<circle cx="{P[n][0]:.1f}" cy="{P[n][1]:.1f}" r="{rad[n]:.1f}" fill="{colour.get(n, "#9aa7ba")}" stroke="#05070a" stroke-width="1.2"><title>{esc(NAMES.get(n, n))} {deg[n]}건</title></circle>')
-        for n in [n for n in order if n in KO][:16]:   # 케이블이 많은 나라부터, 이미 놓인 이름과 겹치지 않을 때만 적는다
-            half = len(KO[n]) * 10
+        for n in [n for n in order if n in (KO3 if focus else KO) and (not focus or n in mate or n == focus)][:40 if focus else 16]:   # 케이블이 많은 나라부터, 이미 놓인 이름과 겹치지 않을 때만 적는다
+            half = len(NAMES[n]) * 10
             x = min(max(P[n][0], half + 2), W - half - 2)
-            for y in (P[n][1] - rad[n] - 6, P[n][1] + rad[n] + 21):
+            for y in (P[n][1] - rad[n] - 6, P[n][1] + rad[n] + 21, *((P[n][1] - rad[n] - 27, P[n][1] + rad[n] + 42, P[n][1] - rad[n] - 48) if focus else ())):
                 if all(abs(q[0] - x) > q[2] + half + 4 or abs(q[1] - y) > 21 for q in put):
                     put.append((x, y, half))
-                    words.append(text(x, y, KO[n], "k", "middle", halo))
+                    words.append(text(x, y, NAMES[n], "k", "middle", halo))
                     break
-        out.append(f'<div><p class="sx-p">{a}~{b}년 신설 {len(cs)}건</p><svg viewBox="0 0 {W} {H}" role="img" aria-label="{a}~{b}년에 새로 개통한 해저케이블의 국가망">{"".join(edges + dots + words)}</svg></div>')
+        out.append(f'<div><p class="sx-p">{a}~{b}년 {f"새 케이블로 {KO[focus]}과 이어진 나라 {len(mate)}개국" if focus else f"신설 {len(cs)}건"}</p><svg viewBox="0 0 {W} {H}" role="img" aria-label="{a}~{b}년에 새로 개통한 해저케이블의 국가망">{"".join(edges + dots + words)}</svg></div>')
     return f'<div class="sx-2">{"".join(out)}</div>'
 
 
@@ -261,9 +261,10 @@ def build(out: Path) -> list[dict]:
     R = json.loads(SEED.read_text(encoding="utf-8"))
     (out / "subsea_panel.json").write_text(json.dumps(R, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     y0, y1 = 2018, 2025
-    NAMES.update(R["world"]["names"] | KO2)
+    NAMES.update(R["world"]["names"] | KO3)
     body = (
-        section("1-1", "전 세계 해저케이블 구조도", fig_world(R))
+        section("1-1", "전 세계 해저케이블 구조도", fig_world(R, ((2001, 2018), (2019, 2030))))
+        + section("1-2", "중국의 해저케이블 연결 변화", fig_world(R, ((2010, 2013), (2014, 2017)), "CHN"))
         + section(2, "통신 수요와 해저케이블 용량", legend(("h", y0), ("#8593aa", y1)) + fig_demand(R["rel"]))
         + section(3, "지리적 거리와 해저케이블 용량", legend(("h", y0), ("#8593aa", y1)) + fig_distance(R["rel"]))
         + section(4, "미중 해저케이블의 주요 시점", legend((BOTH, "미중 직접 연결"), (None, "계획"), ("x", "취소")) + fig_time(R["timing"]))
