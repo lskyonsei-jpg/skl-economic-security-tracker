@@ -1,6 +1,6 @@
 """해저케이블 패널(subsea.html) 한 쪽. 틀은 publish_site.page().
 
-네 질문을 순서대로 답한다: 군집 분리 → 수요와의 괴리 → 직결과 경유 → 시점. 계산은 subsea_panel_prep.py 가 만든 JSON 이고 여기서는 그리기만 한다.
+네 질문을 순서대로 답한다: 군집 이동 → 수요와의 괴리 → 직결과 경유 → 시점. 계산은 subsea_panel_prep.py 가 만든 JSON 이고 여기서는 그리기만 한다.
 화면 글은 번호, 제목, 결과 한 줄, 읽는 법 한 줄뿐이다. 산식과 한계는 코드북 {#subsea}.
 2026-12-23: 미-중, 영-미, 그림, 그림 2 네 쪽을 이 한 쪽으로 합쳤다.
 """
@@ -289,6 +289,7 @@ SOURCES = [
     ("자료", [("TeleGeography Submarine Cable Map (2026.12, CC BY-NC-SA 3.0)", "https://www.submarinecablemap.com/"),
             ("IMF World Economic Outlook, 명목 GDP", "https://www.imf.org/external/datamapper/NGDPD@WEO")]),
     ("방법", [("Andris et al. (2015), PLoS ONE 10(4)", "https://doi.org/10.1371/journal.pone.0123507"),
+            ("Waugh et al. (2011), Party Polarization in Congress", "https://arxiv.org/abs/0907.3509"),
             ("Spiegelhalter et al. (2003), IJQHC 15(1)", "https://www.e-dendrite.com/wp-content/uploads/2024/12/Risk-adjusted-sequential-probability-ratio-tests.pdf"),
             ("Chupilkin, Javorcik and Plekhanov (2024), Lost in Transit", "https://www.aeaweb.org/conference/2025/program/paper/AEbft4Bk"),
             ("Abadie, Diamond and Hainmueller (2010), JASA 105(490)", "https://doi.org/10.1198/jasa.2009.ap08746")]),
@@ -311,19 +312,21 @@ def build(out: Path) -> list[dict]:
     e3 = R["demand"]["p3"]
     gp, hb = R["gaps"], R["hub_sgp"]
     assert gp["sprt"]["2026"] < gp["alarm"], "순차검정 문구를 고쳐야 한다"
+    nt = R["null"]["count"]
+    assert all(nt[k]["p"] < .05 and nt[k]["no_direct_together"] == (k == "p1") for k in nt), "군집 문구를 고쳐야 한다"
     assert gp["rank"] == 1, "중국이 최하위가 아니면 문구를 고쳐야 한다"
     r1, r3 = R["routes"]["p1"], R["routes"]["p3"]
     via = lambda r: len(set(r["us"]) & set(r["cn"]))
     body = (
-        section(1, "두 군집으로의 분리", "2018년까지 미국, 일본과 한 군집이던 중국은 2019년 이후 동남아 군집에 속한다.",
+        section(1, "중국의 군집 이동", "2018년까지 미국, 일본과 한 군집이던 중국은 2019년 이후 동남아 군집에 속한다.",
                 legend((BLUE, "미국과 연결"), (RED, "중국과 연결"), (BOTH, "양쪽"), (GREY, "그 외")) + fig_net(R["net"], R["land"], R["clusters"]),
-                f'위는 전 세계, 아래는 태평양 12개국. 선은 같은 케이블에 닿는 두 나라. 군집 경계는 약하며(모듈성 {R["clusters"]["p1"]["q"]:.2f}, {R["clusters"]["p3"]["q"]:.2f}), 가중 방식에 따라 2018년 이전에도 갈라진다.')
+                "위는 전 세계, 아래는 태평양 12개국. 선은 같은 케이블에 닿는 두 나라. 군집은 무작위망보다 뚜렷하고 미중 직결을 빼도 그대로다. 다만 가중 방식을 바꾸면 2018년 이전에도 갈라진다.")
         + section(2, "수요와의 괴리", f'미중 신규 직결은 2018년까지 GDP 기대에 가까웠으나, 이후 {gp["n"]}개 상대국 가운데 가장 크게 못 미친다.',
                   fig_gap(gp), f'미국과 직결된 케이블의 누적 건수에서 GDP 기대를 뺀 값. 회색은 다른 상대국. 2026년까지의 부족은 순차검정 5% 기준에 아직 못 미친다. 국가별 부설 규모까지 통제하면 기대가 {e3["exp"]["fe"]:.1f}건에 그쳐, 미중만의 이탈로 단정하기 어렵다.')
         + section(3, "직결에서 경유로", f'신규 직결은 {len(r1["both"])}건에서 {len(r3["both"])}건으로 준 반면, 미중 양쪽과 이어진 나라는 {via(r1)}개국에서 {via(r3)}개국으로 늘었다.',
                   legend((BOTH, "미중 직결"), (BLUE, "미국행"), (RED, "중국행")) + fig_routes(R["routes"]), f'선 하나가 태평양 신규 케이블 1건. 직결은 한 케이블이 두 나라에 모두 닿는 경우다. 싱가포르는 미중과 무관한 노선도 연 {hb["p1"]["per_year"]:.1f}건에서 {hb["p3"]["per_year"]:.1f}건으로 늘어, 대체와 허브 성장이 섞여 있다.')
-        + section(4, "안보화의 시점", "중국의 해저케이블 구상(2015)과 미국의 마지막 직결 허가(2017)는 모두 관세전쟁(2018)보다 앞선다.",
-                  legend((BOTH, "미중 직결"), (BLUE, "미국 착지"), (RED, "중국 착지"), (None, "계획")) + fig_time(R["timing"]), "점 하나가 태평양 케이블 1건(개통 연도). 사건을 누르면 원문.")
+        + section(4, "안보화의 시점", "중국의 해저케이블 구상(2015)은 관세전쟁(2018)보다 앞서고, 미국의 직결 불허 권고(2020)는 그 뒤다.",
+                  legend((BOTH, "미중 직결"), (BLUE, "미국 착지"), (RED, "중국 착지"), (None, "계획")) + fig_time(R["timing"]), "점 하나가 태평양 케이블 1건(개통 연도). 사건을 누르면 원문. 중국 문서는 건설 구상이며, 미국을 우회하려는 의도까지 보여 주지는 않는다.")
         + sources())
     print(f"[subsea_site] 전 세계 {R['net']['nets']['all']['n']}건, 태평양 {len(R['timing'])}건")
     return [{"file": "subsea.html", "panel": "3", "title": "해저케이블의 안보화 · SKL", "hero": f'<span class="eyebrow">Panel 3 · Subsea Cables</span><h1>{TITLE}</h1>',

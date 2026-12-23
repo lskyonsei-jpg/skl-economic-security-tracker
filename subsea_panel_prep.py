@@ -7,8 +7,10 @@ from __future__ import annotations
 
 import json
 import math
+import random
 from collections import Counter, defaultdict
 from itertools import combinations
+from multiprocessing import Pool
 from pathlib import Path
 
 import subsea_graph
@@ -71,6 +73,56 @@ def clusters(cables: list, split: bool = False) -> dict:
             groups[g].append(n)
         out[key] = {"q": round(subsea_graph.modularity(adj, best), 3), "together": sum(p[US] == p[CN] for p in parts) / len(parts),
                     "groups": sorted(groups.values(), key=lambda g: US not in g), "w": [[a, b, round(v, 3)] for a in sorted(adj) for b, v in sorted(adj[a].items()) if a < b]}
+    return out
+
+
+def cable_net(sets: list, split: bool, skip_direct: bool = False) -> dict:
+    adj: dict = defaultdict(lambda: defaultdict(float))
+    for s in sets:
+        for a, b in combinations(sorted(s), 2):
+            if not (skip_direct and {a, b} == {US, CN}):
+                v = 1 / (len(s) - 1) if split else 1
+                adj[a][b] += v; adj[b][a] += v
+    return adj
+
+
+def best_split(adj: dict, tries: int = 20) -> tuple:
+    parts = [subsea_graph.louvain(adj, i) for i in range(tries)]
+    best = max(parts, key=lambda p: round(subsea_graph.modularity(adj, p), 9))
+    return subsea_graph.modularity(adj, best), best[US] == best[CN]
+
+
+def null_test(job: tuple) -> dict:
+    """나라별 케이블 수와 케이블별 착지국 수를 유지한 무작위망 300개와 모듈성을 비교한다(Waugh 외 2011의 모듈성에 무작위 기준을 더함).
+    미중 선을 뺀 망, 케이블을 하나씩 뺀 망에서도 미중이 같은 군집인지 본다."""
+    sets, split, n = job[0], job[1], 300
+    rng, qs = random.Random(1), []
+    q, _ = best_split(cable_net(sets, split))
+    for _ in range(n):
+        s = [set(x) for x in sets]
+        for _ in range(40 * sum(map(len, s))):   # 두 케이블이 착지국 하나씩을 맞바꾼다
+            i, j = rng.sample(range(len(s)), 2)
+            a, b = rng.choice(sorted(s[i])), rng.choice(sorted(s[j]))
+            if a not in s[j] and b not in s[i]:
+                s[i].remove(a); s[i].add(b); s[j].remove(b); s[j].add(a)
+        qs.append(best_split(cable_net(s, split))[0])
+    qs.sort()
+    return {"q": round(q, 3), "null95": [round(qs[7], 3), round(qs[-8], 3)], "p": round((1 + sum(v >= q for v in qs)) / (n + 1), 3), "n": len(sets),
+            "no_direct_together": best_split(cable_net(sets, split, True))[1],
+            "loo_together": sum(best_split(cable_net(sets[:i] + sets[i + 1:], split))[1] for i in range(len(sets)))}
+
+
+def null_tests(cables: list) -> dict:
+    jobs = {}
+    for name, split in (("count", False), ("split", True)):
+        for key in ("p1", "p2", "p3"):
+            sets = [set(c["countries"]) & CORE for c in within(cables, PERIODS[key])]
+            jobs[name, key] = ([s for s in sets if len(s) > 1], split)
+    with Pool() as pool:
+        res = pool.map(null_test, jobs.values(), chunksize=1)
+    out: dict = {"count": {}, "split": {}}
+    for (name, key), v in zip(jobs, res):
+        out[name][key] = v
     return out
 
 
@@ -222,7 +274,7 @@ def main() -> None:
     cables = [c for c in glob["cables"] if c["rfs"] and len(c["c"]) > 1]
     pac = read("subsea_uscn_20261219.json")["cables"]
     hist, macro = read("subsea_history_20261219.json"), read("subsea_macro_20261221.json")
-    res = {"as_of": glob["as_of"], "land": hist["land"], "net": network(cables, hist["cen"], macro["coords"]), "clusters": clusters(pac), "clusters_split": clusters(pac, True), "demand": demand(cables, macro),
+    res = {"as_of": glob["as_of"], "land": hist["land"], "net": network(cables, hist["cen"], macro["coords"]), "clusters": clusters(pac), "clusters_split": clusters(pac, True), "null": null_tests(pac), "demand": demand(cables, macro),
            "routes": routes(pac), "hub_sgp": hub(cables), "timing": timing(pac)}
     res["gaps"] = gaps(cables, macro, res["demand"])
     OUT.write_text(json.dumps(res, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
@@ -235,6 +287,9 @@ def main() -> None:
     for name in ("clusters", "clusters_split"):
         for k, c in res[name].items():
             print(name, k, c["q"], c["together"], c["groups"])
+    for name, d in res["null"].items():
+        for k, v in d.items():
+            print("무작위망", name, k, v)
     print("순차검정", res["gaps"]["sprt"][2018], res["gaps"]["sprt"][2026], res["gaps"]["sprt"][2030], "경보", res["gaps"]["alarm"])
     print("격차 순위", res["gaps"]["rank"], "/", res["gaps"]["n"], [(n, res["gaps"]["lines"][n][18], res["gaps"]["lines"][n][-1]) for n in res["gaps"]["lowest"]])
     print(Counter((t[2], t[1] // 100 and ("~18" if t[1] < 2019 else "~26" if t[1] < 2027 else "~30")) for t in res["timing"]))
