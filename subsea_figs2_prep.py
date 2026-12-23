@@ -1,5 +1,5 @@
 """Figures 2 전처리: 회귀와 잔차를 계산해 data/seed/subsea_figs2_result_20261221.json 을 만든다(표준 라이브러리만 사용).
-사이트 빌드(subsea_figs2.py)는 이 JSON 만 읽는다. 자료나 모형을 바꾸면 이 스크립트를 다시 돌려 JSON 을 새로 만든다:
+2026-12-23부터 화면에는 쓰지 않는다(기록용). 자료나 모형을 바꾸면 이 스크립트를 다시 돌려 JSON 을 새로 만든다:
     python subsea_figs2_prep.py
 
 입력(모두 저장소 안):

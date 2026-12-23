@@ -31,8 +31,6 @@ from pathlib import Path
 
 import ai_coop_site
 import ip_risk_site
-import subsea_figs
-import subsea_figs2
 import research_security_site
 import subsea_site
 
@@ -92,7 +90,6 @@ NAV = [("ip_risk.html", "Industrial Policy"), ("ai_coop.html", "AI Cooperation")
        ("research_security.html", "Research Security"),
        ("data.html", "Data"), ("codebook.html", "Codebook")]
 PANEL2_PAGES = ("ai_coop.html", "records.html", "review.html")   # AI Cooperation 아래 Dashboard · Records · Review 탭
-SUBSEA_PAGES = ("subsea.html", "subsea_ukus.html", "subsea_figs.html", "subsea_figs2.html")   # Subsea Cables 아래 US–China · UK–US · Figures · Figures 2 탭(2026-12-21)
 HOME_ICON = ('<svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5v8a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1z" '
              'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>')
 
@@ -106,9 +103,10 @@ def asset_v(name: str) -> str:
 # 사이트 범위(2026-12-17): 공개(GitHub Pages) = 패널 2(한미 AI 협력)만, 비공개(Cloudflare Pages + Access 로그인) = 패널 1·3·4·5.
 # 2026-12-19: 해저케이블을 미-중(패널 3, subsea.html)과 영-미(패널 4, subsea_ukus.html) 두 패널로 나눴다.
 # 2026-12-21: 다시 한 패널(3, Subsea Cables)로 묶고 미-중, 영-미, 그림(subsea_figs.html) 세 쪽을 하위 탭으로 둔다. 패널 4 번호는 비운다.
+# 2026-12-23: 네 쪽을 subsea.html 한 쪽으로 합쳤다.
 # build(scope=...) 가 이 값을 바꾸고, 내비·랜딩·자료·코드북이 모두 이 값을 보고 그 범위의 패널만 싣는다.
 SCOPES = {"public": ("2",), "private": ("1", "3", "5"), "all": ("1", "2", "3", "5")}
-PANEL_OF = {"ip_risk.html": "1", "ai_coop.html": "2", "subsea.html": "3", "subsea_ukus.html": "3", "subsea_figs.html": "3", "subsea_figs2.html": "3", "research_security.html": "5"}
+PANEL_OF = {"ip_risk.html": "1", "ai_coop.html": "2", "subsea.html": "3", "research_security.html": "5"}
 SCOPE_PANELS: tuple[str, ...] = SCOPES["all"]
 SCOPE = "all"
 
@@ -140,7 +138,7 @@ def in_scope(panel: str) -> bool:
 
 
 def nav(current: str) -> str:
-    current = "ai_coop.html" if current in PANEL2_PAGES else "subsea.html" if current in SUBSEA_PAGES else current
+    current = "ai_coop.html" if current in PANEL2_PAGES else current
     cur = ' aria-current="page"'
     items = "".join(f'<a href="{h}"{cur if h == current else ""}>{t}</a>' for h, t in NAV if in_scope(PANEL_OF.get(h, "")))
     lock = f'<span class="internal">{LOCK_ICON}Internal</span>' if SCOPE == "private" else ""
@@ -296,6 +294,7 @@ MILESTONES = [   # (날짜, 내용, 패널). 패널이 ""이면 공통
     ("2026-12-16", "[패널 추가] 해저케이블 망 변화", "3"),
     ("2026-12-17", "[패널 개편] 해저케이블 안보화(2000년 이후)", "3"),
     ("2026-12-19", "[패널 분리] 해저케이블 미-중과 영-미 두 패널로 나누고 서로의 분석 방법 이식", "3"),
+    ("2026-12-23", "[패널 개편] 해저케이블을 한 쪽으로 합침: 전체 망, 수요, 경로, 시점", "3"),
     ("2026-12-22", "[그림 수정] 해저케이블 그림 2 단순화: 미중 실제 용량과 기대 용량 직접 비교, 차트당 토글 1개 이하, 범례 통일, 민감도와 방법론은 접이식 표로 이동", "3"),
     ("2026-12-22", "[그림 수정] 해저케이블 그림 2: 미중 잔차에 거리 통제와 R², GDP 상호작용(UNGA 거리, 경쟁 쌍), 이벤트 스터디 처치 시점 분리와 동맹 구분, 조기 신호 대 전면 분절", "3"),
     ("2026-12-21", "[그림 추가] 해저케이블 그림 2: 미중 용량 대 수요 격차, GDP 계수의 유의성 추이, 2013 대 2017 이벤트 스터디(전처리 스크립트로 계산)", "3"),
@@ -309,7 +308,7 @@ MILESTONES = [   # (날짜, 내용, 패널). 패널이 ""이면 공통
 PANELS = [
     ("01", "ip_risk.html", "Distortive Industrial Policy Tracker", "GTA × BSV"),
     ("02", "ai_coop.html", "한미 AI 협력 트래커", "AI Cooperation"),
-    ("03", "subsea.html", "해저케이블 안보화: 네트워크, 중심 이동, 그림", "Subsea Cables"),
+    ("03", "subsea.html", "해저케이블의 안보화", "Subsea Cables"),
     ("05", "research_security.html", "연구안보의 전개와 국제 프레임워크", "Research Security"),
 ]
 
@@ -407,14 +406,9 @@ APIS = [
     ("패널 2", "Internet Archive Wayback", "archive.org/wayback/available", "유료벽에 막힌 기사의 보관본을 대신 가져온다.", "필요 시", "없음", "collect_ai_coop.py"),
     ("패널 2", "Anthropic API", "claude-opus-5-5 (effort medium)", "기사를 읽고 사건을 코딩(형태·주체·분야·금액)하고, 기존 사건의 후속·재검토를 제안한다. 반영은 연구자 승인 뒤에만.", "매일", "ANTHROPIC_API_KEY", "collect_ai_coop.py · ai_coop_tasks.py"),
     ("패널 2", "GitHub REST API", "api.github.com/repos/…/issues", "판단 대기 페이지에서 제출한 승인·기각·보류(Issue)를 읽어 반영하고 Issue를 닫는다.", "매일", "GITHUB_TOKEN (Actions 기본)", "ai_coop_tasks.py"),
-    ("패널 3", "FCC 육양 허가 문서, 운영사와 공급사 발표", "data/seed/subsea_pacific_20261217.json (정적 시드)", "2000년 이후 개통한 태평양 케이블 58건의 설계 용량(Tbps)과 출처. 2026-12-17 수집.", "고정(수동 갱신)", "없음", "subsea_pacific.py"),
-    ("패널 3", "Bill Glover, Cable Timeline(atlantic-cable.com), Pike(2022) 표 3.2, 3.3", "data/seed/subsea_history_20261219.json (정적 시드)", "1850~2026년 국제 또는 대양횡단 케이블 구간 1,243건의 착지 지역, 당시 주권국, 운영사와 제조사 국적, 길이, 해역. 2026-12-19 수집.", "고정(수동 갱신)", "없음", "subsea_history.py"),
-    ("패널 3", "FCC 2013 International Telecommunications Data(Table A1), 중국·미국 정책 문서와 보도자료", "data/seed/subsea_figs_20261221.json (정적 시드)", "미국 쌍별 음성 통화량(분, 청구 기준) 11개국, 정책 선언·결정 사건 14건과 출처. 2026-12-21 수집.", "고정(수동 갱신)", "없음", "subsea_figs.py"),
-    ("패널 3", "TeleGeography Submarine Cable Map API v3 (cable/all, cable/{id})", "data/seed/subsea_global_20261221.json (정적 시드)", "전 세계 케이블 716건의 개통 연도와 착지국(주권국으로 묶음). 용량 없음, 퇴역 케이블 없음. 2026-12-21 수집.", "고정(수동 갱신)", "없음", "subsea_figs2_prep.py"),
-    ("패널 3", "IMF DataMapper API v1 (NGDPD), World Bank API v2 (수도 좌표)", "data/seed/subsea_macro_20261221.json (정적 시드)", "146개국의 명목 GDP(십억 달러, 1995~2031년, 추정과 전망 포함)와 수도 위도와 경도. 2026-12-21 수집.", "고정(수동 갱신)", "없음", "subsea_figs2_prep.py"),
-    ("패널 3", "Harvard Dataverse, Bailey·Strezhnev·Voeten UN General Assembly Ideal Points (doi:10.7910/DVN/LEJUQZ)", "data/seed/subsea_ideal_20261222.json (정적 시드)", "국가별 UN 총회 이상점(IdealPointFP) 1995~2025년. 그림 2-2의 지정학적 거리. CC0. 2026-12-22 수집.", "고정(수동 갱신)", "없음", "subsea_figs2_prep.py"),
-    ("패널 3", "위 시드와 태평양 시드로 계산", "data/seed/subsea_figs2_result_20261221.json (전처리 결과)", "그림 2-1~2-3의 잔차, 5년 창 회귀계수와 상호작용, 이벤트 스터디와 DiD 계수. subsea_figs2_prep.py 로 재생성.", "시드 바뀔 때", "없음", "subsea_figs2_prep.py"),
-    ("패널 3", "TeleGeography API v3, GLEIF LEI, 회사 공식 자료와 공시, IHO Sea Areas v3(Marine Regions)", "data/seed/subsea_uscn_20261219.json (정적 시드)", "망 그림과 같은 79건의 소유사와 공급사 국적, 해역별 경로 km, 미국과 중국의 비중과 중개 중심성. 2026-12-19 수집.", "고정(수동 갱신)", "없음", "subsea_uscn.py"),
+    ("패널 3", "TeleGeography Submarine Cable Map API v3 (cable/all, cable/{id})", "data/seed/subsea_global_20261221.json · subsea_uscn_20261219.json (정적 시드)", "전 세계 케이블(국가 간 380건)과 태평양 79건의 개통 연도와 착지국. 2026-12 수집.", "고정(수동 갱신)", "없음", "subsea_panel_prep.py"),
+    ("패널 3", "IMF DataMapper API v1 (NGDPD), World Bank API v2 (수도 좌표)", "data/seed/subsea_macro_20261221.json (정적 시드)", "146개국의 명목 GDP(추정과 전망 포함)와 수도 좌표. 2026-12-21 수집.", "고정(수동 갱신)", "없음", "subsea_panel_prep.py"),
+    ("패널 3", "중국·미국 정책 문서와 보도자료", "data/seed/subsea_figs_20261221.json (정적 시드)", "정책 사건의 날짜와 원문 링크. 2026-12-21 수집.", "고정(수동 갱신)", "없음", "subsea_site.py"),
     ("패널 5", "각국 정부와 국제기구의 공식 문서(정책 문서, 법령, 성명, 보고서)", "data/seed/research_security_20261221.json (정적 시드)", "7개국의 위협 인식, 전략, 거버넌스 시점과 국제 프레임워크 14건의 날짜와 근거 문서. 2026-12-21 수집.", "고정(수동 갱신)", "없음", "research_security_site.py"),
     ("공통", "GitHub Release “state”", "gh release download/upload", "GTA 스냅숏·BERT 예측 캐시·기준자료·사건 파일을 보관한다. 매 실행의 시작점이자 결과 저장소.", "매 실행", "GITHUB_TOKEN (Actions 기본)", "pipeline.yml"),
     ("공통", "Gmail SMTP", "smtp.gmail.com:465", "매일 실행 결과와 실패를 메일로 보낸다.", "매일", "MAIL_USER · MAIL_PASS", "pipeline.yml"),
@@ -425,11 +419,7 @@ def render_data(reports: list[Report]) -> str:
     repo = REPO_URL
     files = [("ip_risk.json", "패널 1 — 국가·연도별 BSV ideal point·블록·무역비중·GDP, 블록 구성"), ("ip_sectors.json", "패널 1 — 조치 단위 원자료(산점도·회귀)"),
              ("ai_coop.json", "패널 2 — 사건 목록·집계·기관 목록"), ("ai_coop_events.xlsx", "패널 2 — 사건 레코드 전체(변수 그대로, Excel)"),
-             ("subsea_pacific.json", "패널 3 — 태평양 주요국 망: 케이블별 설계 용량(Tbps)과 출처"),
-             ("subsea_history.json", "패널 3 — 1850년 이후 국제 케이블 구간 1,243건: 착지 지역, 당시 주권국, 운영사와 제조사 국적, 해역"),
-             ("subsea_uscn.json", "패널 3 — 태평양 79건: 소유사와 공급사 국적(근거), 해역, 미국과 중국의 비중과 중개 중심성"),
-             ("subsea_figs.json", "패널 3 — 그림 두 장 자료: 미국 쌍별 통화량(FCC 2013)과 연도별 직결 용량, 정책 연표 사건"),
-             ("subsea_figs2.json", "패널 3 — 그림 2 계산 결과: 용량 대 수요 잔차와 격차, 5년 창 GDP 계수, 이벤트 스터디와 DiD(2013 대 2017)"),
+             ("subsea_panel.json", "패널 3 — 해저케이블 그림 4개의 계산 결과: 국가망, 기대 건수, 직결과 경유, 개통 시점"),
              ("research_security.json", "패널 5 — 7개국의 위협, 전략, 거버넌스 시점과 국제 프레임워크 14건(근거 문서 링크 포함)")]
     rows = "".join(f'<tr><td><a href="{f}" download>{f}</a></td><td>{html.escape(d)}</td></tr>' for f, d in files if in_scope(d.split("—")[0]))
     api_rows = "".join(
@@ -548,9 +538,7 @@ def build(logs: Path = LOGS, out: Path = SITE, quiet: bool = False, scope: str =
     # 패널 모듈은 자기 JSON 을 쓰고 페이지 사양(file + page() 인자)을 돌려준다. 틀은 여기서 한 번에 씌운다.
     panel1 = ip_risk_site.build(out, STATE.get("data_end_date", "—")) if in_scope("1") else []
     panel2 = ai_coop_site.build(out) if in_scope("2") else []
-    panel3 = subsea_site.build(out) if in_scope("3") else []   # 미-중과 영-미 두 페이지(둘 다 패널 3)
-    panel3 += subsea_figs.build(out) if in_scope("3") else []   # 그림(2026-12-21, 패널 3 소속)
-    panel3 += subsea_figs2.build(out) if in_scope("3") else []   # 그림 2(2026-12-21, 패널 3 소속)
+    panel3 = subsea_site.build(out) if in_scope("3") else []   # 해저케이블 한 쪽(2026-12-23)
     panel3 = [s for s in panel3 if in_scope(s.get("panel", "3"))]
     panel5 = research_security_site.build(out) if in_scope("5") else []   # Research Security(패널 5)
     for spec in panel1 + panel2 + panel3 + panel5:
