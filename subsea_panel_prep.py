@@ -214,7 +214,7 @@ def gaps(cables: list, macro: dict, dem: dict) -> dict:
     return {"sprt": sprt, "alarm": round(math.log(19), 2), "years": [2000, 2030], "lines": out, "rank": order.index(CN) + 1, "n": len(out), "lowest": order[:6]}
 
 
-Y0, Y1 = 2017, 2025
+Y0, Y1 = 2018, 2025
 
 
 def stock(cables: list, tbps: dict, me: str, nodes: list) -> dict:
@@ -227,16 +227,15 @@ def stock(cables: list, tbps: dict, me: str, nodes: list) -> dict:
     return out
 
 
-def relations(cables: list, tbps: dict, macro: dict, bea: dict) -> dict:
-    """전 세계 상대국(국제 해저케이블이 닿는 나라)의 수요, 거리와 용량. 점 = [가로 2017, 용량 2017, 가로 2025, 용량 2025]. 가로 값이 비공개면 None."""
+def relations(cables: list, tbps: dict, macro: dict, trade: dict) -> dict:
+    """전 세계 상대국(국제 해저케이블이 닿는 나라)의 수요, 거리와 용량. 점 = [가로 2018, 용량 2018, 가로 2025, 용량 2025]. 가로 값이 비공개면 None."""
     nodes = sorted({n for c in cables for n in c["c"]} & set(macro["coords"]))
     cap = {me: stock(cables, tbps, me, nodes) for me in (US, CN)}
     gdp = {n: [macro["gdp"].get(n, {}).get(str(y)) for y in (Y0, Y1)] for n in nodes}
-    trade = {n: [None if None in v else sum(v) for v in ([bea[k].get(n, {}).get(str(y)) for k in ("exports", "imports")] for y in (Y0, Y1))] for n in nodes}
     dist = {me: {n: [round(km(macro["coords"], me, n))] * 2 for n in nodes if n != me} for me in (US, CN)}
-    out = {"dropped": {me: [n for n in nodes if n != me and n not in cap[me]] for me in (US, CN)}, "n": len(nodes) - 1}
-    for key, me, x in (("gdp", US, gdp), ("trade", US, trade), ("dist_us", US, dist[US]), ("dist_cn", CN, dist[CN])):
-        pts = {n: [x[n][0], cap[me][n][0], x[n][1], cap[me][n][1]] for n in cap[me] if x[n][1]}
+    out = {"dropped": {me: [n for n in nodes if n != me and n not in cap[me]] for me in (US, CN)}, "n": len(nodes) - 1, "size": {n: v[1] for n, v in gdp.items() if v[1]}}
+    for key, me, x in (("gdp_us", US, gdp), ("gdp_cn", CN, gdp), ("trade_us", US, trade[US]), ("trade_cn", CN, trade[CN]), ("dist_us", US, dist[US]), ("dist_cn", CN, dist[CN])):
+        pts = {n: [x[n][0], cap[me][n][0], x[n][1], cap[me][n][1]] for n in cap[me] if x.get(n, [None, None])[1]}
         rho = {}
         for name, sel in (("all", lambda v: True), ("linked", lambda v: v[3] > 0)):   # linked = 2025년까지 함께 닿는 케이블이 있는 나라
             a, b = [v for v in pts.values() if sel(v) and v[0]], [v for v in pts.values() if sel(v)]
@@ -248,10 +247,19 @@ def relations(cables: list, tbps: dict, macro: dict, bea: dict) -> dict:
     return out
 
 
+def digital_trade() -> dict:
+    """상대국별 디지털 서비스 수출입 합계(백만 달러) [2018, 2025]. 한쪽이라도 비공개면 None."""
+    bea = read("subsea_bea_20261223.json")
+    at = lambda n, y: [bea[k].get(n, {}).get(str(y)) for k in ("exports", "imports")]
+    return {US: {n: [None if None in v else sum(v) for v in (at(n, Y0), at(n, Y1))] for n in bea["exports"]}, CN: {}}
+
+
 def spearman(pts: list) -> float:
     """순위상관. 같은 값은 평균 순위."""
     def rank(v: list) -> list:
         return [sum(b < a for b in v) + (sum(b == a for b in v) + 1) / 2 for a in v]
+    if len(pts) < 3:
+        return None
     x, y = rank([p[0] for p in pts]), rank([p[1] for p in pts])
     mx, my = sum(x) / len(x), sum(y) / len(y)
     return round(sum((a - mx) * (b - my) for a, b in zip(x, y)) / math.sqrt(sum((a - mx) ** 2 for a in x) * sum((b - my) ** 2 for b in y)), 2)
@@ -274,9 +282,10 @@ def main() -> None:
     hist, macro = read("subsea_history_20261219.json"), read("subsea_macro_20261221.json")
     res = {"as_of": glob["as_of"], "net": network(cables, hist["cen"], macro["coords"]), "demand": demand(cables, macro), "timing": timing(cables)}
     known = read("subsea_capacity_20261223.json")["cables"]
-    res["rel"] = relations(cables, {k: v["tbps"] for k, v in known.items()}, macro, read("subsea_bea_20261223.json"))
-    up = relations(cables, {k: v.get("upgraded") or v["tbps"] for k, v in known.items()}, macro, read("subsea_bea_20261223.json"))
-    res["rel"]["rho_upgraded"] = {k: up[k]["rho"]["linked"][2] for k in ("gdp", "trade", "dist_us", "dist_cn")}   # 견고성: 2025년에 증설 뒤 용량을 쓴다
+    trade = digital_trade()
+    res["rel"] = relations(cables, {k: v["tbps"] for k, v in known.items()}, macro, trade)
+    up = relations(cables, {k: v.get("upgraded") or v["tbps"] for k, v in known.items()}, macro, trade)
+    res["rel"]["rho_upgraded"] = {k: up[k]["rho"]["linked"][2] for k in ("gdp_us", "gdp_cn", "trade_us", "trade_cn", "dist_us", "dist_cn")}   # 견고성: 2025년에 증설 뒤 용량을 쓴다
     used = [c for c in cables if c["rfs"] <= Y1 and {US, CN} & set(c["c"])]
     res["rel"]["missing"] = [c["name"] for c in used if not known.get(c["id"], {}).get("tbps")]
     res["rel"]["n_cables"] = len(used)
@@ -289,7 +298,7 @@ def main() -> None:
         print(k, "케이블", n["n"], "| 착지 미", n["n_us"], "중", n["n_cn"], "둘 다", n["n_both"], "| 연결국 미", len(n["us"]), "중", len(n["cn"]))
     for k, d in res["demand"].items():
         print(k, d["n"], d["b"], d["exp"], d["p0"])
-    for k in ("gdp", "trade", "dist_us", "dist_cn"):
+    for k in ("gdp_us", "gdp_cn", "trade_us", "trade_cn", "dist_us", "dist_cn"):
         print(k, res["rel"][k]["rho"])
     print("증설 뒤 용량(2025)", res["rel"]["rho_upgraded"])
     print("상륙 거점 거리", res["rel"]["rho_coast"], "뺀 나라", res["rel"]["dropped"], "용량 미상", res["rel"]["missing"], "/", res["rel"]["n_cables"])

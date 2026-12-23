@@ -24,6 +24,10 @@ KO = {"USA": "미국", "CHN": "중국", "JPN": "일본", "KOR": "한국", "TWN":
       "IND": "인도", "BRA": "브라질", "ITA": "이탈리아", "EGY": "이집트", "COL": "콜롬비아", "CAN": "캐나다", "MEX": "멕시코", "ESP": "스페인",
       "NZL": "뉴질랜드", "ZAF": "남아공", "ARE": "UAE", "PAN": "파나마", "SAU": "사우디"}
 
+# 산점도에서만 더 적는 나라(1번 구조도의 이름은 KO 만 쓴다)
+KO2 = KO | {"RUS": "러시아", "TUR": "튀르키예", "NLD": "네덜란드", "POL": "폴란드", "BEL": "벨기에", "ARG": "아르헨티나", "IRL": "아일랜드", "SWE": "스웨덴", "ISR": "이스라엘",
+            "NOR": "노르웨이", "DNK": "덴마크", "CHL": "칠레", "PER": "페루", "PAK": "파키스탄", "HKG": "홍콩"}
+
 NAMES: dict = {}   # 도구설명용 나라 이름(한국어가 없으면 영어)
 
 STYLE = """<style>
@@ -42,6 +46,10 @@ STYLE = """<style>
 .sx-lg i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 8px; }
 .sx-lg i.o { background: none !important; border: 1.5px dashed #a9b3c2; }
 body:not(.ln) .sx-lg, body:not(.ln) .sx-lg *, body:not(.ln) .sx-n, body:not(.ln) .sx-n * { font-size: 13pt !important; }
+.sx-b { display: inline-flex; gap: 4px; margin: 6px 0 22px; padding: 4px; border: 1px solid var(--line-strong); border-radius: 999px; }
+.sx-b button { padding: 8px 22px; border: 0; border-radius: 999px; background: none; color: var(--ink-2); font: inherit; cursor: pointer; }
+.sx-b button[aria-pressed="true"] { background: #f5f8fc; color: #05070a; }
+body:not(.ln) .sx-b button { font-size: 15pt !important; }
 .sx-lg i.h { border: 1.5px solid #8593aa; }
 .sx-lg i.x { width: auto; height: auto; color: #e8604c; font-style: normal; font-weight: 700; }
 .sx-n { margin: 16px 0 0; color: var(--muted); }
@@ -105,8 +113,8 @@ def fig_world(R: dict) -> str:
 
 
 # ---------------- 2 수요 ----------------
-def scatter(rows: list, label: str) -> str:
-    """세로로 쌓은 산점도. 세로 = 설계 용량(Tbps, 로그, 0은 축 위), 빈 원 2017년, 찬 원 2025년. 이름은 큰 값부터 겹치지 않는 자리에만 적는다."""
+def scatter(rows: list, label: str, size: dict) -> str:
+    """세로로 쌓은 산점도. 세로 = 설계 용량(Tbps, 로그, 0은 축 위), 빈 원 2018년, 찬 원 2025년. 이름은 GDP가 큰 나라부터 겹치지 않는 자리에만 적는다."""
     L, R, H = 92, 1360, 560
     ylo, yhi = math.log10(.03), math.log10(3000)
     halo = ' stroke="#05070a" stroke-width="5" paint-order="stroke"'
@@ -138,31 +146,43 @@ def scatter(rows: list, label: str) -> str:
             r = 10 if big else 6.5 if b else 4
             dots.append(f'<circle cx="{X(x1):.1f}" cy="{Y(b):.1f}" r="{r}" fill="{c}" opacity="{1 if b or big else .45}"><title>{esc(NAMES.get(n, n))} {b:,.1f} Tbps</title></circle>')
             boxes.append((X(x1) - r, Y(b) - r, X(x1) + r, Y(b) + r))
-        for n in [n for n in order if n in KO and pts[n][3]][:26] + sorted((n for n in KO if n in pts and not pts[n][3]), key=lambda n: -pts[n][2])[:5]:
-            x, y, w, r = X(pts[n][2]), Y(pts[n][3]), len(KO[n]) * 19, 10 if n in hot else 7
-            for bx, by, an in ((x + r + 5, y + 7, "start"), (x - r - 5, y + 7, "end"), (x, y - r - 6, "middle"), (x, y + r + 20, "middle")):
-                l = bx if an == "start" else bx - w if an == "end" else bx - w / 2
-                box = (l, by - 17, l + w, by + 3)
-                if l > L and l + w < 1398 and by < Z + 8 and not any(box[0] < q[2] and q[0] < box[2] and box[1] < q[3] and q[1] < box[3] for q in boxes):
+        near = [(1, 0, 0), (-1, 0, 0), (0, -1, 0), (0, 1, 0)] + [(a, b, g) for g in (22, 40, 58) for a, b in ((0, -1), (1, -1), (-1, -1), (1, 1), (-1, 1), (0, 1))]
+        rank = sorted((n for n in pts if n in KO2), key=lambda n: (n not in hot, -size.get(n, 0)))
+        for n in [n for n in rank if pts[n][3]] + [n for n in rank if not pts[n][3]][:9]:
+            x, y, w, r = X(pts[n][2]), Y(pts[n][3]), len(KO2[n]) * 20, 10 if n in hot else 7
+            for a, b, g in near:   # 바로 옆 네 자리가 막히면 조금 떨어진 자리에 적고 가는 선으로 잇는다
+                bx, by = x + a * (r + 5 + g * .6), y + (7 if not b else -r - 6 - g if b < 0 else r + 20 + g)
+                l = bx if a > 0 else bx - w if a < 0 else bx - w / 2
+                box = (l - 3, by - 18, l + w + 3, by + 4)
+                if l > L and l + w < 1398 and by < Z + 8 and by > t + 24 and not any(box[0] < q[2] and q[0] < box[2] and box[1] < q[3] and q[1] < box[3] for q in boxes):
                     boxes.append(box)
-                    words.append(text(bx, by, KO[n], "k", an, halo))
+                    if g:
+                        lines.append(f'<line x1="{x:.1f}" y1="{y:.1f}" x2="{bx:.1f}" y2="{by + 3 if b < 0 else by - 17:.1f}" stroke="#a9b3c2" stroke-width="1" opacity=".55"/>')
+                    words.append(text(bx, by, KO2[n], "k", "start" if a > 0 else "end" if a < 0 else "middle", halo))
                     break
         out += lines + dots + words
     return svg(1400, len(rows) * H - 10, label, "".join(out))
 
 
 def fig_demand(d: dict) -> str:
-    return scatter([
-        {"title": "GDP", "unit": "상대국 GDP(달러)", "pts": d["gdp"]["pts"], "log": True, "range": (.2, 30000), "ticks": [(1, "10억"), (10, "100억"), (100, "1천억"), (1000, "1조"), (10000, "10조")]},
-        {"title": "양국 간 디지털 서비스 교역", "unit": "미국과의 수출입 합계(달러)", "pts": d["trade"]["pts"], "log": True, "range": (5, 250000), "ticks": [(10, "1천만"), (100, "1억"), (1000, "10억"), (10000, "100억"), (100000, "1천억")]}],
-        "미국과 상대국의 통신 수요와 해저케이블 용량")
+    """위 미국, 아래 중국. 단추로 가로축(GDP, 디지털 교역)을 두 그림에 함께 바꾼다."""
+    axis = {"gdp": ("GDP", "상대국 GDP(달러)", (.2, 40000), [(1, "10억"), (10, "100억"), (100, "1천억"), (1000, "1조"), (10000, "10조")]),
+            "trade": ("디지털 교역", "상대국과의 디지털 서비스 수출입(달러)", (5, 250000), [(10, "1천만"), (100, "1억"), (1000, "10억"), (10000, "100억"), (100000, "1천억")])}
+    btn, fig = "", ""
+    for i, (k, (name, unit, rng, ticks)) in enumerate(axis.items()):
+        rows = [{"title": f"{who}과 상대국", "unit": unit, "pts": d[f"{k}_{me}"]["pts"], "log": True, "range": rng, "ticks": ticks} for who, me in (("미국", "us"), ("중국", "cn")) if d[f"{k}_{me}"]["pts"]]
+        btn += f'<button type="button" data-k="{k}" aria-pressed="{"false" if i else "true"}">{name}</button>'
+        fig += f'<div data-k="{k}"{" hidden" if i else ""}>' + scatter(rows, f"상대국의 {name}와 해저케이블 용량", d["size"]) + "</div>"
+    return (f'<div id="demand"><div class="sx-b" role="group" aria-label="가로축">{btn}</div>{fig}</div>'
+            '<script>(function(r){var b=r.querySelectorAll("button");b.forEach(function(e){e.addEventListener("click",function(){'
+            'b.forEach(function(o){o.setAttribute("aria-pressed",o===e)});r.querySelectorAll("div[data-k]").forEach(function(g){g.hidden=g.dataset.k!==e.dataset.k})})})})(document.getElementById("demand"));</script>')
 
 
 # ---------------- 3 거리 ----------------
 def fig_distance(d: dict) -> str:
     ticks = [(v, f"{v:,}") for v in range(0, 20001, 4000)]
     return scatter([{"title": f"{who}과 상대국", "unit": "수도 간 거리(km)", "pts": d[key]["pts"], "log": False, "range": (0, 20000), "ticks": ticks} for who, key in (("미국", "dist_us"), ("중국", "dist_cn"))],
-                   "미국과 중국에서 상대국까지의 거리와 해저케이블 용량")
+                   "미국과 중국에서 상대국까지의 거리와 해저케이블 용량", d["size"])
 
 
 # ---------------- 4 시점 ----------------
@@ -231,11 +251,11 @@ def build(out: Path) -> list[dict]:
         return []
     R = json.loads(SEED.read_text(encoding="utf-8"))
     (out / "subsea_panel.json").write_text(json.dumps(R, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    y0, y1 = 2017, 2025
-    NAMES.update(R["world"]["names"] | KO)
+    y0, y1 = 2018, 2025
+    NAMES.update(R["world"]["names"] | KO2)
     body = (
         section(1, "전 세계 해저케이블 구조도", fig_world(R))
-        + section(2, "미중 통신 수요와 해저케이블 용량", legend(("h", y0), ("#8593aa", y1)) + fig_demand(R["rel"]))
+        + section(2, "통신 수요와 해저케이블 용량", legend(("h", y0), ("#8593aa", y1)) + fig_demand(R["rel"]))
         + section(3, "지리적 거리와 해저케이블 용량", legend(("h", y0), ("#8593aa", y1)) + fig_distance(R["rel"]))
         + section(4, "미중 해저케이블의 주요 시점", legend((BOTH, "미중 직접 연결"), (None, "계획"), ("x", "취소")) + fig_time(R["timing"]))
         + sources())
