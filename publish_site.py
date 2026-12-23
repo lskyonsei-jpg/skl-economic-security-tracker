@@ -5,7 +5,7 @@ logs/change_report_*.md 를 읽어 site/ 아래에 HTML을 쓴다. 비밀값은 
 GitHub Pages 로 올린다(2026-10-22, Cloudflare Pages 에서 이전).
 
   site/
-    index.html              랜딩(지구본 히어로 + 판단 대기 + 패널 3개 + 최근 변경). landing.css·landing.js·img/
+    index.html              랜딩(지구본 히어로 + 판단 대기 + 패널 카드). landing.css·landing.js·img/
     ip_risk.html, ai_coop.html, records.html, review.html, data.html
     codebook.html           문서/코드북_패널.md + 문서/코드북.md 를 접힌 절로
     r/<stamp>.html          변경 리포트 하나
@@ -87,8 +87,11 @@ class Report:
 # 패널 모듈(ip_risk_site, ai_coop_site)은 히어로 안쪽과 본문만 돌려주고 틀은 쓰지 않는다. 전에는 Industrial Policy
 # 페이지가 손으로 쓴 템플릿에 내비·푸터를 따로 들고 있어서, 다른 페이지에서 지운 Review 메뉴가 그 페이지에만 남았다.
 NAV = [("ip_risk.html", "Industrial Policy"), ("ai_coop.html", "AI Cooperation"), ("subsea.html", "Subsea Cables"),
-       ("research_security.html", "Research Security"),
-       ("data.html", "Data"), ("codebook.html", "Codebook")]
+       ("research_security.html", "Research Security")]
+# 하위 메뉴가 있는 항목(2026-12-24). 단추를 누르면 아래로 펼친다.
+RECONNECTION = [("reconnection_semiconductors.html", "Semiconductors", "반도체"),
+                ("reconnection_rare_earths.html", "Rare Earths", "희토류")]
+ADMIN_PAGES = [("data.html", "Data"), ("codebook.html", "Codebook")]
 PANEL2_PAGES = ("ai_coop.html", "records.html", "review.html")   # AI Cooperation 아래 Dashboard · Records · Review 탭
 HOME_ICON = ('<svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5v8a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1z" '
              'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>')
@@ -100,13 +103,14 @@ def asset_v(name: str) -> str:
     return hashlib.md5((HERE / "assets" / name).read_bytes()).hexdigest()[:8]
 
 
-# 사이트 범위(2026-12-17): 공개(GitHub Pages) = 패널 2(한미 AI 협력)만, 비공개(Cloudflare Pages + Access 로그인) = 패널 1·3·4·5.
+# 사이트 범위(2026-12-17): 공개(GitHub Pages) = 패널 2(한미 AI 협력)만, 비공개(Cloudflare Pages + 로그인) = 패널 1·3·5·6.
 # 2026-12-19: 해저케이블을 미-중(패널 3, subsea.html)과 영-미(패널 4, subsea_ukus.html) 두 패널로 나눴다.
 # 2026-12-21: 다시 한 패널(3, Subsea Cables)로 묶고 미-중, 영-미, 그림(subsea_figs.html) 세 쪽을 하위 탭으로 둔다. 패널 4 번호는 비운다.
 # 2026-12-23: 네 쪽을 subsea.html 한 쪽으로 합쳤다.
 # build(scope=...) 가 이 값을 바꾸고, 내비·랜딩·자료·코드북이 모두 이 값을 보고 그 범위의 패널만 싣는다.
-SCOPES = {"public": ("2",), "private": ("1", "3", "5"), "all": ("1", "2", "3", "5")}
-PANEL_OF = {"ip_risk.html": "1", "ai_coop.html": "2", "subsea.html": "3", "research_security.html": "5"}
+SCOPES = {"public": ("2",), "private": ("1", "3", "5", "6"), "all": ("1", "2", "3", "5", "6")}
+PANEL_OF = {"ip_risk.html": "1", "ai_coop.html": "2", "subsea.html": "3", "research_security.html": "5",
+            "reconnection_semiconductors.html": "6", "reconnection_rare_earths.html": "6"}
 SCOPE_PANELS: tuple[str, ...] = SCOPES["all"]
 SCOPE = "all"
 
@@ -118,7 +122,7 @@ CODA_WORDS = {"public": ("AI", "COOPERATION"), "private": ("ECONOMIC", "SECURITY
 RELABEL = {   # 화면 글자만 바꾼다(파일·앵커·JSON 은 내부 번호 그대로)
     "public": (("Panel 2 · AI Cooperation", "AI Cooperation"), ("패널 2 — ", ""), ("<td>패널 2</td>", "<td>AI 협력</td>"),
                ("패널 1과는 별개의 작업으로 돌아 서로 영향을 주지 않는다. ", "")),
-    "private": (("Panel 3", "Panel 2"), ("Panel 5", "Panel 3"), ("패널 1·3·5", "패널 1·2·3"), ("패널 3", "패널 2"), ("패널 5", "패널 3")),
+    "private": (("Panel 3", "Panel 2"), ("Panel 5", "Panel 3"), ("Panel 6", "Panel 4"), ("패널 1·3·5", "패널 1·2·3"), ("패널 3", "패널 2"), ("패널 5", "패널 3"), ("패널 6", "패널 4")),
     "all": (),
 }
 LOCK_ICON = ('<svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/>'
@@ -132,20 +136,45 @@ def relabel(text: str) -> str:
 
 
 def in_scope(panel: str) -> bool:
-    """panel = "1"~"4" 또는 "패널 1" 같은 표기. 공통 항목("공통", "")은 늘 싣는다."""
-    m = re.search(r"[12345]", panel or "")
+    """panel = "1"~"6" 또는 "패널 1" 같은 표기. 공통 항목("공통", "")은 늘 싣는다."""
+    m = re.search(r"[1-6]", panel or "")
     return (m.group(0) in SCOPE_PANELS) if m else True
+
+
+# 하위 메뉴 여닫기: 단추로 열고, 바깥을 누르거나 Esc 를 누르면 닫는다.
+NAV_JS = """<script>(()=>{const B=[...document.querySelectorAll('.nv-group>button')];
+const shut=k=>B.forEach(b=>{if(b!==k)b.setAttribute('aria-expanded','false')});
+B.forEach(b=>b.addEventListener('click',()=>{shut(b);b.setAttribute('aria-expanded',b.getAttribute('aria-expanded')!=='true')}));
+document.addEventListener('click',e=>{if(!e.target.closest('.nv-group'))shut()});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const o=B.find(b=>b.getAttribute('aria-expanded')==='true');if(o){shut();o.focus()}});})()</script>"""
+
+
+def nav_group(label: str, links: list[tuple[str, str]], current: str) -> str:
+    on = any(h == current for h, _ in links)
+    items = "".join(f'<a href="{h}"{chr(32) + CUR if h == current else ""}>{t}</a>' for h, t in links)
+    sid = "nv-" + re.sub(r"[^a-z]+", "-", label.lower())
+    return (f'<span class="nv-group{" on" if on else ""}"><button type="button" aria-expanded="false" aria-controls="{sid}">{label}</button>'
+            f'<span class="nv-sub" id="{sid}">{items}</span></span>')
+
+
+CUR = 'aria-current="page"'
 
 
 def nav(current: str) -> str:
     current = "ai_coop.html" if current in PANEL2_PAGES else current
-    cur = ' aria-current="page"'
-    items = "".join(f'<a href="{h}"{cur if h == current else ""}>{t}</a>' for h, t in NAV if in_scope(PANEL_OF.get(h, "")))
+    def link(h: str, t: str) -> str:
+        return f'<a href="{h}"{chr(32) + CUR if h == current else ""}>{t}</a>'
+
+    items = "".join(link(h, t) for h, t in NAV if in_scope(PANEL_OF[h]))
+    if in_scope("6"):
+        items += nav_group("Reconnection Dynamics", [(h, t) for h, t, _ in RECONNECTION], current)
+    if SCOPE == "public":   # 공개 사이트에는 계정이 없어 자료와 코드북을 그대로 편다
+        items += "".join(link(h, t) for h, t in ADMIN_PAGES)
+    else:   # Admin: 자료, 코드북, 계정(functions/_middleware.js: 비밀번호 변경, 로그아웃, 계정 관리)
+        items += nav_group("Admin", ADMIN_PAGES + ([("/account", "Account")] if SCOPE == "private" else []), current)
     lock = f'<span class="internal">{LOCK_ICON}Internal</span>' if SCOPE == "private" else ""
-    if SCOPE == "private":   # 로그인 계정 화면(functions/_middleware.js): 비밀번호 변경, 로그아웃, 계정 관리
-        items += '<a href="/account">Account</a>'
     return (f'<nav class="site-nav"><div class="wrap"><a class="brand" href="index.html">{HOME_ICON}{html.escape(SITE_TITLE)}{lock}</a>'
-            f'<div class="links">{items}</div></div></nav>')
+            f'<div class="links">{items}</div></div></nav>' + (NAV_JS if "nv-group" in items else ""))
 
 
 def footer(asof: str, built: str) -> str:
@@ -286,30 +315,13 @@ def render_report(report: Report) -> str:
                 head + body + "\n</article></main>", depth=1, current="index.html")
 
 
-# 랜딩 "Recent changes" 이정표. 연구자가 정한 세 줄만 쓴다(2026-10-22). 변경 리포트 목록은 넣지 않는다.
-MILESTONES = [   # (날짜, 내용, 패널). 패널이 ""이면 공통
-    ("2026-08-18", "최초 구축", ""),
-    ("2026-10-22", "사이트 이전 (GitHub Pages)", ""),
-    ("2026-10-22", "[패널 추가] 한미 AI 협력 트래커", "2"),
-    ("2026-12-16", "[패널 추가] 해저케이블 망 변화", "3"),
-    ("2026-12-17", "[패널 개편] 해저케이블 안보화(2000년 이후)", "3"),
-    ("2026-12-19", "[패널 분리] 해저케이블 미-중과 영-미 두 패널로 나누고 서로의 분석 방법 이식", "3"),
-    ("2026-12-23", "[패널 개편] 해저케이블을 한 쪽으로 합침: 전 세계 구조도, 통신 수요와 용량, 지리적 거리와 용량, 주요 시점", "3"),
-    ("2026-12-22", "[그림 수정] 해저케이블 그림 2 단순화: 미중 실제 용량과 기대 용량 직접 비교, 차트당 토글 1개 이하, 범례 통일, 민감도와 방법론은 접이식 표로 이동", "3"),
-    ("2026-12-22", "[그림 수정] 해저케이블 그림 2: 미중 잔차에 거리 통제와 R², GDP 상호작용(UNGA 거리, 경쟁 쌍), 이벤트 스터디 처치 시점 분리와 동맹 구분, 조기 신호 대 전면 분절", "3"),
-    ("2026-12-21", "[그림 추가] 해저케이블 그림 2: 미중 용량 대 수요 격차, GDP 계수의 유의성 추이, 2013 대 2017 이벤트 스터디(전처리 스크립트로 계산)", "3"),
-    ("2026-12-21", "[그림 추가] 해저케이블 같은 해 통화량 대 직결 용량(연도 슬라이더), 정책 선언·결정·개통 연표(원자료 링크)", "3"),
-    ("2026-12-21", "[패널 정리] 해저케이블 미-중, 영-미, 그림을 Subsea Cables 한 패널의 세 쪽으로 묶음", "3"),
-    ("2026-12-21", "[패널 추가] 연구안보의 전개와 국제 프레임워크", "5"),
-]
-
-
 # 패널 카드: (번호, 파일, 제목, 보조 라벨)
 PANELS = [
     ("01", "ip_risk.html", "Distortive Industrial Policy Tracker", "GTA × BSV"),
     ("02", "ai_coop.html", "한미 AI 협력 트래커", "AI Cooperation"),
     ("03", "subsea.html", "해저케이블의 안보화", "Subsea Cables"),
     ("05", "research_security.html", "연구안보의 전개와 국제 프레임워크", "Research Security"),
+    ("06", "reconnection_semiconductors.html", "분절화와 재연결", "Reconnection Dynamics"),
 ]
 
 
@@ -364,12 +376,6 @@ def render_index() -> str:
               f'{horizon}<div class="shade"></div>'
               f'<div class="wrap"><span class="pill rv">패널</span><div class="cards" style="--n:{len(shown)}">{cards}</div></div></section>')
 
-    evs = "".join(
-        f'<div class="ev rv" style="--d:.{i * 7 + 5:02d}s"><div class="d">{html.escape(d)}</div>'
-        f'<div class="t">{html.escape(t)}</div></div>'
-        for i, (d, t) in enumerate((d, t) for d, t, pn in MILESTONES if in_scope(pn)))
-    changes = ('<section class="sec changes-sec" id="changes"><div class="wrap">'
-               f'<span class="pill rv">최근 변경</span><div class="tl">{evs}</div></div></section>')
     c1, c2 = CODA_WORDS[SCOPE]
     coda = f'<section class="coda"><div class="wrap"><div class="mark-word rv">{c1}<span>{c2}</span></div></div></section>'
     foot = footer(STATE.get("data_end_date", "—"), now.strftime("%Y-%m-%d %H:%M"))
@@ -385,7 +391,7 @@ def render_index() -> str:
 <body class="ln th-{SCOPE}">
 {chrome_nav}
 {hero}
-{waiting}{panels}{changes}{coda}
+{waiting}{panels}{coda}
 {foot}
 <script src="landing.js?v={asset_v('landing.js')}"></script>
 </body>
@@ -415,6 +421,21 @@ APIS = [
 ]
 
 
+def eyebrow_admin(name: str) -> str:
+    return f'<span class="eyebrow">{"Admin · " if SCOPE != "public" else ""}{name}</span>'
+
+
+def render_reconnection() -> list[dict]:
+    """Reconnection Dynamics(패널 6) 두 쪽. 연구 결과가 나오기 전의 빈 자리(2026-12-24)."""
+    specs = []
+    for href, _, title in RECONNECTION:
+        tabs = "".join(f'<a href="{h}"{chr(32) + CUR if h == href else ""}>{t}</a>' for h, t, _ in RECONNECTION)
+        specs.append({"file": href, "title": f"{title} · Reconnection Dynamics · SKL", "current": href, "asof": "",
+                      "hero": f'<span class="eyebrow">Panel 6 · Reconnection Dynamics</span><div class="hero-row"><h1>{title}</h1><nav class="subnav">{tabs}</nav></div>',
+                      "body": '<section class="section"><div class="wrap"><div class="panel"><div class="panel-body"><p class="note">준비 중</p></div></div></div></section>'})
+    return specs
+
+
 def render_data(reports: list[Report]) -> str:
     repo = REPO_URL
     files = [("ip_risk.json", "패널 1 — 국가·연도별 BSV ideal point·블록·무역비중·GDP, 블록 구성"), ("ip_sectors.json", "패널 1 — 조치 단위 원자료(산점도·회귀)"),
@@ -439,7 +460,7 @@ def render_data(reports: list[Report]) -> str:
     if in_scope("1"):   # GTA 변경 리포트는 패널 1 자료
         body += (f'<section class="section"><div class="wrap"><span class="eyebrow">GTA 변경 리포트</span><div class="panel"><div class="panel-body">'
                  f'<ul class="changes">{items or "<li>없음</li>"}</ul></div></div></div></section>')
-    return page(f"자료 · {SITE_TITLE}", '<span class="eyebrow">Data</span><h1>자료의 출처</h1>', body, current="data.html")
+    return page(f"자료 · {SITE_TITLE}", eyebrow_admin("Data") + '<h1>자료의 출처</h1>', body, current="data.html")
 
 
 H2_SECTION_RE = re.compile(r"<h2>(.*?)</h2>(.*?)(?=<h2>|\Z)", re.DOTALL)
@@ -481,7 +502,7 @@ def render_codebook() -> str:
         if text.strip():
             parts.append(collapse_h2(md_to_html_plain(text)))
     body = (f'<section class="section"><div class="wrap"><div class="codebook">{"".join(parts)}</div></div></section>')
-    return page(f"코드북 · {SITE_TITLE}", '<span class="eyebrow">Codebook</span><h1>코드북</h1>', body, current="codebook.html")
+    return page(f"코드북 · {SITE_TITLE}", eyebrow_admin("Codebook") + '<h1>코드북</h1>', body, current="codebook.html")
 
 
 def collect(logs: Path) -> list[Report]:
@@ -516,7 +537,7 @@ def _force_remove(func, path, error):
 
 
 def build(logs: Path = LOGS, out: Path = SITE, quiet: bool = False, scope: str = "public") -> Path:
-    """out 을 통째로 다시 만든다. 반환값은 out 경로. scope: public(패널 2) · private(패널 1·3·4·5) · all."""
+    """out 을 통째로 다시 만든다. 반환값은 out 경로. scope: public(패널 2) · private(패널 1·3·5·6) · all."""
     global SCOPE_PANELS, SCOPE, SITE_TITLE
     SCOPE_PANELS, SCOPE, SITE_TITLE = SCOPES[scope], scope, SITE_TITLES[scope]
     reports = collect(logs) if in_scope("1") else []
@@ -541,7 +562,8 @@ def build(logs: Path = LOGS, out: Path = SITE, quiet: bool = False, scope: str =
     panel3 = subsea_site.build(out) if in_scope("3") else []   # 해저케이블 한 쪽(2026-12-23)
     panel3 = [s for s in panel3 if in_scope(s.get("panel", "3"))]
     panel5 = research_security_site.build(out) if in_scope("5") else []   # Research Security(패널 5)
-    for spec in panel1 + panel2 + panel3 + panel5:
+    panel6 = render_reconnection() if in_scope("6") else []   # Reconnection Dynamics(패널 6)
+    for spec in panel1 + panel2 + panel3 + panel5 + panel6:
         spec = dict(spec)
         spec.pop("panel", None)
         (out / spec.pop("file")).write_text(relabel(page(**spec)), encoding="utf-8")
@@ -557,7 +579,7 @@ def main() -> int:
     parser.add_argument("--logs", type=Path, default=LOGS)
     parser.add_argument("--out", type=Path, default=SITE)
     parser.add_argument("--scope", choices=tuple(SCOPES), default="public",
-                        help="public = 패널 2(GitHub Pages), private = 패널 1·3·4·5(Cloudflare Pages, 로그인), all = 전부")
+                        help="public = 패널 2(GitHub Pages), private = 패널 1·3·5·6(Cloudflare Pages, 로그인), all = 전부")
     parser.add_argument("--open", action="store_true", help="만든 뒤 브라우저로 열기")
     args = parser.parse_args()
 

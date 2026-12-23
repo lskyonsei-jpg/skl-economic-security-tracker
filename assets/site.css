@@ -231,7 +231,7 @@ details.sec.lv3 > summary { font-size: 16px; color: var(--ink-2); }
 details.sec > summary::before { content: "▸"; color: var(--mint); }
 details.sec[open] > summary::before { content: "▾"; }
 
-/* ---- 최근 변경: 관측 일지 ---- */
+/* ---- GTA 변경 리포트 목록(data.html) ---- */
 ul.changes { list-style: none; margin: 0; padding: 0; }
 ul.changes li { display: grid; grid-template-columns: 150px 1fr auto; gap: 16px; align-items: baseline; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 15px; color: var(--ink); }
 ul.changes li:last-child { border-bottom: 0; }
@@ -448,6 +448,19 @@ h1, h2, h3, h4 { font-family: var(--font-title); font-weight: 500; letter-spacin
 }
 .site-nav .links a:hover { color: var(--title); background: rgba(255, 255, 255, .06); border: 0; }
 .site-nav .links a[aria-current="page"] { color: #05070a; background: #f2f5f9; box-shadow: none; border: 0; font-weight: 600; }
+
+/* 하위 메뉴(Reconnection Dynamics, Admin): 단추를 누르면 아래로 펼친다 */
+.nv-group { position: relative; display: inline-flex; }
+.site-nav .links .nv-group > button { display: inline-flex; align-items: center; gap: 5px; font: inherit; font-size: 13pt; color: var(--ink-2); background: transparent; padding: 6px 13px; border: 0; border-radius: 999px; cursor: pointer; transition: color .2s, background .2s; }
+body:not(.ln) .site-nav .links .nv-group > button { font-size: 13pt !important; line-height: inherit; }
+.site-nav .links .nv-group > button::after { content: ""; width: 6px; height: 6px; margin-top: -3px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); }
+.site-nav .links .nv-group > button[aria-expanded="true"]::after { margin-top: 3px; transform: rotate(-135deg); }
+.site-nav .links .nv-group > button:hover, .site-nav .links .nv-group > button[aria-expanded="true"] { color: var(--title); background: rgba(255, 255, 255, .06); }
+.site-nav .links .nv-group.on > button { color: #05070a; background: #f2f5f9; font-weight: 600; }
+.nv-sub { display: none; position: absolute; top: calc(100% + 10px); right: 0; min-width: 100%; flex-direction: column; gap: 2px; padding: 6px; border: 1px solid var(--glass-line); border-radius: 16px; background: #0b0f16; box-shadow: 0 18px 40px rgba(0, 0, 0, .5); }
+.nv-group > button[aria-expanded="true"] + .nv-sub { display: flex; }
+@media (max-width: 700px) { .site-nav .links .nv-group > button { padding: 4px 10px; } .site-nav .links { position: relative; } .nv-group { position: static; } .nv-sub { left: 0; right: 0; top: calc(100% + 6px); } }
+.site-nav .links .nv-sub a { white-space: nowrap; border-radius: 10px; padding: 8px 14px; }
 
 /* 히어로: 실사 유리 지구본을 오른쪽에 깔고 왼쪽·아래로 검정에 녹인다 */
 .hero {
