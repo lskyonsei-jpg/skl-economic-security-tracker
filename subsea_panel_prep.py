@@ -168,7 +168,14 @@ def gaps(cables: list, macro: dict, dem: dict) -> dict:
                 s.append(round(t, 3))
             out[n] = s
     order = sorted(out, key=lambda n: out[n][-1] - out[n][18])
-    return {"years": [2000, 2030], "lines": out, "rank": order.index(CN) + 1, "n": len(out), "lowest": order[:6]}
+    # 순차검정(Spiegelhalter 외 2003): 기대의 절반으로 준 상태를 탐지. 해마다 0.5E - ln2 * O 를 더하고 ln((1-0.05)/0.05) 를 넘으면 경보
+    sprt, t = {}, 0.0
+    for y in range(2000, 2031):
+        key = "p1" if y <= 2018 else "p3"
+        e = dem[key]["exp"]["gdp"] / (FIT_PERIODS[key][1] - FIT_PERIODS[key][0] + 1)
+        t += 0.5 * e - math.log(2) * cnt[CN, y]
+        sprt[y] = round(t, 2)
+    return {"sprt": sprt, "alarm": round(math.log(19), 2), "years": [2000, 2030], "lines": out, "rank": order.index(CN) + 1, "n": len(out), "lowest": order[:6]}
 
 
 # ---------------- 3 경로 ----------------
@@ -189,6 +196,16 @@ def routes(cables: list) -> dict:
     return out
 
 
+def hub(cables: list, k: str = "SGP") -> dict:
+    """대조선(Chupilkin 외 2024의 논리): 미국과 중국 어느 쪽에도 닿지 않는 그 나라의 신규 케이블. 함께 늘면 대체가 아니라 허브 성장일 수 있다."""
+    out = {}
+    for key in ("p1", "p2", "p3"):
+        cs = [set(c["c"]) for c in within(cables, PERIODS[key])]
+        n = sum(k in c and not c & {US, CN} for c in cs)
+        out[key] = {"other": n, "per_year": round(n / (PERIODS[key][1] - PERIODS[key][0] + 1), 2)}
+    return out
+
+
 # ---------------- 4 시점 ----------------
 def timing(cables: list) -> list:
     out = []
@@ -206,7 +223,7 @@ def main() -> None:
     pac = read("subsea_uscn_20261219.json")["cables"]
     hist, macro = read("subsea_history_20261219.json"), read("subsea_macro_20261221.json")
     res = {"as_of": glob["as_of"], "land": hist["land"], "net": network(cables, hist["cen"], macro["coords"]), "clusters": clusters(pac), "clusters_split": clusters(pac, True), "demand": demand(cables, macro),
-           "routes": routes(pac), "timing": timing(pac)}
+           "routes": routes(pac), "hub_sgp": hub(cables), "timing": timing(pac)}
     res["gaps"] = gaps(cables, macro, res["demand"])
     OUT.write_text(json.dumps(res, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     for k, n in res["net"]["nets"].items():
@@ -218,6 +235,7 @@ def main() -> None:
     for name in ("clusters", "clusters_split"):
         for k, c in res[name].items():
             print(name, k, c["q"], c["together"], c["groups"])
+    print("순차검정", res["gaps"]["sprt"][2018], res["gaps"]["sprt"][2026], res["gaps"]["sprt"][2030], "경보", res["gaps"]["alarm"])
     print("격차 순위", res["gaps"]["rank"], "/", res["gaps"]["n"], [(n, res["gaps"]["lines"][n][18], res["gaps"]["lines"][n][-1]) for n in res["gaps"]["lowest"]])
     print(Counter((t[2], t[1] // 100 and ("~18" if t[1] < 2019 else "~26" if t[1] < 2027 else "~30")) for t in res["timing"]))
 
