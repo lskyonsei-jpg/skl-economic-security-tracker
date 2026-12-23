@@ -24,6 +24,8 @@ KO = {"USA": "미국", "CHN": "중국", "JPN": "일본", "KOR": "한국", "TWN":
       "IND": "인도", "BRA": "브라질", "ITA": "이탈리아", "EGY": "이집트", "COL": "콜롬비아", "CAN": "캐나다", "MEX": "멕시코", "ESP": "스페인",
       "NZL": "뉴질랜드", "ZAF": "남아공", "ARE": "UAE", "PAN": "파나마", "SAU": "사우디"}
 
+NAMES: dict = {}   # 도구설명용 나라 이름(한국어가 없으면 영어)
+
 STYLE = """<style>
 .sx { padding: 72px 0 0; }
 .sx:last-of-type { padding-bottom: 40px; }
@@ -103,73 +105,64 @@ def fig_world(R: dict) -> str:
 
 
 # ---------------- 2 수요 ----------------
-def fig_demand(d: dict) -> str:
-    """가로 = 수요 대리변수, 세로 = 미국과 닿는 케이블의 설계 용량 합(Tbps). 둘 다 로그. 선은 첫해에서 끝해로의 이동이다."""
-    W, L, T, B = 590, 92, 66, 600
-    out = []
-    ylo, yhi = math.log10(1.6), math.log10(1600)
-    Y = lambda v: B - (math.log10(v) - ylo) / (yhi - ylo) * (B - T)
+def scatter(rows: list, label: str) -> str:
+    """세로로 쌓은 산점도. 세로 = 설계 용량(Tbps, 로그, 0은 축 위), 빈 원 2017년, 찬 원 2025년. 이름은 큰 값부터 겹치지 않는 자리에만 적는다."""
+    L, R, H = 92, 1360, 560
+    ylo, yhi = math.log10(.04), math.log10(3000)
     halo = ' stroke="#05070a" stroke-width="5" paint-order="stroke"'
-    for i, p in enumerate(d["panels"]):
-        x0 = i * 740 + L
-        lo, hi = (math.log10(v) for v in p["range"])
-        X = lambda v: x0 + (math.log10(v) - lo) / (hi - lo) * (W - 30)
-        out.append(text(x0 - L, 28, p["title"], "y"))
-        for v in (10, 100, 1000):
-            out.append(f'<line x1="{x0}" x2="{x0 + W - 20}" y1="{Y(v):.1f}" y2="{Y(v):.1f}" stroke="{LINE}"/>' + text(x0 - 14, Y(v) + 7, f"{v:,}", "m", "end"))
-        out.append(f'<line x1="{x0}" x2="{x0 + W - 20}" y1="{B}" y2="{B}" stroke="{DIM}"/>')
-        for v, lab in p["ticks"]:
-            out.append(text(X(v), B + 34, lab, "m", "middle"))
-        out.append(text(x0 - L, T - 6, "Tbps", "m") + text(x0 + W - 20, B + 68, p["unit"], "m", "end"))
-        lines, dots, words = [], [], []
-        for n, (a, b) in sorted(p["pts"].items(), key=lambda e: e[0] == "CHN"):
-            cn = n == "CHN"
-            c = RED if cn else "#8593aa"
-            xb, yb = X(b[0]), Y(b[1])
-            dots.append(f'<circle cx="{xb:.1f}" cy="{yb:.1f}" r="{10 if cn else 7}" fill="{c}"><title>{esc(KO[n])} {b[1]:,.0f} Tbps</title></circle>')
-            dx, dy = p["lab"].get(n, (0, -16))
-            words.append(text(xb + dx, yb + dy, KO[n], "k", "start" if dx > 0 else "end" if dx < 0 else "middle", halo))
-            if a[0] is None:   # 첫해 수요가 비공개
-                continue
-            xa, ya = X(a[0]), Y(a[1])
-            lines.append(f'<line x1="{xa:.1f}" y1="{ya:.1f}" x2="{xb:.1f}" y2="{yb:.1f}" stroke="{c}" stroke-width="{4 if cn else 1.8}" opacity="{1 if cn else .55}"/>')
-            dots.append(f'<circle cx="{xa:.1f}" cy="{ya:.1f}" r="{7 if cn else 5}" fill="#05070a" stroke="{c}" stroke-width="2"/>')
+    out = []
+    for i, row in enumerate(rows):
+        t, pts = i * H + 40, row["pts"]
+        lo, hi = row["range"]
+        fx = math.log10 if row["log"] else float
+        X = lambda v: L + 20 + (fx(v) - fx(lo)) / (fx(hi) - fx(lo)) * (R - L - 40)
+        Y = lambda v: t + 400 - (math.log10(v) - ylo) / (yhi - ylo) * 370 if v else t + 432
+        Z = Y(0)
+        out.append(text(0, t - 12, row["title"], "y") + text(L - 14, t + 8, "Tbps", "m", "end"))
+        for v, lab in ((.1, "0.1"), (1, "1"), (10, "10"), (100, "100"), (1000, "1,000")):
+            out.append(f'<line x1="{L}" x2="{R}" y1="{Y(v):.1f}" y2="{Y(v):.1f}" stroke="{LINE}"/>' + text(L - 14, Y(v) + 7, lab, "m", "end"))
+        out.append(f'<line x1="{L}" x2="{R}" y1="{Z}" y2="{Z}" stroke="{DIM}"/>' + text(L - 14, Z + 7, "0", "m", "end"))
+        for v, lab in row["ticks"]:
+            out.append(text(X(v), Z + 36, lab, "m", "middle"))
+        out.append(text(R, Z + 68, row["unit"], "m", "end"))
+        hot = ("USA", "CHN")
+        order = sorted(pts, key=lambda n: (n not in hot, -pts[n][3], -pts[n][2]))
+        lines, dots, words, boxes = [], [], [], []
+        for n in reversed(order):
+            x0, a, x1, b = pts[n]
+            c, big = {"USA": BLUE, "CHN": RED}.get(n, "#8593aa"), n in hot
+            if b and x0 and (x0, a) != (x1, b):
+                lines.append(f'<line x1="{X(x0):.1f}" y1="{Y(a):.1f}" x2="{X(x1):.1f}" y2="{Y(b):.1f}" stroke="{c}" stroke-width="{3 if big else 1.4}" opacity="{1 if big else .4}"/>')
+                dots.append(f'<circle cx="{X(x0):.1f}" cy="{Y(a):.1f}" r="{6 if big else 4}" fill="#05070a" stroke="{c}" stroke-width="1.8"/>')
+                boxes.append((X(x0) - 5, Y(a) - 5, X(x0) + 5, Y(a) + 5))
+            r = 10 if big else 6.5 if b else 4
+            dots.append(f'<circle cx="{X(x1):.1f}" cy="{Y(b):.1f}" r="{r}" fill="{c}" opacity="{1 if b or big else .45}"><title>{esc(NAMES.get(n, n))} {b:,.1f} Tbps</title></circle>')
+            boxes.append((X(x1) - r, Y(b) - r, X(x1) + r, Y(b) + r))
+        for n in [n for n in order if n in KO and pts[n][3]][:26] + sorted((n for n in KO if n in pts and not pts[n][3]), key=lambda n: -pts[n][2])[:5]:
+            x, y, w, r = X(pts[n][2]), Y(pts[n][3]), len(KO[n]) * 19, 10 if n in hot else 7
+            for bx, by, an in ((x + r + 5, y + 7, "start"), (x - r - 5, y + 7, "end"), (x, y - r - 6, "middle"), (x, y + r + 20, "middle")):
+                l = bx if an == "start" else bx - w if an == "end" else bx - w / 2
+                box = (l, by - 17, l + w, by + 3)
+                if l > L and l + w < 1398 and by < Z + 8 and not any(box[0] < q[2] and q[0] < box[2] and box[1] < q[3] and q[1] < box[3] for q in boxes):
+                    boxes.append(box)
+                    words.append(text(bx, by, KO[n], "k", an, halo))
+                    break
         out += lines + dots + words
-    return svg(1400, B + 80, "미국과 상대국의 통신 수요와 해저케이블 용량", "".join(out))
+    return svg(1400, len(rows) * H - 10, label, "".join(out))
+
+
+def fig_demand(d: dict) -> str:
+    return scatter([
+        {"title": "GDP", "unit": "상대국 GDP(달러)", "pts": d["gdp"]["pts"], "log": True, "range": (.2, 30000), "ticks": [(1, "10억"), (10, "100억"), (100, "1천억"), (1000, "1조"), (10000, "10조")]},
+        {"title": "양국 간 디지털 서비스 교역", "unit": "미국과의 수출입 합계(달러)", "pts": d["trade"]["pts"], "log": True, "range": (5, 250000), "ticks": [(10, "1천만"), (100, "1억"), (1000, "10억"), (10000, "100억"), (100000, "1천억")]}],
+        "미국과 상대국의 통신 수요와 해저케이블 용량")
 
 
 # ---------------- 3 거리 ----------------
 def fig_distance(d: dict) -> str:
-    """가로 = 수도 간 거리(천 km), 세로 = 함께 닿는 케이블의 설계 용량 합(Tbps, 로그). 0 은 축 위에 둔다. 거리는 변하지 않아 선이 수직이다."""
-    W, L, H = 1290, 92, 540
-    ylo, yhi = math.log10(1.6), math.log10(1400)
-    y_at = lambda t, v: t + 390 - (math.log10(v) - ylo) / (yhi - ylo) * 350 if v else t + 420
-    halo = ' stroke="#05070a" stroke-width="5" paint-order="stroke"'
-    names = {"USA": ("미국과 상대국", (10.5, 17), range(11, 18), {"KOR": (20, 9), "CHN": (0, -18), "MYS": (-14, 7)}),
-             "CHN": ("중국과 상대국", (0, 12), range(0, 13, 2), {"VNM": (14, 7), "PHL": (14, 7), "THA": (14, 7), "MYS": (0, 30), "SGP": (14, 7), "USA": (0, -20)})}
-    out = []
-    for i, me in enumerate(("USA", "CHN")):
-        x0, t, (title, (lo, hi), ticks, lab) = L, i * H + 40, names[me]
-        X, Y, Z = lambda v: x0 + (v - lo) / (hi - lo) * (W - 40), lambda v: y_at(t, v), t + 420
-        out.append(text(0, t - 12, title, "y") + text(0, t + 24, "Tbps", "m"))
-        for v in (10, 100, 1000):
-            out.append(f'<line x1="{x0}" x2="{x0 + W - 20}" y1="{Y(v):.1f}" y2="{Y(v):.1f}" stroke="{LINE}"/>' + text(x0 - 14, Y(v) + 7, f"{v:,}", "m", "end"))
-        out.append(f'<line x1="{x0}" x2="{x0 + W - 20}" y1="{Z}" y2="{Z}" stroke="{DIM}"/>' + text(x0 - 14, Z + 7, "0", "m", "end"))
-        for v in ticks:
-            out.append(text(X(v), Z + 38, f"{v * 1000:,}", "m", "middle"))
-        out.append(text(x0 + W - 20, Z + 70, "수도 간 거리(km)", "m", "end"))
-        lines, dots, words = [], [], []
-        for n, (km, a, b) in sorted(d[me]["pts"].items(), key=lambda e: e[0] in ("USA", "CHN")):
-            hot = n in ("USA", "CHN")
-            c, x, r = {"USA": BLUE, "CHN": RED}.get(n, "#8593aa"), X(km), 10 if hot else 7
-            lines.append(f'<line x1="{x:.1f}" x2="{x:.1f}" y1="{Y(a):.1f}" y2="{Y(b):.1f}" stroke="{c}" stroke-width="1.8" opacity=".55"/>')
-            dots.append(f'<circle cx="{x:.1f}" cy="{Y(b):.1f}" r="{r}" fill="{c}"><title>{esc(KO[n])} {b:,.0f} Tbps</title></circle>')
-            if a != b:
-                dots.append(f'<circle cx="{x:.1f}" cy="{Y(a):.1f}" r="5" fill="#05070a" stroke="{c}" stroke-width="2"/>')
-            dx, dy = lab.get(n, (0, -16))
-            words.append(text(x + dx, Y(b) + dy, KO[n], "k", "start" if dx > 0 else "end" if dx < 0 else "middle", halo))
-        out += lines + dots + words
-    return svg(1400, 2 * H - 6, "미국과 중국에서 상대국까지의 거리와 해저케이블 용량", "".join(out))
+    ticks = [(v, f"{v:,}") for v in range(0, 20001, 4000)]
+    return scatter([{"title": f"{who}과 상대국", "unit": "수도 간 거리(km)", "pts": d[key]["pts"], "log": False, "range": (0, 20000), "ticks": ticks} for who, key in (("미국", "dist_us"), ("중국", "dist_cn"))],
+                   "미국과 중국에서 상대국까지의 거리와 해저케이블 용량")
 
 
 # ---------------- 4 시점 ----------------
@@ -238,11 +231,12 @@ def build(out: Path) -> list[dict]:
         return []
     R = json.loads(SEED.read_text(encoding="utf-8"))
     (out / "subsea_panel.json").write_text(json.dumps(R, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    y0, y1 = R["capacity"]["panels"][0]["years"]
+    y0, y1 = 2017, 2025
+    NAMES.update(R["world"]["names"] | KO)
     body = (
         section(1, "전 세계 해저케이블 구조도", fig_world(R))
-        + section(2, "미중 통신 수요와 해저케이블 용량", legend(("h", y0), ("#8593aa", y1)) + fig_demand(R["capacity"]))
-        + section(3, "지리적 거리와 해저케이블 용량", legend(("h", y0), ("#8593aa", y1)) + fig_distance(R["distance"]))
+        + section(2, "미중 통신 수요와 해저케이블 용량", legend(("h", y0), ("#8593aa", y1)) + fig_demand(R["rel"]))
+        + section(3, "지리적 거리와 해저케이블 용량", legend(("h", y0), ("#8593aa", y1)) + fig_distance(R["rel"]))
         + section(4, "미중 해저케이블의 주요 시점", legend((BOTH, "미중 직접 연결"), (None, "계획"), ("x", "취소")) + fig_time(R["timing"]))
         + sources())
     print(f"[subsea_site] 전 세계 {R['net']['nets']['all']['n']}건, 태평양 {len(R['timing'])}건")

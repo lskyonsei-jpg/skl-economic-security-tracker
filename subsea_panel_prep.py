@@ -15,7 +15,6 @@ from pathlib import Path
 SEED = Path(__file__).resolve().parent / "data" / "seed"
 OUT = SEED / "subsea_panel_20261223.json"
 US, CN = "USA", "CHN"
-RETIRED = "China-U.S. Cable Network (CHUS)"
 PERIODS = {"all": (1992, 2030), "p1": (2000, 2018), "p2": (2019, 2026), "p3": (2019, 2030)}
 FIT_PERIODS = {"p1": (2000, 2018), "p3": (2019, 2030)}
 
@@ -109,9 +108,6 @@ def layout(w: list, deg: dict, w0: float = 1400, h0: float = 760, steps: int = 6
     for i, k in enumerate(sorted(set(deg) - seen)):
         out[k] = [70 + 60 * i, 60]
     return out
-
-
-CORE = {US, CN, "JPN", "KOR", "TWN", "PHL", "SGP", "IDN", "MYS", "VNM", "THA", "AUS"}
 
 
 # ---------------- 2 수요 ----------------
@@ -218,37 +214,32 @@ def gaps(cables: list, macro: dict, dem: dict) -> dict:
     return {"sprt": sprt, "alarm": round(math.log(19), 2), "years": [2000, 2030], "lines": out, "rank": order.index(CN) + 1, "n": len(out), "lowest": order[:6]}
 
 
-def capacity(cables: list, tbps: dict, macro: dict, bea: dict) -> dict:
-    """미국과 닿는 태평양 케이블의 설계 용량 합(Tbps). 한 케이블의 용량을 닿는 나라마다 전부 센다(상한). 운영 중단된 CUCN 은 뺀다."""
-    out = {}
-    for n in sorted(CORE - {US}):
-        cs = [c for c in cables if {US, n} <= set(c["countries"]) and not c["planned"] and c["name"] != RETIRED]
-        out[n] = {y: round(sum(tbps[c["name"]] for c in cs if c["rfs"] <= y), 2) for y in range(2010, 2027)}
-    gdp = {n: macro["gdp"][n] for n in out}
-    trade = {n: {y: bea["exports"][n][y] + bea["imports"][n][y] for y in bea["exports"][n] if bea["exports"][n][y] is not None and bea["imports"][n][y] is not None} for n in out}
-
-    def panel(title: str, unit: str, dem: dict, rng: list, ticks: list, lab: dict) -> dict:
-        y0, y1 = 2018, 2025
-        pts = {n: [[dem[n].get(str(y0)), out[n][y0]], [dem[n][str(y1)], out[n][y1]]] for n in out}   # 첫해 수요가 비공개면 None
-        rest = [n for n in out if n != CN]
-        return {"title": title, "unit": unit, "years": [y0, y1], "range": rng, "ticks": ticks, "lab": lab, "pts": pts,
-                "rho": {"all": spearman([pts[n][1] for n in out]), "ex_cn": spearman([pts[n][1] for n in rest])}}
-    base = {"CHN": [0, 36], "PHL": [-14, 7], "TWN": [0, -14], "SGP": [0, -28], "IDN": [14, 12], "AUS": [0, -16], "KOR": [16, 7], "JPN": [14, 7], "MYS": [-12, 32], "THA": [16, 7], "VNM": [0, -16]}
-    return {"tbps": out, "panels": [
-        panel("GDP", "상대국 GDP(달러)", gdp, [200, 30000], [[300, "3천억"], [1000, "1조"], [3000, "3조"], [10000, "10조"]], base),
-        panel("양국 간 디지털 서비스 교역", "미국과의 수출입 합계(달러)", trade, [1000, 140000], [[1000, "10억"], [3000, "30억"], [10000, "100억"], [30000, "300억"]],
-              base | {"VNM": [0, 34], "THA": [0, -16], "MYS": [14, 7], "PHL": [0, -16], "SGP": [14, 7], "JPN": [0, -16], "KOR": [0, 32], "TWN": [14, 7], "CHN": [0, 36], "IDN": [0, -16]})]}
+Y0, Y1 = 2017, 2025
 
 
-def distance(cables: list, tbps: dict, macro: dict) -> dict:
-    """미국과 중국에서 각 상대국까지의 수도 간 대권거리(천 km)와 두 나라에 함께 닿는 태평양 케이블의 설계 용량 합(Tbps)."""
-    out = {}
-    for me in (US, CN):
-        pts = {}
-        for n in sorted(CORE - {me}):
-            cs = [c for c in cables if {me, n} <= set(c["countries"]) and not c["planned"] and c["name"] != RETIRED]
-            pts[n] = [round(km(macro["coords"], me, n) / 1000, 2), *(round(sum(tbps[c["name"]] for c in cs if c["rfs"] <= y), 2) for y in (2018, 2025))]
-        out[me] = {"pts": pts, "rho": {y: spearman([[p[0], p[i]] for p in pts.values()]) for i, y in ((1, 2018), (2, 2025))}}
+def stock(cables: list, tbps: dict, me: str, nodes: list) -> dict:
+    """그 해까지 개통한 케이블 가운데 me 와 함께 닿는 것의 설계 용량 합(Tbps). 한 케이블의 용량을 닿는 나라마다 전부 센다(상한). 용량을 모르는 케이블은 빠진다."""
+    return {n: [round(sum(tbps.get(c["id"]) or 0 for c in cables if c["rfs"] <= y and {me, n} <= set(c["c"])), 2) for y in (Y0, Y1)] for n in nodes if n != me}
+
+
+def relations(cables: list, tbps: dict, macro: dict, bea: dict) -> dict:
+    """전 세계 상대국(국제 해저케이블이 닿는 나라)의 수요, 거리와 용량. 점 = [가로 2017, 용량 2017, 가로 2025, 용량 2025]. 가로 값이 비공개면 None."""
+    nodes = sorted({n for c in cables for n in c["c"]} & set(macro["coords"]))
+    cap = {me: stock(cables, tbps, me, nodes) for me in (US, CN)}
+    gdp = {n: [macro["gdp"].get(n, {}).get(str(y)) for y in (Y0, Y1)] for n in nodes}
+    trade = {n: [None if None in v else sum(v) for v in ([bea[k].get(n, {}).get(str(y)) for k in ("exports", "imports")] for y in (Y0, Y1))] for n in nodes}
+    dist = {me: {n: [round(km(macro["coords"], me, n))] * 2 for n in nodes if n != me} for me in (US, CN)}
+    out = {"n": len(nodes) - 1}
+    for key, me, x in (("gdp", US, gdp), ("trade", US, trade), ("dist_us", US, dist[US]), ("dist_cn", CN, dist[CN])):
+        pts = {n: [x[n][0], cap[me][n][0], x[n][1], cap[me][n][1]] for n in cap[me] if x[n][1]}
+        rho = {}
+        for name, sel in (("all", lambda v: True), ("linked", lambda v: v[3] > 0)):   # linked = 2025년까지 함께 닿는 케이블이 있는 나라
+            a, b = [v for v in pts.values() if sel(v) and v[0]], [v for v in pts.values() if sel(v)]
+            rho[name] = [spearman([[v[0], v[1]] for v in a]), len(a), spearman([[v[2], v[3]] for v in b]), len(b)]
+        out[key] = {"pts": pts, "rho": rho}
+    coast = {"west": (34.05, -118.24), "east": (40.71, -74.01), "miami": (25.76, -80.19)}   # 견고성: 미국 거리를 가장 가까운 상륙 거점(로스앤젤레스, 뉴욕, 마이애미)에서 잰다
+    near = {n: min(km({"a": c, n: macro["coords"][n]}, "a", n) for c in coast.values()) for n in cap[US]}
+    out["rho_coast"] = {name: [spearman([[near[n], v[i]] for n, v in cap[US].items() if name == "all" or v[1] > 0]) for i in (0, 1)] for name in ("all", "linked")}
     return out
 
 
@@ -278,11 +269,11 @@ def main() -> None:
     pac = read("subsea_uscn_20261219.json")["cables"]
     hist, macro = read("subsea_history_20261219.json"), read("subsea_macro_20261221.json")
     res = {"as_of": glob["as_of"], "net": network(cables, hist["cen"], macro["coords"]), "demand": demand(cables, macro), "timing": timing(pac)}
-    tbps = {c["name"]: c["tbps"] for c in read("subsea_pacific_20261217.json")["cables"]}
-    res["capacity"] = capacity(pac, tbps, macro, read("subsea_bea_20261223.json"))
-    name = {v: k for k, v in reversed(list(glob["country_iso"].items()))}
-    res["world"] = {"cables": [[c["rfs"], sorted(c["c"])] for c in sorted(cables, key=lambda c: c["rfs"])], "names": {n: name.get(n, n) for c in cables for n in c["c"]}}
-    res["distance"] = distance(pac, tbps, macro)
+    known = read("subsea_capacity_20261223.json")["cables"]
+    res["rel"] = relations(cables, {k: v["tbps"] for k, v in known.items()}, macro, read("subsea_bea_20261223.json"))
+    used = [c for c in cables if c["rfs"] <= Y1 and {US, CN} & set(c["c"])]
+    res["rel"]["missing"] = [c["name"] for c in used if not known.get(c["id"], {}).get("tbps")]
+    res["rel"]["n_cables"] = len(used)
     res["layout"] = layout(res["net"]["nets"]["all"]["w"], res["net"]["nets"]["all"]["deg"])
     res["gaps"] = gaps(cables, macro, res["demand"])
     OUT.write_text(json.dumps(res, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
@@ -290,8 +281,9 @@ def main() -> None:
         print(k, "케이블", n["n"], "| 착지 미", n["n_us"], "중", n["n_cn"], "둘 다", n["n_both"], "| 연결국 미", len(n["us"]), "중", len(n["cn"]))
     for k, d in res["demand"].items():
         print(k, d["n"], d["b"], d["exp"], d["p0"])
-    for k, d in res["distance"].items():
-        print("거리와 용량", k, d["rho"])
+    for k in ("gdp", "trade", "dist_us", "dist_cn"):
+        print(k, res["rel"][k]["rho"])
+    print("상륙 거점 거리", res["rel"]["rho_coast"], "용량 미상", res["rel"]["missing"], "/", res["rel"]["n_cables"])
     print("순차검정", res["gaps"]["sprt"][2018], res["gaps"]["sprt"][2026], res["gaps"]["sprt"][2030], "경보", res["gaps"]["alarm"])
     print("격차 순위", res["gaps"]["rank"], "/", res["gaps"]["n"], [(n, res["gaps"]["lines"][n][18], res["gaps"]["lines"][n][-1]) for n in res["gaps"]["lowest"]])
     print(Counter((t[2], t[1] // 100 and ("~18" if t[1] < 2019 else "~26" if t[1] < 2027 else "~30")) for t in res["timing"]))
