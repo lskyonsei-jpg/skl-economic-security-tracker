@@ -1,7 +1,7 @@
 {
 "as_of": "2026-12-23",
 "unit": "Tbps",
-"rule": "개통 때의 설계 용량(시스템 전체). type: design, pairs x per-pair(파이버쌍 x 쌍당 용량). upgraded 는 확인된 증설 뒤 용량(견고성 계산에만 쓴다)",
+"rule": "개통 때의 설계 용량(시스템 전체). type: design, FCC potential max(FCC 표의 최대 용량), pairs x per-pair(파이버쌍 x 쌍당 용량). upgraded 는 확인된 증설 뒤 용량(견고성 계산에만 쓴다)",
 "cables": {
 "matrix-cable-system": {
 "name": "Matrix Cable System",
@@ -496,64 +496,64 @@
 "south-america-1-sam-1": {
 "name": "South America-1 (SAm-1)",
 "tbps": 1.92,
-"type": "design",
-"src": "https://docs.fcc.gov/public/attachments/DA-00-1826A1_Rcd.pdf",
+"type": "FCC potential max",
+"src": "https://docs.fcc.gov/public/attachments/DOC-242532A10.pdf",
 "upgraded": 43.2
 },
 "flag-atlantic-1-fa-1": {
 "name": "FLAG Atlantic-1 (FA-1)",
-"tbps": 4.8,
-"type": "design",
-"src": "https://www.lightwaveonline.com/home/article/16659676/flag-atlantic-1-enters-commercial-service",
+"tbps": 2.4,
+"type": "FCC potential max",
+"src": "https://docs.fcc.gov/public/attachments/DOC-242532A10.pdf",
 "upgraded": 61.2
 },
 "pacific-crossing-1-pc-1": {
 "name": "Pacific Crossing-1 (PC-1)",
 "tbps": 0.64,
-"type": "design",
-"src": "https://www.submarinenetworks.com/en/systems/trans-pacific/pc-1/pc-1-cable-system",
+"type": "FCC potential max",
+"src": "https://docs.fcc.gov/public/attachments/DOC-242532A10.pdf",
 "upgraded": 8.4
 },
 "apollo": {
 "name": "Apollo",
 "tbps": 6.4,
-"type": "design",
+"type": "FCC potential max",
 "src": "https://docs.fcc.gov/public/attachments/DOC-242532A10.pdf",
 "upgraded": 25
 },
 "tata-tgn-atlantic-south": {
 "name": "Tata TGN-Atlantic South",
 "tbps": 2.56,
-"type": "pairs x per-pair",
-"src": "https://www.submarinenetworks.com/en/systems/trans-atlantic/tgn-atlantic",
+"type": "FCC potential max",
+"src": "https://docs.fcc.gov/public/attachments/DOC-242532A10.pdf",
 "upgraded": 25
 },
 "yellow": {
 "name": "Yellow",
-"tbps": 1.28,
-"type": "design",
-"src": "https://www.sec.gov/Archives/edgar/data/794323/000095010999003389/0000950109-99-003389-d2.pdf",
+"tbps": 0.64,
+"type": "FCC potential max",
+"src": "https://docs.fcc.gov/public/attachments/DOC-242532A10.pdf",
 "upgraded": 8.6
 },
 "atlantic-crossing-1-ac-1": {
 "name": "Atlantic Crossing-1 (AC-1)",
-"tbps": 0.04,
-"type": "design",
-"src": "https://www.submarinenetworks.com/en/systems/trans-atlantic/ac-1",
+"tbps": 0.14,
+"type": "FCC potential max",
+"src": "https://docs.fcc.gov/public/attachments/DOC-242532A10.pdf",
 "upgraded": 5.6
 },
 "exa-north-and-south": {
 "name": "EXA North and South",
 "tbps": 1.28,
-"type": "design",
-"src": "https://docs.fcc.gov/public/attachments/DA-00-76A1.pdf",
+"type": "FCC potential max",
+"src": "https://docs.fcc.gov/public/attachments/DOC-242532A10.pdf",
 "upgraded": 18.59
 },
 "arcos": {
 "name": "ARCOS",
 "tbps": 0.64,
-"type": "design",
-"src": "https://docs.fcc.gov/public/attachments/DA-99-1312A1.pdf",
+"type": "FCC potential max",
+"src": "https://docs.fcc.gov/public/attachments/DOC-242532A10.pdf",
 "upgraded": 8.4
 },
 "colombia-florida-express-cfx-1": {
@@ -579,14 +579,14 @@
 "pan-american-crossing-pac": {
 "name": "Pan-American Crossing (PAC)",
 "tbps": 0.04,
-"type": "design",
-"src": "https://docs.fcc.gov/public/attachments/DA-99-510A1.pdf"
+"type": "FCC potential max",
+"src": "https://docs.fcc.gov/public/attachments/DOC-242532A10.pdf"
 },
 "globenet": {
 "name": "GlobeNet",
-"tbps": 1.28,
-"type": "design",
-"src": "https://docs.fcc.gov/public/attachments/DA-99-2778A1.pdf"
+"tbps": 0.64,
+"type": "FCC potential max",
+"src": "https://docs.fcc.gov/public/attachments/DOC-242532A10.pdf"
 },
 "antillas-1": {
 "name": "Antillas 1",
@@ -617,6 +617,12 @@
 "tbps": 0.16,
 "type": "design",
 "src": "https://docs.fcc.gov/public/attachments/DOC-285019A1.pdf"
+},
+"south-american-crossing-sac": {
+"name": "South American Crossing (SAC)",
+"tbps": 0.08,
+"type": "FCC potential max",
+"src": "https://docs.fcc.gov/public/attachments/DOC-242532A10.pdf"
 }
 }
 }
