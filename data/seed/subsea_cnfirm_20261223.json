@@ -1,0 +1,67 @@
+{
+"title": "중국 기업이 소유하거나 공급한 국제 케이블, 2010~2017년 개통",
+"source": "TeleGeography Submarine Cable Map API v3 의 owners, suppliers(2026-12-23 수집, 716개)",
+"rule": "소유 = 차이나모바일, 차이나텔레콤, 차이나유니콤, CITIC, PEACE. 공급 = HMN Tech(옛 화웨이마린), ZTT. PCCW만 참여한 케이블과 국내선은 뺀다",
+"cables": {
+"suriname-guyana-submarine-cable-system-sg-scs": {
+"name": "Suriname-Guyana Submarine Cable System (SG-SCS)",
+"role": "공급"
+},
+"cross-straits-cable-network-cscn": {
+"name": "Cross-Straits Cable Network (CSCN)",
+"role": "소유"
+},
+"silphium": {
+"name": "Silphium",
+"role": "공급"
+},
+"taiwan-strait-express-1-tse-1": {
+"name": "Taiwan Strait Express-1 (TSE-1)",
+"role": "소유, 공급"
+},
+"southeast-asia-japan-cable-sjc": {
+"name": "Southeast Asia-Japan Cable (SJC)",
+"role": "소유"
+},
+"nigeria-cameroon-submarine-cable-system-ncscs": {
+"name": "Nigeria Cameroon Submarine Cable System (NCSCS)",
+"role": "공급"
+},
+"bay-of-bengal-gateway-bbg": {
+"name": "Bay of Bengal Gateway (BBG)",
+"role": "소유"
+},
+"faster": {
+"name": "FASTER",
+"role": "소유"
+},
+"asia-pacific-gateway-apg": {
+"name": "Asia Pacific Gateway (APG)",
+"role": "소유"
+},
+"avassa": {
+"name": "Avassa",
+"role": "공급"
+},
+"seamewe-5": {
+"name": "SeaMeWe-5",
+"role": "소유"
+},
+"malaysia-cambodia-thailand-mct-cable": {
+"name": "Malaysia-Cambodia-Thailand (MCT) Cable",
+"role": "공급"
+},
+"asia-africa-europe-1-aae-1": {
+"name": "Asia Africa Europe-1 (AAE-1)",
+"role": "소유"
+},
+"gulf2africa-g2a": {
+"name": "Gulf2Africa (G2A)",
+"role": "공급"
+},
+"ceiba-2": {
+"name": "Ceiba-2",
+"role": "공급"
+}
+}
+}

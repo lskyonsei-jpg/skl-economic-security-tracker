@@ -1,6 +1,6 @@
 """해저케이블 패널(subsea.html) 한 쪽. 틀은 publish_site.page().
 
-다섯 그림: 전 세계 구조도 → 중국의 연결 변화 → 통신 수요와 용량 → 지리적 거리와 용량 → 주요 시점. 계산은 subsea_panel_prep.py 가 만든 JSON 이고 여기서는 그리기만 한다.
+다섯 그림: 전 세계 구조도 → 중국 기업이 참여한 케이블 → 통신 수요와 용량 → 지리적 거리와 용량 → 주요 시점. 계산은 subsea_panel_prep.py 가 만든 JSON 이고 여기서는 그리기만 한다.
 화면 글은 번호와 제목, 그림 안의 이름뿐이다(부제목과 설명을 두지 않는다). 산식과 한계는 코드북 {#subsea}.
 2026-12-23: 미-중, 영-미, 그림, 그림 2 네 쪽을 이 한 쪽으로 합쳤다.
 """
@@ -30,7 +30,8 @@ KO = {"USA": "미국", "CHN": "중국", "JPN": "일본", "KOR": "한국", "TWN":
 KO2 = KO | {"RUS": "러시아", "TUR": "튀르키예", "NLD": "네덜란드", "POL": "폴란드", "BEL": "벨기에", "ARG": "아르헨티나", "IRL": "아일랜드", "SWE": "스웨덴", "ISR": "이스라엘",
             "NOR": "노르웨이", "DNK": "덴마크", "CHL": "칠레", "PER": "페루", "PAK": "파키스탄", "HKG": "홍콩"}
 
-KO3 = KO2 | {"GRC": "그리스", "QAT": "카타르", "OMN": "오만", "YEM": "예멘", "DJI": "지부티", "KHM": "캄보디아", "MMR": "미얀마"}   # 1-2번에서 중국의 연결국에 적는 이름
+KO3 = KO2 | {"GRC": "그리스", "QAT": "카타르", "OMN": "오만", "YEM": "예멘", "DJI": "지부티", "KHM": "캄보디아", "MMR": "미얀마", "GUY": "가이아나", "SUR": "수리남", "TTO": "트리니다드 토바고",
+              "LBY": "리비아", "CMR": "카메룬", "NGA": "나이지리아", "COM": "코모로", "LKA": "스리랑카", "BGD": "방글라데시", "SOM": "소말리아", "GNQ": "적도기니"}   # 1-2번에서 중국 기업의 케이블이 닿는 나라에 적는 이름
 
 NAMES: dict = {}   # 도구설명용 나라 이름(한국어가 없으면 영어)
 
@@ -88,36 +89,40 @@ def section(no, title: str, body: str) -> str:
 
 
 # ---------------- 1 전체 망 ----------------
-def fig_world(R: dict, periods: tuple, focus: str = "") -> str:
-    """두 기간에 새로 개통한 케이블의 국가망을 나란히 둔다. 나라 자리와 원, 선의 척도는 두 그림이 같다. focus 를 주면 그 나라의 선만 색으로 두고 그 나라의 연결국부터 이름을 적는다."""
+def fig_world(R: dict, periods: tuple, firm: bool = False) -> str:
+    """두 기간에 새로 개통한 케이블의 국가망을 나란히 둔다. 나라 자리와 원, 선의 척도는 두 그림이 같다. firm = 중국 기업이 참여한 케이블만 색으로 두고 그 착지국에 이름을 적는다."""
     w, W, H = R["world"], 690, 760
     P = {n: (x / 1400 * W, y) for n, (x, y) in R["layout"].items()}
     halo = ' stroke="#05070a" stroke-width="5" paint-order="stroke"'
-    colour = {n: c for n, c in (("USA", BLUE), ("CHN", RED)) if focus in ("", n)}
+    colour = {"CHN": RED} if firm else {"USA": BLUE, "CHN": RED}
+    pairs = lambda cs: Counter(p for c in cs for p in combinations(sorted(c), 2))
     out = []
     for a, b in periods:
         cs = [c for y, c in w["cables"] if a <= y <= b]
-        deg, pair = Counter(n for c in cs for n in c), Counter(p for c in cs for p in combinations(sorted(c), 2))
+        fs = [c for y, c in R["cnfirm"] if a <= y <= b] if firm else []
+        deg, pair, hot = Counter(n for c in cs for n in c), pairs(cs), pairs(fs)
+        mate = {n for c in fs for n in c} - {"CHN"}
         edges, dots, words, put = [], [], [], []
+        line = lambda m, n, c, k, o: f'<path d="M{P[m][0]:.1f} {P[m][1]:.1f}L{P[n][0]:.1f} {P[n][1]:.1f}" stroke="{c}" stroke-width="{.2 + .5 * min(k, 9):.1f}" opacity="{o}"/>'
         for (m, n), k in sorted(pair.items(), key=lambda e: (len(set(colour) & set(e[0])) == 1, e[1], e[0])):
-            own = set(colour) & {m, n}
-            c = colour[next(iter(own))] if len(own) == 1 else "#66738a"
-            (x1, y1), (x2, y2) = P[m], P[n]
-            edges.append(f'<path d="M{x1:.1f} {y1:.1f}L{x2:.1f} {y2:.1f}" stroke="{c}" stroke-width="{.2 + .5 * min(k, 9) + bool(focus and own):.1f}" opacity="{(.8 if focus else .6) if len(own) == 1 else .2}"/>')
-        mate = {n for p in pair if focus in p for n in p} - {focus}
+            own = set() if firm else set(colour) & {m, n}
+            edges.append(line(m, n, colour[next(iter(own))], k, .6) if len(own) == 1 else line(m, n, "#66738a", k, .2))
+        edges += [line(m, n, RED, k + 1, .6) for (m, n), k in sorted(hot.items())]
         order = sorted(deg, key=lambda n: (n not in colour, n not in mate, -deg[n], n))
         rad = {n: 2 + math.sqrt(deg[n]) * 1.9 for n in deg}
         for n in reversed(order):
-            dots.append(f'<circle cx="{P[n][0]:.1f}" cy="{P[n][1]:.1f}" r="{rad[n]:.1f}" fill="{colour.get(n, "#9aa7ba")}" stroke="#05070a" stroke-width="1.2"><title>{esc(NAMES.get(n, n))} {deg[n]}건</title></circle>')
-        for n in [n for n in order if n in (KO3 if focus else KO) and (not focus or n in mate or n == focus)][:40 if focus else 16]:   # 케이블이 많은 나라부터, 이미 놓인 이름과 겹치지 않을 때만 적는다
+            dots.append(f'<circle cx="{P[n][0]:.1f}" cy="{P[n][1]:.1f}" r="{rad[n]:.1f}" fill="{colour.get(n, "#dfe5ee" if n in mate else "#66738a" if firm else "#9aa7ba")}" stroke="#05070a" stroke-width="1.2"><title>{esc(NAMES.get(n, n))} {deg[n]}건</title></circle>')
+        for n in [n for n in order if n in KO3 and (n in mate or n in colour)] if firm else [n for n in order if n in KO][:16]:   # 이미 놓인 이름과 겹치지 않을 때만 적는다
             half = len(NAMES[n]) * 10
-            x = min(max(P[n][0], half + 2), W - half - 2)
-            for y in (P[n][1] - rad[n] - 6, P[n][1] + rad[n] + 21, *((P[n][1] - rad[n] - 27, P[n][1] + rad[n] + 42, P[n][1] - rad[n] - 48) if focus else ())):
+            x, r = min(max(P[n][0], half + 2), W - half - 2), rad[n]
+            for y in (P[n][1] - r - 6, P[n][1] + r + 21, *((P[n][1] - r - 27, P[n][1] + r + 42, P[n][1] - r - 48) if firm else ())):
                 if all(abs(q[0] - x) > q[2] + half + 4 or abs(q[1] - y) > 21 for q in put):
                     put.append((x, y, half))
                     words.append(text(x, y, NAMES[n], "k", "middle", halo))
                     break
-        out.append(f'<div><p class="sx-p">{a}~{b}년 {f"새 케이블로 {KO[focus]}과 이어진 나라 {len(mate)}개국" if focus else f"신설 {len(cs)}건"}</p><svg viewBox="0 0 {W} {H}" role="img" aria-label="{a}~{b}년에 새로 개통한 해저케이블의 국가망">{"".join(edges + dots + words)}</svg></div>')
+        head = f"신설 {len(fs)}건, {len(mate)}개국" if firm else f"신설 {len(cs)}건"
+        what = "중국 기업이 참여한 해저케이블" if firm else "새로 개통한 해저케이블의 국가망"
+        out.append(f'<div><p class="sx-p">{a}~{b}년 {head}</p><svg viewBox="0 0 {W} {H}" role="img" aria-label="{a}~{b}년 {what}">{"".join(edges + dots + words)}</svg></div>')
     return f'<div class="sx-2">{"".join(out)}</div>'
 
 
@@ -176,7 +181,7 @@ def scatter(rows: list, label: str, size: dict) -> str:
 def fig_demand(d: dict) -> str:
     """위 미국, 아래 중국. 단추로 가로축(GDP, 디지털 교역)을 두 그림에 함께 바꾼다."""
     axis = {"gdp": ("GDP", "상대국 GDP(달러)", (.2, 40000), [(1, "10억"), (10, "100억"), (100, "1천억"), (1000, "1조"), (10000, "10조")]),
-            "trade": ("디지털 교역", "상대국과의 디지털 서비스 수출입(달러)", (5, 250000), [(10, "1천만"), (100, "1억"), (1000, "10억"), (10000, "100억"), (100000, "1천억")])}
+            "trade": ("디지털 교역", "상대국과의 디지털 서비스 수출입(달러)", (1, 300000), [(1, "1백만"), (10, "1천만"), (100, "1억"), (1000, "10억"), (10000, "100억"), (100000, "1천억")])}
     btn, fig = "", ""
     for i, (k, (name, unit, rng, ticks)) in enumerate(axis.items()):
         rows = [{"title": f"{who}과 상대국", "unit": unit, "pts": d[f"{k}_{me}"]["pts"], "log": True, "range": rng, "ticks": ticks} for who, me in (("미국", "us"), ("중국", "cn")) if d[f"{k}_{me}"]["pts"]]
@@ -264,7 +269,7 @@ def build(out: Path) -> list[dict]:
     NAMES.update(R["world"]["names"] | KO3)
     body = (
         section("1-1", "전 세계 해저케이블 구조도", fig_world(R, ((2001, 2018), (2019, 2030))))
-        + section("1-2", "중국의 해저케이블 연결 변화", fig_world(R, ((2010, 2013), (2014, 2017)), "CHN"))
+        + section("1-2", "중국 기업이 참여한 해저케이블의 변화", fig_world(R, ((2010, 2013), (2014, 2017)), True))
         + section(2, "통신 수요와 해저케이블 용량", legend(("h", y0), ("#8593aa", y1)) + fig_demand(R["rel"]))
         + section(3, "지리적 거리와 해저케이블 용량", legend(("h", y0), ("#8593aa", y1)) + fig_distance(R["rel"]))
         + section(4, "미중 해저케이블의 주요 시점", legend((BOTH, "미중 직접 연결"), (None, "계획"), ("x", "취소")) + fig_time(R["timing"]))

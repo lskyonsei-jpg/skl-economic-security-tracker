@@ -248,10 +248,9 @@ def relations(cables: list, tbps: dict, macro: dict, trade: dict) -> dict:
 
 
 def digital_trade() -> dict:
-    """상대국별 디지털 서비스 수출입 합계(백만 달러) [2018, 2025]. 한쪽이라도 비공개면 None."""
-    bea = read("subsea_bea_20261223.json")
-    at = lambda n, y: [bea[k].get(n, {}).get(str(y)) for k in ("exports", "imports")]
-    return {US: {n: [None if None in v else sum(v) for v in (at(n, Y0), at(n, Y1))] for n in bea["exports"]}, CN: {}}
+    """상대국별 디지털 서비스 수출입 합계(백만 달러) [2018, 2025]. 두 나라를 같은 기준으로 비교하려고 둘 다 BaTIS 를 쓴다."""
+    d = read("subsea_batis_20261223.json")
+    return {me: d[me] for me in (US, CN)}
 
 
 def spearman(pts: list) -> float:
@@ -291,6 +290,8 @@ def main() -> None:
     res["rel"]["n_cables"] = len(used)
     name = {v: k for k, v in reversed(list(glob["country_iso"].items()))}
     res["world"] = {"cables": [[c["rfs"], sorted(c["c"])] for c in sorted(cables, key=lambda c: c["rfs"])], "names": {n: name.get(n, n) for c in cables for n in c["c"]}}
+    firm = read("subsea_cnfirm_20261223.json")["cables"]
+    res["cnfirm"] = [[c["rfs"], sorted(c["c"])] for c in cables if c["id"] in firm]
     res["layout"] = layout(res["net"]["nets"]["all"]["w"], res["net"]["nets"]["all"]["deg"])
     res["gaps"] = gaps(cables, macro, res["demand"])
     OUT.write_text(json.dumps(res, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
