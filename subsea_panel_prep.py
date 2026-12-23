@@ -56,7 +56,7 @@ def network(cables: list, cen: dict, coords: dict) -> dict:
 
 def layout(w: list, deg: dict, w0: float = 1400, h0: float = 760, steps: int = 600) -> dict:
     """힘 기반 배치(ForceAtlas2, Jacomy 외 2014: 미는 힘이 연결 수에 비례해 중심국끼리 떨어진다). 난수 고정.
-    끝난 뒤 미국이 왼쪽, 중국이 오른쪽에 오도록 돌리고 겹친 원만 떼어 놓는다. 본 망에서 떨어진 나라는 뺀다."""
+    끝난 뒤 미국이 왼쪽, 중국이 오른쪽에 오도록 돌리고 겹친 원만 떼어 놓는다. 본 망에서 떨어진 나라는 왼쪽 위 빈자리에 둔다."""
     adj = defaultdict(set)
     for a, b, _ in w:
         adj[a].add(b); adj[b].add(a)
@@ -108,7 +108,10 @@ def layout(w: list, deg: dict, w0: float = 1400, h0: float = 760, steps: int = 6
                 if r < gap:
                     q = (gap - r) / r / 2
                     P[i][0] += dx * q; P[i][1] += dy * q; P[j][0] -= dx * q; P[j][1] -= dy * q
-    return {k: [round(x, 1), round(y, 1)] for k, (x, y) in zip(names, P)}
+    out = {k: [round(x, 1), round(y, 1)] for k, (x, y) in zip(names, P)}
+    for i, k in enumerate(sorted(set(deg) - seen)):
+        out[k] = [70 + 60 * i, 60]
+    return out
 
 
 CORE = {US, CN, "JPN", "KOR", "TWN", "PHL", "SGP", "IDN", "MYS", "VNM", "THA", "AUS"}
@@ -367,6 +370,8 @@ def main() -> None:
            "routes": routes(pac), "hub_sgp": hub(cables), "timing": timing(pac)}
     tbps = {c["name"]: c["tbps"] for c in read("subsea_pacific_20261217.json")["cables"]}
     res["capacity"] = capacity(pac, tbps, macro, read("subsea_bea_20261223.json"))
+    name = {v: k for k, v in reversed(list(glob["country_iso"].items()))}
+    res["world"] = {"cables": [[c["rfs"], sorted(c["c"])] for c in sorted(cables, key=lambda c: c["rfs"])], "names": {n: name.get(n, n) for c in cables for n in c["c"]}}
     res["layout"] = layout(res["net"]["nets"]["all"]["w"], res["net"]["nets"]["all"]["deg"])
     res["gaps"] = gaps(cables, macro, res["demand"])
     OUT.write_text(json.dumps(res, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

@@ -1,6 +1,6 @@
 """해저케이블 패널(subsea.html) 한 쪽. 틀은 publish_site.page().
 
-네 그림: 구조도 → 통신 수요와 용량 → 직접 연결과 간접 연결 → 주요 시점. 계산은 subsea_panel_prep.py 가 만든 JSON 이고 여기서는 그리기만 한다.
+다섯 그림: 전 세계 구조도 → 태평양 구조도 → 통신 수요와 용량 → 주요 시점 → 직접 연결과 간접 연결. 계산은 subsea_panel_prep.py 가 만든 JSON 이고 여기서는 그리기만 한다(1번만 subsea_net.js 가 고른 기간에 맞춰 다시 센다).
 화면 글은 번호와 제목, 그림 안의 이름뿐이다(부제목과 설명을 두지 않는다). 산식과 한계는 코드북 {#subsea}.
 2026-12-23: 미-중, 영-미, 그림, 그림 2 네 쪽을 이 한 쪽으로 합쳤다.
 """
@@ -45,6 +45,22 @@ body:not(.ln) .sx-lg, body:not(.ln) .sx-lg *, body:not(.ln) .sx-n, body:not(.ln)
 .sx-n { margin: 16px 0 0; color: var(--muted); }
 .sx-n a { color: inherit; }
 .sx-n p { margin: 0 0 6px; }
+.yr-h { margin: 0 0 14px; font-weight: 300; }
+body:not(.ln) .sx .yr-h { font-size: 19pt !important; }
+.yr { position: relative; height: 62px; margin: 0 14px 18px; }
+.yr-t, .yr-f { position: absolute; top: 13px; height: 4px; border-radius: 2px; }
+.yr-t { left: 0; right: 0; background: #3a4659; }
+.yr-f { background: #dfe5ee; }
+.yr input { position: absolute; left: -14px; top: 0; width: calc(100% + 28px); height: 30px; margin: 0; background: none; pointer-events: none; -webkit-appearance: none; appearance: none; z-index: 2; }
+.yr input::-webkit-slider-runnable-track { height: 30px; background: none; }
+.yr input::-moz-range-track { background: none; }
+.yr input::-webkit-slider-thumb { -webkit-appearance: none; pointer-events: auto; width: 28px; height: 28px; margin-top: 1px; border-radius: 50%; border: 5px solid #05070a; background: #f5f8fc; cursor: grab; touch-action: none; }
+.yr input::-moz-range-thumb { pointer-events: auto; box-sizing: border-box; width: 28px; height: 28px; border-radius: 50%; border: 5px solid #05070a; background: #f5f8fc; cursor: grab; }
+.yr input:focus, .yr input:focus-visible { outline: none !important; box-shadow: none !important; }
+.yr input:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 2px #4f9bf5; }
+.yr input:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 2px #4f9bf5; }
+.yr-l { position: absolute; top: 36px; left: 0; right: 0; }
+.yr-l span { position: absolute; transform: translateX(-50%); color: var(--muted); }
 @media (max-width: 760px) { .sx-f { overflow-x: auto; } .sx-f svg { width: 900px; } }
 </style>"""
 
@@ -71,30 +87,24 @@ def section(no: int, title: str, body: str) -> str:
 
 
 # ---------------- 1 전체 망 ----------------
-GREY = "#66738a"
+def fig_world(R: dict) -> str:
+    """전 세계 국가망과 군집. 기간 막대에 따라 subsea_net.js 가 브라우저에서 다시 센다. 위 그림의 나라 자리는 기간이 바뀌어도 그대로다."""
+    w = R["world"]
+    ids = sorted(R["layout"])
+    ix = {n: i for i, n in enumerate(ids)}
+    data = {"id": ids, "ko": [KO.get(n, "") for n in ids], "en": [w["names"][n] for n in ids], "xy": [R["layout"][n] for n in ids],
+            "cables": [[y, [ix[n] for n in c]] for y, c in w["cables"]]}
+    y0, y1 = min(y for y, _ in w["cables"]), max(y for y, _ in w["cables"])
+    rng = lambda v, lab: f'<input type="range" min="{y0}" max="{y1}" step="1" value="{v}" aria-label="{lab}">'
+    ticks = "".join(f'<span style="left:{(y - y0) / (y1 - y0) * 100:.2f}%">{y}</span>' for y in (y0, 2000, 2010, 2020, y1))
+    return (f'<div id="world"><p class="yr-h"></p><div class="yr"><div class="yr-t"></div><div class="yr-f"></div>{rng(y0, "시작 연도")}{rng(y1, "끝 연도")}<div class="yr-l">{ticks}</div></div>'
+            '<div class="sx-f"><svg viewBox="0 0 1400 760" role="img" aria-label="전 세계 해저케이블 국가망"></svg></div>'
+            '<p class="yr-h">군집</p><div class="sx-f"><svg viewBox="0 -14 1400 668" role="img" aria-label="전 세계 해저케이블 군집"></svg></div></div>'
+            f'<script>{(HERE / "subsea_net.js").read_text(encoding="utf-8")}\nsubseaDraw(document.getElementById("world"), {json.dumps(data, ensure_ascii=False, separators=(",", ":"))});</script>')
 
 
-def fig_net(net: dict, xy: dict, clu: dict) -> str:
-    """위: 전 세계 국가망(힘 기반 배치). 아래: 태평양 12개국의 시기별 군집. 미국 선은 파랑, 중국 선은 빨강, 나머지는 회색."""
-    d = net["nets"]["all"]
-    cold, hot = [], []
-    for a, b, v in d["w"]:
-        if a not in xy:
-            continue
-        c = GREY if {a, b} == {"USA", "CHN"} else BLUE if "USA" in (a, b) else RED if "CHN" in (a, b) else GREY
-        (cold if c == GREY else hot).append(f'<line x1="{xy[a][0]}" y1="{xy[a][1]}" x2="{xy[b][0]}" y2="{xy[b][1]}" stroke="{c}" stroke-width="{.7 + min(v, 6) * .6:.2f}" opacity="{.22 if c == GREY else .6}"/>')
-    rad = lambda n: 2.5 + math.sqrt(d["deg"][n]) * 2.3
-    col = lambda n: BLUE if n == "USA" else RED if n == "CHN" else "#9aa7ba"
-    dots = "".join(f'<circle cx="{x}" cy="{y}" r="{rad(n):.1f}" fill="{col(n)}" stroke="#05070a" stroke-width="1.5"><title>{esc(KO.get(n, n))} {d["deg"][n]}건</title></circle>'
-                   for n, (x, y) in sorted(xy.items(), key=lambda e: -d["deg"][e[0]]))
-    big = sorted((n for n in xy if n in KO), key=lambda n: -d["deg"][n])[:16]
-    below = {"JPN", "CHN"}   # 이웃한 이름과 겹치는 나라는 아래에 적는다
-    names = "".join(text(xy[n][0], xy[n][1] + (rad(n) + 22 if n in below else -rad(n) - 6), KO[n], "k", "middle", ' stroke="#05070a" stroke-width="5" paint-order="stroke"') for n in dict.fromkeys(["USA", "CHN"] + big))
-    top, y2 = 40, 880
-    inner = (text(0, 28, "전 세계 1992~2030", "y") + f'<g transform="translate(0 {top})">{"".join(cold + hot)}{dots}{names}</g>'
-             + text(0, y2, "태평양 2000~2018", "y") + camp(clu["p1"], 0, y2 + 20)
-             + text(730, y2, "태평양 2019~2030", "y") + camp(clu["p3"], 730, y2 + 20))
-    return svg(1400, y2 + 368, "전 세계 해저케이블 국가망과 태평양 군집", inner)
+def fig_pacific(clu: dict) -> str:
+    return svg(1400, 388, "태평양 12개국의 시기별 군집", text(0, 24, "2000~2018", "y") + camp(clu["p1"], 0, 20) + text(730, 24, "2019~2030", "y") + camp(clu["p3"], 730, 20))
 
 
 def camp(c: dict, x0: float, y0: float) -> str:
@@ -272,10 +282,11 @@ def build(out: Path) -> list[dict]:
     (out / "subsea_panel.json").write_text(json.dumps(R, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     y0, y1 = R["capacity"]["panels"][0]["years"]
     body = (
-        section(1, "해저케이블 구조도", fig_net(R["net"], R["layout"], R["clusters"]))
-        + section(2, "미중 통신 수요와 해저케이블 용량", legend(("h", y0), ("#8593aa", y1)) + fig_demand(R["capacity"]))
-        + section(3, "미중 간 직접 연결과 간접 연결", fig_routes(R["routes"]))
+        section(1, "전 세계 해저케이블 구조도", fig_world(R))
+        + section(2, "태평양 해저케이블 구조도", fig_pacific(R["clusters"]))
+        + section(3, "미중 통신 수요와 해저케이블 용량", legend(("h", y0), ("#8593aa", y1)) + fig_demand(R["capacity"]))
         + section(4, "미중 해저케이블의 주요 시점", legend((BOTH, "미중 직접 연결"), (None, "계획"), ("x", "취소")) + fig_time(R["timing"]))
+        + section(5, "미중 간 직접 연결과 간접 연결", fig_routes(R["routes"]))
         + sources())
     print(f"[subsea_site] 전 세계 {R['net']['nets']['all']['n']}건, 태평양 {len(R['timing'])}건")
     return [{"file": "subsea.html", "panel": "3", "title": "해저케이블의 안보화 · SKL", "hero": f'<span class="eyebrow">Panel 3 · Subsea Cables</span><h1>{TITLE}</h1>',
