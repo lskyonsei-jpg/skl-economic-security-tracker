@@ -81,7 +81,7 @@ def legend(*items) -> str:
     return '<div class="sx-lg">' + "".join(f"<span>{mark(c)}{esc(t)}</span>" for c, t in items) + "</div>"
 
 
-def section(no: int, title: str, body: str) -> str:
+def section(no, title: str, body: str) -> str:
     return f'<section class="sx"><div class="wrap"><h2 class="sx-h"><b>{no}</b>{esc(title)}</h2>{body}</div></section>'
 
 
@@ -263,7 +263,7 @@ def build(out: Path) -> list[dict]:
     y0, y1 = 2018, 2025
     NAMES.update(R["world"]["names"] | KO2)
     body = (
-        section(1, "전 세계 해저케이블 구조도", fig_world(R))
+        section("1-1", "전 세계 해저케이블 구조도", fig_world(R))
         + section(2, "통신 수요와 해저케이블 용량", legend(("h", y0), ("#8593aa", y1)) + fig_demand(R["rel"]))
         + section(3, "지리적 거리와 해저케이블 용량", legend(("h", y0), ("#8593aa", y1)) + fig_distance(R["rel"]))
         + section(4, "미중 해저케이블의 주요 시점", legend((BOTH, "미중 직접 연결"), (None, "계획"), ("x", "취소")) + fig_time(R["timing"]))
