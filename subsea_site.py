@@ -118,7 +118,7 @@ def scatter(rows: list, label: str) -> str:
         X = lambda v: L + 20 + (fx(v) - fx(lo)) / (fx(hi) - fx(lo)) * (R - L - 40)
         Y = lambda v: t + 400 - (math.log10(v) - ylo) / (yhi - ylo) * 370 if v else t + 432
         Z = Y(0)
-        out.append(text(0, t - 12, row["title"], "y") + text(L - 14, t + 8, "Tbps", "m", "end"))
+        out.append(text(0, t - 12, row["title"], "y") + text(L - 14, t + 24, "Tbps", "m", "end"))
         for v, lab in ((.1, "0.1"), (1, "1"), (10, "10"), (100, "100"), (1000, "1,000")):
             out.append(f'<line x1="{L}" x2="{R}" y1="{Y(v):.1f}" y2="{Y(v):.1f}" stroke="{LINE}"/>' + text(L - 14, Y(v) + 7, lab, "m", "end"))
         out.append(f'<line x1="{L}" x2="{R}" y1="{Z}" y2="{Z}" stroke="{DIM}"/>' + text(L - 14, Z + 7, "0", "m", "end"))
@@ -187,7 +187,7 @@ def events() -> list:
 
 
 def fig_time(cables: list) -> str:
-    L, R, y0, y1, ax = 90, 1370, 2017, 2031, 290
+    L, R, y0, y1, ax = 90, 1370, 2017, 2031, 370
     X = lambda t: L + (t - y0) / (y1 - y0) * (R - L)
     tt = lambda s: (lambda d: d.year + (d.timetuple().tm_yday - 1) / 365)(date.fromisoformat(s))
     halo = ' stroke="#05070a" stroke-width="7" paint-order="stroke"'
@@ -211,7 +211,7 @@ def fig_time(cables: list) -> str:
         x, yc, a = X(tt(d)), ax + 21 * (i == 1), 7
         dots.append(f'<path d="M{x - a:.1f} {yc - a}L{x + a:.1f} {yc + a}M{x - a:.1f} {yc + a}L{x + a:.1f} {yc - a}" stroke="{RED}" stroke-width="4" stroke-linecap="round"><title>{esc(name)} {d}</title></path>')
     # 이른 사건일수록 축에서 먼 단에 둔다. 글은 오른쪽으로만 뻗어 다른 사건의 세로선과 만나지 않는다.
-    for lane, c, dr, base in (("us", BLUE, -1, ax - 124), ("cn", RED, 1, ax + 100)):
+    for lane, c, dr, base in (("us", BLUE, -1, ax - 204), ("cn", RED, 1, ax + 100)):
         evs = sorted((e for e in events() if e[0] == lane), key=lambda e: e[1], reverse=True)
         for t, (_, d, lab, url) in enumerate(evs):
             x, y = X(tt(d)), base + dr * t * 36
@@ -239,6 +239,6 @@ def build(out: Path) -> list[dict]:
         + section(3, "지리적 거리와 해저케이블 용량", legend(("h", y0), ("#8593aa", y1)) + fig_distance(R["rel"]))
         + section(4, "미중 해저케이블의 주요 시점", legend((BOTH, "미중 직접 연결"), (None, "계획"), ("x", "취소")) + fig_time(R["timing"]))
         + sources())
-    print(f"[subsea_site] 전 세계 {R['net']['nets']['all']['n']}건, 태평양 {len(R['timing'])}건")
+    print(f"[subsea_site] 전 세계 {R['net']['nets']['all']['n']}건")
     return [{"file": "subsea.html", "panel": "3", "title": "해저케이블의 안보화 · SKL", "hero": f'<span class="eyebrow">Panel 3 · Subsea Cables</span><h1>{TITLE}</h1>',
              "head": "\n" + STYLE, "body": body, "current": "subsea.html", "asof": R["as_of"]}]

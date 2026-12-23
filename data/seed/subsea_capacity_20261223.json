@@ -1,0 +1,571 @@
+{
+"as_of": "2026-12-23",
+"unit": "Tbps",
+"rule": "개통 때의 설계 용량. type: design, pairs x per-pair(파이버쌍 x 쌍당 용량), available 2022(FCC 보고 가용 용량), upgraded(증설 뒤 용량만 확인)",
+"cables": {
+"matrix-cable-system": {
+"name": "Matrix Cable System",
+"tbps": 2.56,
+"type": "design",
+"src": "https://www.submarinenetworks.com/en/systems/intra-asia/mcs/matrix-cable-system"
+},
+"moratelindo-international-cable-system-1-mic-1": {
+"name": "Moratelindo International Cable System-1 (MIC-1)",
+"tbps": 0.01,
+"type": "design",
+"src": "https://www.submarinenetworks.com/en/systems/intra-asia/mic-1/mic-1-cable-system"
+},
+"telstra-endeavour": {
+"name": "Telstra Endeavour",
+"tbps": 1.28,
+"type": "design",
+"src": "https://www.submarinenetworks.com/en/systems/australia-usa/telstra-endeavour/telstra-endeavour-submarine-cable-system"
+},
+"trans-pacific-express-tpe-cable-system": {
+"name": "Trans-Pacific Express (TPE) Cable System",
+"tbps": 5.12,
+"type": "design",
+"src": "https://www.submarinenetworks.com/en/systems/trans-pacific/tpe/tpe-cable-system"
+},
+"asia-america-gateway-aag-cable-system": {
+"name": "Asia-America Gateway (AAG) Cable System",
+"tbps": 2.88,
+"type": "design",
+"src": "https://www.submarinenetworks.com/en/systems/trans-pacific/aag/aag-cable-system"
+},
+"batam-dumai-melaka-bdm": {
+"name": "Batam Dumai Melaka (BDM)",
+"tbps": 2.56,
+"type": "design",
+"src": "https://www.submarinenetworks.com/en/systems/intra-asia/bdm"
+},
+"batam-singapore-cable-system-bscs": {
+"name": "Batam Singapore Cable System (BSCS)",
+"tbps": 0.08,
+"type": "initial",
+"src": "https://submarinenetworks.com/en/systems/intra-asia/bscs"
+},
+"jakabare": {
+"name": "JAKABARE",
+"tbps": 1.28,
+"type": "design",
+"src": "https://www.nec.com/en/global/prod/nw/submarine/news/2008/20080513.html"
+},
+"pipe-pacific-cable-1-ppc-1": {
+"name": "PIPE Pacific Cable-1 (PPC-1)",
+"tbps": 1.92,
+"type": "design",
+"src": "https://www.submarinenetworks.com/en/systems/australia-usa/ppc-1"
+},
+"tata-tgn-intra-asia-tgn-ia": {
+"name": "Tata TGN-Intra Asia (TGN-IA)",
+"tbps": 3.84,
+"type": "design",
+"src": "https://www.submarinenetworks.com/en/systems/intra-asia/tgn-ia/tgn-ia-cable-system"
+},
+"unity": {
+"name": "Unity",
+"tbps": 4.8,
+"type": "design",
+"src": "https://www.nec.com/en/global/prod/nw/submarine/news/2010/20100401.html"
+},
+"asia-submarine-cable-express-asecahaya-malaysia": {
+"name": "Asia Submarine-cable Express (ASE)/Cahaya Malaysia",
+"tbps": 15,
+"type": "design",
+"src": "https://submarinenetworks.com/en/systems/intra-asia/ase"
+},
+"cross-straits-cable-network-cscn": {
+"name": "Cross-Straits Cable Network (CSCN)",
+"tbps": 9.6,
+"type": "design",
+"src": "https://www.submarinenetworks.com/en/nv/news/chunghwa-telecom-to-launch-first-cable-linking-taiwan-and-mainland-china"
+},
+"jakarta-bangka-bintan-batam-singapore-b3js": {
+"name": "Jakarta-Bangka-Bintan-Batam-Singapore (B3JS)",
+"tbps": 3.84,
+"type": "design",
+"src": "https://www.submarinenetworks.com/en/systems/intra-asia/b3js"
+},
+"guam-okinawa-kyushu-incheon-goki": {
+"name": "Guam Okinawa Kyushu Incheon (GOKI)",
+"tbps": 0.08,
+"type": "design",
+"src": "https://docs.fcc.gov/public/attachments/DA-11-931A1.pdf"
+},
+"southeast-asia-japan-cable-sjc": {
+"name": "Southeast Asia-Japan Cable (SJC)",
+"tbps": 28,
+"type": "design",
+"src": "http://submarinenetworks.com/en/systems/intra-asia/sjc/sjc-cable-system"
+},
+"taiwan-strait-express-1-tse-1": {
+"name": "Taiwan Strait Express-1 (TSE-1)",
+"tbps": 6.4,
+"type": "design",
+"src": "https://www.c114.com.cn/ftth/2213/a741850.html"
+},
+"asia-pacific-gateway-apg": {
+"name": "Asia Pacific Gateway (APG)",
+"tbps": 54.8,
+"type": "design",
+"src": "https://www.ntt.com/en/about-us/press-releases/news/article/2011/20111220.html"
+},
+"faster": {
+"name": "FASTER",
+"tbps": 60,
+"type": "design",
+"src": "https://www.nec.com/en/press/201408/global_20140811_01.html"
+},
+"malaysia-cambodia-thailand-mct-cable": {
+"name": "Malaysia-Cambodia-Thailand (MCT) Cable",
+"tbps": 30,
+"type": "design",
+"src": "https://www.submarinenetworks.com/en/systems/intra-asia/mct"
+},
+"sea-us": {
+"name": "SEA-US",
+"tbps": 20,
+"type": "design",
+"src": "https://docs.fcc.gov/public/attachments/DA-17-56A1.pdf"
+},
+"australia-singapore-cable-asc": {
+"name": "Australia-Singapore Cable (ASC)",
+"tbps": 40,
+"type": "design",
+"src": "https://announcements.asx.com.au/asxpdf/20161206/pdf/43dhv2jlhnn1nh.pdf"
+},
+"hawaiki": {
+"name": "Hawaiki",
+"tbps": 30,
+"type": "design",
+"src": "https://www.submarinenetworks.com/en/systems/australia-usa/hawaiki-cable"
+},
+"indonesia-global-gateway-igg-system": {
+"name": "Indonesia Global Gateway (IGG) System",
+"tbps": 32,
+"type": "design",
+"src": "https://submarinenetworks.com/en/systems/intra-asia/igg"
+},
+"new-cross-pacific-ncp-cable-system": {
+"name": "New Cross Pacific (NCP) Cable System",
+"tbps": 70,
+"type": "design",
+"src": "https://docs.fcc.gov/public/attachments/DA-17-55A1.pdf"
+},
+"indigo-west": {
+"name": "INDIGO-West",
+"tbps": 36,
+"type": "design",
+"src": "http://www.superloop.com/wholesale/our-network/indigo-cable"
+},
+"jupiter": {
+"name": "JUPITER",
+"tbps": 60,
+"type": "design",
+"src": "https://docs.fcc.gov/public/attachments/DA-20-707A1.pdf"
+},
+"japan-guam-australia-north-jga-n": {
+"name": "Japan-Guam-Australia North (JGA-N)",
+"tbps": 24,
+"type": "design",
+"src": "https://docs.fcc.gov/public/attachments/DA-20-789A1.pdf"
+},
+"japan-guam-australia-south-jga-s": {
+"name": "Japan-Guam-Australia South (JGA-S)",
+"tbps": 36,
+"type": "design",
+"src": "https://docs.fcc.gov/public/attachments/DA-20-798A1.pdf"
+},
+"batam-sarawak-internet-cable-system-basics": {
+"name": "Batam Sarawak Internet Cable System (BaSICS)",
+"tbps": 48,
+"type": "fp_x_rate",
+"src": "https://www.submarinenetworks.com/en/systems/intra-asia/basics"
+},
+"pacific-light-cable-network-plcn": {
+"name": "Pacific Light Cable Network (PLCN)",
+"tbps": 48,
+"type": "design",
+"src": "https://docs.fcc.gov/public/attachments/DA-22-141A1_Rcd.pdf"
+},
+"southern-cross-next": {
+"name": "Southern Cross NEXT",
+"tbps": 72,
+"type": "design",
+"src": "https://docs.fcc.gov/public/attachments/DA-20-744A1.pdf"
+},
+"topaz": {
+"name": "Topaz",
+"tbps": 240,
+"type": "design",
+"src": "https://cloud.google.com/blog/products/infrastructure/topaz-subsea-cable-connects-canada-and-asia"
+},
+"asia-direct-cable-adc": {
+"name": "Asia Direct Cable (ADC)",
+"tbps": 160,
+"type": "design",
+"src": "https://www.nec.com/en/press/202412/global_20241219_02.html"
+},
+"apricot": {
+"name": "Apricot",
+"tbps": 211,
+"type": "design",
+"src": "https://docs.fcc.gov/public/attachments/DA-25-60A1.pdf"
+},
+"bifrost": {
+"name": "Bifrost",
+"tbps": 124.8,
+"type": "fp_x_rate",
+"src": "https://docs.fcc.gov/public/attachments/DA-25-79A1.pdf"
+},
+"echo": {
+"name": "Echo",
+"tbps": 144,
+"type": "design",
+"src": "https://www.submarinenetworks.com/en/systems/trans-pacific/echo"
+},
+"juno": {
+"name": "JUNO",
+"tbps": 350,
+"type": "design",
+"src": "https://seren-juno.com/news/400.html"
+},
+"southeast-asia-japan-cable-2-sjc2": {
+"name": "Southeast Asia-Japan Cable 2 (SJC2)",
+"tbps": 144,
+"type": "design",
+"src": "https://www.nec.com/en/press/201803/global_20180315_01.html"
+},
+"rising-8": {
+"name": "RISING 8",
+"tbps": 400,
+"type": "design",
+"src": "https://www.submarinenetworks.com/en/systems/intra-asia/rising-8"
+},
+"sea-h2x": {
+"name": "SEA-H2X",
+"tbps": 200,
+"type": "design",
+"src": "https://www.cmi.chinamobile.com/en/news-and-events/news/detail?id=4952"
+},
+"tpu": {
+"name": "TPU",
+"tbps": 260,
+"type": "design",
+"src": "https://docs.fcc.gov/public/attachments/DA-25-179A1_Rcd.pdf"
+},
+"southern-cross-cable-network-sccn": {
+"name": "Southern Cross Cable Network (SCCN)",
+"tbps": 0.24,
+"type": "design",
+"src": "https://www.submarinenetworks.com/en/systems/australia-usa/southern-cross"
+},
+"australia-japan-cable-ajc": {
+"name": "Australia-Japan Cable (AJC)",
+"tbps": 1.28,
+"type": "design",
+"src": "https://www.submarinenetworks.com/en/systems/asia-australia/ajc"
+},
+"flag-north-asia-loopreach-north-asia-loop": {
+"name": "FLAG North Asia Loop/REACH North Asia Loop",
+"tbps": 6.24,
+"type": "design",
+"src": "https://www.submarinenetworks.com/en/systems/intra-asia/fnal-rnal/fnalrnal-submarine-cable-system-overview"
+},
+"eac-c2c": {
+"name": "EAC-C2C",
+"tbps": 17.92,
+"type": "design",
+"src": "https://www.submarinenetworks.com/en/systems/intra-asia/eac-c2c"
+},
+"korea-japan-cable-network-kjcn": {
+"name": "Korea-Japan Cable Network (KJCN)",
+"tbps": 2.88,
+"type": "design",
+"src": "https://www.submarinenetworks.com/en/systems/intra-asia/kjcn"
+},
+"tata-tgn-pacific": {
+"name": "Tata TGN-Pacific",
+"tbps": 7.68,
+"type": "design",
+"src": "https://www.submarinenetworks.com/en/systems/trans-pacific/tgn-pacific/tgn-cable-system"
+},
+"thailand-indonesia-singapore-tis": {
+"name": "Thailand-Indonesia-Singapore (TIS)",
+"tbps": 0.32,
+"type": "design",
+"src": "https://www.submarinenetworks.com/en/systems/intra-asia/tis"
+},
+"east-west-submarine-cable-system": {
+"name": "East-West Submarine Cable System",
+"tbps": 2.5,
+"type": "design",
+"src": "https://cablestatus.com/cables/east-west-submarine-cable-system"
+},
+"dumai-melaka-cable-system-dmcs": {
+"name": "Dumai-Melaka Cable System (DMCS)",
+"tbps": 0.32,
+"type": "design",
+"src": "https://www.submarinenetworks.com/en/systems/intra-asia/dmcs"
+},
+"batam-rengit-cable-system-brcs": {
+"name": "Batam-Rengit Cable System (BRCS)",
+"tbps": 0.01,
+"type": "design",
+"src": "https://www.connectbase.com/cable-landing-station/batamrengit-cable-system"
+},
+"nongsa-changi": {
+"name": "Nongsa-Changi",
+"tbps": 1600,
+"type": "lower bound",
+"src": "https://www.bw-digital.com/news-and-updates/digital-realty-and-bw-digital-partner-to-support-expansion-of-cross-border-connectivity-between-singapore-and-batam"
+},
+"honomoana": {
+"name": "Honomoana",
+"tbps": 259.2,
+"type": "pairs x per-pair",
+"src": "https://www.submarinenetworks.com/en/systems/trans-pacific/honomoana"
+},
+"insica": {
+"name": "INSICA",
+"tbps": 480,
+"type": "pairs x per-pair",
+"src": "https://www.submarinenetworks.com/en/systems/intra-asia/insica"
+},
+"orca": {
+"name": "ORCA",
+"tbps": 76.8,
+"type": "design",
+"src": "https://www.submarinenetworks.com/en/systems/trans-pacific/orca"
+},
+"proa": {
+"name": "Proa",
+"tbps": 400,
+"type": "pairs x per-pair",
+"src": "https://www.submarinenetworks.com/en/systems/trans-pacific/proa"
+},
+"tabua": {
+"name": "Tabua",
+"tbps": 272,
+"type": "design",
+"src": "https://www.submarinenetworks.com/en/systems/trans-pacific/tabua"
+},
+"apx-east": {
+"name": "APX East",
+"tbps": 300,
+"type": "design",
+"src": "https://telsoc.org/news/telsoc-newsletter-commsday-story-of-the-week-19"
+},
+"asia-link-cable-alc": {
+"name": "Asia Link Cable (ALC)",
+"tbps": 338,
+"type": "design",
+"src": "https://www.submarinenetworks.com/en/systems/intra-asia/alc"
+},
+"candle": {
+"name": "Candle",
+"tbps": 570,
+"type": "design",
+"src": "https://engineering.fb.com/2025/10/05/connectivity/introducing-the-candle-subsea-cable-updates-to-our-asia-pacific-connectivity-projects"
+},
+"taihei": {
+"name": "Taihei",
+"tbps": 304,
+"type": "pairs x per-pair",
+"src": "https://docs.fcc.gov/public/attachments/DA-25-704A2.pdf"
+},
+"e2a": {
+"name": "E2A",
+"tbps": 192,
+"type": "design",
+"src": "https://www.submarinenetworks.com/en/systems/trans-pacific/e2a"
+},
+"hawaiki-nui-1": {
+"name": "Hawaiki Nui 1",
+"tbps": 240,
+"type": "design",
+"src": "https://www.bw-digital.com/projects/hawaiki-nui"
+},
+"i-am-cable": {
+"name": "I-AM Cable",
+"tbps": 320,
+"type": "design",
+"src": "https://www.submarinenetworks.com/en/systems/intra-asia/i-am-cable"
+},
+"mvista": {
+"name": "MViSTA",
+"tbps": 576,
+"type": "design",
+"src": "https://www.submarinenetworks.com/en/systems/intra-asia/mvista/stavian-hightech-receives-submarine-cable-license-for-mvista"
+},
+"staonuk": {
+"name": "Sta’O’Nuk",
+"tbps": 420,
+"type": "design",
+"src": "https://aws.amazon.com/blogs/infrastructure-sustainability/staonuk-how-a-new-transpacific-subsea-cable-will-reshape-cloud-connectivity-between-north-america-and-japan"
+},
+"vietnam-singapore-cable-system-vts": {
+"name": "Vietnam-Singapore Cable System (VTS)",
+"tbps": 600,
+"type": "design",
+"src": "https://international.viettel.vn/news-detail/viettel-and-singtel-break-ground-on-submarine-cable-system-connecting-vietnam-thailand-and-singapore-wz2jy"
+},
+"firmina": {
+"name": "Firmina",
+"tbps": 240,
+"type": "design",
+"src": "https://submarinenetworks.com/en/systems/brazil-us/firmina"
+},
+"amitie": {
+"name": "Amitie",
+"tbps": 320,
+"type": "design",
+"src": "https://en.wikipedia.org/wiki/Transatlantic_communications_cable"
+},
+"grace-hopper": {
+"name": "Grace Hopper",
+"tbps": 352,
+"type": "design",
+"src": "https://en.wikipedia.org/wiki/Transatlantic_communications_cable"
+},
+"dunant": {
+"name": "Dunant",
+"tbps": 250,
+"type": "design",
+"src": "https://en.wikipedia.org/wiki/Transatlantic_communications_cable"
+},
+"havfrueaec-2": {
+"name": "Havfrue/AEC-2",
+"tbps": 108,
+"type": "design",
+"src": "https://en.wikipedia.org/wiki/Transatlantic_communications_cable"
+},
+"curie": {
+"name": "Curie",
+"tbps": 72,
+"type": "design",
+"src": "https://submarinenetworks.com/en/systems/brazil-us/curie"
+},
+"marea": {
+"name": "MAREA",
+"tbps": 160,
+"type": "design",
+"src": "https://submarinenetworks.com/en/systems/trans-atlantic/marea"
+},
+"brusa": {
+"name": "BRUSA",
+"tbps": 108,
+"type": "pairs x per-pair",
+"src": "https://submarinenetworks.com/en/systems/brazil-us/brusa"
+},
+"seabras-1": {
+"name": "Seabras-1",
+"tbps": 72,
+"type": "design",
+"src": "https://submarinenetworks.com/en/systems/brazil-us/seabras-1"
+},
+"monet": {
+"name": "Monet",
+"tbps": 64,
+"type": "design",
+"src": "https://en.wikipedia.org/wiki/Monet_(submarine_cable)"
+},
+"aec-1": {
+"name": "AEC-1",
+"tbps": 40,
+"type": "design",
+"src": "https://en.wikipedia.org/wiki/Transatlantic_communications_cable"
+},
+"pacific-caribbean-cable-system-pccs": {
+"name": "Pacific Caribbean Cable System (PCCS)",
+"tbps": 80,
+"type": "design",
+"src": "https://submarinenetworks.com/en/systems/brazil-us/pccs"
+},
+"america-movil-submarine-cable-system-1-amx-1": {
+"name": "America Movil Submarine Cable System-1 (AMX-1)",
+"tbps": 90,
+"type": "available 2022",
+"src": "https://docs.fcc.gov/public/attachments/DA-23-1085A2.pdf"
+},
+"south-america-1-sam-1": {
+"name": "South America-1 (SAm-1)",
+"tbps": 1.92,
+"type": "design",
+"src": "https://submarinenetworks.com/en/systems/brazil-us/sam-1"
+},
+"flag-atlantic-1-fa-1": {
+"name": "FLAG Atlantic-1 (FA-1)",
+"tbps": 4.8,
+"type": "design",
+"src": "https://submarinenetworks.com/en/systems/trans-atlantic/fa-1"
+},
+"pacific-crossing-1-pc-1": {
+"name": "Pacific Crossing-1 (PC-1)",
+"tbps": 0.64,
+"type": "design",
+"src": "https://submarinenetworks.com/en/systems/trans-pacific/pc-1"
+},
+"apollo": {
+"name": "Apollo",
+"tbps": 3.2,
+"type": "design",
+"src": "https://en.wikipedia.org/wiki/Transatlantic_communications_cable"
+},
+"tata-tgn-atlantic-south": {
+"name": "Tata TGN-Atlantic South",
+"tbps": 5.1,
+"type": "design",
+"src": "https://en.wikipedia.org/wiki/Transatlantic_communications_cable"
+},
+"yellow": {
+"name": "Yellow",
+"tbps": 0.64,
+"type": "design",
+"src": "https://en.wikipedia.org/wiki/Transatlantic_communications_cable"
+},
+"atlantic-crossing-1-ac-1": {
+"name": "Atlantic Crossing-1 (AC-1)",
+"tbps": 0.12,
+"type": "design",
+"src": "https://en.wikipedia.org/wiki/Transatlantic_communications_cable"
+},
+"exa-north-and-south": {
+"name": "EXA North and South",
+"tbps": 0.32,
+"type": "design",
+"src": "https://en.wikipedia.org/wiki/Transatlantic_communications_cable"
+},
+"arcos": {
+"name": "ARCOS",
+"tbps": 8.4,
+"type": "upgraded",
+"src": "https://submarinenetworks.com/en/systems/brazil-us/arcos-1"
+},
+"colombia-florida-express-cfx-1": {
+"name": "Colombia-Florida Express (CFX-1)",
+"tbps": 12,
+"type": "upgraded",
+"src": "https://submarinenetworks.com/en/systems/brazil-us/cfx-1"
+},
+"bahamas-internet-cable-system-bics": {
+"name": "Bahamas Internet Cable System (BICS)",
+"tbps": 0.748,
+"type": "available 2022",
+"src": "https://docs.fcc.gov/public/attachments/DA-23-1085A2.pdf"
+},
+"global-caribbean-network-gcn": {
+"name": "Global Caribbean Network (GCN)",
+"tbps": 0.14,
+"type": "available 2022",
+"src": "https://docs.fcc.gov/public/attachments/DA-23-1085A2.pdf"
+},
+"asia-africa-europe-1-aae-1": {
+"name": "Asia Africa Europe-1 (AAE-1)",
+"tbps": 40,
+"type": "design",
+"src": "https://submarinenetworks.com/en/systems/asia-europe-africa/aae-1"
+}
+}
+}

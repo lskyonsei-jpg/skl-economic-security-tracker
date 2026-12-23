@@ -1,6 +1,6 @@
 """해저케이블 패널(subsea.html) 그림 4개의 계산. 표준 라이브러리만 쓴다. `python subsea_panel_prep.py` 로 다시 만든다.
 
-입력(data/seed): subsea_global(전 세계 380건), subsea_macro(GDP, 수도 좌표), subsea_uscn(태평양 79건 착지국), subsea_history(대표 좌표), subsea_pacific(설계 용량), subsea_bea(디지털 서비스 교역).
+입력(data/seed): subsea_global(전 세계 380건), subsea_macro(GDP, 수도 좌표), subsea_history(대표 좌표), subsea_capacity(설계 용량), subsea_bea(디지털 서비스 교역).
 출력: data/seed/subsea_panel_20261223.json. 화면(subsea_site.py)은 이 JSON 만 그린다. 산식과 한계는 코드북 {#subsea}.
 """
 from __future__ import annotations
@@ -218,8 +218,13 @@ Y0, Y1 = 2017, 2025
 
 
 def stock(cables: list, tbps: dict, me: str, nodes: list) -> dict:
-    """그 해까지 개통한 케이블 가운데 me 와 함께 닿는 것의 설계 용량 합(Tbps). 한 케이블의 용량을 닿는 나라마다 전부 센다(상한). 용량을 모르는 케이블은 빠진다."""
-    return {n: [round(sum(tbps.get(c["id"]) or 0 for c in cables if c["rfs"] <= y and {me, n} <= set(c["c"])), 2) for y in (Y0, Y1)] for n in nodes if n != me}
+    """그 해까지 개통한 케이블 가운데 me 와 함께 닿는 것의 설계 용량 합(Tbps). 한 케이블의 용량을 닿는 나라마다 전부 센다(상한). 용량을 모르는 케이블은 빠지고, 그런 케이블이 절반을 넘는 나라는 뺀다."""
+    out = {}
+    for n in nodes:
+        cs = [c for c in cables if c["rfs"] <= Y1 and {me, n} <= set(c["c"])]
+        if n != me and 2 * sum(not tbps.get(c["id"]) for c in cs) <= len(cs):
+            out[n] = [round(sum(tbps.get(c["id"]) or 0 for c in cs if c["rfs"] <= y), 3) for y in (Y0, Y1)]
+    return out
 
 
 def relations(cables: list, tbps: dict, macro: dict, bea: dict) -> dict:
@@ -229,7 +234,7 @@ def relations(cables: list, tbps: dict, macro: dict, bea: dict) -> dict:
     gdp = {n: [macro["gdp"].get(n, {}).get(str(y)) for y in (Y0, Y1)] for n in nodes}
     trade = {n: [None if None in v else sum(v) for v in ([bea[k].get(n, {}).get(str(y)) for k in ("exports", "imports")] for y in (Y0, Y1))] for n in nodes}
     dist = {me: {n: [round(km(macro["coords"], me, n))] * 2 for n in nodes if n != me} for me in (US, CN)}
-    out = {"n": len(nodes) - 1}
+    out = {"dropped": {me: [n for n in nodes if n != me and n not in cap[me]] for me in (US, CN)}, "n": len(nodes) - 1}
     for key, me, x in (("gdp", US, gdp), ("trade", US, trade), ("dist_us", US, dist[US]), ("dist_cn", CN, dist[CN])):
         pts = {n: [x[n][0], cap[me][n][0], x[n][1], cap[me][n][1]] for n in cap[me] if x[n][1]}
         rho = {}
@@ -256,7 +261,7 @@ def spearman(pts: list) -> float:
 def timing(cables: list) -> list:
     out = []
     for c in sorted(cables, key=lambda c: (c["rfs"], c["name"])):
-        s = set(c["countries"])
+        s = set(c["c"])
         kind = "both" if {US, CN} <= s else "us" if US in s else "cn" if CN in s else None
         if kind:
             out.append([c["name"], c["rfs"], kind, bool(c["planned"])])
@@ -266,14 +271,15 @@ def timing(cables: list) -> list:
 def main() -> None:
     glob = read("subsea_global_20261221.json")
     cables = [c for c in glob["cables"] if c["rfs"] and len(c["c"]) > 1]
-    pac = read("subsea_uscn_20261219.json")["cables"]
     hist, macro = read("subsea_history_20261219.json"), read("subsea_macro_20261221.json")
-    res = {"as_of": glob["as_of"], "net": network(cables, hist["cen"], macro["coords"]), "demand": demand(cables, macro), "timing": timing(pac)}
+    res = {"as_of": glob["as_of"], "net": network(cables, hist["cen"], macro["coords"]), "demand": demand(cables, macro), "timing": timing(cables)}
     known = read("subsea_capacity_20261223.json")["cables"]
     res["rel"] = relations(cables, {k: v["tbps"] for k, v in known.items()}, macro, read("subsea_bea_20261223.json"))
     used = [c for c in cables if c["rfs"] <= Y1 and {US, CN} & set(c["c"])]
     res["rel"]["missing"] = [c["name"] for c in used if not known.get(c["id"], {}).get("tbps")]
     res["rel"]["n_cables"] = len(used)
+    name = {v: k for k, v in reversed(list(glob["country_iso"].items()))}
+    res["world"] = {"cables": [[c["rfs"], sorted(c["c"])] for c in sorted(cables, key=lambda c: c["rfs"])], "names": {n: name.get(n, n) for c in cables for n in c["c"]}}
     res["layout"] = layout(res["net"]["nets"]["all"]["w"], res["net"]["nets"]["all"]["deg"])
     res["gaps"] = gaps(cables, macro, res["demand"])
     OUT.write_text(json.dumps(res, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
@@ -283,7 +289,7 @@ def main() -> None:
         print(k, d["n"], d["b"], d["exp"], d["p0"])
     for k in ("gdp", "trade", "dist_us", "dist_cn"):
         print(k, res["rel"][k]["rho"])
-    print("상륙 거점 거리", res["rel"]["rho_coast"], "용량 미상", res["rel"]["missing"], "/", res["rel"]["n_cables"])
+    print("상륙 거점 거리", res["rel"]["rho_coast"], "뺀 나라", res["rel"]["dropped"], "용량 미상", res["rel"]["missing"], "/", res["rel"]["n_cables"])
     print("순차검정", res["gaps"]["sprt"][2018], res["gaps"]["sprt"][2026], res["gaps"]["sprt"][2030], "경보", res["gaps"]["alarm"])
     print("격차 순위", res["gaps"]["rank"], "/", res["gaps"]["n"], [(n, res["gaps"]["lines"][n][18], res["gaps"]["lines"][n][-1]) for n in res["gaps"]["lowest"]])
     print(Counter((t[2], t[1] // 100 and ("~18" if t[1] < 2019 else "~26" if t[1] < 2027 else "~30")) for t in res["timing"]))
