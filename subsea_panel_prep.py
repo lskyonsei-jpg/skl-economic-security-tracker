@@ -11,6 +11,8 @@ from collections import Counter, defaultdict
 from itertools import combinations
 from pathlib import Path
 
+import subsea_graph
+
 SEED = Path(__file__).resolve().parent / "data" / "seed"
 OUT = SEED / "subsea_panel_20261223.json"
 US, CN = "USA", "CHN"
@@ -47,6 +49,29 @@ def network(cables: list, cen: dict, coords: dict) -> dict:
     for net in nets.values():
         net["w"] = [[a, b, round(v, 3)] for (a, b), v in sorted(net["w"].items())]
     return {"pos": pos, "nets": nets}
+
+
+CORE = {US, CN, "JPN", "KOR", "TWN", "PHL", "SGP", "IDN", "MYS", "VNM", "THA", "AUS"}
+
+
+def clusters(cables: list, split: bool = False) -> dict:
+    """태평양 12개국 망의 군집. 선 값 = 함께 닿는 케이블 수(split 이면 케이블마다 1/(착지국 수 - 1)). 난수 200개 중 모듈성이 가장 높은 분할."""
+    out = {}
+    for key in ("p1", "p2", "p3"):
+        adj: dict = defaultdict(lambda: defaultdict(float))
+        for c in within(cables, PERIODS[key]):
+            s = sorted(set(c["countries"]) & CORE)
+            for a, b in combinations(s, 2):
+                v = 1 / (len(s) - 1) if split else 1
+                adj[a][b] += v; adj[b][a] += v
+        parts = [subsea_graph.louvain(adj, i) for i in range(200)]
+        best = max(parts, key=lambda p: round(subsea_graph.modularity(adj, p), 9))
+        groups = defaultdict(list)
+        for n, g in sorted(best.items()):
+            groups[g].append(n)
+        out[key] = {"q": round(subsea_graph.modularity(adj, best), 3), "together": sum(p[US] == p[CN] for p in parts) / len(parts),
+                    "groups": sorted(groups.values(), key=lambda g: US not in g), "w": [[a, b, round(v, 3)] for a in sorted(adj) for b, v in sorted(adj[a].items()) if a < b]}
+    return out
 
 
 # ---------------- 2 수요 ----------------
@@ -123,6 +148,29 @@ def demand(cables: list, macro: dict) -> dict:
     return out
 
 
+def gaps(cables: list, macro: dict, dem: dict) -> dict:
+    """상대국마다 미국과의 직결 누적 건수에서 GDP 기대를 뺀 값. 위약 검정(Abadie 외 2010)처럼 모든 상대국을 같은 식으로 계산해 중국의 순위를 본다.
+    연도별 기대 = 그 시기 국가 단위 적합 `exp(a + b ln GDP)` 를 시기 길이로 나눈 값."""
+    cnt = Counter((n, c["rfs"]) for c in cables if US in c["c"] for n in c["c"] if n != US)
+    line = {}
+    for key, (y0, y1) in FIT_PERIODS.items():
+        b = dem[key]["b"]
+        for n, g, _ in dem[key]["pts"]:
+            e = math.exp(b[0] + b[1] * math.log(g)) / (y1 - y0 + 1)
+            for y in range(y0, y1 + 1):
+                line.setdefault(n, {})[y] = cnt[n, y] - e
+    out = {}
+    for n, d in line.items():
+        if len(d) == 31:
+            t, s = 0.0, []
+            for y in range(2000, 2031):
+                t += d[y]
+                s.append(round(t, 3))
+            out[n] = s
+    order = sorted(out, key=lambda n: out[n][-1] - out[n][18])
+    return {"years": [2000, 2030], "lines": out, "rank": order.index(CN) + 1, "n": len(out), "lowest": order[:6]}
+
+
 # ---------------- 3 경로 ----------------
 def routes(cables: list) -> dict:
     out = {}
@@ -157,8 +205,9 @@ def main() -> None:
     cables = [c for c in glob["cables"] if c["rfs"] and len(c["c"]) > 1]
     pac = read("subsea_uscn_20261219.json")["cables"]
     hist, macro = read("subsea_history_20261219.json"), read("subsea_macro_20261221.json")
-    res = {"as_of": glob["as_of"], "land": hist["land"], "net": network(cables, hist["cen"], macro["coords"]), "demand": demand(cables, macro),
+    res = {"as_of": glob["as_of"], "land": hist["land"], "net": network(cables, hist["cen"], macro["coords"]), "clusters": clusters(pac), "clusters_split": clusters(pac, True), "demand": demand(cables, macro),
            "routes": routes(pac), "timing": timing(pac)}
+    res["gaps"] = gaps(cables, macro, res["demand"])
     OUT.write_text(json.dumps(res, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     for k, n in res["net"]["nets"].items():
         print(k, "케이블", n["n"], "| 착지 미", n["n_us"], "중", n["n_cn"], "둘 다", n["n_both"], "| 연결국 미", len(n["us"]), "중", len(n["cn"]))
@@ -166,6 +215,10 @@ def main() -> None:
         print(k, d["n"], d["b"], d["exp"], d["p0"])
     for k, r in res["routes"].items():
         print(k, r["n"], len(r["both"]), "\n  us", r["us"], "\n  cn", r["cn"])
+    for name in ("clusters", "clusters_split"):
+        for k, c in res[name].items():
+            print(name, k, c["q"], c["together"], c["groups"])
+    print("격차 순위", res["gaps"]["rank"], "/", res["gaps"]["n"], [(n, res["gaps"]["lines"][n][18], res["gaps"]["lines"][n][-1]) for n in res["gaps"]["lowest"]])
     print(Counter((t[2], t[1] // 100 and ("~18" if t[1] < 2019 else "~26" if t[1] < 2027 else "~30")) for t in res["timing"]))
 
 

@@ -14,7 +14,7 @@
 | `ai_coop.html` 패널 2 | 한미 AI 협력 트래커 Dashboard — 거래 타임라인(단계별 날짜, 같은 거래는 선으로 연결, 점 클릭 → 거래 목록의 그 행), 단계(lifecycle)별 건수, 이행 사다리(첫 관측 단계 → 현재 단계), 분야×단계, 주체 조합 | `ai_coop_site.py` |
 | `records.html` | 거래 목록(레코드 1개 = 거래 1건, 스키마 v2 2026-10-26) — 열 이름은 변수명 그대로(lifecycle·canceled 포함). title 클릭 → 나머지 변수(단계별 날짜·summary·note·merged_from·updates·sources 등), 기관명 클릭 → 그 기관의 현황. `ai_coop_events.xlsx`(레코드 전체, rejected 제외) 다운로드 | `ai_coop_site.py` |
 | `review.html` | 판단 대기 — 자동 제안(A 새 사건·B 갱신·C 재검토)에 승인·기각·보류를 적어 GitHub Issue 로 제출 | `ai_coop_site.py` |
-| `subsea.html` 패널 3 | 해저케이블의 안보화(2026-12-23 한 쪽으로 통합). 세계 망, 수요와의 괴리, 직결과 경유, 안보화의 시점. | `subsea_panel_prep.py`(계산), `subsea_site.py`(화면) |
+| `subsea.html` 패널 3 | 해저케이블의 안보화(2026-12-23 한 쪽으로 통합). 두 군집의 분리, 수요와의 괴리, 직결과 경유, 안보화의 시점. | `subsea_panel_prep.py`, `subsea_graph.py`(계산), `subsea_site.py`(화면) |
 | `research_security.html` 패널 5 | Research Security(2026-12-21 추가). 주요국 7개국의 위협, 전략, 거버넌스 시점(연도 × 국가)과 국제 프레임워크의 안전, 보안, 안보 이동(가설). | `research_security_site.py` |
 | `data.html` | 사이트 JSON, 저장소, 연결된 API 목록, GTA 변경 리포트 목록 | `publish_site.py` (`APIS`) |
 | `codebook.html` | 화면 산식·코딩 규칙(`문서/코드북_패널.md`) + GTA 열 정의(`문서/코드북.md`) | `publish_site.py` |

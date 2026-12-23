@@ -1,6 +1,6 @@
 """해저케이블 패널(subsea.html) 한 쪽. 틀은 publish_site.page().
 
-네 질문을 순서대로 답한다: 전체 망 → 수요 → 경로 → 시점. 계산은 subsea_panel_prep.py 가 만든 JSON 이고 여기서는 그리기만 한다.
+네 질문을 순서대로 답한다: 군집 분리 → 수요와의 괴리 → 직결과 경유 → 시점. 계산은 subsea_panel_prep.py 가 만든 JSON 이고 여기서는 그리기만 한다.
 화면 글은 번호, 제목, 결과 한 줄, 읽는 법 한 줄뿐이다. 산식과 한계는 코드북 {#subsea}.
 2026-12-23: 미-중, 영-미, 그림, 그림 2 네 쪽을 이 한 쪽으로 합쳤다.
 """
@@ -90,7 +90,7 @@ def land_path(land: list, k: float) -> str:
     return "".join(out)
 
 
-def fig_net(net: dict, land: list) -> str:
+def fig_net(net: dict, land: list, clu: dict) -> str:
     pos = net["pos"]
 
     def panel(key: str, x0: float, y0: float, w: float, labels, scale: float) -> str:
@@ -128,47 +128,70 @@ def fig_net(net: dict, land: list) -> str:
         return text(x, y, name, "y") + text(x, y + 30, f'{d["n"]}건 중 미국 {d["n_us"]}, 중국 {d["n_cn"]}, 직결 {d["n_both"]}', "m")
 
     big = {"USA": (1, 0), "CHN": (-1, 0), "JPN": (1, 0), "SGP": (-1, 0), "GBR": (0, -.6), "FRA": (-1, 0), "EGY": (0, 1), "PHL": (1, 0), "AUS": (0, 1), "BRA": (0, 1), "IND": (0, 1)}
-    small = {"USA": (1, 0), "CHN": (-1, 0)}
-    h1, h2 = 1400 * 124 / 360, 670 * 124 / 360
+    h1 = 1400 * 124 / 360
     y2 = 60 + h1 + 60
     inner = (head("all", 0, 28, "1992~2030") + panel("all", 0, 70, 1400, big, 1.25)
-             + head("p1", 0, y2, "2000~2018") + panel("p1", 0, y2 + 44, 670, small, .85)
-             + head("p3", 730, y2, "2019~2030") + panel("p3", 730, y2 + 44, 670, small, .85))
-    return svg(1400, int(y2 + 50 + h2), "전 세계 해저케이블 국가망", inner)
+             + text(0, y2, "태평양 2000~2018", "y") + camp(clu["p1"], 0, y2 + 20)
+             + text(730, y2, "태평양 2019~2030", "y") + camp(clu["p3"], 730, y2 + 20))
+    return svg(1400, int(y2 + 368), "전 세계 해저케이블 국가망과 태평양 군집", inner)
+
+
+def camp(c: dict, x0: float, y0: float) -> str:
+    """군집마다 한 고리에 나라를 놓는다. 왼쪽은 언제나 미국이 속한 군집이다. 고리 안의 자리는 읽지 않는다."""
+    order = ["CHN", "JPN", "USA", "AUS", "KOR", "TWN", "PHL", "VNM", "THA", "SGP", "MYS", "IDN"]
+    XY, rings = {}, ""
+    for i, g in enumerate(c["groups"]):
+        us = "USA" in g
+        cx, cy, r = x0 + (165 if us else 500), y0 + 178, 108
+        rings += f'<circle cx="{cx}" cy="{cy}" r="{r + 50}" fill="{"#0d1828" if us else "#191316" if "CHN" in g else "#10151d"}"/>'
+        lead = "USA" if us else "CHN" if "CHN" in g else g[0]
+        ring = [lead] + [n for n in order if n in g and n != lead]
+        if us and "CHN" in g:   # 두 나라가 한 고리에 있으면 이웃한 자리에 둔다
+            ring = [lead, "CHN"] + [n for n in ring if n not in (lead, "CHN")]
+        start = math.pi if us else 0.0   # 미국은 왼쪽 끝, 중국은 오른쪽 끝에서 시작
+        for j, n in enumerate(ring):
+            t = start + 2 * math.pi * j / len(ring)
+            XY[n] = (cx + r * math.cos(t), cy + r * math.sin(t))
+    where = {n: i for i, g in enumerate(c["groups"]) for n in g}
+    lines = []
+    for a, b, v in sorted(c["w"], key=lambda e: e[2]):
+        both = {a, b} == {"USA", "CHN"}
+        same = where[a] == where[b]
+        col = BOTH if both else "#8593aa" if same else "#4a5870"
+        lines.append((both, f'<line x1="{XY[a][0]:.1f}" y1="{XY[a][1]:.1f}" x2="{XY[b][0]:.1f}" y2="{XY[b][1]:.1f}" stroke="{col}" stroke-width="{.6 + v * .75:.1f}" '
+                            f'opacity="{1 if both else .55 if same else .4}"><title>{esc(KO[a])}, {esc(KO[b])} {v:.0f}건</title></line>'))
+    out = rings + "".join(q for _, q in sorted(lines, key=lambda q: q[0]))
+    for n, (x, y) in XY.items():
+        col = BLUE if n == "USA" else RED if n == "CHN" else "#c3cddc"
+        out += (f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{13 if n in ("USA", "CHN") else 8}" fill="{col}" stroke="#05070a" stroke-width="2"/>'
+                + text(x, y - (20 if n in ("USA", "CHN") else 15), KO[n], "k", "middle", ' stroke="#05070a" stroke-width="5" paint-order="stroke"'))
+    return out
 
 
 # ---------------- 2 수요 ----------------
-def fig_demand(dem: dict) -> str:
-    out = []
-    W, T, H, top = 560, 80, 430, 12
-    lo, hi = 0, math.log10(40000)   # 10억 달러부터
-    want = {"p1": ("GBR", "JPN", "FRA", "BRA", "COL", "AUS", "DEU"), "p3": ("JPN", "FRA", "GBR", "DEU", "PHL")}
-    for i, key in enumerate(("p1", "p3")):
-        d, x0 = dem[key], 60 + i * 720
-        X = lambda g: x0 + (math.log10(g) - lo) / (hi - lo) * W
-        Y = lambda v: T + H - v / top * H
-        out.append(text(x0, 28, f'{d["span"][0]}~{d["span"][1]}', "y"))
-        for v in range(0, top + 1, 3):
-            out.append(f'<line x1="{x0}" x2="{x0 + W}" y1="{Y(v):.1f}" y2="{Y(v):.1f}" stroke="{LINE}"/>' + text(x0 - 14, Y(v) + 7, f"{v}건" if v == top else v, "m", "end"))
-        for g, lab in ((10, "100억"), (100, "1천억"), (1000, "1조"), (10000, "10조 달러")):
-            out.append(text(X(g), T + H + 38, lab, "m", "middle"))
-        fit = lambda g: math.exp(d["b"][0] + d["b"][1] * math.log(g))
-        curve = [10 ** (lo + (hi - lo) * k / 80) for k in range(81)]
-        out.append('<polyline points="' + " ".join(f"{X(g):.1f},{Y(fit(g)):.1f}" for g in curve if fit(g) <= top) + f'" fill="none" stroke="{INK2}" stroke-width="2" stroke-dasharray="7 6"/>')
-        val = {n: (g, v) for n, g, v in d["pts"]}
-        for n, (g, v) in val.items():
-            if n != "CHN" and g >= 1:
-                out.append(f'<circle cx="{X(g):.1f}" cy="{Y(v):.1f}" r="6" fill="#8593aa" fill-opacity=".6" stroke="#05070a" stroke-width="1.5"><title>{esc(KO.get(n, n))} {v}건</title></circle>')
-            if n in want[key]:
-                out.append(text(X(g), Y(v) - 14, KO[n], "", "middle"))
-        (g, v), e = val["CHN"], d["exp"]["gdp"]
-        out.append(f'<line x1="{X(g):.1f}" x2="{X(g):.1f}" y1="{Y(e):.1f}" y2="{Y(v):.1f}" stroke="{RED}" stroke-width="2.5"/>'
-                   f'<circle cx="{X(g):.1f}" cy="{Y(e):.1f}" r="9" fill="#05070a" stroke="{RED}" stroke-width="2.5"/><circle cx="{X(g):.1f}" cy="{Y(v):.1f}" r="9" fill="{RED}"/>')
-        if abs(e - v) < 1:
-            out.append(text(X(g) + 16, Y(v) + 26, f"중국 {v}, 기대 {e:.1f}", "k", "start", ' stroke="#05070a" stroke-width="6" paint-order="stroke"'))
-        else:
-            out.append(text(X(g) + 18, Y(e) + 7, f"기대 {e:.1f}", "k") + text(X(g) + 14, Y(v) - 14, f"중국 {v}", "k"))
-    return svg(1400, 570, "상대국 GDP와 미국 직결 신규 케이블 수", "".join(out))
+def fig_gap(g: dict) -> str:
+    """위약 검정 그림(Abadie 외 2010 그림 4의 형식): 회색은 다른 상대국, 붉은 선은 중국."""
+    L, R, T, B, lo, hi = 70, 1270, 20, 540, -9, 12
+    X = lambda y: L + (y - 2000) / 30 * (R - L)
+    Y = lambda v: T + (hi - v) / (hi - lo) * (B - T)
+    cut = lambda v: max(lo, min(hi, v))
+    out = [f'<rect x="{X(2026):.1f}" y="{T}" width="{X(2030) - X(2026):.1f}" height="{B - T}" fill="#0f1622"/>' + text((X(2026) + X(2030)) / 2, B - 12, "계획", "m", "middle")]
+    for v in range(-9, 13, 3):
+        out.append(f'<line x1="{L}" x2="{R}" y1="{Y(v):.1f}" y2="{Y(v):.1f}" stroke="{DIM if v == 0 else LINE}"/>' + text(L - 14, Y(v) + 7, f"{v:+d}".replace("-", "\u2212") if v else "0", "m", "end"))
+    for y in range(2000, 2031, 5):
+        out.append(text(X(y), B + 36, y, "m", "middle"))
+    out.append(f'<line x1="{X(2018):.1f}" x2="{X(2018):.1f}" y1="{T}" y2="{B}" stroke="{INK2}" stroke-dasharray="3 6"/>' + text(X(2018) - 10, T + 20, "2018 마지막 직결 개통", "", "end"))
+    path = lambda s: " ".join(f"{X(2000 + i):.1f},{Y(cut(v)):.1f}" for i, v in enumerate(s))
+    for n, s in g["lines"].items():
+        if n != "CHN":
+            out.append(f'<polyline points="{path(s)}" fill="none" stroke="#8593aa" stroke-width="1.3" opacity=".3"><title>{esc(KO.get(n, n))}</title></polyline>')
+    for n in ("GBR", "JPN", "FRA", "DEU", "IND"):
+        if n in g["lines"]:
+            out.append(text(R + 12, Y(cut(g["lines"][n][-1])) + 7, KO[n], "m"))
+    s = g["lines"]["CHN"]
+    out.append(f'<polyline points="{path(s)}" fill="none" stroke="{RED}" stroke-width="4" stroke-linejoin="round"/><circle cx="{R}" cy="{Y(s[-1]):.1f}" r="8" fill="{RED}"/>'
+               + text(R + 16, Y(s[-1]) + 7, f"중국 {s[-1]:.1f}".replace("-", "\u2212"), "k"))
+    return svg(1400, 590, "미국 직결 케이블의 실제와 기대의 누적 격차", "".join(out))
 
 
 # ---------------- 3 경로 ----------------
@@ -263,6 +286,8 @@ def fig_time(cables: list) -> str:
 SOURCES = [
     ("자료", [("TeleGeography Submarine Cable Map (2026.12, CC BY-NC-SA 3.0)", "https://www.submarinecablemap.com/"),
             ("IMF World Economic Outlook, 명목 GDP", "https://www.imf.org/external/datamapper/NGDPD@WEO")]),
+    ("방법", [("Andris et al. (2015), PLoS ONE 10(4)", "https://doi.org/10.1371/journal.pone.0123507"),
+            ("Abadie, Diamond and Hainmueller (2010), JASA 105(490)", "https://doi.org/10.1198/jasa.2009.ap08746")]),
     ("선행연구", [("Pike (2022), Great Power Communications, UCLA 박사학위논문", "https://escholarship.org/uc/item/2wc2x25c"),
               ("Porcellacchia, Trebesch and Wache (2026), Digital Chokepoints", "https://conference.nber.org/conf_papers/f245079/f245079.pdf"),
               ("Gopinath, Gourinchas, Presbitero and Topalova (2024), Changing Global Linkages, IMF WP 24/76", "https://www.imf.org/en/publications/wp/issues/2024/04/05/changing-global-linkages-a-new-cold-war-547357")]),
@@ -279,16 +304,17 @@ def build(out: Path) -> list[dict]:
         return []
     R = json.loads(SEED.read_text(encoding="utf-8"))
     (out / "subsea_panel.json").write_text(json.dumps(R, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    p1, p3 = R["net"]["nets"]["p1"], R["net"]["nets"]["p3"]
-    sh = lambda d, k: round(d[k] / d["n"] * 100)
-    e1, e3 = R["demand"]["p1"], R["demand"]["p3"]
+    e3 = R["demand"]["p3"]
+    gp = R["gaps"]
+    assert gp["rank"] == 1, "중국이 최하위가 아니면 문구를 고쳐야 한다"
     r1, r3 = R["routes"]["p1"], R["routes"]["p3"]
     via = lambda r: len(set(r["us"]) & set(r["cn"]))
     body = (
-        section(1, "세계 망의 재편", f'신규 케이블 가운데 미국에 닿는 비중은 {sh(p1, "n_us")}%에서 {sh(p3, "n_us")}%로 늘고, 중국은 {sh(p1, "n_cn")}%에서 {sh(p3, "n_cn")}%로 줄었다.',
-                legend((BLUE, "미국과 연결"), (RED, "중국과 연결"), (BOTH, "양쪽"), (GREY, "그 외")) + fig_net(R["net"], R["land"]), "선은 같은 케이블에 닿는 두 나라를 이은 것으로 실제 경로가 아니다. 2030년까지의 계획 포함.")
-        + section(2, "수요와의 괴리", f'GDP로 기대한 2019년 이후 미중 신규 직결은 {e3["exp"]["gdp"]:.1f}건이나, 실제는 0건이다.',
-                  fig_demand(R["demand"]), f'가로축 상대국 GDP, 세로축 미국과의 신규 직결, 점선 기대값(중국 제외 추정). 국가별 부설 규모까지 통제하면 기대는 {e3["exp"]["fe"]:.1f}건에 그쳐, 미중만의 이탈로 단정하기 어렵다.')
+        section(1, "두 군집으로의 분리", "2018년까지 미국, 일본과 한 군집이던 중국은 2019년 이후 동남아 군집에 속한다.",
+                legend((BLUE, "미국과 연결"), (RED, "중국과 연결"), (BOTH, "양쪽"), (GREY, "그 외")) + fig_net(R["net"], R["land"], R["clusters"]),
+                f'위는 전 세계, 아래는 태평양 12개국. 선은 같은 케이블에 닿는 두 나라. 군집 경계는 약하며(모듈성 {R["clusters"]["p1"]["q"]:.2f}, {R["clusters"]["p3"]["q"]:.2f}), 가중 방식에 따라 2018년 이전에도 갈라진다.')
+        + section(2, "수요와의 괴리", f'미중 신규 직결은 2018년까지 GDP 기대에 가까웠으나, 이후 {gp["n"]}개 상대국 가운데 가장 크게 못 미친다.',
+                  fig_gap(gp), f'미국과 직결된 케이블의 누적 건수에서 GDP 기대를 뺀 값. 회색은 다른 상대국. 국가별 부설 규모까지 통제하면 2019년 이후 기대가 {e3["exp"]["fe"]:.1f}건에 그쳐, 미중만의 이탈로 단정하기 어렵다.')
         + section(3, "직결에서 경유로", f'신규 직결은 {len(r1["both"])}건에서 {len(r3["both"])}건으로 준 반면, 미중 양쪽과 이어진 나라는 {via(r1)}개국에서 {via(r3)}개국으로 늘었다.',
                   legend((BOTH, "미중 직결"), (BLUE, "미국행"), (RED, "중국행")) + fig_routes(R["routes"]), "선 하나가 태평양 신규 케이블 1건. 4건 중 CUCN은 2016년 퇴역했고 3건은 운영 중이다.")
         + section(4, "안보화의 시점", "중국의 해저케이블 구상(2015)과 미국의 마지막 직결 허가(2017)는 모두 관세전쟁(2018)보다 앞선다.",
