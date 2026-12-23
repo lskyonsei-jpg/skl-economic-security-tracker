@@ -1,6 +1,6 @@
 """해저케이블 패널(subsea.html) 그림 4개의 계산. 표준 라이브러리만 쓴다. `python subsea_panel_prep.py` 로 다시 만든다.
 
-입력(data/seed): subsea_global(전 세계 380건), subsea_macro(GDP, 수도 좌표), subsea_uscn(태평양 79건 착지국), subsea_history(대표 좌표, 육지 윤곽).
+입력(data/seed): subsea_global(전 세계 380건), subsea_macro(GDP, 수도 좌표), subsea_uscn(태평양 79건 착지국), subsea_history(대표 좌표), subsea_pacific(설계 용량), subsea_bea(디지털 서비스 교역).
 출력: data/seed/subsea_panel_20261223.json. 화면(subsea_site.py)은 이 JSON 만 그린다. 산식과 한계는 코드북 {#subsea}.
 """
 from __future__ import annotations
@@ -10,10 +10,7 @@ import math
 import random
 from collections import Counter, defaultdict
 from itertools import combinations
-from multiprocessing import Pool
 from pathlib import Path
-
-import subsea_graph
 
 SEED = Path(__file__).resolve().parent / "data" / "seed"
 OUT = SEED / "subsea_panel_20261223.json"
@@ -115,76 +112,6 @@ def layout(w: list, deg: dict, w0: float = 1400, h0: float = 760, steps: int = 6
 
 
 CORE = {US, CN, "JPN", "KOR", "TWN", "PHL", "SGP", "IDN", "MYS", "VNM", "THA", "AUS"}
-
-
-def clusters(cables: list, split: bool = False) -> dict:
-    """태평양 12개국 망의 군집. 선 값 = 함께 닿는 케이블 수(split 이면 케이블마다 1/(착지국 수 - 1)). 난수 200개 중 모듈성이 가장 높은 분할."""
-    out = {}
-    for key in ("p1", "p2", "p3"):
-        adj: dict = defaultdict(lambda: defaultdict(float))
-        for c in within(cables, PERIODS[key]):
-            s = sorted(set(c["countries"]) & CORE)
-            for a, b in combinations(s, 2):
-                v = 1 / (len(s) - 1) if split else 1
-                adj[a][b] += v; adj[b][a] += v
-        parts = [subsea_graph.louvain(adj, i) for i in range(200)]
-        best = max(parts, key=lambda p: round(subsea_graph.modularity(adj, p), 9))
-        groups = defaultdict(list)
-        for n, g in sorted(best.items()):
-            groups[g].append(n)
-        out[key] = {"q": round(subsea_graph.modularity(adj, best), 3), "together": sum(p[US] == p[CN] for p in parts) / len(parts),
-                    "groups": sorted(groups.values(), key=lambda g: US not in g), "w": [[a, b, round(v, 3)] for a in sorted(adj) for b, v in sorted(adj[a].items()) if a < b]}
-    return out
-
-
-def cable_net(sets: list, split: bool, skip_direct: bool = False) -> dict:
-    adj: dict = defaultdict(lambda: defaultdict(float))
-    for s in sets:
-        for a, b in combinations(sorted(s), 2):
-            if not (skip_direct and {a, b} == {US, CN}):
-                v = 1 / (len(s) - 1) if split else 1
-                adj[a][b] += v; adj[b][a] += v
-    return adj
-
-
-def best_split(adj: dict, tries: int = 20) -> tuple:
-    parts = [subsea_graph.louvain(adj, i) for i in range(tries)]
-    best = max(parts, key=lambda p: round(subsea_graph.modularity(adj, p), 9))
-    return subsea_graph.modularity(adj, best), best[US] == best[CN]
-
-
-def null_test(job: tuple) -> dict:
-    """나라별 케이블 수와 케이블별 착지국 수를 유지한 무작위망 300개와 모듈성을 비교한다(Waugh 외 2011의 모듈성에 무작위 기준을 더함).
-    미중 선을 뺀 망, 케이블을 하나씩 뺀 망에서도 미중이 같은 군집인지 본다."""
-    sets, split, n = job[0], job[1], 300
-    rng, qs = random.Random(1), []
-    q, _ = best_split(cable_net(sets, split))
-    for _ in range(n):
-        s = [set(x) for x in sets]
-        for _ in range(40 * sum(map(len, s))):   # 두 케이블이 착지국 하나씩을 맞바꾼다
-            i, j = rng.sample(range(len(s)), 2)
-            a, b = rng.choice(sorted(s[i])), rng.choice(sorted(s[j]))
-            if a not in s[j] and b not in s[i]:
-                s[i].remove(a); s[i].add(b); s[j].remove(b); s[j].add(a)
-        qs.append(best_split(cable_net(s, split))[0])
-    qs.sort()
-    return {"q": round(q, 3), "null95": [round(qs[7], 3), round(qs[-8], 3)], "p": round((1 + sum(v >= q for v in qs)) / (n + 1), 3), "n": len(sets),
-            "no_direct_together": best_split(cable_net(sets, split, True))[1],
-            "loo_together": sum(best_split(cable_net(sets[:i] + sets[i + 1:], split))[1] for i in range(len(sets)))}
-
-
-def null_tests(cables: list) -> dict:
-    jobs = {}
-    for name, split in (("count", False), ("split", True)):
-        for key in ("p1", "p2", "p3"):
-            sets = [set(c["countries"]) & CORE for c in within(cables, PERIODS[key])]
-            jobs[name, key] = ([s for s in sets if len(s) > 1], split)
-    with Pool() as pool:
-        res = pool.map(null_test, jobs.values(), chunksize=1)
-    out: dict = {"count": {}, "split": {}}
-    for (name, key), v in zip(jobs, res):
-        out[name][key] = v
-    return out
 
 
 # ---------------- 2 수요 ----------------
@@ -313,6 +240,18 @@ def capacity(cables: list, tbps: dict, macro: dict, bea: dict) -> dict:
               base | {"VNM": [0, 34], "THA": [0, -16], "MYS": [14, 7], "PHL": [0, -16], "SGP": [14, 7], "JPN": [0, -16], "KOR": [0, 32], "TWN": [14, 7], "CHN": [0, 36], "IDN": [0, -16]})]}
 
 
+def distance(cables: list, tbps: dict, macro: dict) -> dict:
+    """미국과 중국에서 각 상대국까지의 수도 간 대권거리(천 km)와 두 나라에 함께 닿는 태평양 케이블의 설계 용량 합(Tbps)."""
+    out = {}
+    for me in (US, CN):
+        pts = {}
+        for n in sorted(CORE - {me}):
+            cs = [c for c in cables if {me, n} <= set(c["countries"]) and not c["planned"] and c["name"] != RETIRED]
+            pts[n] = [round(km(macro["coords"], me, n) / 1000, 2), *(round(sum(tbps[c["name"]] for c in cs if c["rfs"] <= y), 2) for y in (2018, 2025))]
+        out[me] = {"pts": pts, "rho": {y: spearman([[p[0], p[i]] for p in pts.values()]) for i, y in ((1, 2018), (2, 2025))}}
+    return out
+
+
 def spearman(pts: list) -> float:
     """순위상관. 같은 값은 평균 순위."""
     def rank(v: list) -> list:
@@ -320,34 +259,6 @@ def spearman(pts: list) -> float:
     x, y = rank([p[0] for p in pts]), rank([p[1] for p in pts])
     mx, my = sum(x) / len(x), sum(y) / len(y)
     return round(sum((a - mx) * (b - my) for a, b in zip(x, y)) / math.sqrt(sum((a - mx) ** 2 for a in x) * sum((b - my) ** 2 for b in y)), 2)
-
-
-# ---------------- 3 경로 ----------------
-def routes(cables: list) -> dict:
-    out = {}
-    for key in ("p1", "p2", "p3"):
-        us, cn, both = Counter(), Counter(), []
-        cs = within(cables, PERIODS[key])
-        for c in cs:
-            s = set(c["countries"])
-            if {US, CN} <= s:
-                both.append([c["name"], c["rfs"]])
-                continue
-            for me, cnt in ((US, us), (CN, cn)):
-                if me in s:
-                    cnt.update(s - {me})
-        out[key] = {"n": len(cs), "both": sorted(both, key=lambda b: b[1]), "us": dict(us), "cn": dict(cn)}
-    return out
-
-
-def hub(cables: list, k: str = "SGP") -> dict:
-    """대조선(Chupilkin 외 2024의 논리): 미국과 중국 어느 쪽에도 닿지 않는 그 나라의 신규 케이블. 함께 늘면 대체가 아니라 허브 성장일 수 있다."""
-    out = {}
-    for key in ("p1", "p2", "p3"):
-        cs = [set(c["c"]) for c in within(cables, PERIODS[key])]
-        n = sum(k in c and not c & {US, CN} for c in cs)
-        out[key] = {"other": n, "per_year": round(n / (PERIODS[key][1] - PERIODS[key][0] + 1), 2)}
-    return out
 
 
 # ---------------- 4 시점 ----------------
@@ -366,12 +277,12 @@ def main() -> None:
     cables = [c for c in glob["cables"] if c["rfs"] and len(c["c"]) > 1]
     pac = read("subsea_uscn_20261219.json")["cables"]
     hist, macro = read("subsea_history_20261219.json"), read("subsea_macro_20261221.json")
-    res = {"as_of": glob["as_of"], "net": network(cables, hist["cen"], macro["coords"]), "clusters": clusters(pac), "clusters_split": clusters(pac, True), "null": null_tests(pac), "demand": demand(cables, macro),
-           "routes": routes(pac), "hub_sgp": hub(cables), "timing": timing(pac)}
+    res = {"as_of": glob["as_of"], "net": network(cables, hist["cen"], macro["coords"]), "demand": demand(cables, macro), "timing": timing(pac)}
     tbps = {c["name"]: c["tbps"] for c in read("subsea_pacific_20261217.json")["cables"]}
     res["capacity"] = capacity(pac, tbps, macro, read("subsea_bea_20261223.json"))
     name = {v: k for k, v in reversed(list(glob["country_iso"].items()))}
     res["world"] = {"cables": [[c["rfs"], sorted(c["c"])] for c in sorted(cables, key=lambda c: c["rfs"])], "names": {n: name.get(n, n) for c in cables for n in c["c"]}}
+    res["distance"] = distance(pac, tbps, macro)
     res["layout"] = layout(res["net"]["nets"]["all"]["w"], res["net"]["nets"]["all"]["deg"])
     res["gaps"] = gaps(cables, macro, res["demand"])
     OUT.write_text(json.dumps(res, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
@@ -379,14 +290,8 @@ def main() -> None:
         print(k, "케이블", n["n"], "| 착지 미", n["n_us"], "중", n["n_cn"], "둘 다", n["n_both"], "| 연결국 미", len(n["us"]), "중", len(n["cn"]))
     for k, d in res["demand"].items():
         print(k, d["n"], d["b"], d["exp"], d["p0"])
-    for k, r in res["routes"].items():
-        print(k, r["n"], len(r["both"]), "\n  us", r["us"], "\n  cn", r["cn"])
-    for name in ("clusters", "clusters_split"):
-        for k, c in res[name].items():
-            print(name, k, c["q"], c["together"], c["groups"])
-    for name, d in res["null"].items():
-        for k, v in d.items():
-            print("무작위망", name, k, v)
+    for k, d in res["distance"].items():
+        print("거리와 용량", k, d["rho"])
     print("순차검정", res["gaps"]["sprt"][2018], res["gaps"]["sprt"][2026], res["gaps"]["sprt"][2030], "경보", res["gaps"]["alarm"])
     print("격차 순위", res["gaps"]["rank"], "/", res["gaps"]["n"], [(n, res["gaps"]["lines"][n][18], res["gaps"]["lines"][n][-1]) for n in res["gaps"]["lowest"]])
     print(Counter((t[2], t[1] // 100 and ("~18" if t[1] < 2019 else "~26" if t[1] < 2027 else "~30")) for t in res["timing"]))
