@@ -275,6 +275,8 @@ def main() -> None:
     res = {"as_of": glob["as_of"], "net": network(cables, hist["cen"], macro["coords"]), "demand": demand(cables, macro), "timing": timing(cables)}
     known = read("subsea_capacity_20261223.json")["cables"]
     res["rel"] = relations(cables, {k: v["tbps"] for k, v in known.items()}, macro, read("subsea_bea_20261223.json"))
+    up = relations(cables, {k: v.get("upgraded") or v["tbps"] for k, v in known.items()}, macro, read("subsea_bea_20261223.json"))
+    res["rel"]["rho_upgraded"] = {k: up[k]["rho"]["linked"][2] for k in ("gdp", "trade", "dist_us", "dist_cn")}   # 견고성: 2025년에 증설 뒤 용량을 쓴다
     used = [c for c in cables if c["rfs"] <= Y1 and {US, CN} & set(c["c"])]
     res["rel"]["missing"] = [c["name"] for c in used if not known.get(c["id"], {}).get("tbps")]
     res["rel"]["n_cables"] = len(used)
@@ -289,6 +291,7 @@ def main() -> None:
         print(k, d["n"], d["b"], d["exp"], d["p0"])
     for k in ("gdp", "trade", "dist_us", "dist_cn"):
         print(k, res["rel"][k]["rho"])
+    print("증설 뒤 용량(2025)", res["rel"]["rho_upgraded"])
     print("상륙 거점 거리", res["rel"]["rho_coast"], "뺀 나라", res["rel"]["dropped"], "용량 미상", res["rel"]["missing"], "/", res["rel"]["n_cables"])
     print("순차검정", res["gaps"]["sprt"][2018], res["gaps"]["sprt"][2026], res["gaps"]["sprt"][2030], "경보", res["gaps"]["alarm"])
     print("격차 순위", res["gaps"]["rank"], "/", res["gaps"]["n"], [(n, res["gaps"]["lines"][n][18], res["gaps"]["lines"][n][-1]) for n in res["gaps"]["lowest"]])

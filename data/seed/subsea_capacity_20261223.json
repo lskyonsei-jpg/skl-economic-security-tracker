@@ -1,7 +1,7 @@
 {
 "as_of": "2026-12-23",
 "unit": "Tbps",
-"rule": "개통 때의 설계 용량. type: design, pairs x per-pair(파이버쌍 x 쌍당 용량), available 2022(FCC 보고 가용 용량), upgraded(증설 뒤 용량만 확인)",
+"rule": "개통 때의 설계 용량(시스템 전체). type: design, pairs x per-pair(파이버쌍 x 쌍당 용량). upgraded 는 확인된 증설 뒤 용량(견고성 계산에만 쓴다)",
 "cables": {
 "matrix-cable-system": {
 "name": "Matrix Cable System",
@@ -415,157 +415,208 @@
 "name": "Firmina",
 "tbps": 240,
 "type": "design",
-"src": "https://submarinenetworks.com/en/systems/brazil-us/firmina"
+"src": "https://docs.fcc.gov/public/attachments/DA-22-1357A1.pdf"
 },
 "amitie": {
 "name": "Amitie",
-"tbps": 320,
+"tbps": 400,
 "type": "design",
-"src": "https://en.wikipedia.org/wiki/Transatlantic_communications_cable"
+"src": "https://www.aquacomms.com/resource/aqua-comms-meta-microsoft-and-vodafone-announce-completion-of-amitie-the-highest-capacity-transatlantic-subsea-cable-system-ever-deployed"
 },
 "grace-hopper": {
 "name": "Grace Hopper",
 "tbps": 352,
 "type": "design",
-"src": "https://en.wikipedia.org/wiki/Transatlantic_communications_cable"
+"src": "https://docs.fcc.gov/public/attachments/DA-22-44A1.pdf"
 },
 "dunant": {
 "name": "Dunant",
 "tbps": 250,
 "type": "design",
-"src": "https://en.wikipedia.org/wiki/Transatlantic_communications_cable"
+"src": "https://cloud.google.com/blog/products/infrastructure/googles-dunant-subsea-cable-is-now-ready-for-service"
 },
 "havfrueaec-2": {
 "name": "Havfrue/AEC-2",
 "tbps": 108,
 "type": "design",
-"src": "https://en.wikipedia.org/wiki/Transatlantic_communications_cable"
+"src": "https://docs.fcc.gov/public/attachments/DOC-351000A1.pdf"
 },
 "curie": {
 "name": "Curie",
 "tbps": 72,
-"type": "design",
-"src": "https://submarinenetworks.com/en/systems/brazil-us/curie"
+"type": "pairs x per-pair",
+"src": "https://docs.fcc.gov/public/attachments/DA-19-967A1.pdf"
 },
 "marea": {
 "name": "MAREA",
 "tbps": 160,
 "type": "design",
-"src": "https://submarinenetworks.com/en/systems/trans-atlantic/marea"
+"src": "https://telxius.com/en/telxius-operates-the-two-highest-capacity-submarine-cables-in-the-world",
+"upgraded": 200
 },
 "brusa": {
 "name": "BRUSA",
-"tbps": 108,
-"type": "pairs x per-pair",
-"src": "https://submarinenetworks.com/en/systems/brazil-us/brusa"
+"tbps": 138,
+"type": "design",
+"src": "https://telxius.com/en/telxius-operates-the-two-highest-capacity-submarine-cables-in-the-world",
+"upgraded": 160
 },
 "seabras-1": {
 "name": "Seabras-1",
 "tbps": 72,
 "type": "design",
-"src": "https://submarinenetworks.com/en/systems/brazil-us/seabras-1"
+"src": "https://seabornnetworks.com/seaborn-networks-seabras-1-subsea-cable-system-between-the-usa-and-brazil-is-ready-for-operations"
 },
 "monet": {
 "name": "Monet",
 "tbps": 64,
 "type": "design",
-"src": "https://en.wikipedia.org/wiki/Monet_(submarine_cable)"
+"src": "https://docs.fcc.gov/public/attachments/DA-16-1388A1.pdf"
 },
 "aec-1": {
 "name": "AEC-1",
-"tbps": 40,
+"tbps": 52,
 "type": "design",
-"src": "https://en.wikipedia.org/wiki/Transatlantic_communications_cable"
+"src": "https://newswire.telecomramblings.com/2015/12/aqua-comms-announces-completion-of-its-next-generation-subsea-cable-system"
 },
 "pacific-caribbean-cable-system-pccs": {
 "name": "Pacific Caribbean Cable System (PCCS)",
 "tbps": 80,
 "type": "design",
-"src": "https://submarinenetworks.com/en/systems/brazil-us/pccs"
+"src": "https://docs.fcc.gov/public/attachments/DA-14-83A1.pdf",
+"upgraded": 144
 },
 "america-movil-submarine-cable-system-1-amx-1": {
 "name": "America Movil Submarine Cable System-1 (AMX-1)",
-"tbps": 90,
-"type": "available 2022",
-"src": "https://docs.fcc.gov/public/attachments/DA-23-1085A2.pdf"
+"tbps": 50,
+"type": "design",
+"src": "https://www.submarinenetworks.com/en/systems/brazil-us/amx1/amx-1-cable-system-overview",
+"upgraded": 90
 },
 "south-america-1-sam-1": {
 "name": "South America-1 (SAm-1)",
 "tbps": 1.92,
 "type": "design",
-"src": "https://submarinenetworks.com/en/systems/brazil-us/sam-1"
+"src": "https://docs.fcc.gov/public/attachments/DA-00-1826A1_Rcd.pdf",
+"upgraded": 43.2
 },
 "flag-atlantic-1-fa-1": {
 "name": "FLAG Atlantic-1 (FA-1)",
 "tbps": 4.8,
 "type": "design",
-"src": "https://submarinenetworks.com/en/systems/trans-atlantic/fa-1"
+"src": "https://www.lightwaveonline.com/home/article/16659676/flag-atlantic-1-enters-commercial-service",
+"upgraded": 61.2
 },
 "pacific-crossing-1-pc-1": {
 "name": "Pacific Crossing-1 (PC-1)",
 "tbps": 0.64,
 "type": "design",
-"src": "https://submarinenetworks.com/en/systems/trans-pacific/pc-1"
+"src": "https://www.submarinenetworks.com/en/systems/trans-pacific/pc-1/pc-1-cable-system",
+"upgraded": 8.4
 },
 "apollo": {
 "name": "Apollo",
-"tbps": 3.2,
+"tbps": 6.4,
 "type": "design",
-"src": "https://en.wikipedia.org/wiki/Transatlantic_communications_cable"
+"src": "https://docs.fcc.gov/public/attachments/DOC-242532A10.pdf",
+"upgraded": 25
 },
 "tata-tgn-atlantic-south": {
 "name": "Tata TGN-Atlantic South",
-"tbps": 5.1,
-"type": "design",
-"src": "https://en.wikipedia.org/wiki/Transatlantic_communications_cable"
+"tbps": 2.56,
+"type": "pairs x per-pair",
+"src": "https://www.submarinenetworks.com/en/systems/trans-atlantic/tgn-atlantic",
+"upgraded": 25
 },
 "yellow": {
 "name": "Yellow",
-"tbps": 0.64,
+"tbps": 1.28,
 "type": "design",
-"src": "https://en.wikipedia.org/wiki/Transatlantic_communications_cable"
+"src": "https://www.sec.gov/Archives/edgar/data/794323/000095010999003389/0000950109-99-003389-d2.pdf",
+"upgraded": 8.6
 },
 "atlantic-crossing-1-ac-1": {
 "name": "Atlantic Crossing-1 (AC-1)",
-"tbps": 0.12,
+"tbps": 0.04,
 "type": "design",
-"src": "https://en.wikipedia.org/wiki/Transatlantic_communications_cable"
+"src": "https://www.submarinenetworks.com/en/systems/trans-atlantic/ac-1",
+"upgraded": 5.6
 },
 "exa-north-and-south": {
 "name": "EXA North and South",
-"tbps": 0.32,
+"tbps": 1.28,
 "type": "design",
-"src": "https://en.wikipedia.org/wiki/Transatlantic_communications_cable"
+"src": "https://docs.fcc.gov/public/attachments/DA-00-76A1.pdf",
+"upgraded": 18.59
 },
 "arcos": {
 "name": "ARCOS",
-"tbps": 8.4,
-"type": "upgraded",
-"src": "https://submarinenetworks.com/en/systems/brazil-us/arcos-1"
+"tbps": 0.64,
+"type": "design",
+"src": "https://docs.fcc.gov/public/attachments/DA-99-1312A1.pdf",
+"upgraded": 8.4
 },
 "colombia-florida-express-cfx-1": {
 "name": "Colombia-Florida Express (CFX-1)",
-"tbps": 12,
-"type": "upgraded",
-"src": "https://submarinenetworks.com/en/systems/brazil-us/cfx-1"
+"tbps": 1.92,
+"type": "design",
+"src": "https://docs.fcc.gov/public/attachments/DA-08-325A1.pdf",
+"upgraded": 32
 },
 "bahamas-internet-cable-system-bics": {
 "name": "Bahamas Internet Cable System (BICS)",
-"tbps": 0.748,
-"type": "available 2022",
-"src": "https://docs.fcc.gov/public/attachments/DA-23-1085A2.pdf"
-},
-"global-caribbean-network-gcn": {
-"name": "Global Caribbean Network (GCN)",
-"tbps": 0.14,
-"type": "available 2022",
-"src": "https://docs.fcc.gov/public/attachments/DA-23-1085A2.pdf"
+"tbps": 0.03,
+"type": "design",
+"src": "https://docs.fcc.gov/public/attachments/DA-00-1349A1_Rcd.pdf"
 },
 "asia-africa-europe-1-aae-1": {
 "name": "Asia Africa Europe-1 (AAE-1)",
 "tbps": 40,
 "type": "design",
-"src": "https://submarinenetworks.com/en/systems/asia-europe-africa/aae-1"
+"src": "https://international.djiboutitelecom.dj/aae1",
+"upgraded": 100
+},
+"pan-american-crossing-pac": {
+"name": "Pan-American Crossing (PAC)",
+"tbps": 0.04,
+"type": "design",
+"src": "https://docs.fcc.gov/public/attachments/DA-99-510A1.pdf"
+},
+"globenet": {
+"name": "GlobeNet",
+"tbps": 1.28,
+"type": "design",
+"src": "https://docs.fcc.gov/public/attachments/DA-99-2778A1.pdf"
+},
+"antillas-1": {
+"name": "Antillas 1",
+"tbps": 0.00372,
+"type": "pairs x per-pair",
+"src": "https://docs.fcc.gov/public/attachments/DA-96-1053A1.pdf"
+},
+"bahamas-2": {
+"name": "Bahamas 2",
+"tbps": 0.0125,
+"type": "pairs x per-pair",
+"src": "https://docs.fcc.gov/public/attachments/DA-96-1233A1.pdf"
+},
+"honotua": {
+"name": "Honotua",
+"tbps": 0.32,
+"type": "design",
+"src": "https://docs.fcc.gov/public/attachments/DA-10-625A1.pdf"
+},
+"hantru1-cable-system": {
+"name": "HANTRU1 Cable System",
+"tbps": 0.16,
+"type": "design",
+"src": "https://docs.fcc.gov/public/attachments/DA-09-1309A1.pdf"
+},
+"samoa-american-samoa-sas": {
+"name": "Samoa-American Samoa (SAS)",
+"tbps": 0.16,
+"type": "design",
+"src": "https://docs.fcc.gov/public/attachments/DOC-285019A1.pdf"
 }
 }
 }

@@ -108,7 +108,7 @@ def fig_world(R: dict) -> str:
 def scatter(rows: list, label: str) -> str:
     """세로로 쌓은 산점도. 세로 = 설계 용량(Tbps, 로그, 0은 축 위), 빈 원 2017년, 찬 원 2025년. 이름은 큰 값부터 겹치지 않는 자리에만 적는다."""
     L, R, H = 92, 1360, 560
-    ylo, yhi = math.log10(.04), math.log10(3000)
+    ylo, yhi = math.log10(.03), math.log10(3000)
     halo = ' stroke="#05070a" stroke-width="5" paint-order="stroke"'
     out = []
     for i, row in enumerate(rows):
@@ -118,7 +118,7 @@ def scatter(rows: list, label: str) -> str:
         X = lambda v: L + 20 + (fx(v) - fx(lo)) / (fx(hi) - fx(lo)) * (R - L - 40)
         Y = lambda v: t + 400 - (math.log10(v) - ylo) / (yhi - ylo) * 370 if v else t + 432
         Z = Y(0)
-        out.append(text(0, t - 12, row["title"], "y") + text(L - 14, t + 24, "Tbps", "m", "end"))
+        out.append(text(0, t - 12, row["title"], "y") + text(L, t + 16, "개통 시 설계 용량(Tbps)", "m"))
         for v, lab in ((.1, "0.1"), (1, "1"), (10, "10"), (100, "100"), (1000, "1,000")):
             out.append(f'<line x1="{L}" x2="{R}" y1="{Y(v):.1f}" y2="{Y(v):.1f}" stroke="{LINE}"/>' + text(L - 14, Y(v) + 7, lab, "m", "end"))
         out.append(f'<line x1="{L}" x2="{R}" y1="{Z}" y2="{Z}" stroke="{DIM}"/>' + text(L - 14, Z + 7, "0", "m", "end"))
