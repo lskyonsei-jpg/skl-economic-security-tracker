@@ -152,12 +152,15 @@ def fig_demand(d: dict) -> str:
         for n, (a, b) in sorted(p["pts"].items(), key=lambda e: e[0] == "CHN"):
             cn = n == "CHN"
             c = RED if cn else "#8593aa"
-            xa, ya, xb, yb = X(a[0]), Y(a[1]), X(b[0]), Y(b[1])
-            lines.append(f'<line x1="{xa:.1f}" y1="{ya:.1f}" x2="{xb:.1f}" y2="{yb:.1f}" stroke="{c}" stroke-width="{4 if cn else 1.8}" opacity="{1 if cn else .55}"/>')
-            dots.append(f'<circle cx="{xa:.1f}" cy="{ya:.1f}" r="{7 if cn else 5}" fill="#05070a" stroke="{c}" stroke-width="2"/>'
-                        f'<circle cx="{xb:.1f}" cy="{yb:.1f}" r="{10 if cn else 7}" fill="{c}"><title>{esc(KO[n])} {b[1]:,.0f} Tbps</title></circle>')
+            xb, yb = X(b[0]), Y(b[1])
+            dots.append(f'<circle cx="{xb:.1f}" cy="{yb:.1f}" r="{10 if cn else 7}" fill="{c}"><title>{esc(KO[n])} {b[1]:,.0f} Tbps</title></circle>')
             dx, dy = p["lab"].get(n, (0, -16))
             words.append(text(xb + dx, yb + dy, KO[n], "k", "start" if dx > 0 else "end" if dx < 0 else "middle", halo))
+            if a[0] is None:   # 첫해 수요가 비공개
+                continue
+            xa, ya = X(a[0]), Y(a[1])
+            lines.append(f'<line x1="{xa:.1f}" y1="{ya:.1f}" x2="{xb:.1f}" y2="{yb:.1f}" stroke="{c}" stroke-width="{4 if cn else 1.8}" opacity="{1 if cn else .55}"/>')
+            dots.append(f'<circle cx="{xa:.1f}" cy="{ya:.1f}" r="{7 if cn else 5}" fill="#05070a" stroke="{c}" stroke-width="2"/>')
         out += lines + dots + words
     return svg(1400, B + 80, "미국과 상대국의 통신 수요와 해저케이블 용량", "".join(out))
 
@@ -208,7 +211,8 @@ EXTRA = [("cn", "2026-11-17", "신세대 통신망 방안", "https://www.cac.gov
 TARIFF = ("2018-07-06", "https://www.govinfo.gov/content/pkg/FR-2018-06-20/html/2018-13248.htm")
 
 
-CANCELLED = []
+# 미국 신청이 철회된 미중 노선과 철회일(FCC 24-119 13쪽 각주 61, 14쪽)
+CANCELLED = [("PLCN 홍콩 구간", "2020-08-27"), ("Bay to Bay Express", "2020-09-10"), ("HK-G", "2020-11-06"), ("HKA", "2021-03-09")]
 
 
 def events() -> list:
@@ -242,9 +246,9 @@ def fig_time(cables: list) -> str:
         yy = ax if kind == "both" else ax + (-1 if kind == "us" else 1) * (25 + (k - 1) * 21)
         style = f'fill="#05070a" stroke="{c}" stroke-width="2" stroke-dasharray="3 3"' if plan else f'fill="{c}" stroke="#05070a" stroke-width="2"'
         dots.append(f'<circle cx="{X(y + .5):.1f}" cy="{yy}" r="{11 if kind == "both" else 8}" {style}><title>{esc(name)} {y}</title></circle>')
-    for name, d in CANCELLED:   # 취소된 미중 직접 연결은 같은 축 위에 X로 놓는다
-        x, a = X(tt(d)), 9
-        dots.append(f'<path d="M{x - a:.1f} {ax - a}L{x + a:.1f} {ax + a}M{x - a:.1f} {ax + a}L{x + a:.1f} {ax - a}" stroke="{RED}" stroke-width="4" stroke-linecap="round"><title>{esc(name)} {d}</title></path>')
+    for i, (name, d) in enumerate(CANCELLED):   # 취소된 미중 직접 연결은 같은 축 위에 X로 놓는다. 2주 차이인 둘째만 한 칸 내린다
+        x, yc, a = X(tt(d)), ax + 21 * (i == 1), 7
+        dots.append(f'<path d="M{x - a:.1f} {yc - a}L{x + a:.1f} {yc + a}M{x - a:.1f} {yc + a}L{x + a:.1f} {yc - a}" stroke="{RED}" stroke-width="4" stroke-linecap="round"><title>{esc(name)} {d}</title></path>')
     # 이른 사건일수록 축에서 먼 단에 둔다. 글은 오른쪽으로만 뻗어 다른 사건의 세로선과 만나지 않는다.
     for lane, c, dr, base in (("us", BLUE, -1, ax - 124), ("cn", RED, 1, ax + 100)):
         evs = sorted((e for e in events() if e[0] == lane), key=lambda e: e[1], reverse=True)
