@@ -18,6 +18,7 @@ import subsea_graph
 SEED = Path(__file__).resolve().parent / "data" / "seed"
 OUT = SEED / "subsea_panel_20261223.json"
 US, CN = "USA", "CHN"
+RETIRED = "China-U.S. Cable Network (CHUS)"
 PERIODS = {"all": (1992, 2030), "p1": (2000, 2018), "p2": (2019, 2026), "p3": (2019, 2030)}
 FIT_PERIODS = {"p1": (2000, 2018), "p3": (2019, 2030)}
 
@@ -51,6 +52,63 @@ def network(cables: list, cen: dict, coords: dict) -> dict:
     for net in nets.values():
         net["w"] = [[a, b, round(v, 3)] for (a, b), v in sorted(net["w"].items())]
     return {"pos": pos, "nets": nets}
+
+
+def layout(w: list, deg: dict, w0: float = 1400, h0: float = 760, steps: int = 600) -> dict:
+    """힘 기반 배치(ForceAtlas2, Jacomy 외 2014: 미는 힘이 연결 수에 비례해 중심국끼리 떨어진다). 난수 고정.
+    끝난 뒤 미국이 왼쪽, 중국이 오른쪽에 오도록 돌리고 겹친 원만 떼어 놓는다. 본 망에서 떨어진 나라는 뺀다."""
+    adj = defaultdict(set)
+    for a, b, _ in w:
+        adj[a].add(b); adj[b].add(a)
+    seen, todo = {US}, [US]
+    while todo:
+        for n in adj[todo.pop()] - seen:
+            seen.add(n); todo.append(n)
+    names = sorted(seen)
+    ix = {n: i for i, n in enumerate(names)}
+    links = [(ix[a], ix[b], math.sqrt(v)) for a, b, v in w if a in ix]
+    m = [1 + len(adj[n]) for n in names]
+    rng = random.Random(5)
+    P = [[rng.uniform(-300, 300), rng.uniform(-300, 300)] for _ in names]
+    n = len(P)
+
+    def turn(P: list) -> list:
+        ux, uy = P[ix[US]]
+        th = -math.atan2(P[ix[CN]][1] - uy, P[ix[CN]][0] - ux)
+        return [[x * math.cos(th) - y * math.sin(th), x * math.sin(th) + y * math.cos(th)] for x, y in P]
+
+    for s in range(steps):
+        if s == steps // 2:
+            P = turn(P)
+        gx, gy = (.6, .6) if s < steps // 2 else (.35, 1.5)   # 뒤 절반은 가로로 긴 화면에 맞춰 세로 중력을 키운다
+        D = [[-p[0] * gx * k, -p[1] * gy * k] for p, k in zip(P, m)]
+        for i in range(n):
+            xi, yi = P[i]
+            for j in range(i):
+                dx, dy = xi - P[j][0], yi - P[j][1]
+                f = 900 * m[i] * m[j] / max(dx * dx + dy * dy, 25)
+                D[i][0] += dx * f; D[i][1] += dy * f; D[j][0] -= dx * f; D[j][1] -= dy * f
+        for i, j, v in links:
+            dx, dy = (P[i][0] - P[j][0]) * v * 9, (P[i][1] - P[j][1]) * v * 9
+            D[i][0] -= dx; D[i][1] -= dy; D[j][0] += dx; D[j][1] += dy
+        t = 40 * (1 - s / steps) + .5
+        for p, d, k in zip(P, D, m):
+            r = math.hypot(*d) or 1
+            q = min(r / (k * 12), t) / r
+            p[0] += d[0] * q; p[1] += d[1] * q
+    P = turn(P)
+    xs, ys = sorted(p[0] for p in P), sorted(p[1] for p in P)
+    P = [[60 + (x - xs[0]) / (xs[-1] - xs[0]) * (w0 - 120), 40 + (y - ys[0]) / (ys[-1] - ys[0]) * (h0 - 80)] for x, y in P]
+    R = [2.5 + math.sqrt(deg[k]) * 2.3 for k in names]   # 화면의 원 반지름과 같다
+    for _ in range(300):
+        for i in range(n):
+            for j in range(i):
+                dx, dy = P[i][0] - P[j][0], P[i][1] - P[j][1]
+                gap, r = R[i] + R[j] + 5, math.hypot(dx, dy) or 1
+                if r < gap:
+                    q = (gap - r) / r / 2
+                    P[i][0] += dx * q; P[i][1] += dy * q; P[j][0] -= dx * q; P[j][1] -= dy * q
+    return {k: [round(x, 1), round(y, 1)] for k, (x, y) in zip(names, P)}
 
 
 CORE = {US, CN, "JPN", "KOR", "TWN", "PHL", "SGP", "IDN", "MYS", "VNM", "THA", "AUS"}
@@ -230,6 +288,21 @@ def gaps(cables: list, macro: dict, dem: dict) -> dict:
     return {"sprt": sprt, "alarm": round(math.log(19), 2), "years": [2000, 2030], "lines": out, "rank": order.index(CN) + 1, "n": len(out), "lowest": order[:6]}
 
 
+def capacity(cables: list, tbps: dict, macro: dict) -> dict:
+    """미국과 닿는 태평양 케이블의 설계 용량 합(Tbps). 한 케이블의 용량을 닿는 나라마다 전부 센다(상한). 운영 중단된 CUCN 은 뺀다."""
+    out = {}
+    for n in sorted(CORE - {US}):
+        cs = [c for c in cables if {US, n} <= set(c["countries"]) and not c["planned"] and c["name"] != RETIRED]
+        out[n] = {y: round(sum(tbps[c["name"]] for c in cs if c["rfs"] <= y), 2) for y in range(2010, 2027)}
+    gdp = {n: macro["gdp"][n] for n in out}
+    lab = {"CHN": [0, 36], "PHL": [-14, 7], "TWN": [14, 4], "SGP": [12, 30], "IDN": [14, 7], "AUS": [0, -16], "KOR": [0, 32], "JPN": [14, 7], "MYS": [-12, 32], "THA": [16, 7], "VNM": [0, -16]}
+
+    def panel(title: str, unit: str, dem: dict, y0: int, y1: int, rng: tuple, ticks: list, lab: dict) -> dict:
+        return {"title": title, "unit": unit, "years": [y0, y1], "range": rng, "ticks": ticks, "lab": lab,
+                "pts": {n: [[dem[n][str(y)], out[n][y]] for y in (y0, y1)] for n in out if dem[n].get(str(y0)) and dem[n].get(str(y1))}}
+    return {"tbps": out, "panels": [panel("GDP", "상대국 GDP(달러)", gdp, 2018, 2026, (200, 30000), [[300, "3천억"], [1000, "1조"], [3000, "3조"], [10000, "10조"]], lab)]}
+
+
 # ---------------- 3 경로 ----------------
 def routes(cables: list) -> dict:
     out = {}
@@ -274,8 +347,11 @@ def main() -> None:
     cables = [c for c in glob["cables"] if c["rfs"] and len(c["c"]) > 1]
     pac = read("subsea_uscn_20261219.json")["cables"]
     hist, macro = read("subsea_history_20261219.json"), read("subsea_macro_20261221.json")
-    res = {"as_of": glob["as_of"], "land": hist["land"], "net": network(cables, hist["cen"], macro["coords"]), "clusters": clusters(pac), "clusters_split": clusters(pac, True), "null": null_tests(pac), "demand": demand(cables, macro),
+    res = {"as_of": glob["as_of"], "net": network(cables, hist["cen"], macro["coords"]), "clusters": clusters(pac), "clusters_split": clusters(pac, True), "null": null_tests(pac), "demand": demand(cables, macro),
            "routes": routes(pac), "hub_sgp": hub(cables), "timing": timing(pac)}
+    tbps = {c["name"]: c["tbps"] for c in read("subsea_pacific_20261217.json")["cables"]}
+    res["capacity"] = capacity(pac, tbps, macro)
+    res["layout"] = layout(res["net"]["nets"]["all"]["w"], res["net"]["nets"]["all"]["deg"])
     res["gaps"] = gaps(cables, macro, res["demand"])
     OUT.write_text(json.dumps(res, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     for k, n in res["net"]["nets"].items():
