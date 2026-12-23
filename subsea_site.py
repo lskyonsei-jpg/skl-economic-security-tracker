@@ -1,6 +1,6 @@
 """해저케이블 패널(subsea.html) 한 쪽. 틀은 publish_site.page().
 
-네 그림: 전 세계 구조도 → 통신 수요와 용량 → 지리적 거리와 용량 → 주요 시점. 계산은 subsea_panel_prep.py 가 만든 JSON 이고 여기서는 그리기만 한다(1번만 subsea_net.js 가 고른 기간에 맞춰 다시 센다).
+네 그림: 전 세계 구조도 → 통신 수요와 용량 → 지리적 거리와 용량 → 주요 시점. 계산은 subsea_panel_prep.py 가 만든 JSON 이고 여기서는 그리기만 한다.
 화면 글은 번호와 제목, 그림 안의 이름뿐이다(부제목과 설명을 두지 않는다). 산식과 한계는 코드북 {#subsea}.
 2026-12-23: 미-중, 영-미, 그림, 그림 2 네 쪽을 이 한 쪽으로 합쳤다.
 """
@@ -9,7 +9,9 @@ from __future__ import annotations
 import html
 import json
 import math
+from collections import Counter
 from datetime import date
+from itertools import combinations
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -55,23 +57,10 @@ body:not(.ln) .sx-b button { font-size: 15pt !important; }
 .sx-n { margin: 16px 0 0; color: var(--muted); }
 .sx-n a { color: inherit; }
 .sx-n p { margin: 0 0 6px; }
-.yr-h { margin: 0 0 14px; font-weight: 300; }
-body:not(.ln) .sx .yr-h { font-size: 19pt !important; }
-.yr { position: relative; height: 62px; margin: 0 14px 18px; }
-.yr-t, .yr-f { position: absolute; top: 13px; height: 4px; border-radius: 2px; }
-.yr-t { left: 0; right: 0; background: #3a4659; }
-.yr-f { background: #dfe5ee; }
-.yr input { position: absolute; left: -14px; top: 0; width: calc(100% + 28px); height: 30px; margin: 0; background: none; pointer-events: none; -webkit-appearance: none; appearance: none; z-index: 2; }
-.yr input::-webkit-slider-runnable-track { height: 30px; background: none; }
-.yr input::-moz-range-track { background: none; }
-.yr input::-webkit-slider-thumb { -webkit-appearance: none; pointer-events: auto; width: 28px; height: 28px; margin-top: 1px; border-radius: 50%; border: 5px solid #05070a; background: #f5f8fc; cursor: grab; touch-action: none; }
-.yr input::-moz-range-thumb { pointer-events: auto; box-sizing: border-box; width: 28px; height: 28px; border-radius: 50%; border: 5px solid #05070a; background: #f5f8fc; cursor: grab; }
-.yr input:focus, .yr input:focus-visible { outline: none !important; box-shadow: none !important; }
-.yr input:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 2px #4f9bf5; }
-.yr input:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 2px #4f9bf5; }
-.yr-l { position: absolute; top: 36px; left: 0; right: 0; }
-.yr-l span { position: absolute; transform: translateX(-50%); color: var(--muted); }
-@media (max-width: 760px) { .sx-f { overflow-x: auto; } .sx-f svg { width: 900px; } }
+.sx-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.sx-p { margin: 0 0 14px; font-weight: 300; }
+body:not(.ln) .sx .sx-p { font-size: 19pt !important; }
+@media (max-width: 760px) { .sx-f { overflow-x: auto; } .sx-f svg { width: 900px; } .sx-2 { grid-template-columns: 1fr; } }
 </style>"""
 
 
@@ -97,19 +86,39 @@ def section(no: int, title: str, body: str) -> str:
 
 
 # ---------------- 1 전체 망 ----------------
+PERIODS = ((2001, 2018), (2019, 2030))
+
+
 def fig_world(R: dict) -> str:
-    """전 세계 국가망. 기간 막대에 따라 subsea_net.js 가 브라우저에서 다시 센다. 나라 자리는 기간이 바뀌어도 그대로다."""
-    w = R["world"]
-    ids = sorted(R["layout"])
-    ix = {n: i for i, n in enumerate(ids)}
-    data = {"id": ids, "ko": [KO.get(n, "") for n in ids], "en": [w["names"][n] for n in ids], "xy": [R["layout"][n] for n in ids],
-            "cables": [[y, [ix[n] for n in c]] for y, c in w["cables"]]}
-    y0, y1 = min(y for y, _ in w["cables"]), max(y for y, _ in w["cables"])
-    rng = lambda v, lab: f'<input type="range" min="{y0}" max="{y1}" step="1" value="{v}" aria-label="{lab}">'
-    ticks = "".join(f'<span style="left:{(y - y0) / (y1 - y0) * 100:.2f}%">{y}</span>' for y in (y0, 2000, 2010, 2020, y1))
-    return (f'<div id="world"><p class="yr-h"></p><div class="yr"><div class="yr-t"></div><div class="yr-f"></div>{rng(y0, "시작 연도")}{rng(y1, "끝 연도")}<div class="yr-l">{ticks}</div></div>'
-            '<div class="sx-f"><svg viewBox="0 0 1400 760" role="img" aria-label="전 세계 해저케이블 국가망"></svg></div></div>'
-            f'<script>{(HERE / "subsea_net.js").read_text(encoding="utf-8")}\nsubseaDraw(document.getElementById("world"), {json.dumps(data, ensure_ascii=False, separators=(",", ":"))});</script>')
+    """두 기간에 새로 개통한 케이블의 국가망을 나란히 둔다. 나라 자리와 원, 선의 척도는 두 그림이 같다."""
+    w, W, H = R["world"], 690, 760
+    P = {n: (x / 1400 * W, y) for n, (x, y) in R["layout"].items()}
+    halo = ' stroke="#05070a" stroke-width="5" paint-order="stroke"'
+    colour = {"USA": BLUE, "CHN": RED}
+    out = []
+    for a, b in PERIODS:
+        cs = [c for y, c in w["cables"] if a <= y <= b]
+        deg, pair = Counter(n for c in cs for n in c), Counter(p for c in cs for p in combinations(sorted(c), 2))
+        edges, dots, words, put = [], [], [], []
+        for (m, n), k in sorted(pair.items(), key=lambda e: (len({"USA", "CHN"} & set(e[0])) == 1, e[1], e[0])):
+            own = {"USA", "CHN"} & {m, n}
+            c = colour[next(iter(own))] if len(own) == 1 else "#66738a"
+            (x1, y1), (x2, y2) = P[m], P[n]
+            edges.append(f'<path d="M{x1:.1f} {y1:.1f}L{x2:.1f} {y2:.1f}" stroke="{c}" stroke-width="{.2 + .5 * min(k, 9):.1f}" opacity="{.6 if len(own) == 1 else .2}"/>')
+        order = sorted(deg, key=lambda n: (n not in colour, -deg[n], n))
+        rad = {n: 2 + math.sqrt(deg[n]) * 1.9 for n in deg}
+        for n in reversed(order):
+            dots.append(f'<circle cx="{P[n][0]:.1f}" cy="{P[n][1]:.1f}" r="{rad[n]:.1f}" fill="{colour.get(n, "#9aa7ba")}" stroke="#05070a" stroke-width="1.2"><title>{esc(NAMES.get(n, n))} {deg[n]}건</title></circle>')
+        for n in [n for n in order if n in KO][:16]:   # 케이블이 많은 나라부터, 이미 놓인 이름과 겹치지 않을 때만 적는다
+            half = len(KO[n]) * 10
+            x = min(max(P[n][0], half + 2), W - half - 2)
+            for y in (P[n][1] - rad[n] - 6, P[n][1] + rad[n] + 21):
+                if all(abs(q[0] - x) > q[2] + half + 4 or abs(q[1] - y) > 21 for q in put):
+                    put.append((x, y, half))
+                    words.append(text(x, y, KO[n], "k", "middle", halo))
+                    break
+        out.append(f'<div><p class="sx-p">{a}~{b}년 신설 {len(cs)}건</p><svg viewBox="0 0 {W} {H}" role="img" aria-label="{a}~{b}년에 새로 개통한 해저케이블의 국가망">{"".join(edges + dots + words)}</svg></div>')
+    return f'<div class="sx-2">{"".join(out)}</div>'
 
 
 # ---------------- 2 수요 ----------------
