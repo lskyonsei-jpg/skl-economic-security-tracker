@@ -11,7 +11,7 @@ GitHub Pages 로 올린다(2026-10-22, Cloudflare Pages 에서 이전).
     r/<stamp>.html          변경 리포트 하나
 
 markdown 변환은 markdown 라이브러리에 맡긴다. 직접 짜지 않는 이유는 리포트
-표 칸이 GTA 원문을 그대로 담기 때문이다. auto_update.py 의 cell() 은 `|` 만
+표 칸이 GTA 원문을 그대로 담기 때문이다. collect_gta.py 의 cell() 은 `|` 만
 escape 하고 `&`·`<` 는 통과시킨다. 'R&D' 같은 흔한 제목이 그대로 HTML 로
 새면 화면이 깨진다.
 """
@@ -36,7 +36,7 @@ import ip_risk_site
 import research_security_site
 import subsea_site
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(__file__).resolve().parents[1]   # 저장소 루트
 LOGS = HERE / "logs"
 SITE = HERE / "site"
 DOCS = HERE / "문서"
@@ -463,8 +463,8 @@ def render_index(out: Path) -> str:
 #   (이름, 끝점, 용도, 주기, 키, 코드 위치)
 #   (패널, 이름, 끝점, 무엇을 하나, 주기, 키, 코드 위치)
 APIS = [
-    ("패널 1", "Global Trade Alert API v2", "api.globaltradealert.org/api/v2/gta/data/", "각국 정부의 무역·산업 개입 조치(intervention) 전량을 매일 받아 온다. 패널 1의 원자료.", "매일", "GTA_API_KEY", "auto_update.py"),
-    ("패널 1", "Hugging Face Hub", "industrialpolicygroup/industrialpolicy-classifier", "GTA 조치 설명문을 읽고 산업정책인지 가려내는 BERT 모델을 내려받는다(버전 고정). 새로 들어온 조치만 분류한다.", "매일", "없음", "auto_update.py"),
+    ("패널 1", "Global Trade Alert API v2", "api.globaltradealert.org/api/v2/gta/data/", "각국 정부의 무역·산업 개입 조치(intervention) 전량을 매일 받아 온다. 패널 1의 원자료.", "매일", "GTA_API_KEY", "collect_gta.py"),
+    ("패널 1", "Hugging Face Hub", "industrialpolicygroup/industrialpolicy-classifier", "GTA 조치 설명문을 읽고 산업정책인지 가려내는 BERT 모델을 내려받는다(버전 고정). 새로 들어온 조치만 분류한다.", "매일", "없음", "collect_gta.py"),
     ("패널 1", "Harvard Dataverse", "dataverse.harvard.edu · doi:10.7910/DVN/LEJUQZ", "UN 총회 표결로 추정한 각국의 외교적 위치(BSV ideal point). 지정학적 거리와 블록 분류의 기준.", "매월 4일", "없음", "collect_reference.py"),
     ("패널 1", "IMF Data SDMX 2.1", "api.imf.org/external/sdmx/2.1 · IMF.STA,IMTS", "미국·중국과 각국 사이의 상품무역액(DOTS). 산점도의 원 크기와 표본 절단에 쓴다.", "매월 4일", "없음", "collect_reference.py"),
     ("패널 1", "World Bank API v2", "api.worldbank.org/v2 · NY.GDP.MKTP.CD", "각국 명목 GDP(WDI). 산점도 원 크기의 대안 지표.", "매월 4일", "없음", "collect_reference.py"),
@@ -472,10 +472,10 @@ APIS = [
     ("패널 2", "Internet Archive Wayback", "archive.org/wayback/available", "유료벽에 막힌 기사의 보관본을 대신 가져온다.", "필요 시", "없음", "collect_ai_coop.py"),
     ("패널 2", "Anthropic API", "claude-opus-5-5 (effort medium)", "기사를 읽고 사건을 코딩(형태·주체·분야·금액)하고, 기존 사건의 후속·재검토를 제안한다. 반영은 연구자 승인 뒤에만.", "매일", "ANTHROPIC_API_KEY", "collect_ai_coop.py · ai_coop_tasks.py"),
     ("패널 2", "GitHub REST API", "api.github.com/repos/…/issues", "판단 대기 페이지에서 제출한 승인·기각·보류(Issue)를 읽어 반영하고 Issue를 닫는다.", "매일", "GITHUB_TOKEN (Actions 기본)", "ai_coop_tasks.py"),
-    ("패널 3", "TeleGeography Submarine Cable Map API v3 (cable/all, cable/{id})", "data/seed/subsea_global_20261221.json · subsea_uscn_20261219.json (정적 시드)", "전 세계 케이블(국가 간 380건)과 태평양 79건의 개통 연도와 착지국. 2026-12 수집.", "고정(수동 갱신)", "없음", "subsea_panel_prep.py"),
-    ("패널 3", "IMF DataMapper API v1 (NGDPD), World Bank API v2 (수도 좌표)", "data/seed/subsea_macro_20261221.json (정적 시드)", "146개국의 명목 GDP(추정과 전망 포함)와 수도 좌표. 2026-12-21 수집.", "고정(수동 갱신)", "없음", "subsea_panel_prep.py"),
-    ("패널 3", "중국·미국 정책 문서와 보도자료", "data/seed/subsea_figs_20261221.json (정적 시드)", "정책 사건의 날짜와 원문 링크. 2026-12-21 수집.", "고정(수동 갱신)", "없음", "subsea_site.py"),
-    ("패널 5", "각국 정부와 국제기구의 공식 문서(정책 문서, 법령, 성명, 보고서)", "data/seed/research_security_20261221.json (정적 시드)", "7개국의 위협 인식, 전략, 거버넌스 시점과 국제 프레임워크 14건의 날짜와 근거 문서. 2026-12-21 수집.", "고정(수동 갱신)", "없음", "research_security_site.py"),
+    ("패널 3", "TeleGeography Submarine Cable Map API v3 (cable/all, cable/{id})", "data/seed/subsea/subsea_global_20261221.json · archive/subsea/subsea_uscn_20261219.json (정적 시드)", "전 세계 케이블(국가 간 380건)과 태평양 79건의 개통 연도와 착지국. 2026-12 수집.", "고정(수동 갱신)", "없음", "subsea_panel_prep.py"),
+    ("패널 3", "IMF DataMapper API v1 (NGDPD), World Bank API v2 (수도 좌표)", "data/seed/subsea/subsea_macro_20261221.json (정적 시드)", "146개국의 명목 GDP(추정과 전망 포함)와 수도 좌표. 2026-12-21 수집.", "고정(수동 갱신)", "없음", "subsea_panel_prep.py"),
+    ("패널 3", "중국·미국 정책 문서와 보도자료", "data/seed/subsea/subsea_figs_20261221.json (정적 시드)", "정책 사건의 날짜와 원문 링크. 2026-12-21 수집.", "고정(수동 갱신)", "없음", "subsea_site.py"),
+    ("패널 5", "각국 정부와 국제기구의 공식 문서(정책 문서, 법령, 성명, 보고서)", "data/seed/research_security/research_security_20261221.json (정적 시드)", "7개국의 위협 인식, 전략, 거버넌스 시점과 국제 프레임워크 14건의 날짜와 근거 문서. 2026-12-21 수집.", "고정(수동 갱신)", "없음", "research_security_site.py"),
     ("공통", "GitHub Release “state”", "gh release download/upload", "GTA 스냅숏·BERT 예측 캐시·기준자료·사건 파일을 보관한다. 매 실행의 시작점이자 결과 저장소.", "매 실행", "GITHUB_TOKEN (Actions 기본)", "pipeline.yml"),
     ("공통", "Gmail SMTP", "smtp.gmail.com:465", "매일 실행 결과와 실패를 메일로 보낸다.", "매일", "MAIL_USER · MAIL_PASS", "pipeline.yml"),
 ]

@@ -32,7 +32,7 @@ import pandas as pd
 import requests
 
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(__file__).resolve().parents[1]   # 저장소 루트
 CACHE = HERE / "cache"
 LOGS = HERE / "logs"
 STATE_PATH = CACHE / "state.json"

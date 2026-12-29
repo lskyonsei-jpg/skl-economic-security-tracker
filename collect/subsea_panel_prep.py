@@ -1,7 +1,7 @@
-"""해저케이블 패널(subsea.html) 그림 4개의 계산. 표준 라이브러리만 쓴다. `python subsea_panel_prep.py` 로 다시 만든다.
+"""해저케이블 패널(subsea.html) 그림 4개의 계산. 표준 라이브러리만 쓴다. `python collect/subsea_panel_prep.py` 로 다시 만든다.
 
-입력(data/seed): subsea_global(전 세계 380건), subsea_macro(GDP, 수도 좌표), subsea_history(대표 좌표), subsea_capacity(설계 용량), subsea_bea(디지털 서비스 교역).
-출력: data/seed/subsea_panel_20261223.json. 화면(subsea_site.py)은 이 JSON 만 그린다. 산식과 한계는 코드북 {#subsea}.
+입력(data/seed/subsea): subsea_global(전 세계 380건), subsea_macro(GDP, 수도 좌표), subsea_history(대표 좌표), subsea_capacity(설계 용량), subsea_batis(디지털 서비스 교역).
+출력: data/seed/subsea/subsea_panel_20261223.json. 화면(subsea_site.py)은 이 JSON 만 그린다. 산식과 한계는 코드북 {#subsea}.
 """
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from collections import Counter, defaultdict
 from itertools import combinations
 from pathlib import Path
 
-SEED = Path(__file__).resolve().parent / "data" / "seed"
+SEED = Path(__file__).resolve().parents[1] / "data" / "seed" / "subsea"
 OUT = SEED / "subsea_panel_20261223.json"
 US, CN = "USA", "CHN"
 PERIODS = {"all": (1992, 2030), "p1": (2000, 2018), "p2": (2019, 2026), "p3": (2019, 2030)}

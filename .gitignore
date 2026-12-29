@@ -10,10 +10,11 @@ site/
 
 *.log
 *.lnk
-# 수집 자료(기준자료, AI 협력 사건)는 Release "state" 자산으로 보관. data/seed/ 와 data/ai_coop_decisions.csv 만 git 에 둔다.
+# 수집 자료(기준자료, AI 협력 사건)는 Release "state" 자산으로 보관. data/seed/, data/ai_coop_decisions.csv, data/ai_coop_orgs.csv 만 git 에 둔다.
 data/*
 .claude/
 !data/seed/
 !data/ai_coop_decisions.csv
+!data/ai_coop_orgs.csv
 _state/
 site_private/

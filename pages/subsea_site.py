@@ -17,9 +17,9 @@ from pathlib import Path
 
 import figure
 
-HERE = Path(__file__).resolve().parent
-SEED = HERE / "data" / "seed" / "subsea_panel_20261223.json"
-EVENTS = HERE / "data" / "seed" / "subsea_figs_20261221.json"
+HERE = Path(__file__).resolve().parents[1]   # 저장소 루트
+SEED = HERE / "data" / "seed" / "subsea" / "subsea_panel_20261223.json"
+EVENTS = HERE / "data" / "seed" / "subsea" / "subsea_figs_20261221.json"
 
 TITLE = "해저케이블의 안보화"
 BLUE, RED, BOTH = "#4f9bf5", "#e8604c", "#dfe5ee"   # 미국, 중국, 직접 연결(무채색)

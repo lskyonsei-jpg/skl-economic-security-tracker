@@ -15,13 +15,15 @@ from __future__ import annotations
 import html
 import json
 import re
+import sys
 from collections import Counter
 from pathlib import Path
 
-import collect_ai_coop as cc
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "collect"))
+import collect_ai_coop as cc   # noqa: E402  기관 표기와 사건 스키마를 수집 코드와 같이 쓴다
 import figure
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(__file__).resolve().parents[1]   # 저장소 루트
 EVENTS = HERE / "data" / "ai_coop_events.json"
 REPO = "lskyonsei-jpg/skl-economic-security-tracker"
 STAGES = cc.LIFECYCLES                     # 낮은 단계부터
@@ -40,9 +42,9 @@ def disp(name: str) -> str:
 
 
 def load_orgs() -> dict:
-    """기관 표기 목록(reference/ai_coop_orgs.csv) → {화면 표기: {country, type}}."""
+    """기관 표기 목록(data/ai_coop_orgs.csv) → {화면 표기: {country, type}}."""
     import csv
-    path = HERE / "reference" / "ai_coop_orgs.csv"
+    path = HERE / "data" / "ai_coop_orgs.csv"
     if not path.is_file():
         return {}
     with path.open(encoding="utf-8", newline="") as f:
@@ -450,7 +452,7 @@ def render_review(props: list[dict], events_by_id: dict) -> dict:
             if k == "A":
                 ev = p["payload"]
                 extra = (f'<p class="small">기존 사건과 중복 가능: {_esc(p.get("possible_duplicate_of"))}</p>' if p.get("possible_duplicate_of") else "") + \
-                        (f'<p class="small">기관 목록(reference/ai_coop_orgs.csv)에 없는 표기: {_esc(", ".join(p.get("unknown_orgs", [])))}</p>' if p.get("unknown_orgs") else "")
+                        (f'<p class="small">기관 목록(data/ai_coop_orgs.csv)에 없는 표기: {_esc(", ".join(p.get("unknown_orgs", [])))}</p>' if p.get("unknown_orgs") else "")
                 more = p.get("extra_sources") or []
                 if more:
                     extra += '<p class="small">같은 거래를 다룬 다른 기사 ' + str(len(more)) + '건: ' + " · ".join(

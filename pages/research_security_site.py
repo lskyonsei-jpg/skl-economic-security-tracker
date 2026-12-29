@@ -2,7 +2,7 @@
 
 그림 1. 주요국 연구안보의 전개: x = 연도, y = 국가. 원 색 = 위협 인식 → 전략 → 거버넌스, 세 시점.
 그림 2. 국제 프레임워크의 이동(가설): 안전 → 보안 → 안보 세 줄에 국제 문서를 놓고 줄별 첫 문서 간격을 잰다.
-자료: data/seed/research_security_20261221.json. 시점은 연도 단위이고 월과 근거 문서는 원에 마우스를 올리면 나온다.
+자료: data/seed/research_security/research_security_20261221.json. 시점은 연도 단위이고 월과 근거 문서는 원에 마우스를 올리면 나온다.
 """
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ import json
 import re
 from pathlib import Path
 
-SEED = Path(__file__).parent / "data" / "seed" / "research_security_20261221.json"
+SEED = Path(__file__).resolve().parents[1] / "data" / "seed" / "research_security" / "research_security_20261221.json"
 FONT = "'Pretendard Variable','Malgun Gothic','Noto Sans KR','Apple SD Gothic Neo',sans-serif"
 INK, SUB, MUTE, GRID = "var(--title)", "var(--ink-2)", "var(--muted)", "var(--line)"
 CT, CS, CG = "var(--coral)", "var(--mint)", "var(--title)"   # 위협, 전략, 거버넌스

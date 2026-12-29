@@ -4,7 +4,7 @@
 
 ## 현재 상태
 
-- 운영 구조와 화면 목록은 `README.md`. 사이트는 패널 2개(산업정책 트래커, 한미 AI 협력 트래커) + 판단 대기 + 자료 + 코드북.
+- 폴더 구조, 운영 구조, 화면 목록은 `README.md`. 새 파일은 README "폴더"의 위치 규칙을 따르고 저장소 첫 화면에 두지 않는다. 사이트는 패널 2개(산업정책 트래커, 한미 AI 협력 트래커) + 판단 대기 + 자료 + 코드북.
 - 디자인 규칙은 `문서/20261022_디자인시스템.md`, 토큰은 `assets/site.css`. 화면 글자는 본문 15pt·보조 13pt·차트 21px(연구자 재조정 2026-10-22). 페이지 틀은 `publish_site.page()` 하나.
 - 패널 2 자동화 설계는 `문서/20261022_설계_한미AI협력트래커_자동화.md`.
 - 원격 저장소: `https://github.com/lskyonsei-jpg/skl-economic-security-tracker`. 공개 사이트, GitHub Pages 호스팅, 상태는 GitHub Release `state` 자산.
@@ -39,5 +39,5 @@
 ## 실행 환경
 
 - 실행은 GitHub Actions(`.github/workflows/pipeline.yml`). CI 는 Python 3.11 — f-string 표현식에 백슬래시 금지.
-- 로컬 확인은 `.venv/Scripts/python.exe` 로 `publish_site.py` 만. `PYTHONUTF8=1` 필수. Release `state` 의 `master.parquet`·`logs`·`reference` 가 `cache/`·`logs/`·`data/reference/` 에 있어야 한다.
+- 로컬 확인은 `.venv/Scripts/python.exe` 로 `pages/publish_site.py` 만. `PYTHONUTF8=1` 필수. Release `state` 의 `master.parquet`·`logs`·`reference` 가 `cache/`·`logs/`·`data/reference/` 에 있어야 한다.
 - Bash 도구는 파이썬 삼중따옴표가 든 히어독을 못 넘긴다 → 패치 스크립트는 파일로 쓰고 실행한다.

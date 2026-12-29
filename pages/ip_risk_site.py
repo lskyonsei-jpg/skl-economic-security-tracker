@@ -19,9 +19,9 @@ from pathlib import Path
 
 import figure
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(__file__).resolve().parents[1]   # 저장소 루트
 MASTER = HERE / "cache" / "master.parquet"
-# 화면 자료의 시작일. 수집(auto_update.py START_DATE)은 2008-01-01부터지만 화면은 2010-01-01부터(2026-08-18 결정).
+# 화면 자료의 시작일. 수집(collect_gta.py START_DATE)은 2008-01-01부터지만 화면은 2010-01-01부터(2026-08-18 결정).
 SITE_START_DATE = "2010-01-01"
 # 기준자료 3종은 collect_reference.py 가 API 로 받아 data/reference/ 에 둔다(2026-10-22, git 제외).
 # CI 는 Release "state" 의 reference.tar.gz 에서 내려받는다. 출처는 collect_reference.py 머리말.
@@ -33,7 +33,7 @@ DOTS = REF / "imf_dots_us_cn_total_trade.csv"
 # 버블 크기 대안(2026-08-25) — 피영향국 자체 GDP(절대 규모). trade_share와 달리
 # 시행국과 무관한, 그 나라 경제 규모 자체를 나타낸다.
 GDP = REF / "wdi_gdp_current_usd.csv"
-TEMPLATE = HERE / "ip_risk_template.html"
+TEMPLATE = HERE / "pages" / "ip_risk_template.html"
 ALIASES = {
     "United States of America": "United States", "Republic of Korea": "South Korea",
     "DPR Korea": "North Korea", "Turkiye": "Turkey", "Myanmar": "Myanmar (Burma)",
@@ -118,7 +118,7 @@ def load_measures() -> list[dict]:
                 "date_implemented": _text(row.get("date_implemented"))[:10] or None,
                 "date_removed": _text(row.get("date_removed"))[:10] or None,
                 # GTA 의 AJ 등록 방식(Targeted/Inferred/Excluded/Incidental). API 의 affected_jurisdictions_type 을
-                # auto_update.py 가 옛 열 이름 inferred_jurisdictions 로 받아 둔다.
+                # collect_gta.py 가 옛 열 이름 inferred_jurisdictions 로 받아 둔다.
                 "aj_type": _text(row.get("inferred_jurisdictions")) or None,
                 "evaluation": _text(row.get("gta_evaluation")),
                 "affected": _split(row.get("affected_jurisdictions"), ";"),

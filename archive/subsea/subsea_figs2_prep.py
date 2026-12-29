@@ -1,12 +1,12 @@
-"""Figures 2 전처리: 회귀와 잔차를 계산해 data/seed/subsea_figs2_result_20261221.json 을 만든다(표준 라이브러리만 사용).
+"""Figures 2 전처리: 회귀와 잔차를 계산해 archive/subsea/subsea_figs2_result_20261221.json 을 만든다(표준 라이브러리만 사용).
 2026-12-23부터 화면에는 쓰지 않는다(기록용). 자료나 모형을 바꾸면 이 스크립트를 다시 돌려 JSON 을 새로 만든다:
-    python subsea_figs2_prep.py
+    python archive/subsea/subsea_figs2_prep.py
 
 입력(모두 저장소 안):
-  data/seed/subsea_pacific_20261217.json  태평양 12개국 케이블 79건(개통 연도, 착지국, 설계 용량 Tbps)
-  data/seed/subsea_global_20261221.json   TeleGeography 전 세계 케이블 716건(개통 연도, 착지국을 주권국으로 묶음, 용량 없음)
-  data/seed/subsea_macro_20261221.json    IMF GDP(명목, 십억 달러), 수도 좌표(세계은행)
-  data/seed/subsea_ideal_20261222.json   UNGA 이상점(Bailey-Strezhnev-Voeten, Harvard Dataverse, CC0)
+  archive/subsea/subsea_pacific_20261217.json  태평양 12개국 케이블 79건(개통 연도, 착지국, 설계 용량 Tbps)
+  data/seed/subsea/subsea_global_20261221.json   TeleGeography 전 세계 케이블 716건(개통 연도, 착지국을 주권국으로 묶음, 용량 없음)
+  data/seed/subsea/subsea_macro_20261221.json    IMF GDP(명목, 십억 달러), 수도 좌표(세계은행)
+  archive/subsea/subsea_ideal_20261222.json   UNGA 이상점(Bailey-Strezhnev-Voeten, Harvard Dataverse, CC0)
 산식과 한계는 문서/코드북_패널.md 의 {#subsea_figs_b}.
 """
 from __future__ import annotations
@@ -17,9 +17,9 @@ import re
 from itertools import combinations
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
-SEED = HERE / "data" / "seed"
-OUT = SEED / "subsea_figs2_result_20261221.json"
+ARCHIVE = Path(__file__).resolve().parent                        # 이 폴더
+SEED = ARCHIVE.parents[1] / "data" / "seed" / "subsea"            # 지금 화면과 같이 쓰는 자료
+OUT = ARCHIVE / "subsea_figs2_result_20261221.json"
 
 KOR2ISO = {"미국": "USA", "중국": "CHN", "일본": "JPN", "한국": "KOR", "대만": "TWN", "필리핀": "PHL", "싱가포르": "SGP",
            "인도네시아": "IDN", "말레이시아": "MYS", "베트남": "VNM", "태국": "THA", "호주": "AUS"}
@@ -163,10 +163,10 @@ def haversine(a: tuple, b: tuple) -> float:
 
 # ------------------------------------------------------------------ 자료
 def load() -> dict:
-    pac = json.loads((SEED / "subsea_pacific_20261217.json").read_text(encoding="utf-8"))
+    pac = json.loads((ARCHIVE / "subsea_pacific_20261217.json").read_text(encoding="utf-8"))
     glo = json.loads((SEED / "subsea_global_20261221.json").read_text(encoding="utf-8"))
     mac = json.loads((SEED / "subsea_macro_20261221.json").read_text(encoding="utf-8"))
-    ipd = json.loads((SEED / "subsea_ideal_20261222.json").read_text(encoding="utf-8"))["ip"]
+    ipd = json.loads((ARCHIVE / "subsea_ideal_20261222.json").read_text(encoding="utf-8"))["ip"]
     pcab = [{"id": c["name"], "name": c["name"], "rfs": c["rfs"], "c": sorted({KOR2ISO[m] for m in c["major"] if m in KOR2ISO}), "tb": c.get("tbps")} for c in pac["cables"]]
     gcab = [{"id": c["id"], "name": c["name"], "rfs": c["rfs"], "c": c["c"], "tb": None} for c in glo["cables"] if c["rfs"] is not None and len(c["c"]) >= 2]
     gdp = {k: {int(y): v for y, v in d.items()} for k, d in mac["gdp"].items()}
