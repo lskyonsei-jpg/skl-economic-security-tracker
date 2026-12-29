@@ -1,6 +1,6 @@
 """패널 5 Research Security (research_security.html) — 연구안보의 국가 비교(2026-12-30 재구성).
 
-그림 1. 앞단 이동. 하류(교역), 중류(투자), 상류(연구)로 올라가는 물길. 국가를 구분하지 않는다. 가닥 하나 = 비교 대상 한 곳.
+그림 1. 앞단 이동. 하류(교역), 중류(투자), 상류(연구)로 올라가는 물길. 국가를 구분하지 않는다. 띠의 두께 = 그 단계의 규제를 둔 곳의 수.
 그림 2-1. 동조화(대미, 유럽 역내, G7). 그림 2-2. 모방(타국 제도 참조).
 그림 3. 국가 비교(위협, 전략, 거버넌스). 국가 10개 x 기준 6개.
 색은 회색의 밝기만 쓴다(사이트 규칙: 파랑과 주황은 미국과 중국 전용).
@@ -34,8 +34,8 @@ TEXT = {
     "2-2": "모방: 타국 연구안보 제도의 참조",
     "3": "국가 비교: 위협, 전략, 거버넌스",
     "기준": [
-        "그림 1. 가닥 하나는 비교 대상 한 곳(9개국과 EU)이고, 가닥이 윗단에 닿는 곳이 그 단계의 규제가 시작된 시점이다. 하류는 다자 전략물자 수출통제(바세나르 체제, EU는 이중용도 규정), 중류는 첨단기술이나 안보 민감기술을 명시한 첫 외국인투자 심사, 상류는 정부가 연구기관이나 연구자에게 적용한 첫 연구안보 지침이나 제도다. 하류에서 밝아지는 부분은 양자, 반도체, AI 품목을 다자 목록과 별도로 통제한 첫 조치다.",
-        "그림 1. 고리는 10곳 중 5곳째가 도달한 시점이다. 2018년 이전은 간격을 줄였다. 세 곳은 연구안보가 투자 심사보다 먼저 나와 하류에서 상류로 바로 이어진다.",
+        "그림 1. 띠의 두께는 그 단계의 규제를 둔 곳의 수다(9개국과 EU, 최대 10). 하류는 다자 전략물자 수출통제(바세나르 체제, EU는 이중용도 규정), 중류는 첨단기술이나 안보 민감기술을 명시한 첫 외국인투자 심사, 상류는 정부가 연구기관이나 연구자에게 적용한 첫 연구안보 지침이나 제도다. 하류의 밝은 부분은 양자, 반도체, AI 품목을 다자 목록과 별도로 통제한 곳의 수다.",
+        "그림 1. 5곳째는 10곳 중 다섯 번째로 규제가 시작된 시점이다. 빗금은 시간 간격을 줄인 구간이다. 세 곳은 연구안보가 투자 심사보다 먼저 나와 하류에서 상류로 바로 이어진다.",
         "그림 3. 경제안보 포함은 연구안보의 정의나 목적에 경제안보나 경제적 이익이 있는 경우다. 특정국 지목은 법률, 연구안보 문서, 국가전략, 정보기관 가운데 하나라도 국가를 지목한 경우다. 제한은 정해진 조건에 걸리면 자금이나 접근을 거부하는 경우다. 정부 판단은 개별 사안을 정부나 연구비 기관이 판단하는 경우, 의무는 법률이나 연구비 조건인 경우다.",
         "그림 3. 유형은 전략의 두 기준으로 나눈다. 판정은 예비이며 두 번째 판정자의 검토 전이다. 속 빈 표시는 기준을 바꾸면 판정이 달라지는 경우다.",
         "그림 2-1. 대미는 미국과의 기술번영합의에 연구안보 협력 조항이 있는 경우, 유럽 역내는 EU 회원국의 EU 규범 언급, G7은 G7 규범 언급이다. 채운 표시는 자국 문서나 합의에서 확인한 경우, 속 빈 표시는 회원이지만 확인한 문서에서 언급을 찾지 못한 경우다. 합의와 언급은 동조화의 정황이며 미국의 압박을 직접 재지 않는다.",
@@ -50,8 +50,6 @@ STYLE = """<style>
 .rs-r { cursor: pointer; }
 .rs-r .hl { opacity: 0; }
 .rs-r.on .hl { opacity: 1; }
-.rs-flow path { animation: rs-flow 9s linear infinite; }
-@keyframes rs-flow { to { stroke-dashoffset: -1200; } }
 #rs-river { cursor: crosshair; touch-action: pan-y; }
 .rs-cur { pointer-events: none; }
 .rs-lg { display: flex; flex-wrap: wrap; gap: 4px 26px; margin: 0 0 14px; color: var(--ink-2); }
@@ -130,7 +128,7 @@ def _sx(ym: str) -> float:
 
 
 def fig_upstream(d: dict) -> str:
-    """앞단 이동의 물길. 10가닥이 하류에서 출발해 제도가 시작된 시점에 중류와 상류로 갈라져 올라간다."""
+    """앞단 이동의 물길. 띠의 두께 = 그 단계의 규제를 둔 곳의 수. 하류에서 갈라진 물길이 제도 시작 시점에 중류와 상류에 닿는다."""
     W, H, GAP, END = 1400, 880, 13, 1250
     ids = [c["id"] for c in d["countries"]]
     at = {(r["c"], r["k"]): r["ym"] for r in d["stages"]}
@@ -139,7 +137,7 @@ def fig_upstream(d: dict) -> str:
     for k in ("inv", "res"):
         for n, c in enumerate(sorted(ids, key=lambda c: at[c, k])):
             slot[c, k] = top[k] + n * GAP
-    for n, c in enumerate(sorted(ids, key=lambda c: min(at[c, "inv"], at[c, "res"]))):
+    for n, c in enumerate(sorted(ids, key=lambda c: at[c, "exp"], reverse=True)):
         slot[c, "trd"] = top["trd"] + n * GAP
     out = ['<defs>'
            f'<linearGradient id="rs-g1" gradientUnits="userSpaceOnUse" x1="0" y1="{top["trd"]}" x2="0" y2="{top["inv"] + 90}"><stop offset="0" stop-color="#6a6a6a"/><stop offset="1" stop-color="#a8a8a8"/></linearGradient>'
@@ -149,34 +147,33 @@ def fig_upstream(d: dict) -> str:
     for y in (1996, 2011, *range(2018, 2027)):
         x = _sx(f"{y}.01")
         out.append(f'<line x1="{x:.1f}" y1="70" x2="{x:.1f}" y2="{H - 60}" stroke="{GRID}" stroke-width="1"/>' + _t(x, H - 26, y, 21, SUB, "middle"))
-    soft, core, flow, rings = [], [], [], []
+    climbs, lanes, half = [], [], {}
+    col = {k: v for k, *_, v in LANE}
+    line = lambda path, ink: f'<path d="{path}" fill="none" stroke="{ink}" stroke-width="{GAP + .8}"/>'
 
-    def strand(path: str, col: str, w: float, cls: str = ""):
-        soft.append(f'<path d="{path}" fill="none" stroke="{col}" stroke-width="{w + 6}" opacity=".10"/>')
-        core.append(f'<path{cls} d="{path}" fill="none" stroke="{col}" stroke-width="{w}" stroke-linecap="round"/>')
-
-    def climb(c: str, a: str, b: str) -> str:
+    def climb(c: str, a: str, b: str, ink: str) -> None:
+        """올라가는 구간은 띠 뒤에, 도달한 뒤의 구간은 띠로 앞에 그린다."""
         x, ya, yb = _sx(at[c, b]), slot[c, a], slot[c, b]
         run = 90 if x < 420 else 150 if ya - yb < 400 else 230   # 2018년 이전은 축이 좁아 곡선도 좁힌다
         x0 = max(x - run, _sx(at[c, a]) if a == "inv" else 236)   # 중류에 닿은 뒤에만 상류로 갈라진다
-        return f"M{x0:.1f} {ya}C{x0 + (x - x0) * .62:.1f} {ya} {x0 + (x - x0) * .38:.1f} {yb} {x:.1f} {yb}L{END} {yb}"
+        climbs.append(line(f"M{x0:.1f} {ya}C{x0 + (x - x0) * .62:.1f} {ya} {x0 + (x - x0) * .38:.1f} {yb} {x:.1f} {yb}l1 0", ink))
+        lanes.append(line(f"M{x:.1f} {yb}L{END} {yb}", col[b]))
 
     for c in ids:
-        y = slot[c, "trd"]
-        strand(f"M236 {y}L{END} {y}", "#6a6a6a", 2.6)
-        strand(f'M{_sx(at[c, "exp"]):.1f} {y}L{END} {y}', "#d8d8d8", 3.4)
-        strand(climb(c, "trd", "inv"), "url(#rs-g1)", 3.2)
-        up = climb(c, "inv" if at[c, "inv"] < at[c, "res"] else "trd", "res")
-        strand(up, "url(#rs-g2)", 4)
-        flow += [climb(c, "trd", "inv"), up]
+        y, x = slot[c, "trd"], _sx(at[c, "exp"])
+        lanes += [line(f"M236 {y}L{x:.1f} {y}", col["trd"]), line(f"M{x:.1f} {y}L{END} {y}", "#8c8c8c")]
+        climb(c, "trd", "inv", "url(#rs-g1)")
+        climb(c, "inv" if at[c, "inv"] < at[c, "res"] else "trd", "res", "url(#rs-g2)")
     for k in ("inv", "res"):
         c = sorted(ids, key=lambda c: at[c, k])[4]
-        x, y = _sx(at[c, k]), slot[c, k]
-        rings.append(f'<circle cx="{x:.1f}" cy="{y}" r="8" fill="#000" stroke="#fff" stroke-width="2.5"/>' + f'<text x="{x:.1f}" y="{top[k] - 20}" font-size="23" fill="{INK}" text-anchor="middle" stroke="#000" stroke-width="7" paint-order="stroke">10곳 중 5곳 {at[c, k]}</text>')
-    out.append('<g clip-path="url(#rs-clip)">' + "".join(soft + core) + '<g class="rs-flow">'
-               + "".join(f'<path d="{q}" fill="none" stroke="#ffffff" stroke-width="4.6" stroke-linecap="round" stroke-dasharray="1 {150 + 17 * (n % 7)}"/>' for n, q in enumerate(flow)) + "</g>" + "".join(rings)
+        half[k] = at[c, k]
+    out.append('<g clip-path="url(#rs-clip)">' + "".join(climbs + lanes)
                + _t(_sx("2024.03"), top["trd"] + 144, "신흥기술 수출통제", 21, SUB, "middle") + "</g>")
+    for x in ((_sx("1996.01") + _sx("2011.01")) / 2, (_sx("2011.01") + _sx("2018.01")) / 2):   # 축을 줄인 구간
+        out.append(f'<path d="M{x - 9:.1f} {H - 24}l7 -20M{x + 2:.1f} {H - 24}l7 -20" stroke="{SUB}" stroke-width="2" fill="none"/>')
     for k, a, b, sub, y, _ in LANE:
+        if k in half:
+            out.append(_t(W, y + 92, f"5곳째 {half[k]}", 21, SUB, "end"))
         out.append(_t(0, y + 8, a, 21, SUB) + _t(0, y + 48, b, 34, INK) + _t(0, y + 82, sub, 21, SUB))
         out.append(f'<text class="rs-n" data-k="{k}" x="{W}" y="{y + 56}" font-size="44" fill="{INK}" text-anchor="end">10<tspan font-size="21" fill="{SUB}">/10</tspan></text>')
     out.append(f'<g class="rs-cur" opacity="0"><line x1="0" y1="56" x2="0" y2="{H - 60}" stroke="#ffffff" stroke-width="1.5"/>' + _t(0, 40, "", 23, INK, "middle") + "</g>")
