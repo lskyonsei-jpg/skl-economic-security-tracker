@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import html
 import json
+import math
 import re
 from pathlib import Path
 
@@ -50,10 +51,24 @@ STYLE = """<style>
 .rs-tags { display: flex; flex-wrap: wrap; gap: 6px 22px; }
 .rs-src p { margin: 0 0 8px; line-height: 1.7; }
 .rs-wide .wrap { max-width: min(1700px, calc(100vw - 32px)); }
+.rs-pick { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; width: fit-content; max-width: calc(100vw - 32px); margin: 26px auto 0; padding: 8px 12px; border: 1px solid var(--line-strong); border-radius: 999px; }
+.rs-pick button { padding: 5px 14px; border: 0; border-radius: 999px; background: none; color: var(--ink-2); font: inherit; cursor: pointer; }
+.rs-pick button:hover { color: var(--title); }
+.rs-pick button[aria-pressed="true"] { background: #f5f8fc; color: #05070a; }
+.rs-pick button:focus-visible { outline: 2px solid var(--mint); }
+.rs-r { cursor: pointer; }
+.rs-r .hl { opacity: 0; }
+.rs-r.on .hl { opacity: 1; }
+.rs-tr .ln { stroke: var(--ink-2); stroke-width: 2.5; opacity: .45; }
+.rs-tr .hd { fill: var(--ink-2); }
+.rs-tr .yr { opacity: 0; }
+.rs-tr.on .ln { stroke: var(--coral); stroke-width: 4; opacity: 1; }
+.rs-tr.on .hd { fill: var(--coral); }
+.rs-tr.on .yr { opacity: 1; }
 .rs-part { max-width: min(1700px, calc(100vw - 32px)); margin: 0 auto; padding: 34px 24px 0; }
 .rs-part h2 { margin: 0; }
 .rs-fig .go:hover rect { stroke: #fff !important; }
-section[id^="rs-"] { scroll-margin-top: 90px; }
+section[id^="rs-"] { scroll-margin-top: 150px; }
 .rs-lg { display: flex; flex-wrap: wrap; gap: 4px 26px; margin: 0 0 14px; color: var(--ink-2); }
 .rs-lg i { display: inline-block; width: 13px; height: 13px; margin-right: 9px; border-radius: 50%; vertical-align: -1px; }
 .rs-lg i.sq { border-radius: 2px; }
@@ -63,8 +78,9 @@ section[id^="rs-"] { scroll-margin-top: 90px; }
 .rs-w td:first-child { min-width: 90px; }
 .rs-t td, .rs-t th { white-space: nowrap; }
 .rs-t td + td, .rs-t th + th { text-align: right; }
+body:not(.ln) .rs-pick button { font-size: 13pt !important; }
 body:not(.ln) :is(.rs-lg, .rs-lg *, .rs-t *) { font-size: 13pt !important; }
-@media (max-width: 760px) { .rs-scroll { overflow-x: auto; } .rs-scroll svg { width: 1000px !important; min-width: 1000px; max-width: none !important; } }
+@media (max-width: 760px) { .rs-pick { border-radius: 18px; } .rs-scroll { overflow-x: auto; } .rs-scroll svg { width: 1000px !important; min-width: 1000px; max-width: none !important; } }
 </style>"""
 
 
@@ -97,6 +113,22 @@ def _svg(W: int, H: int, body: list[str]) -> str:
 
 def _name(d: dict) -> dict:
     return {c["id"]: c["ko"] for c in d["countries"]}
+
+
+def _row(cid: str, y: float, h: float, inner: str, W: int = 1500, x0: int = 0) -> str:
+    """국가 한 줄. 위쪽 단추에서 고른 국가의 줄만 배경이 밝아진다."""
+    return f'<g class="rs-r{" on" if cid == "KOR" else ""}" data-c="{cid}"><rect class="hl" x="{x0}" y="{y}" width="{W - x0}" height="{h}" rx="8" fill="var(--surface-2)"/>{inner}</g>'
+
+
+def pick(d: dict) -> tuple:
+    """국가 선택. 고른 국가가 그림 2~6에서 함께 강조된다."""
+    b = "".join(f'<button type="button" data-c="{c["id"]}" aria-pressed="{"true" if c["id"] == "KOR" else "false"}">{c["ko"]}</button>' for c in d["countries"])
+    js = ('<script>(function(){function s(c){document.querySelectorAll(".rs-pick button").forEach(function(e){e.setAttribute("aria-pressed",e.dataset.c===c)});'
+          'document.querySelectorAll(".rs-r").forEach(function(e){e.classList.toggle("on",e.dataset.c===c)});'
+          'var t=document.querySelector(".rs-tr.on");if(t)t.parentNode.appendChild(t)}'
+          'document.querySelectorAll(".rs-pick button").forEach(function(e){e.addEventListener("click",function(){s(e.dataset.c)})});'
+          'document.querySelectorAll(".rs-r").forEach(function(e){e.addEventListener("click",function(v){if(!v.target.closest("a"))s(e.dataset.c)})})})();</script>')
+    return f'<div class="rs-pick" role="group" aria-label="국가 선택">{b}</div>', js
 
 
 def _rowname(cy, name, col=None) -> str:
@@ -160,6 +192,7 @@ def fig_stages(d: dict) -> str:
         out.append(_t(16, y + 33, lab, 21, SUB) + _t(16, y + 62, f"{len(grp)}/{len(ids)}", 21, SUB))
         for c in grp:
             cy = y + RH / 2
+            mark = len(out)
             out.append(_t(205, cy + 7, nm[c], 23, INK, "start", "600"))
             xs = {k: sx(g[c, k]["ym"]) for k in STEP}
             out.append(f'<line x1="{min(xs.values()):.1f}" y1="{cy}" x2="{max(xs.values()):.1f}" y2="{cy}" stroke="var(--line-strong)" stroke-width="2"/>')
@@ -172,6 +205,7 @@ def fig_stages(d: dict) -> str:
                      else f'<path d="M{x:.1f} {cy - 11}L{x + 11:.1f} {cy}L{x:.1f} {cy + 11}L{x - 11:.1f} {cy}z" {a}/>')
                 tip = html.escape(f'{r["ym"]}  {r["n"]}' + (f' ({r["alt"]})' if r["alt"] else ""))
                 out.append(f'<a href="{html.escape(r["u"])}" target="_blank" rel="noopener">{m}<title>{tip}</title></a>')
+            out[mark:] = [_row(c, y + 2, RH - 4, "".join(out[mark:]), W, 190)]
             y += RH
         y += 24
     lg = (f'<div class="rs-lg"><span><i class="sq" style="background:{CS}"></i>투자 심사</span><span><i style="background:{CT}"></i>연구안보</span>'
@@ -198,8 +232,7 @@ def fig_matrix(d: dict) -> str:
         out.append(f'<rect x="4" y="{y + 6}" width="6" height="{h - 12}" rx="3" fill="{TYPE_COL[k]}"/>' + _t(26, y + 34, tn, 22, SUB))
         for c in grp:
             cy = y + RH / 2
-            if c["id"] == "KOR":
-                out.append(f'<rect x="190" y="{y + 2}" width="{W - 190}" height="{RH - 4}" rx="8" fill="var(--surface-2)"/>')
+            mark = len(out)
             out.append(_t(215, cy + 7, c["ko"], 23, INK, "start", "600"))
             for j, (ax, p, _, vals) in enumerate(CRIT):
                 v, alt = c[ax][p], c["altp"].get(ax) == p
@@ -208,6 +241,7 @@ def fig_matrix(d: dict) -> str:
                      + (' stroke-dasharray="5 5"' if alt and not v else "") + '/>') if v or alt else f'<line x1="{xc(j) - 9}" y1="{cy}" x2="{xc(j) + 9}" y2="{cy}" stroke="{MUTE}" stroke-width="2"/>'
                 tip = html.escape(f'{c["ko"]}, {vals[v]}: {c["why"][ax]}' + (f' ({c["alt"][ax]})' if alt else ""))
                 out.append(f'<g><rect x="{xc(j) - CW / 2}" y="{y}" width="{CW}" height="{RH}" fill="transparent"/>{m}<title>{tip}</title></g>')
+            out[mark:] = [_row(c["id"], y + 2, RH - 4, "".join(out[mark:]), W, 190)]
             y += RH
         y += GAP
     out.append(f'<line x1="0" y1="{y - GAP / 2}" x2="{W}" y2="{y - GAP / 2}" stroke="var(--line-strong)" stroke-width="1.5"/>' + _t(26, y + 34, "해당 국가", 22, SUB))
@@ -231,7 +265,6 @@ def fig_coauth(d: dict) -> str:
     sx = lambda v: X0 + v / 34 * (X1 - X0)
     sy = lambda v: Y1 - (v - 20) / 40 * (Y1 - Y0)
     nm = _name(d)
-    col = {c["id"]: CT if c["id"] == "KOR" else "var(--ink-2)" for c in d["countries"]}
     out = []
     for v in range(0, 35, 5):
         out.append(f'<line x1="{sx(v):.1f}" y1="{Y0}" x2="{sx(v):.1f}" y2="{Y1 + 90}" stroke="{GRID}" stroke-width="1"/>')
@@ -244,22 +277,25 @@ def fig_coauth(d: dict) -> str:
     out.append(f'<line x1="20" y1="{Y1 + 22}" x2="{X1}" y2="{Y1 + 22}" stroke="{MUTE}" stroke-width="1" stroke-dasharray="4 6"/>')
     out.append(_t(X0 - 14, Y1 + 65, "해당 없음", 19, MUTE, "end"))
     LAB = {"DEU": (6, 34, "middle"), "FRA": (0, 34, "middle")}
-    for cid, rows in d["coauth"]["rows"].items():
+    for cid, rows in sorted(d["coauth"]["rows"].items(), key=lambda kv: kv[0] == "KOR"):
         p = [_share(r) for r in rows]
         us = cid == "USA"
         xy = [(sx(a), Y1 + 58 if us else sy(b)) for a, b in p]
-        pts = " ".join(f"{x:.1f},{y:.1f}" for x, y in xy)
-        out.append(f'<path d="M{pts.replace(" ", " L")}" fill="none" stroke="{col[cid]}" stroke-width="{4 if cid == "KOR" else 2.5}" opacity="{.95 if cid == "KOR" else .55}"/>')
+        (x1, y1), (x2, y2) = xy[1], xy[2]
+        L = math.hypot(x2 - x1, y2 - y1)
+        ux, uy = (x2 - x1) / L, (y2 - y1) / L
+        g = f'<path class="ln" d="M{xy[0][0]:.1f} {xy[0][1]:.1f}L{x1:.1f} {y1:.1f}L{x2 - 8 * ux:.1f} {y2 - 8 * uy:.1f}" fill="none"/>'
+        g += (f'<path class="hd" d="M{x2:.1f} {y2:.1f}L{x2 - 17 * ux + 8 * uy:.1f} {y2 - 17 * uy - 8 * ux:.1f}L{x2 - 17 * ux - 8 * uy:.1f} {y2 - 17 * uy + 8 * ux:.1f}z"/>')
         for i, (x, y) in enumerate(xy):
             yr, (a, b) = d["coauth"]["years"][i], p[i]
             tip = f"{nm[cid]} {yr}  중국 {a:.1f}%" + ("" if b is None else f", 미국 {b:.1f}%") + f" (국제 공저 {rows[i][0]:,}편)"
-            out.append(f'<g><circle cx="{x:.1f}" cy="{y:.1f}" r="18" fill="transparent"/><circle cx="{x:.1f}" cy="{y:.1f}" r="{10 if i == 2 else 5}" fill="{col[cid]}" stroke="var(--surface)" stroke-width="2"/><title>{html.escape(tip)}</title></g>')
-        dx, dy, an = LAB.get(cid, (18, 7, "start"))
-        out.append(_t(xy[2][0] + dx, xy[2][1] + dy, nm[cid], 23, INK, an, "600"))
-        if cid == "KOR":
-            for i in (0, 1):
-                out.append(_t(xy[i][0] + 14, xy[i][1] - 14, d["coauth"]["years"][i], 19, MUTE))
-            out.append(_t(xy[2][0] + 18, xy[2][1] - 18, 2023, 19, MUTE))
+            dot = f'<circle class="hd" cx="{x:.1f}" cy="{y:.1f}" r="5"/>' if i < 2 else ""
+            g += f'<g><circle cx="{x:.1f}" cy="{y:.1f}" r="18" fill="transparent"/>{dot}<title>{html.escape(tip)}</title></g>'
+            if i < 2:
+                g += f'<g class="yr">{_t(x, y - 16, yr, 19, SUB, "middle")}</g>'
+        dx, dy, an = LAB.get(cid, (14, 7, "start"))
+        g += _t(x2 + dx, y2 + dy, nm[cid], 23, INK, an, "600")
+        out.append(f'<g class="rs-r rs-tr{" on" if cid == "KOR" else ""}" data-c="{cid}">{g}</g>')
     head = "<tr><th>국가</th>" + "".join(f"<th>{w} {y}</th>" for w in ("중국", "미국") for y in d["coauth"]["years"]) + "<th>국제 공저 2023(편)</th></tr>"
     body = ""
     for cid, rows in d["coauth"]["rows"].items():
@@ -285,9 +321,9 @@ def fig_align(d: dict) -> str:
     for i, c in enumerate(rows):
         y = Y0 + RH * i
         cy = y + RH / 2
-        if c == "KOR":
-            out.append(f'<rect x="0" y="{y}" width="{W}" height="{RH}" fill="var(--surface-2)"/>')
-        out.append(f'<line x1="0" y1="{y}" x2="{W}" y2="{y}" stroke="{GRID}" stroke-width="1"/>' + _rowname(cy, nm[c]))
+        out.append(f'<line x1="0" y1="{y}" x2="{W}" y2="{y}" stroke="{GRID}" stroke-width="1"/>')
+        mark = len(out)
+        out.append(_rowname(cy, nm[c]))
         for j, (k, a, _) in enumerate(cols):
             hit, mem = (c, k) in has, c in MEM[k]
             if not (hit or mem):
@@ -297,6 +333,7 @@ def fig_align(d: dict) -> str:
                 src = "비회원. " + src
             x = X0 + CW * (j + .5)
             out.append(f'<g><rect x="{x - 60}" y="{y}" width="120" height="{RH}" fill="transparent"/><rect x="{x - 48}" y="{cy - 13}" width="96" height="26" rx="6" fill="{CS if hit else "none"}" stroke="{CS}" stroke-width="2.5"/><title>{html.escape(nm[c] + ": " + src)}</title></g>')
+        out[mark:] = [_row(c, y + 2, RH - 4, "".join(out[mark:]), W)]
     lg = f'<div class="rs-lg"><span><i class="sq" style="background:{CS}"></i>문서나 합의로 확인</span><span><i class="sq o" style="border-color:{CS}"></i>회원, 문서 언급 미확인</span></div>'
     return f'<div class="rs-fig">{lg}<div class="rs-scroll">{_svg(W, H, out)}</div></div>'
 
@@ -311,7 +348,7 @@ def fig_refs(d: dict) -> str:
             refs.setdefault((r["a"], r["b"]), []).append(r)
     deg = {b: len({a for a, x in refs if x == b}) for b in ids}
     odeg = {a: len({b for x, b in refs if x == a}) for a in ids}
-    rows = ["KOR"] + sorted([a for a in ids if a != "KOR"], key=lambda a: -odeg[a])
+    rows = sorted(ids, key=lambda a: -odeg[a])
     cols = sorted([c for c in ids if c != "EU"], key=lambda b: -deg[b])
     W, X0, CW, Y0, RH = 1500, 220, 138, 96, 50
     yb = Y0 + RH * len(rows)
@@ -321,9 +358,9 @@ def fig_refs(d: dict) -> str:
         out.append(_t(x, 72, nm[b], 21, INK, "middle") + _t(x, yb + 40, deg[b], 23, INK, "middle", "600"))
     for i, a in enumerate(rows):
         cy = Y0 + RH * (i + .5)
-        if a == "KOR":
-            out.append(f'<rect x="0" y="{Y0}" width="{W}" height="{RH}" fill="var(--surface-2)"/>')
-        out.append(f'<line x1="0" y1="{Y0 + RH * i}" x2="{W}" y2="{Y0 + RH * i}" stroke="{GRID}" stroke-width="1"/>' + _rowname(cy, nm[a]))
+        out.append(f'<line x1="0" y1="{Y0 + RH * i}" x2="{W}" y2="{Y0 + RH * i}" stroke="{GRID}" stroke-width="1"/>')
+        mark = len(out)
+        out.append(_rowname(cy, nm[a]))
         for j, b in enumerate(cols):
             x = X0 + CW * (j + .5)
             if a == b:
@@ -333,6 +370,7 @@ def fig_refs(d: dict) -> str:
                 tip = html.escape(f"{nm[a]}: " + ", ".join(r["d"] for r in hit))
                 g = f'<rect x="{x - 40}" y="{cy - 24}" width="80" height="48" fill="transparent"/><circle cx="{x}" cy="{cy}" r="11" fill="{CT}" stroke="var(--surface)" stroke-width="2"/><title>{tip}</title>'
                 out.append(f'<a href="{html.escape(hit[-1]["u"])}" target="_blank" rel="noopener">{g}</a>' if hit[-1]["u"] else f"<g>{g}</g>")
+        out[mark:] = [_row(a, Y0 + RH * i + 2, RH - 4, "".join(out[mark:]), W)]
     out.append(f'<line x1="0" y1="{yb}" x2="{W}" y2="{yb}" stroke="var(--line-strong)" stroke-width="1.5"/>' + _t(16, yb + 40, "참조한 곳", 21, SUB))
     return f'<div class="rs-fig rs-scroll">{_svg(W, yb + 60, out)}</div>'
 
@@ -370,7 +408,8 @@ def build(out: Path) -> list[dict]:
     T = TEXT
     figs = [fig_frame(), fig_matrix(d), fig_stages(d), fig_coauth(d), fig_align(d), fig_refs(d)]
     PART = {2: "국가 비교", 3: "앞단 이동", 5: "국가 간 상호작용"}
-    body = "".join((f'<div class="rs-part"><h2>{PART[i]}</h2></div>' if i in PART else "") + _panel(T[f"{i} 제목"], f, "rs-wide", f"rs-{i}") for i, f in enumerate(figs, 1))
+    pk, js = pick(d)
+    body = "".join((pk if i == 2 else "") + (f'<div class="rs-part"><h2>{PART[i]}</h2></div>' if i in PART else "") + _panel(T[f"{i} 제목"], f, "rs-wide", f"rs-{i}") for i, f in enumerate(figs, 1)) + js
     crit = "".join("<p>" + html.escape(x) + "</p>" for x in T["기준"])
     co = [("NCSES(2025), Discovery: R&D Activity and Research Publications, Table SDISC-70", d["coauth"]["src"])]
     st = [(c["ko"], [(f'{r["ym"]}  {STEP[r["k"]][0]}: {r["n"]}' + (f' ({r["alt"]})' if r["alt"] else ""), r["u"]) for r in d["stages"] if r["c"] == c["id"]]) for c in d["countries"]]
