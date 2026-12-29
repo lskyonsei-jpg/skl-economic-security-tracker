@@ -15,12 +15,15 @@ from __future__ import annotations
 import html
 import json
 import re
+import sys
 from collections import Counter
 from pathlib import Path
 
-import collect_ai_coop as cc
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "collect"))
+import collect_ai_coop as cc   # noqa: E402  기관 표기와 사건 스키마를 수집 코드와 같이 쓴다
+import figure
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(__file__).resolve().parents[1]   # 저장소 루트
 EVENTS = HERE / "data" / "ai_coop_events.json"
 REPO = "lskyonsei-jpg/skl-economic-security-tracker"
 STAGES = cc.LIFECYCLES                     # 낮은 단계부터
@@ -39,9 +42,9 @@ def disp(name: str) -> str:
 
 
 def load_orgs() -> dict:
-    """기관 표기 목록(reference/ai_coop_orgs.csv) → {화면 표기: {country, type}}."""
+    """기관 표기 목록(data/ai_coop_orgs.csv) → {화면 표기: {country, type}}."""
     import csv
-    path = HERE / "reference" / "ai_coop_orgs.csv"
+    path = HERE / "data" / "ai_coop_orgs.csv"
     if not path.is_file():
         return {}
     with path.open(encoding="utf-8", newline="") as f:
@@ -141,11 +144,34 @@ def subnav(current: str) -> str:
 
 
 def hero(current: str, meta: str = "") -> str:
-    return (f'<span class="eyebrow">Panel 2 · AI Cooperation</span><div class="hero-row"><h1>{html.escape(TITLE)}</h1>'
+    return (f'<div class="hero-row"><h1>{html.escape(TITLE)}</h1>'
             f'{subnav(current)}</div>{meta}')
 
 
-def render(agg: dict, meta: dict) -> dict:
+def hero_net() -> tuple[str, str]:
+    """첫 화면의 거래망: 왼쪽 미국 주체, 오른쪽 한국 주체, 선 굵기 = 함께한 거래 수. (svg, 설명)"""
+    events = load_events()[0]
+    pair = Counter((u, k) for e in events for u in e["us"] for k in e["kr"])
+    deg = [Counter(p[i] for p in pair.elements()) for i in (0, 1)]
+    order = [sorted(d, key=lambda n: (-d[n], n)) for d in deg]
+    for _ in range(6):   # 선이 덜 엇갈리도록 상대편 자리의 평균 순서로 다시 줄 세운다
+        for i in (0, 1):
+            pos = {n: j / max(len(order[1 - i]) - 1, 1) for j, n in enumerate(order[1 - i])}
+            mean = {n: sum(pos[p[1 - i]] * c for p, c in pair.items() if p[i] == n) / deg[i][n] for n in order[i]}
+            order[i].sort(key=lambda n: (mean[n], n))
+    W, H, X = 760, 760, (215, 560)
+    Y = [{n: 20 + (j + .5) * (H - 40) / len(o) for j, n in enumerate(o)} for o in order]
+    mid = sum(X) / 2
+    out = [f'<path d="M{X[0]} {Y[0][u]:.1f}C{mid} {Y[0][u]:.1f} {mid} {Y[1][k]:.1f} {X[1]} {Y[1][k]:.1f}" fill="none" stroke="#66738a" stroke-width="{.8 + .9 * c:.1f}" opacity=".5"/>' for (u, k), c in pair.items()]
+    for i, colour, side, anchor in ((0, "#5e9df2", -1, "end"), (1, "#d5dbe4", 1, "start")):
+        for n, y in Y[i].items():
+            r = 2.5 + 2 * deg[i][n] ** .5
+            out.append(f'<circle cx="{X[i]}" cy="{y:.1f}" r="{r:.1f}" fill="{colour}"/><text x="{X[i] + side * (r + 8):.1f}" y="{y + 6:.1f}" text-anchor="{anchor}">{html.escape(n)}</text>')
+    label = f"한미 AI 협력 거래 {len(events)}건의 미국 주체(왼쪽)와 한국 주체(오른쪽)"
+    return f'<svg class="net deals" viewBox="0 0 {W} {H}" role="img" aria-label="{label}">{"".join(out)}</svg>', label
+
+
+def render(agg: dict, meta: dict, csvs: dict) -> dict:
     """ai_coop.html 의 페이지 사양(publish_site.page 인자 + file)."""
     n = agg["n"]
     asof = meta.get("fetched_at", "")[:10] or "—"
@@ -192,22 +218,16 @@ def render(agg: dict, meta: dict) -> dict:
         f'<li><span>{html.escape(p["us"])}</span><span class="arrow">↔</span><span>{html.escape(p["kr"])}</span><span class="n">{p["n"]}</span></li>'
         for p in agg["pairs"][:15])
 
+    src = "언론 보도와 기업 발표"
+    fig = lambda i, no, title, inner, **k: figure.figure(f"fig-{i}", no, title, inner, source=src, asof=asof, code="panel2", **k)
+    figs = (
+        fig(1, "그림 1", "거래 타임라인", '<div id="tl-legend" class="legend"></div><div class="timeline-wrap"><svg id="timeline" viewBox="0 0 1000 440" aria-label="한미 AI 협력 거래 타임라인"></svg><div id="tl-tip" class="tooltip"></div></div>', csv=csvs["timeline"])
+        + fig(2, "표 1", f"단계별 건수와 비중(전체 {n}건)", f'<div class="bars">{bars}</div>', png=False, csv=csvs["stage"])
+        + fig(3, "표 2", "미국 주체와 한국 주체의 조합(상위 15개)", f'<ul class="pairs">{pairs}</ul>', png=False, csv=csvs["pairs"])
+        + fig(4, "표 3", "분야별 단계", f'<div class="table">{matrix_html}</div>', png=False, csv=csvs["matrix"])
+        + fig(5, "표 4", "첫 관측 단계에서 현재 단계로의 이행", f'<div class="table">{ladder_html}</div>', png=False, csv=csvs["ladder"]))
     body = f'''
-<div class="wrap">
-  <section class="section">
-    <span class="eyebrow">Timeline</span>
-    <div class="panel"><div class="panel-head"><span>거래 타임라인 — 단계별 날짜, 같은 거래는 선으로 연결</span><span id="tl-legend" class="legend"></span><a href="codebook.html#panel2">코드북</a></div>
-      <div class="panel-body timeline-wrap"><svg id="timeline" viewBox="0 0 1000 440" aria-label="한미 AI 협력 거래 타임라인"></svg><div id="tl-tip" class="tooltip"></div></div></div>
-  </section>
-  <section class="section grid grid-2">
-    <div><span class="eyebrow">Lifecycle</span><div class="panel"><div class="panel-head">단계별 건수 · 비중 (분모 {n}건)</div><div class="panel-body bars">{bars}</div></div></div>
-    <div><span class="eyebrow">Ladder</span><div class="panel"><div class="panel-head">이행 사다리 — 첫 관측 단계 → 현재 단계</div><div class="panel-body" style="overflow-x:auto">{ladder_html}</div></div></div>
-  </section>
-  <section class="section grid grid-2">
-    <div><span class="eyebrow">Sector × Lifecycle</span><div class="panel"><div class="panel-head">분야 × 단계 매트릭스</div><div class="panel-body" style="overflow-x:auto">{matrix_html}</div></div></div>
-    <div><span class="eyebrow">Actors</span><div class="panel"><div class="panel-head">미국 주체 ↔ 한국 주체 (상위 15 조합)</div><div class="panel-body"><ul class="pairs" style="list-style:none;margin:0;padding:0">{pairs}</ul></div></div></div>
-  </section>
-</div>
+<div class="wrap figures">{figs}</div>
 <script>
 const STAGES={json.dumps(agg["stages"], ensure_ascii=False)};
 const STAGE_DATE={json.dumps(STAGE_DATE, ensure_ascii=False)};
@@ -432,7 +452,7 @@ def render_review(props: list[dict], events_by_id: dict) -> dict:
             if k == "A":
                 ev = p["payload"]
                 extra = (f'<p class="small">기존 사건과 중복 가능: {_esc(p.get("possible_duplicate_of"))}</p>' if p.get("possible_duplicate_of") else "") + \
-                        (f'<p class="small">기관 목록(reference/ai_coop_orgs.csv)에 없는 표기: {_esc(", ".join(p.get("unknown_orgs", [])))}</p>' if p.get("unknown_orgs") else "")
+                        (f'<p class="small">기관 목록(data/ai_coop_orgs.csv)에 없는 표기: {_esc(", ".join(p.get("unknown_orgs", [])))}</p>' if p.get("unknown_orgs") else "")
                 more = p.get("extra_sources") or []
                 if more:
                     extra += '<p class="small">같은 거래를 다룬 다른 기사 ' + str(len(more)) + '건: ' + " · ".join(
@@ -529,7 +549,16 @@ def build(out: Path) -> list[dict]:
     (out / "review.json").write_text(json.dumps({"pending": len(props), "by_task": {k: sum(1 for p in props if p["task"] == k) for k in "ABC"}}, ensure_ascii=False), encoding="utf-8")
     n_xlsx = write_xlsx(out, meta["as_of"])
     print(f"[ai_coop_site] 거래 {agg['n']}건 (확정 {agg['status'].get('confirmed', 0)}, 자동 {agg['status'].get('auto', 0)}) · Excel {n_xlsx}행")
-    return [render(agg, {"fetched_at": meta["as_of"]}),
+    st = agg["stages"]
+    csvs = {
+        "timeline": figure.write_csv(out, "ai_coop_timeline", ["id", "title", "us_parties", "kr_parties", "sectors", "lifecycle", "canceled", *STAGE_DATE.values()],
+                                     [[e["id"], e["content"], "; ".join(e["us"]), "; ".join(e["kr"]), "; ".join(e["sector"]), e["lifecycle"], e["canceled"], *(e[c] for c in STAGE_DATE.values())] for e in events]),
+        "stage": figure.write_csv(out, "ai_coop_stage", ["lifecycle", "count"], [[s, agg["stage_total"].get(s, 0)] for s in st]),
+        "pairs": figure.write_csv(out, "ai_coop_pairs", ["us_party", "kr_party", "count"], [[p["us"], p["kr"], p["n"]] for p in agg["pairs"][:15]]),
+        "matrix": figure.write_csv(out, "ai_coop_sector_stage", ["sector", *st], [[k, *(agg["matrix"][k].get(s, 0) for s in st)] for k in agg["sectors"]]),
+        "ladder": figure.write_csv(out, "ai_coop_ladder", ["first_stage", *st], [[a, *(agg["ladder"][a].get(b, 0) for b in st)] for a in st]),
+    }
+    return [render(agg, {"fetched_at": meta["as_of"]}, csvs),
             render_records(agg, {"fetched_at": meta["as_of"]}),
             render_review(props, raw_by_id)]   # 원 레코드(track·sectors) 기준
 

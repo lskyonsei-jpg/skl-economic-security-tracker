@@ -1,6 +1,6 @@
 """패널 1 의 기준자료 3종을 API 로 받아 data/reference/ 에 쓴다. GitHub Actions 가 월 1회 돌린다.
 
-  python collect_reference.py [--only bsv dots wdi] [--bsv-file-id N | --bsv-latest]
+  python collect/collect_reference.py [--only bsv dots wdi] [--bsv-file-id N | --bsv-latest]
 
 산출(열 이름은 옛 정적 사본과 같다. ip_risk_site.py 가 읽는다)
   bsv_ideal_points.tab          탭 구분. ccode iso3c Countryname year NVotesFP IdealPointFP Q5%FP … Q95%FP
@@ -29,7 +29,7 @@ from pathlib import Path
 import pandas as pd
 import requests
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(__file__).resolve().parents[1]   # 저장소 루트
 OUT = HERE / "data" / "reference"
 DATAVERSE = "https://dataverse.harvard.edu"
 BSV_DOI = "doi:10.7910/DVN/LEJUQZ"

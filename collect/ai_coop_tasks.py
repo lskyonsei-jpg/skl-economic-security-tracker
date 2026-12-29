@@ -1,7 +1,7 @@
 """한미 AI 협력 트래커 — 일일 자동 판단 요청. AI 는 아무것도 직접 바꾸지 않는다(연구자 결정 2026-10-22).
 
-  python ai_coop_tasks.py daily    탐지 → Task A/B/C → 제안을 data/ai_coop_state.json 에 쌓는다. 사이트의 "판단 대기" 페이지가 보여 준다
-  python ai_coop_tasks.py apply    판단 대기 페이지에서 제출한 결정(GitHub Issue, 보조로 data/ai_coop_decisions.csv)을 사건 파일에 반영한다
+  python collect/ai_coop_tasks.py daily    탐지 → Task A/B/C → 제안을 data/ai_coop_state.json 에 쌓는다. 사이트의 "판단 대기" 페이지가 보여 준다
+  python collect/ai_coop_tasks.py apply    판단 대기 페이지에서 제출한 결정(GitHub Issue, 보조로 data/ai_coop_decisions.csv)을 사건 파일에 반영한다
 
 세 절
   A. 새 거래 후보   RSS 질의(최근 2일) → 기관 마스터로 1차 필터 → Task A 코딩 → 제안
@@ -11,7 +11,7 @@
 제안 id: A-YYYY-MM-DD-nn, B-…, C-…. 승인된 A 는 거래 추가(status=confirmed, coded_by=model, approved_by=researcher),
 B 는 같은 레코드의 lifecycle 상향(+ 단계 날짜) 또는 canceled=1, 드물게 별개 새 거래 추가. C 는 필드 정정(CORRECTABLE 에 있는 필드만).
 모든 반영은 updates[] 에 근거와 함께 남는다. (스키마 v2, 2026-10-26: 레코드 = 거래, form 폐지)
-track 은 승인·정정 때 기관 마스터(reference/ai_coop_orgs.csv)의 type 으로 다시 정한다.
+track 은 승인·정정 때 기관 마스터(data/ai_coop_orgs.csv)의 type 으로 다시 정한다.
 
 비용 상한: 하루 MAX_DAILY_CALLS 회. 상한에 닿으면 남은 작업은 다음 날로.
 필요한 환경변수: ANTHROPIC_API_KEY.
@@ -34,7 +34,7 @@ from pathlib import Path
 
 import collect_ai_coop as cc
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(__file__).resolve().parents[1]   # 저장소 루트
 DATA = HERE / "data"
 STATE = DATA / "ai_coop_state.json"
 EVENTS = cc.EVENTS

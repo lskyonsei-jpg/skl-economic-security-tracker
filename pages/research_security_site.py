@@ -5,7 +5,7 @@
 국가 비교: 그림 2. 위협, 전략, 거버넌스의 공통점과 차별성(국가 10개 x 기준 6개).
 앞단 이동: 그림 3. 투자 심사, 연구안보, 신흥기술 수출통제의 시작 시점. 그림 4. 중국, 미국과의 공저 비중.
 국가 간 상호작용: 그림 5. 동조화(대미, 유럽 역내, G7). 그림 6. 모방(타국 제도 참조).
-자료: data/seed/research_security_20261229.json. 판정 규칙과 한계는 문서/코드북_패널.md.
+자료: data/seed/research_security/research_security_20261229.json. 판정 규칙과 한계는 문서/코드북_패널.md.
 """
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ import math
 import re
 from pathlib import Path
 
-SEED = Path(__file__).parent / "data" / "seed" / "research_security_20261229.json"
+SEED = Path(__file__).resolve().parents[1] / "data" / "seed" / "research_security" / "research_security_20261229.json"
 FONT = "'Pretendard Variable','Malgun Gothic','Noto Sans KR','Apple SD Gothic Neo',sans-serif"
 INK, SUB, MUTE, GRID = "var(--title)", "var(--ink-2)", "var(--muted)", "var(--line)"
 CT, CS = "var(--coral)", "var(--mint)"

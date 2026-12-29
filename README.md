@@ -5,25 +5,42 @@
 
 사람이 실행하는 것은 없다. GitHub Actions 가 매일 06:00 KST 에 자료를 받아 분류하고 사이트를 다시 배포한다.
 
+## 폴더
+
+자료는 `collect/` → `data/` → `pages/` → 사이트 순서로 흐른다.
+
+| 폴더 | 내용 | 고칠 때 |
+|---|---|---|
+| `collect/` | 자료 수집과 계산. GTA `collect_gta.py`, 기준자료 `collect_reference.py`, AI 협력 `collect_ai_coop.py`와 `ai_coop_tasks.py`, 해저케이블 계산 `subsea_panel_prep.py` | 자료의 출처, 분류, 산식을 바꿀 때 |
+| `data/` | 사이트가 읽는 고정 자료. `seed/ai_coop`, `seed/subsea`, `seed/research_security`. 연구자가 고치는 표는 `ai_coop_orgs.csv`(기관 표기), `ai_coop_decisions.csv`(판단) | 자료 값을 바꿀 때 |
+| `pages/` | 화면 만들기. 공통 틀 `publish_site.py`와 `figure.py`, 패널별 `ip_risk_site.py`, `ai_coop_site.py`, `subsea_site.py`, `research_security_site.py` | 화면의 구성, 그림, 글을 바꿀 때 |
+| `assets/` | 디자인. `site.css`(공통), `landing.css`(첫 화면), `figure.js`(그림 내려받기), `img/`(사진) | 색, 글꼴, 사진을 바꿀 때 |
+| `functions/` | 비공개 사이트 로그인. Cloudflare 규칙 때문에 이름과 위치를 바꿀 수 없다 | 로그인을 바꿀 때 |
+| `문서/` | 코드북 2종, 디자인 기준, 패널 2 설계 | 산식 설명과 기준을 바꿀 때 |
+| `archive/` | 지금 사이트가 쓰지 않는 이전 자료와 계산(기록용) | 고치지 않는다 |
+| `.github/workflows/` | 매일 자동 실행(`pipeline.yml`) | 일정과 순서를 바꿀 때 |
+
+새 파일의 위치: 고정 자료는 `data/seed/<패널>/<이름>_YYYYMMDD`, 더 쓰지 않는 자료는 `archive/<패널>/`. 저장소 첫 화면에는 README 와 CLAUDE.md 만 둔다.
+
 ## 사이트
 
 | 화면 | 내용 | 코드 |
 |---|---|---|
-| `index.html` | 랜딩 — 지구본 히어로, 판단 대기 수치, 패널 카드 (2026-12-17 개편, `assets/landing.css`·`landing.js`) | `publish_site.py` |
-| `ip_risk.html` 패널 1 | Distortive Industrial Policy Tracker — GTA(매일 API) × BSV ideal point × IMF DOTS·WDI. 산점도·회귀, 블록 구성 (지도·순위·추이·HS 필터는 2026-10-22 삭제) | `ip_risk_site.py`(자료) + `ip_risk_template.html`(패널 CSS·본문·스크립트) |
-| `ai_coop.html` 패널 2 | 한미 AI 협력 트래커 Dashboard — 거래 타임라인(단계별 날짜, 같은 거래는 선으로 연결, 점 클릭 → 거래 목록의 그 행), 단계(lifecycle)별 건수, 이행 사다리(첫 관측 단계 → 현재 단계), 분야×단계, 주체 조합 | `ai_coop_site.py` |
-| `records.html` | 거래 목록(레코드 1개 = 거래 1건, 스키마 v2 2026-10-26) — 열 이름은 변수명 그대로(lifecycle·canceled 포함). title 클릭 → 나머지 변수(단계별 날짜·summary·note·merged_from·updates·sources 등), 기관명 클릭 → 그 기관의 현황. `ai_coop_events.xlsx`(레코드 전체, rejected 제외) 다운로드 | `ai_coop_site.py` |
-| `review.html` | 판단 대기 — 자동 제안(A 새 사건·B 갱신·C 재검토)에 승인·기각·보류를 적어 GitHub Issue 로 제출 | `ai_coop_site.py` |
-| `subsea.html` 패널 3 | 해저케이블의 안보화(2026-12-23 한 쪽으로 통합). 전 세계 구조도(2001~2018, 2019~2030 비교), 중국의 연결 변화(2010~2013, 2014~2017), 통신 수요와 용량(미국, 중국), 지리적 거리와 용량, 주요 시점. | `subsea_panel_prep.py`(계산), `subsea_site.py`(화면) |
+| `index.html` | 첫 화면: 전폭 사진, 패널별 대표 수치와 그림, 판단 대기 (2026-12-29 개편, `assets/landing.css`) | `pages/publish_site.py` |
+| `ip_risk.html` 패널 1 | Distortive Industrial Policy Tracker — GTA(매일 API) × BSV ideal point × IMF DOTS·WDI. 산점도·회귀, 블록 구성 (지도·순위·추이·HS 필터는 2026-10-22 삭제) | `pages/ip_risk_site.py`(자료) + `pages/ip_risk_template.html`(패널 CSS·본문·스크립트) |
+| `ai_coop.html` 패널 2 | 한미 AI 협력 트래커 Dashboard — 거래 타임라인(단계별 날짜, 같은 거래는 선으로 연결, 점 클릭 → 거래 목록의 그 행), 단계(lifecycle)별 건수, 이행 사다리(첫 관측 단계 → 현재 단계), 분야×단계, 주체 조합 | `pages/ai_coop_site.py` |
+| `records.html` | 거래 목록(레코드 1개 = 거래 1건, 스키마 v2 2026-10-26) — 열 이름은 변수명 그대로(lifecycle·canceled 포함). title 클릭 → 나머지 변수(단계별 날짜·summary·note·merged_from·updates·sources 등), 기관명 클릭 → 그 기관의 현황. `ai_coop_events.xlsx`(레코드 전체, rejected 제외) 다운로드 | `pages/ai_coop_site.py` |
+| `review.html` | 판단 대기 — 자동 제안(A 새 사건·B 갱신·C 재검토)에 승인·기각·보류를 적어 GitHub Issue 로 제출 | `pages/ai_coop_site.py` |
+| `subsea.html` 패널 3 | 해저케이블의 안보화(2026-12-23 한 쪽으로 통합). 전 세계 구조도(2001~2018, 2019~2030 비교), 중국의 연결 변화(2010~2013, 2014~2017), 통신 수요와 용량(미국, 중국), 지리적 거리와 용량, 주요 시점. | `collect/subsea_panel_prep.py`(계산), `pages/subsea_site.py`(화면) |
 | `research_security.html` 패널 5 | Research Security(2026-12-21 추가, 2026-12-29 재구성). 국가 비교(위협, 전략, 거버넌스), 앞단 이동(제도 시점 30건, 중국 및 미국 공저 비중), 국가 간 상호작용(동조화, 모방)의 세 부분 |
-| `reconnection_semiconductors.html`, `reconnection_rare_earths.html` 패널 6 | Reconnection Dynamics 하위 두 쪽(반도체, 희토류). 2026-12-24 메뉴와 빈 자리만 만들었다. | `publish_site.py` (`render_reconnection`) |
-| `data.html` | 사이트 JSON, 저장소, 연결된 API 목록, GTA 변경 리포트 목록 | `publish_site.py` (`APIS`) |
-| `codebook.html` | 화면 산식·코딩 규칙(`문서/코드북_패널.md`) + GTA 열 정의(`문서/코드북.md`) | `publish_site.py` |
-| `r/*.html` | GTA 변경 리포트 | `publish_site.py` |
+| `reconnection_semiconductors.html`, `reconnection_rare_earths.html` 패널 6 | Reconnection Dynamics 하위 두 쪽(반도체, 희토류). 2026-12-24 메뉴와 빈 자리만 만들었다. | `pages/publish_site.py` (`render_reconnection`) |
+| `data.html` | 사이트 JSON, 저장소, 연결된 API 목록, GTA 변경 리포트 목록 | `pages/publish_site.py` (`APIS`) |
+| `codebook.html` | 화면 산식·코딩 규칙(`문서/코드북_패널.md`) + GTA 열 정의(`문서/코드북.md`) | `pages/publish_site.py` |
+| `r/*.html` | GTA 변경 리포트 | `pages/publish_site.py` |
 
 랜딩을 뺀 모든 페이지의 틀(내비·히어로·Last update·푸터)은 `publish_site.page()` 하나가 만든다. 랜딩은 `render_index()` 가 같은 nav()·footer() 로 직접 쓴다. 패널 모듈은 JSON 과 본문만 만들고 페이지 사양을 돌려준다(2026-10-23, 패널 1 만 손으로 쓴 내비를 들고 있다가 어긋난 일 이후).
 
-화면 글자는 본문 15pt·보조 13pt, 서체는 Pretendard(2026-12-17 개편, `문서/20261022_디자인시스템.md`). SVG 차트 글자는 viewBox 단위 21px 로 따로 둔다(`assets/site.css`, 연구자 지시 2026-10-22). 주체 표기 `정부(미국)` 은 자료 표준이고 화면에서만 `미국(정부)` 로 보인다(`ai_coop_site.disp`).
+화면 글자는 본문 15pt·보조 13pt, 서체는 제목 Istok Web, 본문 Pretendard(2026-12-29 개편, `문서/20261022_디자인시스템.md`). SVG 차트 글자는 viewBox 단위 21px 로 따로 둔다(`assets/site.css`, 연구자 지시 2026-10-22). 주체 표기 `정부(미국)` 은 자료 표준이고 화면에서만 `미국(정부)` 로 보인다(`ai_coop_site.disp`).
 2026-10-22 반도체 지도·석유·태양광·석유 검증 화면과 Comtrade 수집은 삭제했다(git 이력에 남아 있다).
 
 ## 비공개 사이트 로그인
@@ -39,9 +56,9 @@
 패널 1과 패널 2는 독립된 작업(job)으로 병렬로 돈다. 한쪽이 실패해도 다른 쪽과 사이트 배포는 진행된다(실패한 패널은 어제 자료 그대로).
 
 - **plan** — 예약 실행이면 매일 incremental, 일요일(한국 시간) full, 매월 4일 기준자료. 수동 실행이면 입력값. 코드 push 면 둘 다 건너뛰고 빌드만.
-- **panel1** (산업정책): 보관함(Release `state`)에서 GTA 자료 내려받기 → `auto_update.py`(GTA API 수집, BERT 분류, 변경 리포트; 멈춤 조건 `guard()`) → 매월 4일 `collect_reference.py` → 바뀐 자산만 보관함에 올림
-- **panel2** (한미 AI 협력): 보관함에서 사건·제안 파일 내려받기 → `ai_coop_tasks.py apply`(연구자 결정 반영) → 반영 결과 올림 → `daily`(검색·중복 제거·코딩·제안) → 사건·제안 파일 올림. 단계별 설명은 코드북 "업데이트 Agent 작동 순서"
-- **site** (둘 다 끝난 뒤, 실패해도): 보관함 전부 내려받기 → `publish_site.py` → GitHub Pages 배포(마지막 배포와 같은 커밋이면 `.deploy_stamp` 커밋을 만들고 그 커밋으로 배포 실행을 새로 띄운다 — Pages 가 같은 SHA 재배포를 무시하기 때문) → 아티팩트·30일 지난 실행 기록 정리 → 메일(`MAIL_USER`·`MAIL_PASS` 있을 때: 예약 실행 결과와 모든 실패, 수동 실행의 `mail` 입력이나 커밋 메시지 `[mail]` 로도)
+- **panel1** (산업정책): 보관함(Release `state`)에서 GTA 자료 내려받기 → `collect/collect_gta.py`(GTA API 수집, BERT 분류, 변경 리포트; 멈춤 조건 `guard()`) → 매월 4일 `collect/collect_reference.py` → 바뀐 자산만 보관함에 올림
+- **panel2** (한미 AI 협력): 보관함에서 사건·제안 파일 내려받기 → `collect/ai_coop_tasks.py apply`(연구자 결정 반영) → 반영 결과 올림 → `daily`(검색·중복 제거·코딩·제안) → 사건·제안 파일 올림. 단계별 설명은 코드북 "업데이트 Agent 작동 순서"
+- **site** (둘 다 끝난 뒤, 실패해도): 보관함 전부 내려받기 → `pages/publish_site.py` → GitHub Pages 배포(마지막 배포와 같은 커밋이면 `.deploy_stamp` 커밋을 만들고 그 커밋으로 배포 실행을 새로 띄운다 — Pages 가 같은 SHA 재배포를 무시하기 때문) → 아티팩트·30일 지난 실행 기록 정리 → 메일(`MAIL_USER`·`MAIL_PASS` 있을 때: 예약 실행 결과와 모든 실패, 수동 실행의 `mail` 입력이나 커밋 메시지 `[mail]` 로도)
 
 코드만 push 하면 자료 갱신 없이 빌드·배포만 한다. `문서/` 는 코드북 2종(`코드북_패널.md`, `코드북.md`)만 빌드를 일으킨다. 수동 실행(Actions → pipeline → Run workflow)에서 패널 1 GTA 모드·기준자료, 패널 2 일일 실행, 메일 여부를 따로 고른다.
 
@@ -53,7 +70,7 @@
 | `ANTHROPIC_API_KEY` | 패널 2 자동 코딩(Claude Opus 5.5, effort medium) | panel2 작업 전체(결정 반영 포함) 건너뜀 |
 | `MAIL_USER` + `MAIL_PASS` | 매일 예약 실행 결과와 실패를 Gmail 로 보냄(자기 자신에게). `MAIL_USER` = Gmail 주소, `MAIL_PASS` = Google 계정 [앱 비밀번호](https://myaccount.google.com/apppasswords) 16자리(2단계 인증 필요) | 메일 단계 건너뜀 |
 
-연결된 API 전체 목록은 사이트 `data.html`(코드는 `publish_site.py` 의 `APIS`). 패널 2 설계는 `문서/20261022_설계_한미AI협력트래커_자동화.md`.
+연결된 API 전체 목록은 사이트 `data.html`(코드는 `pages/publish_site.py` 의 `APIS`). 패널 2 설계는 `문서/20261022_설계_한미AI협력트래커_자동화.md`.
 
 ## 상태 보관
 
@@ -73,8 +90,8 @@
 ## 로컬에서 확인하고 싶을 때(선택)
 
 ```
-python -m venv .venv && .venv/Scripts/pip install -r requirements-site.txt
+python -m venv .venv && .venv/Scripts/pip install -r pages/requirements.txt
 gh release download state -D cache   # master.parquet, logs.tar.gz(→ logs/) 등
-PYTHONUTF8=1 python publish_site.py   # site/ 생성
+PYTHONUTF8=1 python pages/publish_site.py   # site/ 생성
 ```
 

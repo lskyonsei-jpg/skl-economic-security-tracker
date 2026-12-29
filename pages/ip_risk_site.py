@@ -17,9 +17,11 @@ from collections import Counter, defaultdict
 from datetime import date, datetime
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
+import figure
+
+HERE = Path(__file__).resolve().parents[1]   # 저장소 루트
 MASTER = HERE / "cache" / "master.parquet"
-# 화면 자료의 시작일. 수집(auto_update.py START_DATE)은 2008-01-01부터지만 화면은 2010-01-01부터(2026-08-18 결정).
+# 화면 자료의 시작일. 수집(collect_gta.py START_DATE)은 2008-01-01부터지만 화면은 2010-01-01부터(2026-08-18 결정).
 SITE_START_DATE = "2010-01-01"
 # 기준자료 3종은 collect_reference.py 가 API 로 받아 data/reference/ 에 둔다(2026-10-22, git 제외).
 # CI 는 Release "state" 의 reference.tar.gz 에서 내려받는다. 출처는 collect_reference.py 머리말.
@@ -31,7 +33,7 @@ DOTS = REF / "imf_dots_us_cn_total_trade.csv"
 # 버블 크기 대안(2026-08-25) — 피영향국 자체 GDP(절대 규모). trade_share와 달리
 # 시행국과 무관한, 그 나라 경제 규모 자체를 나타낸다.
 GDP = REF / "wdi_gdp_current_usd.csv"
-TEMPLATE = HERE / "ip_risk_template.html"
+TEMPLATE = HERE / "pages" / "ip_risk_template.html"
 ALIASES = {
     "United States of America": "United States", "Republic of Korea": "South Korea",
     "DPR Korea": "North Korea", "Turkiye": "Turkey", "Myanmar": "Myanmar (Burma)",
@@ -116,7 +118,7 @@ def load_measures() -> list[dict]:
                 "date_implemented": _text(row.get("date_implemented"))[:10] or None,
                 "date_removed": _text(row.get("date_removed"))[:10] or None,
                 # GTA 의 AJ 등록 방식(Targeted/Inferred/Excluded/Incidental). API 의 affected_jurisdictions_type 을
-                # auto_update.py 가 옛 열 이름 inferred_jurisdictions 로 받아 둔다.
+                # collect_gta.py 가 옛 열 이름 inferred_jurisdictions 로 받아 둔다.
                 "aj_type": _text(row.get("inferred_jurisdictions")) or None,
                 "evaluation": _text(row.get("gta_evaluation")),
                 "affected": _split(row.get("affected_jurisdictions"), ";"),
@@ -330,6 +332,9 @@ def build(out: Path, asof: str) -> list[dict]:
     # (전에는 고정된 ?v=20260824 에 cache:'no-store' 라 방문마다 5MB 를 다시 받았다).
     style, body = TEMPLATE.read_text(encoding="utf-8").split("</style>", 1)
     body = body.replace("__BUILD__", datetime.now().strftime("%Y%m%d%H%M"))
+    for i, (title, code, source) in enumerate((("피영향 건수와 지정학적 위치", "scatter", "Global Trade Alert, BSV, IMF DOTS, World Bank WDI"),
+                                               ("피영향국 블록 구성", "composition", "Global Trade Alert, BSV")), start=1):
+        body = body.replace(f"__HEAD{i}__", figure.head(f"그림 {i}", title, code)).replace(f"__FOOT{i}__", figure.foot(f"그림 {i}", title, source, asof, csv="js"))
     return [{"file": "ip_risk.html", "title": "Distortive Industrial Policy Tracker · SKL",
-             "hero": '<span class="eyebrow">Panel 1 · GTA × BSV</span><h1>Distortive Industrial Policy Tracker</h1>',
+             "hero": '<h1>Distortive Industrial Policy Tracker</h1>',
              "head": "\n" + style + "</style>", "body": body.strip(), "current": "ip_risk.html", "asof": asof}]

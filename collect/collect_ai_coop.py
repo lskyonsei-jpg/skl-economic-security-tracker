@@ -1,12 +1,12 @@
 """한미 AI 협력 트래커 — 사건 수집·코딩. 설계: 문서/20261022_설계_한미AI협력트래커_자동화.md
 
-  python collect_ai_coop.py seed    data/seed/*.csv -> data/ai_coop_events.json (연구자 확정 코딩; 사건 파일이 없을 때의 부트스트랩)
+  python collect/collect_ai_coop.py seed    data/seed/ai_coop/*.csv -> data/ai_coop_events.json (연구자 확정 코딩; 사건 파일이 없을 때의 부트스트랩)
   그 밖에는 ai_coop_tasks.py 가 라이브러리로 쓴다(프롬프트·스키마·본문 확보·기관 표기·track).
 
 모델: claude-opus-5-5, effort medium (연구자 확정 2026-10-22, 비교 실험 없이 medium 으로). 구조화 출력(output_config.format)으로 스키마를 강제한다.
 프롬프트 v3(2026-10-26): 레코드 = 거래(deal) 하나, lifecycle 은 거래가 도달한 단계(Rumour < Signed < Contracted < Operating < Completed),
 canceled 는 0/1, track 은 정부-정부/정부-민간/민간-민간, 금액은 거래금액만, 기사 하나에 거래 여러 개(events 배열),
-기관 표기는 reference/ai_coop_orgs.csv 의 표준 표기. 스키마 v2 — 2026-10-25 까지의 v1(사건 단위, form)은 migrate_doc() 이 변환한다.
+기관 표기는 data/ai_coop_orgs.csv 의 표준 표기. 스키마 v2 — 2026-10-25 까지의 v1(사건 단위, form)은 migrate_doc() 이 변환한다.
 키:   환경변수 ANTHROPIC_API_KEY (GitHub Secrets). 비용 상한은 ai_coop_tasks.MAX_DAILY_CALLS.
 
 유료벽 3단계(연구자 결정 2026-10-22): 원문 본문 → 같은 사건의 다른 무료 출처(보도자료·정부 문서 우선) → 제목만(확신도 상한 0.5).
@@ -25,9 +25,9 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent
+HERE = Path(__file__).resolve().parents[1]   # 저장소 루트
 DATA = HERE / "data"
-SEED_DIR = DATA / "seed"
+SEED_DIR = DATA / "seed" / "ai_coop"
 EVENTS = DATA / "ai_coop_events.json"
 MODEL = "claude-opus-5-5"
 
@@ -39,7 +39,7 @@ STAGE_DATE = {"Rumour": "date_rumour", "Signed": "date_signed", "Contracted": "d
 # v1(2026-10-22~25) form → v2 lifecycle. 집행은 Operating 이 기본이고 인수 완료 2건만 Completed(MERGES 에서 지정).
 FORM_TO_LIFECYCLE = {"선언": "Rumour", "MOU·의향": "Signed", "확정계약": "Contracted", "집행": "Operating"}
 TRACKS = ["정부-정부", "정부-민간", "민간-민간"]
-ORGS = HERE / "reference" / "ai_coop_orgs.csv"
+ORGS = DATA / "ai_coop_orgs.csv"
 SECTORS = ["AI데이터센터", "피지컬AI·로봇", "통상·규제", "파운드리", "반도체·메모리", "AI모델·SW", "안보·국방", "전력·인프라", "인재"]
 ADMINISTRATIONS = [("2025-01-20", "트럼프 2기"), ("2021-01-20", "바이든"), ("2017-01-20", "트럼프 1기"), ("2009-01-20", "오바마")]
 # 시스템 프롬프트 예시로 쓰는 표본 거래(연구자 확정). 정확도 측정에서는 제외한다.
@@ -75,7 +75,7 @@ def split_parties(v) -> list[str]:
 
 
 def load_orgs() -> dict:
-    """reference/ai_coop_orgs.csv -> {alias_norm: {canonical, country, type}}."""
+    """data/ai_coop_orgs.csv -> {alias_norm: {canonical, country, type}}."""
     table = {}
     with ORGS.open(encoding="utf-8-sig", newline="") as fh:
         for r in csv.DictReader(fh):
@@ -160,7 +160,7 @@ def seed_to_events(rows: list[dict]) -> list[dict]:
     events = []
     for r in rows:
         if "lifecycle" not in r:
-            raise SystemExit(f"시드 CSV 가 v1(형태) 형식입니다. data/seed/archive/ 로 옮기고 v2 시드를 쓰세요: {list(r)[:8]}")
+            raise SystemExit(f"시드 CSV 가 v1(형태) 형식입니다. archive/ai_coop/ 로 옮기고 v2 시드를 쓰세요: {list(r)[:8]}")
         amount = (r.get("규모(억 달러)") or "").strip()
         us, kr = split_parties(r["미국 주체"]), split_parties(r["한국 주체"])
         lifecycle = r["lifecycle"].strip()
