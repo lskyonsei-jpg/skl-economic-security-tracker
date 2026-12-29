@@ -185,6 +185,7 @@ body.ln { font-size: 20px; line-height: 1.55; background: #05070a; color: #e7ecf
 .cs-n { display: flex; align-items: baseline; gap: 6px; font-size: 19px; color: #858c97; }
 .cs-n b { font-size: 68px; font-weight: 250; line-height: 1; letter-spacing: -0.05em; color: #f5f7fa; font-variant-numeric: tabular-nums; }
 .cs-l { margin-top: 12px; font-size: 16px; line-height: 1.5; color: #a1abba; }
+.cs-l i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 2px; }
 .cs-f { height: 72px; margin-top: 26px; }
 .cs-f svg { display: block; width: 100%; height: 72px; opacity: .8; }
 .cards[style*="--n:3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }

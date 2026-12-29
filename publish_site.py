@@ -357,7 +357,7 @@ def card_stat(href: str, out: Path) -> str:
             ms = [m for m in load("ip_sectors.json")["measures"] if not m["x"]]
             ys = range(min(m["y"] for m in ms), max(m["y"] for m in ms) + 1)
             c = Counter((m["y"], m["m"]) for m in ms)
-            n, unit, label = len(ms), "건", f"미국과 중국의 산업정책 후보 조치, {ys[0]}~{ys[-1]}년"
+            n, unit, label = len(ms), "건", f'<i style="background:#9cc8ff"></i>미국과 <i style="background:#f3a77e"></i>중국의 산업정책 후보 조치, {ys[0]}~{ys[-1]}년'
             fig = _bars([[c[y, 0], c[y, 1]] for y in ys], ["#9cc8ff", "#f3a77e"])
         elif href == "subsea.html":
             c = Counter(y for y, _ in load("subsea_panel.json")["world"]["cables"])
