@@ -20,7 +20,7 @@ INK, SUB, MUTE, GRID = "var(--title)", "var(--ink-2)", "var(--muted)", "var(--li
 CT, CS, CG = "var(--coral)", "var(--mint)", "var(--title)"   # 위협, 전략, 거버넌스
 STAGE = {"T": ("위협", CT), "S": ("전략", CS), "G": ("거버넌스", CG)}
 TYPE_COL = {"A": "#d94a3a", "B": "#b09a00", "C": "#3987e5", "D": "#12a594"}   # 유형 색. 모든 그림에서 국가 색으로 쓴다
-LANES = [("safety", "안전", "Safety", "사고·부정", "rgba(156,200,255,.035)"), ("security", "보안", "Security", "오용·절취", "rgba(156,200,255,.07)"), ("nsec", "안보", "National security", "외국 국가", "rgba(156,200,255,.115)")]
+LANES = [("safety", "안전", "Safety", "사고, 부정", "rgba(156,200,255,.035)"), ("security", "보안", "Security", "오용, 절취", "rgba(156,200,255,.07)"), ("nsec", "안보", "National security", "외국 국가", "rgba(156,200,255,.115)")]
 # 축: (키, 이름, 가로 기준, (왼쪽, 오른쪽), 세로 기준, (아래, 위))
 AXES = [("t", "위협", "상실 대상", ("안보 중심", "경제안보 포함"), "위협 주체", ("비지목", "특정국 지목")),
         ("s", "전략", "보호 범위", ("연구 전반", "지정 분야"), "대응 방식", ("위험관리", "제한")),
@@ -90,7 +90,7 @@ STYLE = """<style>
 body:not(.ln) :is(.rs-pick, .rs-pick *, .rs-3 .why, .rs-3 .why *) { font-size: 15pt !important; }
 body:not(.ln) :is(.rs-lg, .rs-lg *, .rs-3 .why .alt, .rs-t *) { font-size: 13pt !important; }
 @media (max-width: 1100px) { .rs-3 { grid-template-columns: 1fr; } .rs-3 > div { max-width: 560px; } .rs-3 .why { min-height: 0; } .rs-pick { grid-template-columns: 1fr 1fr; } }
-@media (max-width: 760px) { .rs-pick { grid-template-columns: 1fr; } .rs-scroll { overflow-x: auto; } .rs-scroll svg { width: 1000px; } }
+@media (max-width: 760px) { .rs-pick { grid-template-columns: 1fr; } .rs-scroll { overflow-x: auto; } .rs-scroll svg { width: 1000px !important; min-width: 1000px; max-width: none !important; } }
 </style>"""
 
 
@@ -196,6 +196,8 @@ def fig_coauth(d: dict) -> str:
         out.append(_t(X0 - 14, sy(v) + 7, f"{v}%", 21, SUB, "end"))
     out.append(_t(X1, Y1 + 160, "국제 공저 논문 중 중국과의 공저", 21, SUB, "end"))
     out.append(_t(20, 34, "국제 공저 논문 중 미국과의 공저", 21, SUB))
+    out.append(f'<line x1="20" y1="{Y1 + 22}" x2="{X1}" y2="{Y1 + 22}" stroke="{MUTE}" stroke-width="1" stroke-dasharray="4 6"/>')
+    out.append(_t(X0 - 14, Y1 + 65, "해당 없음", 19, MUTE, "end"))
     LAB = {"DEU": (6, 34, "middle"), "FRA": (0, 34, "middle")}
     for cid, rows in d["coauth"]["rows"].items():
         p = [_share(r) for r in rows]
