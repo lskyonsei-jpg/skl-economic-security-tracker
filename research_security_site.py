@@ -1,8 +1,11 @@
-"""패널 5 Research Security (research_security.html) — 연구안보 연구 확장(2026-12-21).
+"""패널 5 Research Security (research_security.html) — 연구안보의 국가 비교(2026-12-29 개편).
 
-그림 1. 주요국 연구안보의 전개: x = 연도, y = 국가. 원 색 = 위협 인식 → 전략 → 거버넌스, 세 시점.
-그림 2. 국제 프레임워크의 이동(가설): 안전 → 보안 → 안보 세 줄에 국제 문서를 놓고 줄별 첫 문서 간격을 잰다.
-자료: data/seed/research_security_20261221.json. 시점은 연도 단위이고 월과 근거 문서는 원에 마우스를 올리면 나온다.
+그림 1. 위협, 전략, 거버넌스의 네 칸 세 개와 네 유형. 국가를 고르면 세 칸의 위치와 판정 근거가 함께 바뀐다.
+그림 2. 중국, 미국과의 공저 비중(2003, 2013, 2023). 위험 노출도의 대리 지표.
+그림 3. 정책 문서의 상호 참조. 다른 나라 제도의 참조와 공동 규범, 양자 합의.
+그림 4. 정책 문서의 전개(문서 단위, 세 요소).
+그림 5. 국제 프레임워크의 이동(가설).
+자료: data/seed/research_security_20261229.json. 판정 규칙과 한계는 문서/코드북_패널.md.
 """
 from __future__ import annotations
 
@@ -11,49 +14,37 @@ import json
 import re
 from pathlib import Path
 
-SEED = Path(__file__).parent / "data" / "seed" / "research_security_20261221.json"
+SEED = Path(__file__).parent / "data" / "seed" / "research_security_20261229.json"
 FONT = "'Pretendard Variable','Malgun Gothic','Noto Sans KR','Apple SD Gothic Neo',sans-serif"
 INK, SUB, MUTE, GRID = "var(--title)", "var(--ink-2)", "var(--muted)", "var(--line)"
 CT, CS, CG = "var(--coral)", "var(--mint)", "var(--title)"   # 위협, 전략, 거버넌스
 STAGE = {"T": ("위협", CT), "S": ("전략", CS), "G": ("거버넌스", CG)}
-GROUPS = {"A": "포괄·고강도 방어형", "B": "표적·수단연계형", "C": "신중·자율관리형", "D": "시사점"}
-BAND = {"A": "var(--surface-2)", "B": "var(--surface)", "C": "var(--surface-2)", "D": "var(--surface)"}
+TYPE_COL = {"A": "#d94a3a", "B": "#b09a00", "C": "#3987e5", "D": "#12a594"}   # 유형 색. 모든 그림에서 국가 색으로 쓴다
 LANES = [("safety", "안전", "Safety", "사고·부정", "rgba(156,200,255,.035)"), ("security", "보안", "Security", "오용·절취", "rgba(156,200,255,.07)"), ("nsec", "안보", "National security", "외국 국가", "rgba(156,200,255,.115)")]
+# 축: (키, 이름, 가로 기준, (왼쪽, 오른쪽), 세로 기준, (아래, 위))
+AXES = [("t", "위협", "상실 대상", ("안보 중심", "경제안보 포함"), "위협 주체", ("비지목", "특정국 지목")),
+        ("s", "전략", "보호 범위", ("연구 전반", "지정 분야"), "대응 방식", ("위험관리", "제한")),
+        ("g", "거버넌스", "판단 주체", ("연구기관", "정부"), "구속력", ("권고", "의무"))]
 
 TEXT = {
-    "제목": "연구안보의 전개와 국제 프레임워크",
-    "태그": ["위협에서 전략, 거버넌스로", "안전에서 보안, 안보로"],
-    "1 제목": "주요국 연구안보의 전개",
-    "2 제목": "국제 프레임워크의 이동(가설)",
-    "기준 1": "대상은 주요국 연구안보 비교(2026.12.09)의 6개국과 한국이다. 묶음은 그 발표의 안보화 경계 유형을 따랐고 한국은 시사점으로 따로 둔다.",
-    "기준 2": "위협은 정부가 연구 부문을 겨냥한 외국의 절취, 간섭, 영향 공작을 공식 문서나 성명으로 처음 적시한 시점이다. 전략은 그 위협에 대응하는 국가 단위 정책 문서나 지침, 거버넌스는 의무, 기관, 법령, 연구비 요건으로 제도화한 시점이다. 나라마다 가장 이른 문서 하나를 골랐고 그 밖의 문서는 코드로 매기지 않았다.",
-    "기준 3": "시점은 연도로 읽고, 같은 해 두 원은 서로 비켜 그렸다. 월과 근거 문서는 원에 마우스를 올리면 나온다. 오른쪽 숫자는 위협에서 거버넌스까지 걸린 햇수다.",
-    "기준 4": "일본의 위협은 2021.04 대응 방침이 근거로 든 통합이노베이션전략 2020(2020.07)으로 잡았다. 방침 본문은 새로운 리스크를 지적하고 이 전략과 과학기술·이노베이션 기본계획을 근거로 들지만, 2020.07 전략의 원문은 읽지 않았다. 네덜란드 거버넌스는 2022년 한 해로만 확인했다.",
-    "기준 5": "국제 프레임워크는 국제기구, G7, EU 문서와 학계 보고서 중 연구 활동의 위험을 다룬 것을 연구자가 골랐다. 전수 코딩이 아니므로 표본이다. 줄은 위험의 원천으로 나눈다. 안전은 사고와 부정행위, 보안은 오용과 절취, 안보는 외국 국가와 국가·경제안보다.",
-    "기준 6": "속 빈 원은 안보 줄의 기존 수출통제 체제로, 연구 활동 자체를 대상으로 삼지 않아 첫 문서에서 뺐다. 줄별 첫 문서 간격은 이 표본에서만 성립하며, 가설 검증에는 전수 코딩이 필요하다.",
+    "제목": "연구안보의 국가 비교",
+    "태그": ["위협, 전략, 거버넌스", "모방과 동조화"],
+    "1 제목": "위협, 전략, 거버넌스의 국가 유형",
+    "2 제목": "중국, 미국과의 공동연구 비중",
+    "3 제목": "정책 문서의 상호 참조",
+    "4 제목": "주요국 정책 문서의 전개",
+    "5 제목": "국제 프레임워크의 이동(가설)",
+    "기준": [
+        "그림 1. 상실 대상은 연구안보의 정의나 목적에 경제안보나 경제적 이익이 있으면 경제안보 포함, 피해의 결과로만 언급하면 안보 중심이다. 위협 주체는 법률, 연구안보 문서, 국가전략, 정보기관 가운데 하나라도 국가를 지목하면 특정국 지목이다.",
+        "그림 1. 대응 방식은 정해진 조건에 걸리면 자금이나 접근을 거부하는 경우 제한, 위험을 줄이는 조치를 갖추면 진행하는 경우 위험관리다. 판단 주체는 개별 사안을 판단하는 쪽이고, 구속력은 법률이나 연구비 조건이면 의무다.",
+        "그림 1. 유형은 전략의 네 칸이다. 판정은 예비이며 두 번째 판정자의 검토 전이다. 속 빈 표시는 기준을 바꾸면 칸이 달라지는 국가다. 칸 안의 위치에는 뜻이 없다.",
+        "그림 2. 분모는 해당국의 국제 공저 논문 전체다(NCSES, Scopus, 전체 계수). 한 논문에 두 나라가 함께 있으면 양쪽에 센다. EU 전체 값은 자료에 없다.",
+        "그림 3. 공식 문서가 다른 나라의 제도를 사례로 명시한 경우를 제도 참조로, G7과 EU의 규범이나 미국과의 연구안보 협력 합의를 언급한 경우를 규범과 합의로 표시했다. 참조는 모방의 정황이며 모방의 증거로 확정하지 않는다. 확인한 문서에 한하므로 빈칸은 참조가 없다는 뜻이 아니다.",
+        "그림 4. 판결과 유출 사건은 뺐다. 속 빈 표시는 원문 확인 전이거나 2차 자료로 확인한 문서다. 2017년 이전은 간격을 줄였다.",
+        "그림 5. 문서는 연구자가 고른 표본이다. 속 빈 원은 연구 활동을 대상으로 삼지 않아 첫 문서에서 뺐다. 가설 검증에는 전수 코딩이 필요하다.",
+    ],
 }
 
-SOURCES_FIG1 = [
-    ("미국", [("CRS(2025), Federal Research Security Policies: Background and Issues for Congress, R48541", "https://www.congress.gov/crs-product/R48541"),
-              ("H.R.4346, CHIPS and Science Act, Subtitle D", "https://www.congress.gov/bill/117th-congress/house-bill/4346")]),
-    ("영국", [("NPSA, Trusted Research Guidance for Academics", "https://www.npsa.gov.uk/system/files/NPSA%20TR%20Guidance%20for%20Academics_2025.pdf"),
-              ("Universities UK(2020), Managing risks in internationalisation: security related issues", "https://www.universitiesuk.ac.uk/sites/default/files/uploads/Reports/managing-risks-in-internationalisation.pdf"),
-              ("UK Government(2023), Government Response to the ISC report 'China'", "https://www.gov.uk/government/publications/government-response-to-the-isc-china-report/government-response-to-the-intelligence-and-security-committee-of-parliament-report-china-html")]),
-    ("네덜란드", [("AIVD(2019), Jaarverslag 2018", "https://www.aivd.nl/site/binaries/site-content/collections/documents/2019/04/02/jaarverslag-aivd-2018/AIVD+jaarverslag+2018.pdf"),
-                ("Clingendael(2024), Dutch collaboration with PhD students sponsored by the China Scholarship Council", "https://www.clingendael.org/sites/default/files/2024-03/Report_Dutch_Collaboration_with_CSC_PhD_students_final.pdf"),
-                ("RVO, National Contact Point for Knowledge Security", "https://english.rvo.nl/topics/national-contact-point-knowledge-security")]),
-    ("캐나다", [("Public Safety Canada(2021), Research Security Information Update, May 2021", "https://www.publicsafety.gc.ca/cnt/rsrcs/pblctns/2021-rsi-psr-ma/index-en.aspx"),
-              ("House of Commons Committee(2024), The Security of Research Partnerships Between Canadian Universities, Research Institutions and Foreign Entities", "https://publications.gc.ca/collections/collection_2024/parl/xc79-1/XC79-1-1-441-10-eng.pdf"),
-              ("Public Safety Canada(2024), Parliamentary Committee Notes: Research Security in Canada", "https://www.publicsafety.gc.ca/cnt/trnsprnc/brfng-mtrls/prlmntry-bndrs/20240813/03-en.aspx")]),
-    ("일본", [("統合イノベーション戦略推進会議(2021.4.27), 研究インテグリティの確保に係る対応方針について", "https://www.mext.go.jp/content/20211201-mxt_kagkoku-000019002_1.pdf"),
-              ("内閣府(2025), 研究セキュリティの確保に関する取組のための手順書", "https://www8.cao.go.jp/cstp/kokusaiteki/integrity/yushikisha/guidelines_v1.pdf")]),
-    ("EU", [("European Commission(2021), Europe's global approach to cooperation in R&I", "https://ec.europa.eu/commission/presscorner/detail/en/ip_21_2465"),
-            ("European Commission(2023), An EU approach to enhance economic security", "https://ec.europa.eu/commission/presscorner/api/files/document/print/en/ip_23_3358/IP_23_3358_EN.pdf"),
-            ("Council of the EU(2024), Council Recommendation of 23 May 2024 on enhancing research security", "https://eur-lex.europa.eu/eli/C/2024/3510/oj/eng")]),
-    ("한국", [("과학기술정보통신부(2023.8.24), 보도자료: 대학 연구보안 간담회", "https://www.msit.go.kr/ssm/file/fileDown.do?atchFileNo=42667&fileOrd=3"),
-              ("과학기술정보통신부(2024.2.23), 보도자료: 현장과 함께 국가연구자산보호 방안 모색", "https://www.msit.go.kr/ssm/file/fileDown.do?atchFileNo=44519&fileOrd=3"),
-              ("국가연구개발혁신법 21조", "https://www.law.go.kr/LSW//lsLinkCommonInfo.do?chrClsCd=010202&lsJoLnkSeq=1027220825")]),
-]
 SOURCES_FIG2 = [
     ("국제 프레임워크", [("WHO(2020), Laboratory biosafety manual, 4th ed., Foreword(1983 초판)", "https://iris.who.int/server/api/core/bitstreams/41034b03-94b4-4fd6-9c6b-7662117127ac/content"),
                     ("CBD, Cartagena Protocol on Biosafety", "https://www.cbd.int/doc/legal/cartagena-protocol-en.pdf"),
@@ -72,6 +63,34 @@ STYLE = """<style>
 .rs-tags { display: flex; flex-wrap: wrap; gap: 6px 22px; }
 .rs-src p { margin: 0 0 8px; line-height: 1.7; }
 .rs-wide .wrap { max-width: min(1700px, calc(100vw - 32px)); }
+.rs-pick { display: grid; grid-template-columns: repeat(4, auto); justify-content: start; gap: 14px 44px; margin: 0 0 26px; }
+.rs-pick b { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; font-weight: 600; }
+.rs-pick i { width: 13px; height: 13px; border-radius: 50%; }
+.rs-pick div div { display: flex; flex-wrap: wrap; gap: 6px; }
+.rs-pick button { padding: 6px 15px; border: 1px solid var(--line-strong); border-radius: 999px; background: none; color: var(--ink-2); font: inherit; cursor: pointer; }
+.rs-pick button:hover { color: var(--title); border-color: var(--muted); }
+.rs-pick button[aria-pressed="true"] { background: #f5f8fc; color: #05070a; border-color: #f5f8fc; }
+.rs-pick button:focus-visible { outline: 2px solid var(--mint); outline-offset: 2px; }
+.rs-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 34px; }
+.rs-3 h3 { margin: 0 0 12px; }
+.rs-3 .why { margin: 16px 0 0; min-height: 5.2em; }
+.rs-3 .why p { margin: 0 0 4px; }
+.rs-3 .why .alt { color: var(--muted); }
+.rs-c { cursor: pointer; }
+.rs-c.off { opacity: .5; }
+.rs-c .ring { opacity: 0; }
+.rs-c.on .ring { opacity: 1; }
+.rs-lg { display: flex; flex-wrap: wrap; gap: 4px 26px; margin: 0 0 14px; color: var(--ink-2); }
+.rs-lg i { display: inline-block; width: 13px; height: 13px; margin-right: 9px; border-radius: 50%; vertical-align: -1px; }
+.rs-lg i.sq { border-radius: 2px; }
+.rs-lg i.o { background: none; border: 2.5px solid var(--ink-2); }
+.rs-fig a:hover circle, .rs-fig a:hover rect.m, .rs-fig a:focus circle { stroke: #fff; }
+.rs-t td, .rs-t th { white-space: nowrap; }
+.rs-t td + td, .rs-t th + th { text-align: right; }
+body:not(.ln) :is(.rs-pick, .rs-pick *, .rs-3 .why, .rs-3 .why *) { font-size: 15pt !important; }
+body:not(.ln) :is(.rs-lg, .rs-lg *, .rs-3 .why .alt, .rs-t *) { font-size: 13pt !important; }
+@media (max-width: 1100px) { .rs-3 { grid-template-columns: 1fr; } .rs-3 > div { max-width: 560px; } .rs-3 .why { min-height: 0; } .rs-pick { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 760px) { .rs-pick { grid-template-columns: 1fr; } .rs-scroll { overflow-x: auto; } .rs-scroll svg { width: 1000px; } }
 </style>"""
 
 
@@ -106,62 +125,198 @@ def _tip(d: dict, extra: str = "") -> str:
     return "<title>" + html.escape(f'{d["ym"]}  {d["t"]}{extra}') + "</title>"
 
 
-def fig_countries(d: dict) -> str:
-    W, X0, X1, Y0 = 1500, 330, 1330, 120
-    lo, hi = 2017.5, 2026.9
-    sx = lambda y: X0 + (y - lo) / (hi - lo) * (X1 - X0)
-    rows = d["countries"]
-    RH, GAP = 84, 18
-    ys, y, prev = [], Y0, None
-    for r in rows:
-        if prev and r["grp"] != prev:
-            y += GAP
-        ys.append(y)
-        y += RH
-        prev = r["grp"]
-    H = int(y + 30)
-    out: list[str] = []
-    # 묶음 배경
-    for g in GROUPS:
-        idx = [i for i, r in enumerate(rows) if r["grp"] == g]
-        if not idx:
-            continue
-        top, bot = ys[idx[0]], ys[idx[-1]] + RH
-        out.append(f'<rect x="0" y="{top}" width="{W}" height="{bot - top}" fill="{BAND[g]}"/>')
-        out.append(_t(28, top + 30, GROUPS[g], 18, MUTE))
-    # 연도 눈금
-    for yr in range(2018, 2027):
-        x = sx(yr + 0.5)
-        out.append(f'<line x1="{x:.1f}" y1="{Y0 - 14}" x2="{x:.1f}" y2="{y - 6}" stroke="{GRID}" stroke-width="1"/>')
-        out.append(_t(x, Y0 - 24, yr, 20, SUB, "middle"))
-    # 범례
-    lx = 28
-    for k in "TSG":
-        name, col = STAGE[k]
-        out.append(f'<circle cx="{lx + 12}" cy="48" r="12" fill="{col}"/>')
-        out.append(_t(lx + 32, 55, name, 22, INK, weight="600"))
-        lx += 32 + 24 * len(name) + 18
-        if k != "G":
-            out.append(_t(lx - 8, 55, "→", 22, MUTE, "middle"))
-            lx += 22
-    out.append(_t(1472, Y0 - 24, "위협→거버넌스", 18, MUTE, "end"))
-    for r, ry in zip(rows, ys):
-        cy = ry + RH / 2 + 8
-        out.append(_t(210, cy + 8, r["ko"], 26, INK, "start", "600"))
-        pts = {s["k"]: s for s in r["st"]}
-        xs = {k: sx(pts[k]["y"] + 0.5) for k in "TSG"}
-        # 같은 해 두 원은 서로 비켜 놓는다
-        for a, b in (("T", "S"), ("S", "G")):
-            if pts[a]["y"] == pts[b]["y"]:
-                xs[a] -= 13
-                xs[b] += 13
-        out.append(f'<line x1="{xs["T"]:.1f}" y1="{cy:.1f}" x2="{xs["G"]:.1f}" y2="{cy:.1f}" stroke="{MUTE}" stroke-width="2.5"/>')
-        for k in "TSG":
-            s, (name, col) = pts[k], STAGE[k]
-            out.append(f'<g><circle cx="{xs[k]:.1f}" cy="{cy:.1f}" r="16" fill="{col}" stroke="var(--surface)" stroke-width="2.5"/>{_tip(s, "  [" + name + "]")}</g>')
-        lag = pts["G"]["y"] - pts["T"]["y"]
-        out.append(_t(1472, cy + 8, f"{lag}년", 24, INK, "end", "600"))
-    return _svg(W, H, out)
+def _name(d: dict) -> dict:
+    return {c["id"]: c["ko"] for c in d["countries"]}
+
+
+def _col(d: dict) -> dict:
+    return {c["id"]: TYPE_COL[c["type"]] for c in d["countries"]}
+
+
+def fig_types(d: dict) -> str:
+    """네 칸 세 개. 단추나 점을 누르면 같은 국가가 세 칸에서 함께 밝아지고 아래 근거가 바뀐다."""
+    first = "KOR"
+    pick = ""
+    for k, name in d["types"].items():
+        btn = "".join(f'<button type="button" data-c="{c["id"]}" aria-pressed="{"true" if c["id"] == first else "false"}">{c["ko"]}</button>'
+                      for c in d["countries"] if c["type"] == k)
+        pick += f'<div><b><i style="background:{TYPE_COL[k]}"></i>{html.escape(name)}</b><div>{btn}</div></div>'
+    W, L, TOP, CW, CH = 520, 44, 6, 236, 190
+    H = TOP + 2 * CH + 72
+    cols = ""
+    for key, name, xn, xs, yn, ys in AXES:
+        out = []
+        for cx in (0, 1):
+            for cy in (0, 1):   # cy 1 = 위
+                x, y = L + cx * CW, TOP + (1 - cy) * CH
+                here = [c for c in d["countries"] if c[key] == [cx, cy]]
+                out.append(f'<rect x="{x}" y="{y}" width="{CW}" height="{CH}" fill="{"var(--surface-2)" if here else "var(--surface)"}" stroke="{GRID}" stroke-width="1.5"/>')
+                out.append(_t(x + CW - 14, y + CH - 14, len(here), 21, MUTE, "end"))
+                for i, c in enumerate(here):
+                    px, py = x + 22 + (i % 2) * 112, y + 36 + (i // 2) * 48
+                    col = TYPE_COL[c["type"]]
+                    alt = key in c["alt"]
+                    fill = "var(--surface-2)" if alt else col
+                    st = "" if c["id"] == first else " off"
+                    out.append(f'<g class="rs-c{" on" if c["id"] == first else st}" data-c="{c["id"]}"><rect x="{px - 18}" y="{py - 24}" width="106" height="46" fill="transparent"/>'
+                               f'<circle class="ring" cx="{px}" cy="{py}" r="14" fill="none" stroke="#f5f8fc" stroke-width="2"/>'
+                               f'<circle cx="{px}" cy="{py}" r="8" fill="{fill}" stroke="{col}" stroke-width="3"/>' + _t(px + 17, py + 7, c["ko"], 20, INK) + "</g>")
+        for i in (0, 1):
+            out.append(_t(L + CW * (i + .5), TOP + 2 * CH + 30, xs[i], 21, SUB, "middle"))
+            yy = TOP + CH * (1.5 - i)
+            out.append(f'<text x="26" y="{yy}" font-size="21" fill="{SUB}" text-anchor="middle" transform="rotate(-90 26 {yy})">{ys[i]}</text>')
+        out.append(_t(L + CW, TOP + 2 * CH + 62, f"{xn}(가로), {yn}(세로)", 19, MUTE, "middle"))
+        why = "".join(f'<div data-c="{c["id"]}"{"" if c["id"] == first else " hidden"}><p>{html.escape(c["why"][key])}</p>'
+                      + (f'<p class="alt">{html.escape(c["alt"][key])}</p>' if key in c["alt"] else "") + "</div>" for c in d["countries"])
+        cols += f'<div><h3>{name}</h3>{_svg(W, H, out)}<div class="why" aria-live="polite">{why}</div></div>'
+    js = ('<script>(function(r){var b=r.querySelectorAll("button"),g=r.querySelectorAll(".rs-c"),w=r.querySelectorAll(".why>div");'
+          'function s(c){b.forEach(function(e){e.setAttribute("aria-pressed",e.dataset.c===c)});g.forEach(function(e){var o=e.dataset.c===c;e.classList.toggle("on",o);e.classList.toggle("off",!o)});'
+          'w.forEach(function(e){e.hidden=e.dataset.c!==c})}b.forEach(function(e){e.addEventListener("click",function(){s(e.dataset.c)})});'
+          'g.forEach(function(e){e.addEventListener("click",function(){s(e.dataset.c)})})})(document.getElementById("rs-types"));</script>')
+    return f'<div id="rs-types" class="rs-fig"><div class="rs-pick">{pick}</div><div class="rs-lg"><span><i class="o"></i>기준에 따라 달라지는 판정</span></div><div class="rs-3">{cols}</div></div>{js}'
+
+
+def _share(row: list) -> tuple:
+    n, us, cn = row
+    return (cn / n * 100, us / n * 100 if us is not None else None)
+
+
+def fig_coauth(d: dict) -> str:
+    """x = 중국 공저 비중, y = 미국 공저 비중. 선 = 2003, 2013, 2023년. 미국은 가로 값만 있어 아래 띠에 둔다."""
+    W, H, X0, X1, Y0, Y1 = 1500, 830, 110, 1440, 70, 650
+    sx = lambda v: X0 + v / 34 * (X1 - X0)
+    sy = lambda v: Y1 - (v - 20) / 40 * (Y1 - Y0)
+    nm, col = _name(d), _col(d)
+    out = []
+    for v in range(0, 35, 5):
+        out.append(f'<line x1="{sx(v):.1f}" y1="{Y0}" x2="{sx(v):.1f}" y2="{Y1 + 90}" stroke="{GRID}" stroke-width="1"/>')
+        out.append(_t(sx(v), Y1 + 122, f"{v}%", 21, SUB, "middle"))
+    for v in range(20, 61, 10):
+        out.append(f'<line x1="{X0}" y1="{sy(v):.1f}" x2="{X1}" y2="{sy(v):.1f}" stroke="{GRID}" stroke-width="1"/>')
+        out.append(_t(X0 - 14, sy(v) + 7, f"{v}%", 21, SUB, "end"))
+    out.append(_t(X1, Y1 + 160, "국제 공저 논문 중 중국과의 공저", 21, SUB, "end"))
+    out.append(_t(20, 34, "국제 공저 논문 중 미국과의 공저", 21, SUB))
+    LAB = {"DEU": (6, 34, "middle"), "FRA": (0, 34, "middle")}
+    for cid, rows in d["coauth"]["rows"].items():
+        p = [_share(r) for r in rows]
+        us = cid == "USA"
+        xy = [(sx(a), Y1 + 58 if us else sy(b)) for a, b in p]
+        pts = " ".join(f"{x:.1f},{y:.1f}" for x, y in xy)
+        out.append(f'<path d="M{pts.replace(" ", " L")}" fill="none" stroke="{col[cid]}" stroke-width="{4 if cid == "KOR" else 2.5}" opacity="{.95 if cid == "KOR" else .55}"/>')
+        for i, (x, y) in enumerate(xy):
+            yr, (a, b) = d["coauth"]["years"][i], p[i]
+            tip = f"{nm[cid]} {yr}  중국 {a:.1f}%" + ("" if b is None else f", 미국 {b:.1f}%") + f" (국제 공저 {rows[i][0]:,}편)"
+            out.append(f'<g><circle cx="{x:.1f}" cy="{y:.1f}" r="18" fill="transparent"/><circle cx="{x:.1f}" cy="{y:.1f}" r="{10 if i == 2 else 5}" fill="{col[cid]}" stroke="var(--surface)" stroke-width="2"/><title>{html.escape(tip)}</title></g>')
+        dx, dy, an = LAB.get(cid, (18, 7, "start"))
+        out.append(_t(xy[2][0] + dx, xy[2][1] + dy, nm[cid], 23, INK, an, "600"))
+        if cid == "KOR":
+            for i in (0, 1):
+                out.append(_t(xy[i][0] + 14, xy[i][1] - 14, d["coauth"]["years"][i], 19, MUTE))
+            out.append(_t(xy[2][0] + 18, xy[2][1] - 18, 2023, 19, MUTE))
+    head = "<tr><th>국가</th>" + "".join(f"<th>{w} {y}</th>" for w in ("중국", "미국") for y in d["coauth"]["years"]) + "<th>국제 공저 2023(편)</th></tr>"
+    body = ""
+    for cid, rows in d["coauth"]["rows"].items():
+        p = [_share(r) for r in rows]
+        body += (f"<tr><td>{nm[cid]}</td>" + "".join(f"<td>{a:.1f}%</td>" for a, _ in p) + "".join("<td>해당 없음</td>" if b is None else f"<td>{b:.1f}%</td>" for _, b in p)
+                 + f"<td>{rows[2][0]:,}</td></tr>")
+    return (f'<div class="rs-fig">{_legend(d)}<div class="rs-scroll">{_svg(W, H, out)}</div></div>'
+            f'<details style="margin-top:14px"><summary>표</summary><div class="tablebox"><table class="rs-t">{head}{body}</table></div></details>')
+
+
+def _legend(d: dict) -> str:
+    return '<div class="rs-lg">' + "".join(f'<span><i style="background:{TYPE_COL[k]}"></i>{html.escape(v)}</span>' for k, v in d["types"].items()) + "</div>"
+
+
+def fig_refs(d: dict) -> str:
+    """행 = 참조하는 문서의 국가, 열 = 참조되는 제도. 오른쪽 세 열 = 공동 규범과 양자 합의."""
+    nm, col = _name(d), _col(d)
+    rows = [c["id"] for c in d["countries"]]
+    refs = {}
+    for r in d["refs"]:
+        refs.setdefault((r["a"], r["b"]), []).append(r)
+    deg = {b: len({a for a, x in refs if x == b}) for b in rows}
+    colsA = sorted([c for c in rows if c != "EU"], key=lambda b: -deg[b])
+    colsB = [("G7", "G7"), ("EUN", "EU"), ("MOU", "대미 합의")]
+    W, X0, CW, Y0, RH = 1500, 190, 92, 130, 56
+    XB = X0 + CW * len(colsA) + 50
+    BW = 136
+    H = Y0 + RH * len(rows) + 66
+    out = [_t(X0, 34, "제도 참조", 21, SUB), _t(XB, 34, "규범과 합의", 21, SUB)]
+    out.append(f'<line x1="{X0}" y1="50" x2="{X0 + CW * len(colsA)}" y2="50" stroke="var(--line-strong)" stroke-width="1.5"/>')
+    out.append(f'<line x1="{XB}" y1="50" x2="{XB + BW * 3}" y2="50" stroke="var(--line-strong)" stroke-width="1.5"/>')
+    for j, b in enumerate(colsA):
+        out.append(_t(X0 + CW * (j + .5), 96, nm[b], 21, INK, "middle"))
+    for j, (_, n) in enumerate(colsB):
+        out.append(_t(XB + BW * (j + .5), 96, n, 21, INK, "middle"))
+    for i, a in enumerate(rows):
+        cy = Y0 + RH * (i + .5)
+        out.append(f'<line x1="0" y1="{Y0 + RH * i}" x2="{W}" y2="{Y0 + RH * i}" stroke="{GRID}" stroke-width="1"/>')
+        out.append(f'<circle cx="24" cy="{cy}" r="8" fill="{col[a]}"/>' + _t(46, cy + 7, nm[a], 23, INK, "start", "600"))
+        for j, b in enumerate(colsA + [k for k, _ in colsB]):
+            norm = j >= len(colsA)
+            cx = XB + BW * (j - len(colsA) + .5) if norm else X0 + CW * (j + .5)
+            if a == b:
+                out.append(f'<line x1="{cx - 8}" y1="{cy + 8}" x2="{cx + 8}" y2="{cy - 8}" stroke="var(--line-strong)" stroke-width="1.5"/>')
+            hit = refs.get((a, b))
+            if not hit:
+                continue
+            tip = html.escape(f"{nm[a]}: " + ", ".join(r["d"] for r in hit))
+            mark = (f'<rect class="m" x="{cx - 10}" y="{cy - 10}" width="20" height="20" rx="3" fill="{CS}" stroke="var(--surface)" stroke-width="2"/>' if norm
+                    else f'<circle cx="{cx}" cy="{cy}" r="11" fill="{CT}" stroke="var(--surface)" stroke-width="2"/>')
+            g = f'<rect x="{cx - 30}" y="{cy - 26}" width="60" height="52" fill="transparent"/>{mark}<title>{tip}</title>'
+            u = hit[-1]["u"]
+            out.append(f'<a href="{html.escape(u)}" target="_blank" rel="noopener">{g}</a>' if u else f"<g>{g}</g>")
+    yb = Y0 + RH * len(rows)
+    out.append(f'<line x1="0" y1="{yb}" x2="{W}" y2="{yb}" stroke="var(--line-strong)" stroke-width="1.5"/>')
+    out.append(_t(24, yb + 42, "참조한 곳", 21, SUB))
+    for j, b in enumerate(colsA):
+        out.append(_t(X0 + CW * (j + .5), yb + 42, deg[b], 23, INK, "middle", "600"))
+    for j, (k, _) in enumerate(colsB):
+        out.append(_t(XB + BW * (j + .5), yb + 42, len({a for a, x in refs if x == k}), 23, INK, "middle", "600"))
+    return f'<div class="rs-fig rs-scroll">{_svg(W, H, out)}</div>'
+
+
+def fig_docs(d: dict) -> str:
+    """국가마다 위협, 전략, 거버넌스 세 줄. 문서 하나가 여러 요소를 담으면 세로로 잇는다."""
+    W, X0, XB, X1, Y0, RH = 1500, 180, 380, 1470, 70, 96
+    rows = [c["id"] for c in d["countries"]]
+    nm, col = _name(d), _col(d)
+
+    def sx(ym: str) -> float:
+        y, _, m = ym.partition(".")
+        v = int(y) + ((int(m) - .5) / 12 if m else .5)
+        return X0 + (v - 2007) / 11 * (XB - X0) if v < 2018 else XB + (v - 2018) / 9 * (X1 - XB)
+
+    H = Y0 + RH * len(rows) + 10
+    out = []
+    for y in [2007, 2011] + list(range(2018, 2027)):
+        x = sx(f"{y}.01")
+        out.append(f'<line x1="{x:.1f}" y1="{Y0 - 10}" x2="{x:.1f}" y2="{H - 10}" stroke="{GRID}" stroke-width="1"/>')
+        out.append(_t(x, Y0 - 24, y, 21, SUB, "start"))
+    for i, c in enumerate(rows):
+        top = Y0 + RH * i
+        out.append(f'<line x1="0" y1="{top}" x2="{W}" y2="{top}" stroke="var(--line-strong)" stroke-width="1"/>')
+        out.append(f'<circle cx="24" cy="{top + RH / 2}" r="8" fill="{col[c]}"/>' + _t(46, top + RH / 2 + 7, nm[c], 23, INK, "start", "600"))
+        ly = {k: top + 22 + 26 * n for n, k in enumerate("TSG")}
+        last = {}
+        for r in [r for r in d["docs"] if r["c"] == c]:
+            x = sx(r["ym"])
+            while any(abs(x - last.get(k, -99)) < 19 for k in r["k"]):
+                x += 4
+            for k in r["k"]:
+                last[k] = x
+            g = ""
+            if len(r["k"]) > 1:
+                g += f'<line x1="{x:.1f}" y1="{ly[r["k"][0]]}" x2="{x:.1f}" y2="{ly[r["k"][-1]]}" stroke="{MUTE}" stroke-width="2"/>'
+            for k in r["k"]:
+                sc = STAGE[k][1]
+                g += f'<circle cx="{x:.1f}" cy="{ly[k]}" r="8" fill="{"var(--surface)" if r["sec"] else sc}" stroke="{sc}" stroke-width="2.5"/>'
+            tip = html.escape(f'{r["ym"]}  {r["n"]}' + (f' ({r["org"]})' if r["org"] else "") + f'  {r["note"]}')
+            g += f'<rect x="{x - 10:.1f}" y="{top + 8}" width="20" height="{RH - 16}" fill="transparent"/><title>{tip}</title>'
+            out.append(f'<a href="{html.escape(r["u"])}" target="_blank" rel="noopener">{g}</a>')
+    lg = ('<div class="rs-lg">' + "".join(f'<span><i style="background:{STAGE[k][1]}"></i>{STAGE[k][0]}</span>' for k in "TSG")
+          + '<span><i class="o"></i>원문 확인 전 또는 2차 자료</span></div>')
+    return f'<div class="rs-fig">{lg}<div class="rs-scroll">{_svg(W, H, out)}</div></div>'
 
 
 def fig_frameworks(d: dict) -> str:
@@ -243,20 +398,35 @@ def _srcs(groups) -> str:
     return "".join(f'<p style="margin-top:14px"><strong>{html.escape(g)}</strong></p>' + "".join(one(s, u) for s, u in rows) for g, rows in groups)
 
 
+def _doc_sources(d: dict) -> list:
+    return [(c["ko"], [(f'{r["ym"]}  {r["n"]}' + (f', {r["org"]}' if r["org"] else "") + (f' ({r["loc"]})' if r["loc"] else ""), r["u"])
+                       for r in d["docs"] if r["c"] == c["id"]]) for c in d["countries"]]
+
+
+def _ref_sources(d: dict) -> list:
+    out = []
+    for c in d["countries"]:
+        seen = {(r["d"], r["u"]): None for r in d["refs"] if r["a"] == c["id"]}
+        if seen:
+            out.append((c["ko"], list(seen)))
+    return out
+
+
 def build(out: Path) -> list[dict]:
     if not SEED.is_file():
         return []
     d = load()
     (out / "research_security.json").write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     T = TEXT
-    sec1 = _panel(T["1 제목"], f'<div class="rs-fig">{fig_countries(d)}</div>', "rs-wide")
-    sec2 = _panel(T["2 제목"], f'<div class="rs-fig">{fig_frameworks(d)}</div>', "rs-wide")
-    crit = "".join("<p>" + html.escape(T[f"기준 {i}"]) + "</p>" for i in range(1, 7))
-    sec3 = _panel("기준과 출처", f'<details><summary>기준</summary><div class="rs-src" style="margin-top:8px">{crit}</div></details>'
-                  f'<details open style="margin-top:10px"><summary>출처: 그림 1</summary><div class="rs-src" style="margin-top:8px">{_srcs(SOURCES_FIG1)}</div></details>'
-                  f'<details open style="margin-top:10px"><summary>출처: 그림 2</summary><div class="rs-src" style="margin-top:8px">{_srcs(SOURCES_FIG2)}</div></details>')
+    body = (_panel(T["1 제목"], fig_types(d), "rs-wide") + _panel(T["2 제목"], fig_coauth(d), "rs-wide") + _panel(T["3 제목"], fig_refs(d), "rs-wide")
+            + _panel(T["4 제목"], fig_docs(d), "rs-wide") + _panel(T["5 제목"], f'<div class="rs-fig rs-scroll">{fig_frameworks(d)}</div>', "rs-wide"))
+    crit = "".join("<p>" + html.escape(x) + "</p>" for x in T["기준"])
+    co = [("NCSES(2025), Discovery: R&D Activity and Research Publications, Table SDISC-70", d["coauth"]["src"])]
+    box = lambda name, inner, op="": f'<details{op} style="margin-top:10px"><summary>{name}</summary><div class="rs-src" style="margin-top:8px">{inner}</div></details>'
+    body += _panel("기준과 출처", box("기준", crit) + box("출처: 그림 1, 4", _srcs(_doc_sources(d))) + box("출처: 그림 2", _srcs([("공저", co)]))
+                   + box("출처: 그림 3", _srcs(_ref_sources(d))) + box("출처: 그림 5", _srcs(SOURCES_FIG2)))
     hero = (f'<span class="eyebrow">Panel 5</span><h1>{html.escape(T["제목"])}</h1><p class="rs-tags">'
             + "".join(f'<span>#{html.escape(t)}</span>' for t in T["태그"]) + "</p>")
-    print(f"[research_security_site] 국가 {len(d['countries'])}개, 국제 문서 {len(d['frameworks'])}건")
+    print(f"[research_security_site] 국가 {len(d['countries'])}개, 정책 문서 {len(d['docs'])}건, 참조 {len(d['refs'])}건, 국제 문서 {len(d['frameworks'])}건")
     return [{"file": "research_security.html", "panel": "5", "title": "Research Security · SKL", "hero": hero, "head": "\n" + STYLE,
-             "body": sec1 + sec2 + sec3, "current": "research_security.html", "asof": d["as_of"]}]
+             "body": body, "current": "research_security.html", "asof": d["as_of"]}]

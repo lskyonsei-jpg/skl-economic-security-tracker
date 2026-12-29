@@ -320,7 +320,7 @@ PANELS = [
     ("01", "ip_risk.html", "Distortive Industrial Policy Tracker", "GTA × BSV"),
     ("02", "ai_coop.html", "한미 AI 협력 트래커", "AI Cooperation"),
     ("03", "subsea.html", "해저케이블의 안보화", "Subsea Cables"),
-    ("05", "research_security.html", "연구안보의 전개와 국제 프레임워크", "Research Security"),
+    ("05", "research_security.html", "연구안보의 국가 비교", "Research Security"),
     ("06", "reconnection_semiconductors.html", "분절화와 재연결", "Reconnection Dynamics"),
 ]
 
@@ -415,7 +415,7 @@ APIS = [
     ("패널 3", "TeleGeography Submarine Cable Map API v3 (cable/all, cable/{id})", "data/seed/subsea_global_20261221.json · subsea_uscn_20261219.json (정적 시드)", "전 세계 케이블(국가 간 380건)과 태평양 79건의 개통 연도와 착지국. 2026-12 수집.", "고정(수동 갱신)", "없음", "subsea_panel_prep.py"),
     ("패널 3", "IMF DataMapper API v1 (NGDPD), World Bank API v2 (수도 좌표)", "data/seed/subsea_macro_20261221.json (정적 시드)", "146개국의 명목 GDP(추정과 전망 포함)와 수도 좌표. 2026-12-21 수집.", "고정(수동 갱신)", "없음", "subsea_panel_prep.py"),
     ("패널 3", "중국·미국 정책 문서와 보도자료", "data/seed/subsea_figs_20261221.json (정적 시드)", "정책 사건의 날짜와 원문 링크. 2026-12-21 수집.", "고정(수동 갱신)", "없음", "subsea_site.py"),
-    ("패널 5", "각국 정부와 국제기구의 공식 문서(정책 문서, 법령, 성명, 보고서)", "data/seed/research_security_20261221.json (정적 시드)", "7개국의 위협 인식, 전략, 거버넌스 시점과 국제 프레임워크 14건의 날짜와 근거 문서. 2026-12-21 수집.", "고정(수동 갱신)", "없음", "research_security_site.py"),
+    ("패널 5", "각국 정부와 국제기구의 공식 문서, NCSES 국제 공저 통계(SDISC-70)", "data/seed/research_security_20261229.json (정적 시드)", "10개국의 위협, 전략, 거버넌스 판정과 정책 문서 50건, 문서 간 참조, 중국 및 미국 공저 비중(2003, 2013, 2023), 국제 프레임워크 14건. 2026-12-29 수집.", "고정(수동 갱신)", "없음", "research_security_site.py"),
     ("공통", "GitHub Release “state”", "gh release download/upload", "GTA 스냅숏·BERT 예측 캐시·기준자료·사건 파일을 보관한다. 매 실행의 시작점이자 결과 저장소.", "매 실행", "GITHUB_TOKEN (Actions 기본)", "pipeline.yml"),
     ("공통", "Gmail SMTP", "smtp.gmail.com:465", "매일 실행 결과와 실패를 메일로 보낸다.", "매일", "MAIL_USER · MAIL_PASS", "pipeline.yml"),
 ]
@@ -441,7 +441,7 @@ def render_data(reports: list[Report]) -> str:
     files = [("ip_risk.json", "패널 1 — 국가·연도별 BSV ideal point·블록·무역비중·GDP, 블록 구성"), ("ip_sectors.json", "패널 1 — 조치 단위 원자료(산점도·회귀)"),
              ("ai_coop.json", "패널 2 — 사건 목록·집계·기관 목록"), ("ai_coop_events.xlsx", "패널 2 — 사건 레코드 전체(변수 그대로, Excel)"),
              ("subsea_panel.json", "패널 3 — 해저케이블 그림 4개의 계산 결과: 국가망과 군집, 기대와의 격차, 직결과 경유, 개통 시점"),
-             ("research_security.json", "패널 5 — 7개국의 위협, 전략, 거버넌스 시점과 국제 프레임워크 14건(근거 문서 링크 포함)")]
+             ("research_security.json", "패널 5 — 10개국의 위협, 전략, 거버넌스 판정, 정책 문서 50건, 문서 간 참조, 공저 비중, 국제 프레임워크 14건(근거 문서 링크 포함)")]
     rows = "".join(f'<tr><td><a href="{f}" download>{f}</a></td><td>{html.escape(d)}</td></tr>' for f, d in files if in_scope(d.split("—")[0]))
     api_rows = "".join(
         f'<tr><td>{html.escape(panel)}</td><td>{html.escape(n)}<span class="small">{html.escape(ep)}</span><span class="small">{html.escape(where)}</span></td>'

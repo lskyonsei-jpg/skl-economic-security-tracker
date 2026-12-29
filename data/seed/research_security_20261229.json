@@ -1,0 +1,1409 @@
+{
+ "as_of": "2026-12-29",
+ "types": {
+  "A": "전반 제한형",
+  "B": "지정 제한형",
+  "C": "지정 관리형",
+  "D": "자율 관리형"
+ },
+ "countries": [
+  {
+   "id": "USA",
+   "ko": "미국",
+   "type": "A",
+   "t": [
+    1,
+    1
+   ],
+   "s": [
+    0,
+    1
+   ],
+   "g": [
+    1,
+    1
+   ],
+   "why": {
+    "t": "NSPM-33이 연구안보를 국가안보와 경제안보 피해로 정의. 법률이 중국 등 4개국 명시",
+    "s": "연방 지원 연구 전반. 외국 인재계획 참여 시 연구비 금지",
+    "g": "연구비 기관이 심사. 법률과 인증 의무"
+   },
+   "alt": {}
+  },
+  {
+   "id": "AUS",
+   "ko": "호주",
+   "type": "A",
+   "t": [
+    0,
+    1
+   ],
+   "s": [
+    0,
+    1
+   ],
+   "g": [
+    1,
+    1
+   ],
+   "why": {
+    "t": "지침이 외국 간섭을 주권, 가치, 국익 침해로 정의. ASIO가 중국 배후 공개",
+    "s": "비의료 전 분야. 관리할 수 없는 위험은 거부",
+    "g": "장관이 거부권 행사. 대학의 평가 절차도 법적 의무"
+   },
+   "alt": {
+    "t": "경제 손실을 결과로 언급한 것까지 인정하면 경제안보 포함"
+   }
+  },
+  {
+   "id": "CAN",
+   "ko": "캐나다",
+   "type": "B",
+   "t": [
+    1,
+    1
+   ],
+   "s": [
+    1,
+    1
+   ],
+   "g": [
+    1,
+    1
+   ],
+   "why": {
+    "t": "연구비 3기관 지침이 국가안보와 경제안보 위협 명시. 정보기관이 중국 지목",
+    "s": "민감기술과 민간 협력 과제. 명단 기관과 연계되면 지원 불가",
+    "g": "연구비 기관이 판단. 연구비 조건"
+   },
+   "alt": {
+    "t": "Braun 외(2026) 기준으로는 비지목"
+   }
+  },
+  {
+   "id": "FRA",
+   "ko": "프랑스",
+   "type": "B",
+   "t": [
+    1,
+    1
+   ],
+   "s": [
+    1,
+    1
+   ],
+   "g": [
+    1,
+    1
+   ],
+   "why": {
+    "t": "PPST 훈령의 첫째 위험이 경제적 이익 침해. 국가전략이 중국 지목",
+    "s": "제한구역(ZRR). 승인 없으면 접근 불가",
+    "g": "장관 의견을 거쳐 승인. 형사 처벌"
+   },
+   "alt": {
+    "t": "Braun 외(2026) 기준으로는 비지목"
+   }
+  },
+  {
+   "id": "KOR",
+   "ko": "한국",
+   "type": "C",
+   "t": [
+    1,
+    0
+   ],
+   "s": [
+    1,
+    0
+   ],
+   "g": [
+    1,
+    1
+   ],
+   "why": {
+    "t": "2023년 방안이 안보 개념을 경제와 기술로 확장. 상대국은 A국으로 표기",
+    "s": "보안과제와 민감과제. 보안 조치 뒤 수행",
+    "g": "부처가 과제 등급 지정. 법률과 참여 제한"
+   },
+   "alt": {
+    "s": "외국 접촉 관리 의무를 제한으로 보면 지정 분야 제한"
+   }
+  },
+  {
+   "id": "JPN",
+   "ko": "일본",
+   "type": "C",
+   "t": [
+    1,
+    0
+   ],
+   "s": [
+    1,
+    0
+   ],
+   "g": [
+    1,
+    1
+   ],
+   "why": {
+    "t": "2025년 절차서가 국가와 경제의 안전을 위협하는 위험으로 정의. 국가명 없음",
+    "s": "지정 연구개발 프로그램. 위험 경감 뒤 수행",
+    "g": "부처와 배분기관이 판단. 허위 신고 시 응모 제한"
+   },
+   "alt": {
+    "g": "절차서는 법령이 아니어서 제재를 빼면 권고"
+   }
+  },
+  {
+   "id": "GBR",
+   "ko": "영국",
+   "type": "D",
+   "t": [
+    0,
+    1
+   ],
+   "s": [
+    0,
+    0
+   ],
+   "g": [
+    0,
+    1
+   ],
+   "why": {
+    "t": "정부 지침에 경제안보 언급을 찾지 못함. MI5가 중국 지목",
+    "s": "대학 전반에 실사 요구. ATAS만 지정 분야",
+    "g": "대학이 실사하고 판단. 연구비 조건"
+   },
+   "alt": {
+    "t": "경제 손실을 결과로 언급한 것까지 인정하면 경제안보 포함",
+    "s": "ATAS만 보면 지정 분야 제한"
+   }
+  },
+  {
+   "id": "DEU",
+   "ko": "독일",
+   "type": "D",
+   "t": [
+    1,
+    1
+   ],
+   "s": [
+    0,
+    0
+   ],
+   "g": [
+    0,
+    0
+   ],
+   "why": {
+    "t": "합의문이 안보와 경제 이익 수호를 목적으로 제시. 러시아와 중국 명시",
+    "s": "전 기관 대상. 자문과 위험관리",
+    "g": "연구자와 기관이 1차 판단. 새 의무 없음"
+   },
+   "alt": {
+    "t": "원문 표현은 경제안보가 아닌 경제 이익"
+   }
+  },
+  {
+   "id": "NLD",
+   "ko": "네덜란드",
+   "type": "D",
+   "t": [
+    1,
+    1
+   ],
+   "s": [
+    0,
+    0
+   ],
+   "g": [
+    0,
+    0
+   ],
+   "why": {
+    "t": "2020년 서한이 전략적 의존과 경제안보 언급. 정보기관이 중국 지목",
+    "s": "전 기관 대상 지침. 전면 심사안은 철회",
+    "g": "기관 자율 판단. 행정협약"
+   },
+   "alt": {
+    "t": "2020년 서한 기준으로는 비지목(특정국을 겨냥하지 않는다고 명시)",
+    "g": "국가 지침에 구속력이 있다고 보면 의무"
+   }
+  },
+  {
+   "id": "EU",
+   "ko": "EU",
+   "type": "D",
+   "t": [
+    1,
+    0
+   ],
+   "s": [
+    0,
+    0
+   ],
+   "g": [
+    0,
+    0
+   ],
+   "why": {
+    "t": "이사회 권고가 경제안보 보호와 과도한 의존 언급. 국가 중립 명시",
+    "s": "전 연구기관 대상. 비례적 위험관리",
+    "g": "연구기관이 1차 책임. 비구속 권고"
+   },
+   "alt": {
+    "t": "연구안보 정의에는 경제안보가 없음"
+   }
+  }
+ ],
+ "docs": [
+  {
+   "c": "USA",
+   "ym": "2018.08",
+   "n": "NIH 원장 서한",
+   "org": "",
+   "kind": "",
+   "note": "NIH 원장 서한, 외국의 연구자·심사위원 영향 공작 경고",
+   "loc": "CRS R48541",
+   "k": "T",
+   "u": "https://www.congress.gov/crs-product/R48541",
+   "sec": true
+  },
+  {
+   "c": "USA",
+   "ym": "2019.11",
+   "n": "Threats to the U.S. Research Enterprise: China's Talent Recruitment Plans",
+   "org": "상원 상설조사소위",
+   "kind": "의회 조사",
+   "note": "중국 인재계획 참여자의 이중 소속, 중국 내 그림자 연구실, 지식재산 반출 사례 확인",
+   "loc": "12쪽",
+   "k": "T",
+   "u": "https://www.hsgac.senate.gov/wp-content/uploads/imo/media/doc/2019-11-18%20PSI%20Staff%20Report%20-%20China's%20Talent%20Recruitment%20Plans%20Updated2.pdf",
+   "sec": false
+  },
+  {
+   "c": "USA",
+   "ym": "2021.01",
+   "n": "National Security Presidential Memorandum 33 (NSPM-33)",
+   "org": "대통령",
+   "kind": "대통령 지침",
+   "note": "중국을 직접 지목. 연방 지원 연구자의 외부 소속·지원 공개 기준을 통일하고 연 5천만 달러 초과 기관에 보안 프로그램 요구",
+   "loc": "PDF 3, 13~14쪽",
+   "k": "TSG",
+   "u": "https://trumpwhitehouse.archives.gov/presidential-actions/presidential-memorandum-united-states-government-supported-research-development-national-security-policy/",
+   "sec": false
+  },
+  {
+   "c": "USA",
+   "ym": "2022.01",
+   "n": "Guidance for Implementing NSPM-33",
+   "org": "NSTC(국가과학기술위)",
+   "kind": "이행 지침",
+   "note": "중국, 러시아, 이란 명시. 보안 프로그램의 구성과 기관 인증 절차, 위반 시 조치를 구체화",
+   "loc": "PDF 8, 28쪽",
+   "k": "TG",
+   "u": "https://bidenwhitehouse.archives.gov/wp-content/uploads/2022/01/010422-NSPM-33-Implementation-Guidance.pdf",
+   "sec": false
+  },
+  {
+   "c": "USA",
+   "ym": "2022.08",
+   "n": "CHIPS and Science Act",
+   "org": "의회",
+   "kind": "법률",
+   "note": "악의적 외국 인재계획 참여자의 연방 연구비를 금지. 우려국은 중국, 북한, 러시아, 이란. 연구보안 교육 의무",
+   "loc": "10631~10634조, 10638조",
+   "k": "TSG",
+   "u": "https://www.congress.gov/bill/117th-congress/house-bill/4346",
+   "sec": false
+  },
+  {
+   "c": "USA",
+   "ym": "2024.07",
+   "n": "Guidelines for Research Security Programs at Covered Institutions",
+   "org": "OSTP(과학기술정책실)",
+   "kind": "이행 지침",
+   "note": "사이버보안, 해외출장 보안, 교육, 수출통제 교육의 네 요소. 기관에 이행 기간 최대 18개월",
+   "loc": "본문",
+   "k": "G",
+   "u": "https://bidenwhitehouse.archives.gov/wp-content/uploads/2024/07/OSTP-RSP-Guidelines-Memo.pdf",
+   "sec": false
+  },
+  {
+   "c": "USA",
+   "ym": "2025.07",
+   "n": "Important Notice No. 149",
+   "org": "NSF(국립과학재단)",
+   "kind": "연구비 조건",
+   "note": "인재계획 불참 인증과 연구보안 교육을 신청 요건으로 적용. 2025.12.02 시행",
+   "loc": "본문",
+   "k": "G",
+   "u": "https://www.nsf.gov/notices/important/important-notice-no-149-updates-nsf-research-security/in149",
+   "sec": false
+  },
+  {
+   "c": "AUS",
+   "ym": "2021",
+   "n": "Guidelines to Counter Foreign Interference in the Australian University Sector",
+   "org": "UFIT(정부·대학 공동)",
+   "kind": "공동 지침",
+   "note": "2019년 지침의 개정판. 거버넌스, 교육, 실사, 사이버보안 지침을 대학과 정부가 함께 작성. 위험이 큰 곳부터 적용하도록 권장",
+   "loc": "8, 9쪽",
+   "k": "SG",
+   "u": "https://www.education.gov.au/download/4798/guidelines-counter-foreign-interference-australian-university-sector/24603/guidelines-counter-foreign-interference-australian-university-sector/pdf",
+   "sec": false
+  },
+  {
+   "c": "AUS",
+   "ym": "2024.04",
+   "n": "Defence Trade Controls Amendment Act 2024 (No. 21)",
+   "org": "의회",
+   "kind": "법률",
+   "note": "호주 안에서 외국인에게 통제 기술을 허가 없이 제공하면 징역 10년 이하",
+   "loc": "10A조",
+   "k": "G",
+   "u": "https://www.legislation.gov.au/C2024A00021/latest/text",
+   "sec": false
+  },
+  {
+   "c": "AUS",
+   "ym": "2026",
+   "n": "ASIO 국장 공개 발언",
+   "org": "정보기관(ASIO)",
+   "kind": "정보기관 공개",
+   "note": "중국 정보기관이 포섭한 방문교수의 연구기관 침투 시도를 차단했다고 공개",
+   "loc": "2차 자료(언론)",
+   "k": "T",
+   "u": "https://aapnews.aap.com.au/news/asio-chief-reveals-chinese-interference-plot-details",
+   "sec": true
+  },
+  {
+   "c": "AUS",
+   "ym": "2026.04",
+   "n": "ARC Research Security Framework",
+   "org": "ARC(연구위원회)",
+   "kind": "연구비 조건",
+   "note": "모든 연구비 신청의 소속·지원을 심사하고 관리할 수 없는 위험은 장관에게 거부를 요청. 국가명 없음",
+   "loc": "4, 5, 10~13쪽",
+   "k": "TSG",
+   "u": "https://www.arc.gov.au/system/files/2026-05/arc-research-security-framework.pdf",
+   "sec": false
+  },
+  {
+   "c": "AUS",
+   "ym": "2026.08",
+   "n": "Australia's Foreign Relations (State and Territory Arrangements) Amendment Act 2026 (No. 80)",
+   "org": "의회",
+   "kind": "법률",
+   "note": "대학이 외국 기관과의 연구과제를 식별·평가·관리하는 절차를 갖추도록 의무화. 공포 후 6개월 안에 시행",
+   "loc": "55A조",
+   "k": "SG",
+   "u": "https://www.legislation.gov.au/C2026A00080/asmade/2026-08-26/text/original/pdf",
+   "sec": false
+  },
+  {
+   "c": "CAN",
+   "ym": "2020.05",
+   "n": "CSE, CSIS 공동 성명",
+   "org": "",
+   "kind": "",
+   "note": "CSE·CSIS 공동 성명, 연구 부문 대상 외국 간섭과 첩보 위험 경고",
+   "loc": "원문 확인 전",
+   "k": "T",
+   "u": "https://www.publicsafety.gc.ca/cnt/rsrcs/pblctns/2021-rsi-psr-ma/index-en.aspx",
+   "sec": true
+  },
+  {
+   "c": "CAN",
+   "ym": "2021.07",
+   "n": "National Security Guidelines for Research Partnerships",
+   "org": "혁신과학경제개발부",
+   "kind": "연구비 조건",
+   "note": "민간 협력 과제에 위험평가서 제출. 고위험 과제는 지원하지 않음. 특정국 대상 아님",
+   "loc": "2차 자료(대학 안내)",
+   "k": "SG",
+   "u": "https://uwaterloo.ca/research/national-safeguarding-research-guidelines",
+   "sec": true
+  },
+  {
+   "c": "CAN",
+   "ym": "2024.01",
+   "n": "Policy on Sensitive Technology Research and Affiliations of Concern (STRAC)",
+   "org": "혁신과학경제개발부",
+   "kind": "연구비 조건",
+   "note": "민감기술 과제 참여자가 명단에 오른 기관과 연계되면 지원 불가. 국가 중립을 표방. 2024.05.01 시행",
+   "loc": "본문",
+   "k": "TSG",
+   "u": "https://ised-isde.canada.ca/site/science/en/node/1078",
+   "sec": false
+  },
+  {
+   "c": "FRA",
+   "ym": "2011.11",
+   "n": "Décret n° 2011-1425 (PPST)",
+   "org": "총리",
+   "kind": "시행령",
+   "note": "국가 과학기술 잠재력 보호 제도. 제한구역(ZRR) 접근은 장관의 찬성 의견을 거쳐 기관장이 승인",
+   "loc": "1조",
+   "k": "SG",
+   "u": "https://armement.defense.gouv.fr/sites/default/files/2022-02/4.%20D%C3%A9cret%202011-1425%20du%2002%2011%2011.pdf",
+   "sec": false
+  },
+  {
+   "c": "FRA",
+   "ym": "2024.05",
+   "n": "Décret n° 2024-430",
+   "org": "총리",
+   "kind": "시행령",
+   "note": "장관이 2개월 안에 답하지 않으면 찬성에서 반대로 변경. 승인 없는 접근 허용에 벌금 신설",
+   "loc": "PDF 1~2쪽",
+   "k": "G",
+   "u": "https://armement.defense.gouv.fr/sites/default/files/2025-01/de%CC%81cret%202024-430%20du%2014%2005%2024.pdf",
+   "sec": false
+  },
+  {
+   "c": "FRA",
+   "ym": "2025.04",
+   "n": "Instruction interministérielle PPST",
+   "org": "국방안보사무국(SGDSN)",
+   "kind": "범부처 훈령",
+   "note": "네 가지 위험(R1~R4)으로 보호 대상을 정하고 제한구역 무단 접근은 형법으로 처벌. 국가명 없음",
+   "loc": "7, 20쪽",
+   "k": "TSG",
+   "u": "https://armement.defense.gouv.fr/sites/default/files/2025-05/Instruction%20interminist%C3%A9rielle_20250428_PPST.pdf",
+   "sec": false
+  },
+  {
+   "c": "FRA",
+   "ym": "2025.07",
+   "n": "Revue nationale stratégique 2025",
+   "org": "국방안보사무국(SGDSN)",
+   "kind": "국가 전략",
+   "note": "중국의 과학기술 약탈을 지목하고, 대학과 연구소가 외국 간섭의 표적이라고 평가",
+   "loc": "31, 109항(PDF 16, 27쪽)",
+   "k": "TS",
+   "u": "https://www.vie-publique.fr/files/rapport/pdf/299946.pdf",
+   "sec": false
+  },
+  {
+   "c": "FRA",
+   "ym": "2026.08",
+   "n": "Loi n° 2026-791",
+   "org": "의회",
+   "kind": "법률",
+   "note": "제한구역 근무자는 퇴직 후 5년간 외국 기관 유급 활동을 신고. 위반 시 징역 3년, 벌금 4만 5천 유로. 국제협정 사전 심사 기간은 1개월에서 3개월로 연장. 신고 의무는 2027.01.01 시행",
+   "loc": "33, 34조",
+   "k": "G",
+   "u": "https://www.fhf.fr/sites/default/files/2026-08/Loi%20n%C2%B02026-791%20-%20programmation%20militaire_3.pdf",
+   "sec": false
+  },
+  {
+   "c": "KOR",
+   "ym": "2023.07",
+   "n": "과기정통부 연구보안 TF",
+   "org": "",
+   "kind": "",
+   "note": "과기정통부 연구보안 TF 구성, 2018~2022 산업기술 해외유출 93건(국정원)",
+   "loc": "원문 확인 전",
+   "k": "T",
+   "u": "https://www.msit.go.kr/ssm/file/fileDown.do?atchFileNo=42667&fileOrd=3",
+   "sec": true
+  },
+  {
+   "c": "KOR",
+   "ym": "2023.09",
+   "n": "연구보안 체계 내실화 방안",
+   "org": "과학기술정보통신부",
+   "kind": "정부 방안",
+   "note": "미중 기술 경쟁을 배경으로 위험완화 관점의 관리 전략 제시. 기술탈취 위험이 있는 외국 대학의 소속국을 A국으로 익명 처리",
+   "loc": "PDF 13, 31쪽",
+   "k": "TSG",
+   "u": "https://www.pacst.go.kr/jsp/council/councilArchiveView.jsp?archive_id=1115&cpage=10",
+   "sec": false
+  },
+  {
+   "c": "KOR",
+   "ym": "2026.02",
+   "n": "국가연구개발혁신법 개정 (법률 제21347호)",
+   "org": "국회",
+   "kind": "법률",
+   "note": "보안과제와 일반과제 사이에 민감과제 신설. 보안책임자, 외국 접촉·지원 관리 의무. 유출과 조치 불이행은 참여 제한 10년, 부가금 5배 이내로 제재. 2026.08.20 시행",
+   "loc": "21조, 31조, 32조",
+   "k": "SG",
+   "u": "https://research.mju.ac.kr/bbs/research/1783/179735/download.do",
+   "sec": false
+  },
+  {
+   "c": "KOR",
+   "ym": "2026.08",
+   "n": "국가연구개발혁신법 시행령 개정",
+   "org": "과학기술정보통신부",
+   "kind": "시행령",
+   "note": "보안대책 의무를 출연연, 국공립연구소, 연 300억 원 이상 정부 연구비 대학으로 확대",
+   "loc": "시행령 44, 45조",
+   "k": "G",
+   "u": "https://eiec.kdi.re.kr/policy/materialView.do?num=285290",
+   "sec": false
+  },
+  {
+   "c": "JPN",
+   "ym": "2020.07",
+   "n": "統合イノベーション戦略2020",
+   "org": "내각",
+   "kind": "정부 전략",
+   "note": "기술 유출 사례를 들어 연구 인테그리티 대응 필요성 제기",
+   "loc": "5쪽",
+   "k": "T",
+   "u": "https://www8.cao.go.jp/cstp/togo2020_honbun.pdf",
+   "sec": false
+  },
+  {
+   "c": "JPN",
+   "ym": "2021.04",
+   "n": "研究インテグリティの確保に係る対応方針",
+   "org": "통합이노베이션전략추진회의",
+   "kind": "정부 방침",
+   "note": "연구자의 자율 공개와 기관의 자율 관리를 정부가 지원",
+   "loc": "1쪽",
+   "k": "SG",
+   "u": "https://www.mext.go.jp/content/20211201-mxt_kagkoku-000019002_1.pdf",
+   "sec": false
+  },
+  {
+   "c": "JPN",
+   "ym": "2025.12",
+   "n": "研究セキュリティの確保に関する取組のための手順書",
+   "org": "내각부",
+   "kind": "절차서",
+   "note": "지정 연구개발 프로그램에만 위험 확인 적용. 국적 차별 금지, 허위 신고 시 응모 제한. 국가명 없음. 2026.04 운용 시작",
+   "loc": "2, 3, 4, 6, 10쪽",
+   "k": "TSG",
+   "u": "https://www8.cao.go.jp/cstp/kokusaiteki/integrity/yushikisha/guidelines_v1.pdf",
+   "sec": false
+  },
+  {
+   "c": "GBR",
+   "ym": "2007",
+   "n": "Academic Technology Approval Scheme (ATAS)",
+   "org": "외교부",
+   "kind": "비자 전 승인",
+   "note": "대량살상무기·첨단 군사기술 관련 분야의 외국인 유학생 사전 승인. 2021년 연구자까지 확대",
+   "loc": "ISC 보고서 130쪽",
+   "k": "SG",
+   "u": "https://isc.independent.gov.uk/wp-content/uploads/2023/07/ISC-China.pdf",
+   "sec": false
+  },
+  {
+   "c": "GBR",
+   "ym": "2019.09",
+   "n": "Trusted Research 캠페인",
+   "org": "",
+   "kind": "",
+   "note": "Trusted Research 캠페인 개시(CPNI, NCSC)",
+   "loc": "NPSA 지침 3쪽",
+   "k": "T",
+   "u": "https://www.npsa.gov.uk/system/files/NPSA%20TR%20Guidance%20for%20Academics_2025.pdf",
+   "sec": false
+  },
+  {
+   "c": "GBR",
+   "ym": "2020.10",
+   "n": "Managing Risks in Internationalisation",
+   "org": "UUK(대학협의회)",
+   "kind": "대학계 지침",
+   "note": "국제화 위험을 대학 이사회가 관리하도록 권고",
+   "loc": "본문",
+   "k": "SG",
+   "u": "https://www.universitiesuk.ac.uk/sites/default/files/uploads/Reports/managing-risks-in-internationalisation.pdf",
+   "sec": false
+  },
+  {
+   "c": "GBR",
+   "ym": "2021.05",
+   "n": "Written Statement HCWS53 (RCAT 신설)",
+   "org": "기업에너지산업전략부",
+   "kind": "정부 발표",
+   "note": "대학의 국제협력 위험을 상담하는 연구협력자문팀(RCAT) 신설. 자문만 하고 집행 권한 없음",
+   "loc": "본문",
+   "k": "G",
+   "u": "https://questions-statements.parliament.uk/written-statements/detail/2021-05-25/hcws53",
+   "sec": false
+  },
+  {
+   "c": "GBR",
+   "ym": "2023.07",
+   "n": "China (HC 1605)",
+   "org": "의회 정보안보위",
+   "kind": "의회 조사",
+   "note": "중국이 영국 학계를 공략하기 쉬운 표적으로 본다고 평가하고 정부 대응 부족을 지적",
+   "loc": "119, 124쪽",
+   "k": "T",
+   "u": "https://isc.independent.gov.uk/wp-content/uploads/2023/07/ISC-China.pdf",
+   "sec": false
+  },
+  {
+   "c": "GBR",
+   "ym": "2024.04",
+   "n": "fEC Grant Terms and Conditions (Trusted Research)",
+   "org": "UKRI(연구혁신기구)",
+   "kind": "연구비 조건",
+   "note": "국제 협력 상대의 실사와 신뢰 연구 원칙 준수를 연구비 약관에 포함",
+   "loc": "PDF 3쪽",
+   "k": "SG",
+   "u": "https://www.ukri.org/wp-content/uploads/2024/04/UKRI-020424-FECGrantTermsConditionsApril2024.pdf",
+   "sec": false
+  },
+  {
+   "c": "GBR",
+   "ym": "2026.02",
+   "n": "Protecting UK Higher Education from Foreign Interference",
+   "org": "교육부, NPSA",
+   "kind": "정부 지침",
+   "note": "외국 간섭의 위험을 알아보고 신고하는 방법을 안내",
+   "loc": "본문",
+   "k": "SG",
+   "u": "https://www.gov.uk/guidance/protecting-uk-higher-education-from-foreign-interference",
+   "sec": false
+  },
+  {
+   "c": "GBR",
+   "ym": "2026.09",
+   "n": "MI5 경보: CGTRI",
+   "org": "보안국(MI5)",
+   "kind": "정보기관 경보",
+   "note": "중국 정보기관이 지원하는 단체가 영국 학자 100명 이상에 접근했다고 공개, 관계 중단 요청",
+   "loc": "2차 자료(언론)",
+   "k": "T",
+   "u": "https://www.aljazeera.com/news/2026/9/30/mi5-warns-uk-academics-to-cut-ties-with-chinese-group-over-alleged-spying",
+   "sec": true
+  },
+  {
+   "c": "DEU",
+   "ym": "2025.05",
+   "n": "Wissenschaft und Sicherheit in Zeiten weltpolitischer Umbrüche (Drs. 2485-25)",
+   "org": "학술위원회",
+   "kind": "자문기구 권고",
+   "note": "연구안보보다 넓은 지식안보 개념 제안. 연구기관의 자기 책임을 바탕으로 체계 구축",
+   "loc": "본문",
+   "k": "SG",
+   "u": "https://www.wissenschaftsrat.de/download/2025/2485-25_en",
+   "sec": false
+  },
+  {
+   "c": "DEU",
+   "ym": "2025.12",
+   "n": "Eckpunkte zur Stärkung der Forschungssicherheit",
+   "org": "연방, 주, 학술기관 연합",
+   "kind": "합의문",
+   "note": "러시아와 중국을 체제 경쟁자로 명시. 연구자부터 연방까지 단계별 책임. 새 법적 의무 조항 없음",
+   "loc": "1~2쪽",
+   "k": "TSG",
+   "u": "https://www.uni-marburg.de/de/international/profil/china-kompetenz-marburg/handreichungen/25-eckpunkte-forschungssicherheit.pdf",
+   "sec": false
+  },
+  {
+   "c": "DEU",
+   "ym": "2026.10",
+   "n": "Nationale Plattform für Forschungssicherheit",
+   "org": "연구기술우주부",
+   "kind": "정부 발표",
+   "note": "자문 중심 국가 플랫폼 구축 시작, 2027년 1분기 가동 목표",
+   "loc": "본문",
+   "k": "G",
+   "u": "https://www.bmftr.bund.de/SharedDocs/Pressemitteilungen/DE/2026/10/161026-NPF.html",
+   "sec": false
+  },
+  {
+   "c": "DEU",
+   "ym": "2026.12",
+   "n": "Drucksache 21/10020",
+   "org": "연방정부",
+   "kind": "의회 답변",
+   "note": "CISPA 특별점검의 중대 결함과 중국 유출 우려에 답변. 1차 책임은 연구자와 기관, 플랫폼 평가는 권고",
+   "loc": "6~7쪽",
+   "k": "TG",
+   "u": "https://dserver.bundestag.de/btd/21/100/2110020.pdf",
+   "sec": false
+  },
+  {
+   "c": "NLD",
+   "ym": "2019.04",
+   "n": "AIVD Jaarverslag 2018",
+   "org": "",
+   "kind": "",
+   "note": "AIVD 2018 연례보고서, 학술 공동연구 안에서 연구 성과 절취 경고",
+   "loc": "원문 확인 전",
+   "k": "T",
+   "u": "https://www.aivd.nl/site/binaries/site-content/collections/documents/2019/04/02/jaarverslag-aivd-2018/AIVD+jaarverslag+2018.pdf",
+   "sec": true
+  },
+  {
+   "c": "NLD",
+   "ym": "2020.11",
+   "n": "Kamerbrief Kennisveiligheid (31288-894)",
+   "org": "교육문화과학부 등",
+   "kind": "의회 서한",
+   "note": "국가 중립 원칙 명시. 기관 자율 규제가 우선이되 일부는 구속력 있는 심사가 불가피하다고 예고",
+   "loc": "2, 6, 7쪽",
+   "k": "TS",
+   "u": "https://zoek.officielebekendmakingen.nl/kst-31288-894.html",
+   "sec": false
+  },
+  {
+   "c": "NLD",
+   "ym": "2022.01",
+   "n": "National Knowledge Security Guidelines",
+   "org": "정부, 연구기관 공동",
+   "kind": "공동 지침",
+   "note": "기관의 자율 규제가 기본. 가능한 한 개방하고 필요한 곳만 보호",
+   "loc": "4, 10, 26쪽",
+   "k": "SG",
+   "u": "https://european-research-area.ec.europa.eu/sites/default/files/documents/2024-08/National%20Knowledge%20Security%20Guidelines.pdf",
+   "sec": false
+  },
+  {
+   "c": "NLD",
+   "ym": "2022.07",
+   "n": "Bestuurlijke afspraken kennisveiligheid",
+   "org": "정부, 대학협의회",
+   "kind": "행정협약",
+   "note": "기관마다 담당 임원과 자문역 지정, 위험 점검 실시에 합의",
+   "loc": "EU Monitor 23~28쪽(2차 자료)",
+   "k": "G",
+   "u": "https://cienciasegura.fecyt.es/sites/default/files/2026-03/research-security-monitor-2025.pdf",
+   "sec": true
+  },
+  {
+   "c": "NLD",
+   "ym": "2026.04",
+   "n": "AIVD Jaarverslag 2025",
+   "org": "정보기관(AIVD)",
+   "kind": "정보기관 연례보고",
+   "note": "중국이 기업과 지식기관의 지식을 은밀하고 불법적으로 빼내려 하며 위협이 넓고 깊어졌다고 평가",
+   "loc": "5, 45쪽",
+   "k": "T",
+   "u": "https://www.eerstekamer.nl/nonav/overig/20260423/openbaar_jaarverslag_aivd_2025/document",
+   "sec": false
+  },
+  {
+   "c": "NLD",
+   "ym": "2026.06",
+   "n": "외국인 연구자 심사 법안 축소",
+   "org": "교육문화과학부",
+   "kind": "정책 결정",
+   "note": "외국인 연구자 전면 심사안을 철회하고 범위를 좁힌 안을 검토",
+   "loc": "2차 자료(언론)",
+   "k": "SG",
+   "u": "https://nltimes.nl/2026/06/11/minister-scraps-proposal-extensive-screening-foreign-researchers",
+   "sec": true
+  },
+  {
+   "c": "EU",
+   "ym": "2021.05",
+   "n": "연구혁신 글로벌 접근 통보문",
+   "org": "",
+   "kind": "",
+   "note": "연구혁신 글로벌 접근 통보문, 외국 간섭 대응 지침 예고",
+   "loc": "원문 확인 전",
+   "k": "T",
+   "u": "https://ec.europa.eu/commission/presscorner/detail/en/ip_21_2465",
+   "sec": true
+  },
+  {
+   "c": "EU",
+   "ym": "2022.01",
+   "n": "Tackling R&I Foreign Interference",
+   "org": "집행위원회",
+   "kind": "실무 지침",
+   "note": "대학과 연구기관이 골라 쓰는 외국 간섭 대응 도구 모음. 구속력 없음을 명시",
+   "loc": "13쪽",
+   "k": "S",
+   "u": "https://data.consilium.europa.eu/doc/document/ST-5396-2022-INIT/en/pdf",
+   "sec": false
+  },
+  {
+   "c": "EU",
+   "ym": "2023.06",
+   "n": "European Economic Security Strategy",
+   "org": "집행위원회",
+   "kind": "전략",
+   "note": "기술 안보와 기술 유출을 네 가지 경제안보 위험의 하나로 분류",
+   "loc": "JOIN(2023) 20 5~6쪽",
+   "k": "TS",
+   "u": "https://ec.europa.eu/commission/presscorner/api/files/document/print/en/ip_23_3358/IP_23_3358_EN.pdf",
+   "sec": false
+  },
+  {
+   "c": "EU",
+   "ym": "2024.05",
+   "n": "Council Recommendation on Enhancing Research Security (C/2024/3510)",
+   "org": "이사회",
+   "kind": "권고",
+   "note": "국가 중립, 위험 비례 원칙. 1차 책임은 연구기관에 있고 구속력 없음",
+   "loc": "PDF 2, 6쪽",
+   "k": "TSG",
+   "u": "https://eur-lex.europa.eu/eli/C/2024/3510/oj/eng",
+   "sec": false
+  },
+  {
+   "c": "EU",
+   "ym": "2026.12",
+   "n": "ERA Act 제안 (COM(2026) 1166)",
+   "org": "집행위원회",
+   "kind": "법안",
+   "note": "연구안보 조치를 학문 자유의 정당한 제한 사유로 인정하되 비례성 요구. 민감 성과의 접근 제한을 허용",
+   "loc": "전문 18·21항, 8·12조",
+   "k": "SG",
+   "u": "https://data.consilium.europa.eu/doc/document/ST-16804-2026-INIT/en/pdf",
+   "sec": false
+  }
+ ],
+ "coauth": {
+  "years": [
+   2003,
+   2013,
+   2023
+  ],
+  "src": "https://ncses.nsf.gov/pubs/nsb20257/table/SDISC-70",
+  "rows": {
+   "USA": [
+    [
+     88185,
+     null,
+     5564
+    ],
+    [
+     170185,
+     null,
+     31200
+    ],
+    [
+     225565,
+     null,
+     51219
+    ]
+   ],
+   "AUS": [
+    [
+     11956,
+     3932,
+     1067
+    ],
+    [
+     33865,
+     9985,
+     6004
+    ],
+    [
+     59438,
+     15547,
+     18014
+    ]
+   ],
+   "CAN": [
+    [
+     19587,
+     9884,
+     1030
+    ],
+    [
+     40184,
+     17996,
+     4942
+    ],
+    [
+     62544,
+     26948,
+     12735
+    ]
+   ],
+   "FRA": [
+    [
+     27225,
+     6995,
+     749
+    ],
+    [
+     52190,
+     13276,
+     3160
+    ],
+    [
+     62019,
+     16366,
+     7131
+    ]
+   ],
+   "KOR": [
+    [
+     7019,
+     3937,
+     556
+    ],
+    [
+     17939,
+     9178,
+     2515
+    ],
+    [
+     30321,
+     10905,
+     7207
+    ]
+   ],
+   "JPN": [
+    [
+     20992,
+     8549,
+     2449
+    ],
+    [
+     30122,
+     10130,
+     5893
+    ],
+    [
+     38221,
+     11553,
+     10668
+    ]
+   ],
+   "GBR": [
+    [
+     35706,
+     10916,
+     1391
+    ],
+    [
+     74752,
+     21803,
+     7106
+    ],
+    [
+     121383,
+     33767,
+     24133
+    ]
+   ],
+   "DEU": [
+    [
+     37015,
+     11075,
+     1381
+    ],
+    [
+     69189,
+     20092,
+     4781
+    ],
+    [
+     93351,
+     26247,
+     12661
+    ]
+   ],
+   "NLD": [
+    [
+     12264,
+     3566,
+     312
+    ],
+    [
+     27216,
+     8013,
+     1628
+    ],
+    [
+     39888,
+     11902,
+     5011
+    ]
+   ]
+  }
+ },
+ "refs": [
+  {
+   "a": "NLD",
+   "b": "AUS",
+   "kind": "r",
+   "d": "의회 서한(2020) PDF 5쪽",
+   "u": "https://zoek.officielebekendmakingen.nl/kst-31288-894.html"
+  },
+  {
+   "a": "NLD",
+   "b": "GBR",
+   "kind": "r",
+   "d": "의회 서한(2020) PDF 5쪽",
+   "u": "https://zoek.officielebekendmakingen.nl/kst-31288-894.html"
+  },
+  {
+   "a": "NLD",
+   "b": "DEU",
+   "kind": "r",
+   "d": "의회 서한(2020) PDF 5쪽",
+   "u": "https://zoek.officielebekendmakingen.nl/kst-31288-894.html"
+  },
+  {
+   "a": "NLD",
+   "b": "CAN",
+   "kind": "r",
+   "d": "의회 서한(2020) PDF 5쪽",
+   "u": "https://zoek.officielebekendmakingen.nl/kst-31288-894.html"
+  },
+  {
+   "a": "NLD",
+   "b": "AUS",
+   "kind": "r",
+   "d": "국가 지식안보 지침(2022) 27쪽",
+   "u": "https://european-research-area.ec.europa.eu/sites/default/files/documents/2024-08/National%20Knowledge%20Security%20Guidelines.pdf"
+  },
+  {
+   "a": "NLD",
+   "b": "GBR",
+   "kind": "r",
+   "d": "국가 지식안보 지침(2022) 27쪽",
+   "u": "https://european-research-area.ec.europa.eu/sites/default/files/documents/2024-08/National%20Knowledge%20Security%20Guidelines.pdf"
+  },
+  {
+   "a": "NLD",
+   "b": "DEU",
+   "kind": "r",
+   "d": "국가 지식안보 지침(2022) 27쪽",
+   "u": "https://european-research-area.ec.europa.eu/sites/default/files/documents/2024-08/National%20Knowledge%20Security%20Guidelines.pdf"
+  },
+  {
+   "a": "NLD",
+   "b": "CAN",
+   "kind": "r",
+   "d": "국가 지식안보 지침(2022) 27쪽",
+   "u": "https://european-research-area.ec.europa.eu/sites/default/files/documents/2024-08/National%20Knowledge%20Security%20Guidelines.pdf"
+  },
+  {
+   "a": "DEU",
+   "b": "CAN",
+   "kind": "r",
+   "d": "학술위원회 권고(2025) 33쪽",
+   "u": "https://www.wissenschaftsrat.de/download/2025/2485-25_en"
+  },
+  {
+   "a": "DEU",
+   "b": "NLD",
+   "kind": "r",
+   "d": "학술위원회 권고(2025) 33쪽",
+   "u": "https://www.wissenschaftsrat.de/download/2025/2485-25_en"
+  },
+  {
+   "a": "DEU",
+   "b": "USA",
+   "kind": "r",
+   "d": "학술위원회 권고(2025) 48쪽",
+   "u": "https://www.wissenschaftsrat.de/download/2025/2485-25_en"
+  },
+  {
+   "a": "DEU",
+   "b": "NLD",
+   "kind": "r",
+   "d": "학술위원회 권고(2025) 48쪽",
+   "u": "https://www.wissenschaftsrat.de/download/2025/2485-25_en"
+  },
+  {
+   "a": "EU",
+   "b": "USA",
+   "kind": "r",
+   "d": "이사회 권고 제안 COM(2024) 26, 5쪽",
+   "u": "https://data.consilium.europa.eu/doc/document/ST-5788-2024-INIT/en/pdf"
+  },
+  {
+   "a": "EU",
+   "b": "GBR",
+   "kind": "r",
+   "d": "이사회 권고 제안 COM(2024) 26, 5쪽",
+   "u": "https://data.consilium.europa.eu/doc/document/ST-5788-2024-INIT/en/pdf"
+  },
+  {
+   "a": "EU",
+   "b": "AUS",
+   "kind": "r",
+   "d": "이사회 권고 제안 COM(2024) 26, 5쪽",
+   "u": "https://data.consilium.europa.eu/doc/document/ST-5788-2024-INIT/en/pdf"
+  },
+  {
+   "a": "EU",
+   "b": "CAN",
+   "kind": "r",
+   "d": "이사회 권고 제안 COM(2024) 26, 5쪽",
+   "u": "https://data.consilium.europa.eu/doc/document/ST-5788-2024-INIT/en/pdf"
+  },
+  {
+   "a": "JPN",
+   "b": "USA",
+   "kind": "r",
+   "d": "연구 시큐리티 절차서(2025) PDF 26쪽",
+   "u": "https://www8.cao.go.jp/cstp/kokusaiteki/integrity/yushikisha/guidelines_v1.pdf"
+  },
+  {
+   "a": "JPN",
+   "b": "CAN",
+   "kind": "r",
+   "d": "연구 시큐리티 절차서(2025) PDF 26쪽",
+   "u": "https://www8.cao.go.jp/cstp/kokusaiteki/integrity/yushikisha/guidelines_v1.pdf"
+  },
+  {
+   "a": "JPN",
+   "b": "GBR",
+   "kind": "r",
+   "d": "연구 시큐리티 절차서(2025) PDF 26쪽",
+   "u": "https://www8.cao.go.jp/cstp/kokusaiteki/integrity/yushikisha/guidelines_v1.pdf"
+  },
+  {
+   "a": "JPN",
+   "b": "FRA",
+   "kind": "r",
+   "d": "연구 시큐리티 절차서(2025) PDF 26쪽",
+   "u": "https://www8.cao.go.jp/cstp/kokusaiteki/integrity/yushikisha/guidelines_v1.pdf"
+  },
+  {
+   "a": "JPN",
+   "b": "DEU",
+   "kind": "r",
+   "d": "연구 시큐리티 절차서(2025) PDF 26쪽",
+   "u": "https://www8.cao.go.jp/cstp/kokusaiteki/integrity/yushikisha/guidelines_v1.pdf"
+  },
+  {
+   "a": "KOR",
+   "b": "USA",
+   "kind": "r",
+   "d": "연구보안 체계 내실화 방안(2023) PDF 15쪽",
+   "u": "https://www.pacst.go.kr/jsp/council/councilArchiveView.jsp?archive_id=1115&cpage=10"
+  },
+  {
+   "a": "KOR",
+   "b": "JPN",
+   "kind": "r",
+   "d": "연구보안 체계 내실화 방안(2023) PDF 15쪽",
+   "u": "https://www.pacst.go.kr/jsp/council/councilArchiveView.jsp?archive_id=1115&cpage=10"
+  },
+  {
+   "a": "KOR",
+   "b": "GBR",
+   "kind": "r",
+   "d": "연구보안 체계 내실화 방안(2023) PDF 15쪽",
+   "u": "https://www.pacst.go.kr/jsp/council/councilArchiveView.jsp?archive_id=1115&cpage=10"
+  },
+  {
+   "a": "KOR",
+   "b": "AUS",
+   "kind": "r",
+   "d": "연구보안 체계 내실화 방안(2023) PDF 15쪽",
+   "u": "https://www.pacst.go.kr/jsp/council/councilArchiveView.jsp?archive_id=1115&cpage=10"
+  },
+  {
+   "a": "CAN",
+   "b": "USA",
+   "kind": "r",
+   "d": "의회 위원회 답변자료(2024) PDF 3쪽",
+   "u": "https://www.publicsafety.gc.ca/cnt/trnsprnc/brfng-mtrls/prlmntry-bndrs/20240813/09-en.aspx"
+  },
+  {
+   "a": "GBR",
+   "b": "AUS",
+   "kind": "r",
+   "d": "대학협의회 지침(2020) PDF 23쪽",
+   "u": "https://www.universitiesuk.ac.uk/sites/default/files/uploads/Reports/managing-risks-in-internationalisation.pdf"
+  },
+  {
+   "a": "KOR",
+   "b": "G7",
+   "kind": "n",
+   "d": "연구보안 체계 내실화 방안(2023) PDF 14쪽",
+   "u": "https://www.pacst.go.kr/jsp/council/councilArchiveView.jsp?archive_id=1115&cpage=10"
+  },
+  {
+   "a": "JPN",
+   "b": "G7",
+   "kind": "n",
+   "d": "연구 시큐리티 절차서(2025) PDF 3, 12쪽",
+   "u": "https://www8.cao.go.jp/cstp/kokusaiteki/integrity/yushikisha/guidelines_v1.pdf"
+  },
+  {
+   "a": "CAN",
+   "b": "G7",
+   "kind": "n",
+   "d": "연구비 3기관 지침 PDF 2쪽",
+   "u": "https://nserc-crsng.canada.ca/en/funding/research-partnerships-and-collaborations/inter-agency/tri-agency-guidance-research-security"
+  },
+  {
+   "a": "GBR",
+   "b": "G7",
+   "kind": "n",
+   "d": "의회 서면 성명 HCWS53(2021) PDF 2쪽",
+   "u": "https://questions-statements.parliament.uk/written-statements/detail/2021-05-25/hcws53"
+  },
+  {
+   "a": "DEU",
+   "b": "G7",
+   "kind": "n",
+   "d": "연방교육연구부 입장문(2024) 1쪽",
+   "u": ""
+  },
+  {
+   "a": "EU",
+   "b": "G7",
+   "kind": "n",
+   "d": "이사회 권고(2024) PDF 4쪽",
+   "u": "https://eur-lex.europa.eu/eli/C/2024/3510/oj/eng"
+  },
+  {
+   "a": "NLD",
+   "b": "EUN",
+   "kind": "n",
+   "d": "국가 지식안보 지침(2022) 27쪽",
+   "u": "https://european-research-area.ec.europa.eu/sites/default/files/documents/2024-08/National%20Knowledge%20Security%20Guidelines.pdf"
+  },
+  {
+   "a": "DEU",
+   "b": "EUN",
+   "kind": "n",
+   "d": "학술위원회 권고(2025) 48쪽",
+   "u": "https://www.wissenschaftsrat.de/download/2025/2485-25_en"
+  },
+  {
+   "a": "GBR",
+   "b": "MOU",
+   "kind": "n",
+   "d": "기술번영합의 양해각서(2025.09)",
+   "u": "https://www.gov.uk/government/news/memorandum-of-understanding-between-the-government-of-the-united-states-of-america-and-the-government-of-the-united-kingdom-of-great-britain-and-north"
+  },
+  {
+   "a": "JPN",
+   "b": "MOU",
+   "kind": "n",
+   "d": "기술번영합의 협력각서(2025.10)",
+   "u": "https://www.whitehouse.gov/releases/2025/10/u-s-japan-technology-prosperity-deal"
+  },
+  {
+   "a": "KOR",
+   "b": "MOU",
+   "kind": "n",
+   "d": "기술번영합의 양해각서(2025.10)",
+   "u": "https://www.whitehouse.gov/releases/2025/10/u-s-korea-technology-prosperity-deal"
+  }
+ ],
+ "frameworks": [
+  {
+   "lane": "safety",
+   "y": 1975,
+   "ym": "1975.02",
+   "n": "아실로마 회의",
+   "t": "재조합 DNA 아실로마 회의(과학계 자율 규율)",
+   "u": ""
+  },
+  {
+   "lane": "safety",
+   "y": 1983,
+   "ym": "1983",
+   "n": "WHO 생물안전 지침",
+   "t": "WHO 실험실 생물안전 매뉴얼 초판",
+   "u": "https://iris.who.int/server/api/core/bitstreams/41034b03-94b4-4fd6-9c6b-7662117127ac/content"
+  },
+  {
+   "lane": "safety",
+   "y": 2000,
+   "ym": "2000.01",
+   "n": "카르타헤나 의정서",
+   "t": "생명공학 생물안전 카르타헤나 의정서 채택",
+   "u": "https://www.cbd.int/doc/legal/cartagena-protocol-en.pdf"
+  },
+  {
+   "lane": "safety",
+   "y": 2010,
+   "ym": "2010.09",
+   "n": "싱가포르 선언",
+   "t": "연구 무결성 싱가포르 선언(51개국 340명)",
+   "u": "https://www.wcrif.org/guidance/singapore-statement"
+  },
+  {
+   "lane": "security",
+   "y": 2004,
+   "ym": "2004",
+   "n": "핑크 보고서",
+   "t": "미국 NRC 핑크 보고서, 이중용도 연구의 오용 위험(생물테러)",
+   "u": "https://www.ncbi.nlm.nih.gov/books/n/nap24761/ch1"
+  },
+  {
+   "lane": "security",
+   "y": 2012,
+   "ym": "2012.02",
+   "n": "WHO 이중용도 협의",
+   "t": "WHO 이중용도 우려 연구(DURC) 기술 협의",
+   "u": "https://cdn.who.int/media/docs/default-source/research-for-health/durc_feb2013_full_mtg_report.pdf"
+  },
+  {
+   "lane": "security",
+   "y": 2021,
+   "ym": "2021.06",
+   "n": "G7 연구 컴팩트",
+   "t": "G7 연구 컴팩트, 연구 생태계 보안·무결성 작업반(SIGRE) 설립",
+   "u": "https://www.gov.uk/government/publications/g7-2021-research-compact/g7-2021-research-compact"
+  },
+  {
+   "lane": "security",
+   "y": 2022,
+   "ym": "2022.09",
+   "n": "WHO 생명과학 지침",
+   "t": "WHO 생명과학 책임 활용 글로벌 지침 틀",
+   "u": "https://iris.who.int/server/api/core/bitstreams/4f495bfb-769a-458a-92e3-ea6d3e37d749/content"
+  },
+  {
+   "lane": "nsec",
+   "y": 1996,
+   "ym": "1996",
+   "n": "바세나르 체제",
+   "t": "바세나르 체제(이중용도 수출통제), 연구 활동 자체는 대상 밖",
+   "u": "",
+   "hollow": true
+  },
+  {
+   "lane": "nsec",
+   "y": 2022,
+   "ym": "2022.06",
+   "n": "OECD 보고서",
+   "t": "OECD 연구 무결성·보안 보고서, 국가·경제안보 보호를 전면에",
+   "u": "https://www.oecd.org/en/publications/integrity-and-security-in-the-global-research-ecosystem_1c416f43-en.html"
+  },
+  {
+   "lane": "nsec",
+   "y": 2022,
+   "ym": "2022.06",
+   "n": "G7 공통 가치와 원칙",
+   "t": "G7 연구보안·무결성 공통 가치와 원칙",
+   "u": "https://science.gc.ca/site/science/en/safeguarding-your-research/general-information-research-security/international-research-security-resources/g7-common-values-and-principles-research-security-and-research-integrity"
+  },
+  {
+   "lane": "nsec",
+   "y": 2023,
+   "ym": "2023.06",
+   "n": "EU 경제안보 전략",
+   "t": "유럽 경제안보 전략, 기술 유출을 4대 위험의 하나로 적시",
+   "u": "https://ec.europa.eu/commission/presscorner/api/files/document/print/en/ip_23_3358/IP_23_3358_EN.pdf"
+  },
+  {
+   "lane": "nsec",
+   "y": 2024,
+   "ym": "2024.02",
+   "n": "G7 모범 사례",
+   "t": "G7 안전·개방 연구 모범 사례(SIGRE)",
+   "u": "https://www.science.gc.ca/site/science/en/safeguarding-your-research/general-information-research-security/international-research-security-resources/g7-best-practices-secure-and-open-research"
+  },
+  {
+   "lane": "nsec",
+   "y": 2024,
+   "ym": "2024.05",
+   "n": "EU 이사회 권고",
+   "t": "연구안보 강화 EU 이사회 권고",
+   "u": "https://eur-lex.europa.eu/eli/C/2024/3510/oj/eng"
+  }
+ ]
+}
