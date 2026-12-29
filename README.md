@@ -15,7 +15,7 @@
 | `records.html` | 거래 목록(레코드 1개 = 거래 1건, 스키마 v2 2026-10-26) — 열 이름은 변수명 그대로(lifecycle·canceled 포함). title 클릭 → 나머지 변수(단계별 날짜·summary·note·merged_from·updates·sources 등), 기관명 클릭 → 그 기관의 현황. `ai_coop_events.xlsx`(레코드 전체, rejected 제외) 다운로드 | `ai_coop_site.py` |
 | `review.html` | 판단 대기 — 자동 제안(A 새 사건·B 갱신·C 재검토)에 승인·기각·보류를 적어 GitHub Issue 로 제출 | `ai_coop_site.py` |
 | `subsea.html` 패널 3 | 해저케이블의 안보화(2026-12-23 한 쪽으로 통합). 전 세계 구조도(2001~2018, 2019~2030 비교), 중국의 연결 변화(2010~2013, 2014~2017), 통신 수요와 용량(미국, 중국), 지리적 거리와 용량, 주요 시점. | `subsea_panel_prep.py`(계산), `subsea_site.py`(화면) |
-| `research_security.html` 패널 5 | Research Security(2026-12-21 추가, 2026-12-29 재구성). 분석틀, 경제안보 제도의 앞단 이동(제도 시점 30건), 10개국의 위협, 전략, 거버넌스 비교, 중국 및 미국 공저 비중, 모방과 동조화, 한국 기준 비교표 |
+| `research_security.html` 패널 5 | Research Security(2026-12-21 추가, 2026-12-29 재구성). 국가 비교(위협, 전략, 거버넌스), 앞단 이동(제도 시점 30건, 중국 및 미국 공저 비중), 국가 간 상호작용(동조화, 모방)의 세 부분 |
 | `reconnection_semiconductors.html`, `reconnection_rare_earths.html` 패널 6 | Reconnection Dynamics 하위 두 쪽(반도체, 희토류). 2026-12-24 메뉴와 빈 자리만 만들었다. | `publish_site.py` (`render_reconnection`) |
 | `data.html` | 사이트 JSON, 저장소, 연결된 API 목록, GTA 변경 리포트 목록 | `publish_site.py` (`APIS`) |
 | `codebook.html` | 화면 산식·코딩 규칙(`문서/코드북_패널.md`) + GTA 열 정의(`문서/코드북.md`) | `publish_site.py` |

@@ -1,11 +1,10 @@
 """패널 5 Research Security (research_security.html) — 연구안보의 국가 비교(2026-12-29 재구성).
 
-그림 1. 분석틀. 경제안보 위협 인식에서 연구안보, 국가 유형, 한국형 연구안보까지. 상자를 누르면 해당 그림으로 간다.
-그림 2. 앞단 이동. 투자 심사, 연구안보, 신흥기술 수출통제의 국가별 시작 시점.
-그림 3. 공통점, 차별성과 국가 유형. 국가 10개 x 기준 6개.
-그림 4. 위험 노출도. 중국, 미국과의 공저 비중(2003, 2013, 2023).
-그림 5. 모방과 동조화. 정책 문서의 타국 제도 참조와 공동 규범, 대미 합의.
-표 6. 한국의 위치. 한국형 연구안보의 쟁점별 비교.
+분석틀 다음에 세 부분을 섞지 않고 둔다. 유형 색은 국가 비교에서만 쓴다.
+그림 1. 분석틀.
+국가 비교: 그림 2. 위협, 전략, 거버넌스의 공통점과 차별성(국가 10개 x 기준 6개).
+앞단 이동: 그림 3. 투자 심사, 연구안보, 신흥기술 수출통제의 시작 시점. 그림 4. 중국, 미국과의 공저 비중.
+국가 간 상호작용: 그림 5. 동조화(대미, 유럽 역내, G7). 그림 6. 모방(타국 제도 참조).
 자료: data/seed/research_security_20261229.json. 판정 규칙과 한계는 문서/코드북_패널.md.
 """
 from __future__ import annotations
@@ -29,19 +28,20 @@ STEP = {"inv": ("투자 심사", CS), "res": ("연구안보", CT), "exp": ("신�
 
 TEXT = {
     "제목": "연구안보의 국가 비교",
-    "태그": ["경제안보 위협의 앞단 이동", "위험 노출도", "모방과 동조화"],
+    "태그": ["위협, 전략, 거버넌스", "앞단 이동", "모방과 동조화"],
     "1 제목": "연구안보의 분석틀",
-    "2 제목": "경제안보 제도의 앞단 이동",
-    "3 제목": "위협, 전략, 거버넌스의 공통점과 차별성",
-    "4 제목": "중국, 미국과의 공동연구 노출도",
-    "5 제목": "연구안보 제도의 모방과 동조화",
-    "6 제목": "한국형 연구안보의 비교 기준",
+    "2 제목": "위협, 전략, 거버넌스의 공통점과 차별성",
+    "3 제목": "경제안보 제도의 시작 시점",
+    "4 제목": "중국, 미국과의 공동연구 비중",
+    "5 제목": "연구안보 규범의 동조화",
+    "6 제목": "타국 연구안보 제도의 참조",
     "기준": [
-        "그림 2. 투자 심사는 첨단기술이나 안보 민감기술을 심사 대상에 명시한 첫 조치, 연구안보는 정부가 연구기관이나 연구자에게 적용한 첫 지침이나 제도, 신흥기술 수출통제는 양자, 반도체, AI 품목을 다자 체제 목록과 별도로 통제한 첫 조치다. 시행일로 표시하되 지침은 발표일, 한국의 투자 심사는 공포일이다. 1990년대부터 이어진 다자 전략물자 통제는 뺐다. 속 빈 표시는 기준을 바꾸면 시점이 달라지는 경우다.",
-        "그림 3. 경제안보 포함은 연구안보의 정의나 목적에 경제안보나 경제적 이익이 있는 경우다. 특정국 지목은 법률, 연구안보 문서, 국가전략, 정보기관 가운데 하나라도 국가를 지목한 경우다. 제한은 정해진 조건에 걸리면 자금이나 접근을 거부하는 경우다. 정부 판단은 개별 사안을 정부나 연구비 기관이 판단하는 경우, 의무는 법률이나 연구비 조건인 경우다.",
-        "그림 3. 유형은 전략의 두 기준으로 나눈다. 판정은 예비이며 두 번째 판정자의 검토 전이다. 속 빈 표시는 기준을 바꾸면 판정이 달라지는 경우다.",
+        "그림 3. 투자 심사는 첨단기술이나 안보 민감기술을 심사 대상에 명시한 첫 조치, 연구안보는 정부가 연구기관이나 연구자에게 적용한 첫 지침이나 제도, 신흥기술 수출통제는 양자, 반도체, AI 품목을 다자 체제 목록과 별도로 통제한 첫 조치다. 시행일로 표시하되 지침은 발표일, 한국의 투자 심사는 공포일이다. 1990년대부터 이어진 다자 전략물자 통제는 뺐다. 속 빈 표시는 기준을 바꾸면 시점이 달라지는 경우다.",
+        "그림 2. 경제안보 포함은 연구안보의 정의나 목적에 경제안보나 경제적 이익이 있는 경우다. 특정국 지목은 법률, 연구안보 문서, 국가전략, 정보기관 가운데 하나라도 국가를 지목한 경우다. 제한은 정해진 조건에 걸리면 자금이나 접근을 거부하는 경우다. 정부 판단은 개별 사안을 정부나 연구비 기관이 판단하는 경우, 의무는 법률이나 연구비 조건인 경우다.",
+        "그림 2. 유형은 전략의 두 기준으로 나눈다. 판정은 예비이며 두 번째 판정자의 검토 전이다. 속 빈 표시는 기준을 바꾸면 판정이 달라지는 경우다.",
         "그림 4. 분모는 해당국의 국제 공저 논문 전체다(NCSES, Scopus, 전체 계수). 한 논문에 두 나라가 함께 있으면 양쪽에 센다. EU 전체 값은 자료에 없다.",
-        "그림 5. 공식 문서가 다른 나라의 제도를 사례로 명시하면 모방, G7과 EU의 규범이나 미국과의 연구안보 협력 합의를 따르면 동조화로 분류했다. 문서상 정황이며 인과의 증거가 아니다. 확인한 문서에 한하므로 빈칸은 참조가 없다는 뜻이 아니다.",
+        "그림 5. 대미는 미국과의 기술번영합의에 연구안보 협력 조항이 있는 경우, 유럽 역내는 EU 회원국의 EU 규범 언급, G7은 G7 규범 언급이다. 채운 표시는 자국 문서나 합의에서 확인한 경우, 속 빈 표시는 회원이지만 확인한 문서에서 언급을 찾지 못한 경우다. 합의와 언급은 동조화의 정황이며 미국의 압박을 직접 재지 않는다.",
+        "그림 6. 공식 문서가 다른 나라의 제도를 사례로 명시한 경우다. 모방의 정황이며 인과의 증거가 아니다. 확인한 문서에 한하므로 빈칸은 참조가 없다는 뜻이 아니다.",
     ],
 }
 
@@ -50,12 +50,8 @@ STYLE = """<style>
 .rs-tags { display: flex; flex-wrap: wrap; gap: 6px 22px; }
 .rs-src p { margin: 0 0 8px; line-height: 1.7; }
 .rs-wide .wrap { max-width: min(1700px, calc(100vw - 32px)); }
-.rs-k tr.kor td { background: rgba(57,135,229,.12); }
-.rs-k { width: 100%; border-collapse: collapse; }
-.rs-k th, .rs-k td { padding: 14px 18px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
-.rs-k thead th { color: var(--muted); font-weight: 400; }
-.rs-k tbody th { white-space: nowrap; }
-.rs-k td:nth-child(2) { color: var(--title); font-weight: 600; }
+.rs-part { max-width: min(1700px, calc(100vw - 32px)); margin: 0 auto; padding: 34px 24px 0; }
+.rs-part h2 { margin: 0; }
 .rs-fig .go:hover rect { stroke: #fff !important; }
 section[id^="rs-"] { scroll-margin-top: 90px; }
 .rs-lg { display: flex; flex-wrap: wrap; gap: 4px 26px; margin: 0 0 14px; color: var(--ink-2); }
@@ -67,9 +63,8 @@ section[id^="rs-"] { scroll-margin-top: 90px; }
 .rs-w td:first-child { min-width: 90px; }
 .rs-t td, .rs-t th { white-space: nowrap; }
 .rs-t td + td, .rs-t th + th { text-align: right; }
-body:not(.ln) .rs-k :is(th, td) { font-size: 15pt !important; }
 body:not(.ln) :is(.rs-lg, .rs-lg *, .rs-t *) { font-size: 13pt !important; }
-@media (max-width: 760px) { .rs-scroll { overflow-x: auto; } .rs-scroll svg { width: 1000px !important; min-width: 1000px; max-width: none !important; } .rs-k { min-width: 760px; } }
+@media (max-width: 760px) { .rs-scroll { overflow-x: auto; } .rs-scroll svg { width: 1000px !important; min-width: 1000px; max-width: none !important; } }
 </style>"""
 
 
@@ -104,46 +99,37 @@ def _name(d: dict) -> dict:
     return {c["id"]: c["ko"] for c in d["countries"]}
 
 
-def _col(d: dict) -> dict:
-    return {c["id"]: TYPE_COL[c["type"]] for c in d["countries"]}
-
-
 def _rowname(cy, name, col=None) -> str:
     return (f'<circle cx="24" cy="{cy}" r="8" fill="{col}"/>' if col else "") + _t(46 if col else 16, cy + 7, name, 23, INK, "start", "600")
 
 
 def fig_frame() -> str:
-    """분석틀. 상자를 누르면 해당 그림으로 이동한다."""
-    W, H = 1500, 470
+    """분석틀. 왼쪽 = 두 다이내믹스, 가운데 = 비교, 오른쪽 = 목표. 상자를 누르면 해당 그림으로 이동한다."""
+    W, H = 1500, 440
     out = ['<defs><marker id="rs-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 1L9 5L0 9z" fill="var(--muted)"/></marker></defs>']
 
-    def box(x, y, w, h, title, subs=(), href="", hot=False):
-        g = f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="10" fill="var(--surface-2)" stroke="{CT if hot else "var(--line-strong)"}" stroke-width="{2.5 if hot else 1.5}"/>'
+    def box(x, y, w, h, title, subs=(), href="", col="var(--line-strong)"):
         n = len(subs)
         y0 = y + h / 2 + 8 - n * 15
-        g += _t(x + w / 2, y0, title, 25, INK, "middle", "600")
-        for i, t in enumerate(subs):
-            g += _t(x + w / 2, y0 + 34 + i * 30, t, 20, SUB, "middle")
+        g = f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="10" fill="var(--surface-2)" stroke="{col}" stroke-width="1.5"/>' + _t(x + w / 2, y0, title, 25, INK, "middle", "600")
+        g += "".join(_t(x + w / 2, y0 + 34 + i * 30, t, 20, SUB, "middle") for i, t in enumerate(subs))
         out.append(f'<a class="go" href="#{href}">{g}</a>' if href else f"<g>{g}</g>")
 
-    def arrow(x1, y1, x2, y2):
-        out.append(f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{MUTE}" stroke-width="2.5" marker-end="url(#rs-ar)"/>')
+    def arrow(*pts):
+        out.append('<path d="M' + "L".join(f"{x} {y}" for x, y in pts) + f'" fill="none" stroke="{MUTE}" stroke-width="2.5" marker-end="url(#rs-ar)"/>')
 
-    box(20, 60, 270, 150, "경제안보 위협 인식", ("미중 경쟁",))
-    arrow(296, 135, 462, 135)
-    out.append(f'<a class="go" href="#rs-2">' + _t(379, 118, "앞단 이동", 22, INK, "middle", "600") + _t(379, 168, "교역, 투자, 연구", 19, SUB, "middle") + "</a>")
-    out.append(f'<a class="go" href="#rs-3"><rect x="470" y="20" width="470" height="230" rx="12" fill="none" stroke="{CT}" stroke-width="2.5"/>'
-               + _t(705, 58, "연구안보", 25, INK, "middle", "600") + "</a>")
-    for i, t in enumerate(("위협", "전략", "거버넌스")):
-        box(490 + i * 146, 84, 138, 142, t, (("상실 대상", "위협 주체"), ("보호 범위", "대응 방식"), ("판단 주체", "구속력"))[i], "rs-3")
-    arrow(946, 135, 1022, 135)
-    box(1030, 60, 190, 150, "국가 유형", ("공통점", "차별성"), "rs-3")
-    arrow(1226, 135, 1282, 135)
-    box(1290, 60, 190, 150, "한국형", ("연구안보",), "rs-6", True)
-    box(470, 330, 225, 110, "위험 노출도", ("중국, 미국 공저 비중",), "rs-4")
-    box(715, 330, 225, 110, "모방, 동조화", ("국가 간 상호작용",), "rs-5")
-    arrow(582, 324, 582, 258)
-    arrow(828, 324, 828, 258)
+    for x, t in ((20, "국가 간 차이의 설명"), (600, "국가 비교"), (1230, "목표")):
+        out.append(_t(x, 32, t, 21, MUTE))
+    box(20, 60, 460, 160, "앞단 이동", ("경제안보 위협의 연구 단계 확장", "위험 노출도"), "rs-3", CT)
+    box(20, 260, 460, 160, "국가 간 상호작용", ("동조화: 대미, 유럽 역내, G7", "모방: 타국 제도 참조"), "rs-5", CS)
+    for i, (t, sub) in enumerate((("위협", ("상실 대상", "위협 주체")), ("전략", ("보호 범위", "대응 방식")), ("거버넌스", ("판단 주체", "구속력")))):
+        box(600 + i * 172, 60, 160, 240, t, sub, "rs-2")
+    box(600, 330, 504, 90, "공통점, 차별성, 유형", (), "rs-2")
+    arrow((486, 140), (590, 140))
+    arrow((486, 340), (540, 340), (540, 220), (590, 220))
+    arrow((852, 304), (852, 324))
+    box(1230, 60, 250, 360, "한국형 연구안보", ("컨셉", "거버넌스", "추진전략"))
+    arrow((1110, 240), (1222, 240))
     return f'<div class="rs-fig rs-scroll">{_svg(W, H, out)}</div>'
 
 
@@ -234,34 +220,6 @@ def fig_matrix(d: dict) -> str:
             f'<details style="margin-top:14px"><summary>판정 근거</summary><div class="tablebox"><table class="rs-w"><tr><th>국가</th><th>위협</th><th>전략</th><th>거버넌스</th></tr>{rows}</table></div></details>')
 
 
-def tab_korea(d: dict) -> str:
-    """한국의 현재와 다른 선택을 쟁점별로 비교한다. 숫자와 국가 이름은 자료에서 계산한다."""
-    nm, cs = _name(d), d["countries"]
-    kr = next(c for c in cs if c["id"] == "KOR")
-    rows = []
-    for (ax, p, _, vals), part in zip(CRIT, ("컨셉", "컨셉", "추진전략", "추진전략", "거버넌스", "거버넌스")):
-        v = kr[ax][p]
-        same = [c["ko"] for c in cs if c[ax][p] == v and c["id"] != "KOR"]
-        oth = [c["ko"] for c in cs if c[ax][p] != v]
-        rows.append((part, vals[v], ", ".join(same), f"{vals[1 - v]}: " + ", ".join(oth)))
-    order = {"컨셉": 0, "거버넌스": 1, "추진전략": 2}
-    rows.sort(key=lambda r: order[r[0]])
-    last = {k: _share(r[2]) for k, r in d["coauth"]["rows"].items()}
-    cn = sorted(last, key=lambda k: -last[k][0])
-    us = sorted([k for k in last if last[k][1] is not None], key=lambda k: -last[k][1])
-    body, seen = "", None
-    for part, a, b, o in rows:
-        body += f'<tr><th>{part if part != seen else ""}</th><td>{a}</td><td>{b}</td><td>{o}</td></tr>'
-        seen = part
-    ref = [nm[b] for b in dict.fromkeys(r["b"] for r in d["refs"] if r["a"] == "KOR" and r["kind"] == "r")]
-    mou = [nm[r["a"]] for r in d["refs"] if r["b"] == "MOU" and r["a"] != "KOR"]
-    body += (f'<tr><th>노출도</th><td>중국 {last["KOR"][0]:.1f}%, {len(cn)}개국 중 {cn.index("KOR") + 1}위</td><td colspan="2">{", ".join(f"{nm[k]} {last[k][0]:.1f}%" for k in cn if k != "KOR")}</td></tr>'
-             f'<tr><th></th><td>미국 {last["KOR"][1]:.1f}%, {len(us)}개국 중 {us.index("KOR") + 1}위</td><td colspan="2">{", ".join(f"{nm[k]} {last[k][1]:.1f}%" for k in us if k != "KOR")}</td></tr>'
-             f'<tr><th>모방</th><td>{", ".join(ref)} 제도 참조</td><td colspan="2">한국 제도를 참조한 문서는 찾지 못함</td></tr>'
-             f'<tr><th>동조화</th><td>G7 규범, 대미 합의</td><td colspan="2">대미 합의: {", ".join(mou)}. EU 규범: 독일, 네덜란드</td></tr>')
-    return ('<div class="tablebox"><table class="rs-k"><thead><tr><th>쟁점</th><th>한국</th><th>같은 국가</th><th>다른 국가</th></tr></thead><tbody>' + body + "</tbody></table></div>")
-
-
 def _share(row: list) -> tuple:
     n, us, cn = row
     return (cn / n * 100, us / n * 100 if us is not None else None)
@@ -272,7 +230,8 @@ def fig_coauth(d: dict) -> str:
     W, H, X0, X1, Y0, Y1 = 1500, 830, 110, 1440, 70, 650
     sx = lambda v: X0 + v / 34 * (X1 - X0)
     sy = lambda v: Y1 - (v - 20) / 40 * (Y1 - Y0)
-    nm, col = _name(d), _col(d)
+    nm = _name(d)
+    col = {c["id"]: CT if c["id"] == "KOR" else "var(--ink-2)" for c in d["countries"]}
     out = []
     for v in range(0, 35, 5):
         out.append(f'<line x1="{sx(v):.1f}" y1="{Y0}" x2="{sx(v):.1f}" y2="{Y1 + 90}" stroke="{GRID}" stroke-width="1"/>')
@@ -307,61 +266,75 @@ def fig_coauth(d: dict) -> str:
         p = [_share(r) for r in rows]
         body += (f"<tr><td>{nm[cid]}</td>" + "".join(f"<td>{a:.1f}%</td>" for a, _ in p) + "".join("<td>해당 없음</td>" if b is None else f"<td>{b:.1f}%</td>" for _, b in p)
                  + f"<td>{rows[2][0]:,}</td></tr>")
-    return (f'<div class="rs-fig">{_legend(d)}<div class="rs-scroll">{_svg(W, H, out)}</div></div>'
+    return (f'<div class="rs-fig"><div class="rs-scroll">{_svg(W, H, out)}</div></div>'
             f'<details style="margin-top:14px"><summary>표</summary><div class="tablebox"><table class="rs-t">{head}{body}</table></div></details>')
 
 
-def _legend(d: dict) -> str:
-    return '<div class="rs-lg">' + "".join(f'<span><i style="background:{TYPE_COL[k]}"></i>{html.escape(v)}</span>' for k, v in d["types"].items()) + "</div>"
+def fig_align(d: dict) -> str:
+    """동조화의 세 경로. 채움 = 문서나 합의로 확인, 속 빔 = 회원이지만 문서 언급을 찾지 못함."""
+    nm = _name(d)
+    has = {(r["a"], r["b"]) for r in d["refs"] if r["kind"] == "n"}
+    MEM = {"MOU": (), "EUN": ("FRA", "DEU", "NLD"), "G7": ("USA", "CAN", "FRA", "GBR", "DEU", "JPN", "EU")}
+    cols = (("MOU", "대미", "기술번영합의"), ("EUN", "유럽 역내", "EU 규범"), ("G7", "G7", "공동 규범"))
+    rows = ["KOR", "JPN", "GBR", "DEU", "NLD", "FRA", "CAN", "EU", "USA", "AUS"]
+    W, X0, CW, Y0, RH = 1500, 300, 400, 96, 50
+    H = Y0 + RH * len(rows) + 10
+    out = []
+    for j, (_, a, b) in enumerate(cols):
+        out.append(_t(X0 + CW * (j + .5), 32, a, 23, INK, "middle", "600") + _t(X0 + CW * (j + .5), 66, b, 20, SUB, "middle"))
+    for i, c in enumerate(rows):
+        y = Y0 + RH * i
+        cy = y + RH / 2
+        if c == "KOR":
+            out.append(f'<rect x="0" y="{y}" width="{W}" height="{RH}" fill="var(--surface-2)"/>')
+        out.append(f'<line x1="0" y1="{y}" x2="{W}" y2="{y}" stroke="{GRID}" stroke-width="1"/>' + _rowname(cy, nm[c]))
+        for j, (k, a, _) in enumerate(cols):
+            hit, mem = (c, k) in has, c in MEM[k]
+            if not (hit or mem):
+                continue
+            src = ", ".join(r["d"] for r in d["refs"] if r["a"] == c and r["b"] == k) or "회원이나 확인한 문서에 언급 없음"
+            if hit and k == "G7" and not mem:
+                src = "비회원. " + src
+            x = X0 + CW * (j + .5)
+            out.append(f'<g><rect x="{x - 60}" y="{y}" width="120" height="{RH}" fill="transparent"/><rect x="{x - 48}" y="{cy - 13}" width="96" height="26" rx="6" fill="{CS if hit else "none"}" stroke="{CS}" stroke-width="2.5"/><title>{html.escape(nm[c] + ": " + src)}</title></g>')
+    lg = f'<div class="rs-lg"><span><i class="sq" style="background:{CS}"></i>문서나 합의로 확인</span><span><i class="sq o" style="border-color:{CS}"></i>회원, 문서 언급 미확인</span></div>'
+    return f'<div class="rs-fig">{lg}<div class="rs-scroll">{_svg(W, H, out)}</div></div>'
 
 
 def fig_refs(d: dict) -> str:
-    """행 = 참조하는 문서의 국가, 열 = 참조되는 제도. 오른쪽 세 열 = 공동 규범과 양자 합의."""
-    nm, col = _name(d), _col(d)
-    rows = [c["id"] for c in d["countries"]]
+    """행 = 참조하는 문서의 국가, 열 = 참조되는 제도."""
+    nm = _name(d)
+    ids = [c["id"] for c in d["countries"]]
     refs = {}
     for r in d["refs"]:
-        refs.setdefault((r["a"], r["b"]), []).append(r)
-    deg = {b: len({a for a, x in refs if x == b}) for b in rows}
-    colsA = sorted([c for c in rows if c != "EU"], key=lambda b: -deg[b])
-    colsB = [("G7", "G7"), ("EUN", "EU"), ("MOU", "대미 합의")]
-    W, X0, CW, Y0, RH = 1500, 190, 92, 130, 56
-    XB = X0 + CW * len(colsA) + 50
-    BW = 136
-    H = Y0 + RH * len(rows) + 66
-    out = [_t(X0, 34, "모방: 타국 제도 참조", 21, SUB), _t(XB, 34, "동조화: 규범과 합의", 21, SUB)]
-    out.append(f'<line x1="{X0}" y1="50" x2="{X0 + CW * len(colsA)}" y2="50" stroke="var(--line-strong)" stroke-width="1.5"/>')
-    out.append(f'<line x1="{XB}" y1="50" x2="{XB + BW * 3}" y2="50" stroke="var(--line-strong)" stroke-width="1.5"/>')
-    for j, b in enumerate(colsA):
-        out.append(_t(X0 + CW * (j + .5), 96, nm[b], 21, INK, "middle"))
-    for j, (_, n) in enumerate(colsB):
-        out.append(_t(XB + BW * (j + .5), 96, n, 21, INK, "middle"))
+        if r["kind"] == "r":
+            refs.setdefault((r["a"], r["b"]), []).append(r)
+    deg = {b: len({a for a, x in refs if x == b}) for b in ids}
+    odeg = {a: len({b for x, b in refs if x == a}) for a in ids}
+    rows = ["KOR"] + sorted([a for a in ids if a != "KOR"], key=lambda a: -odeg[a])
+    cols = sorted([c for c in ids if c != "EU"], key=lambda b: -deg[b])
+    W, X0, CW, Y0, RH = 1500, 220, 138, 96, 50
+    yb = Y0 + RH * len(rows)
+    out = [_t(16, 32, "참조한 국가", 21, SUB), _t(X0 + 10, 32, "참조된 제도", 21, SUB)]
+    for j, b in enumerate(cols):
+        x = X0 + CW * (j + .5)
+        out.append(_t(x, 72, nm[b], 21, INK, "middle") + _t(x, yb + 40, deg[b], 23, INK, "middle", "600"))
     for i, a in enumerate(rows):
         cy = Y0 + RH * (i + .5)
-        out.append(f'<line x1="0" y1="{Y0 + RH * i}" x2="{W}" y2="{Y0 + RH * i}" stroke="{GRID}" stroke-width="1"/>')
-        out.append(f'<circle cx="24" cy="{cy}" r="8" fill="{col[a]}"/>' + _t(46, cy + 7, nm[a], 23, INK, "start", "600"))
-        for j, b in enumerate(colsA + [k for k, _ in colsB]):
-            norm = j >= len(colsA)
-            cx = XB + BW * (j - len(colsA) + .5) if norm else X0 + CW * (j + .5)
+        if a == "KOR":
+            out.append(f'<rect x="0" y="{Y0}" width="{W}" height="{RH}" fill="var(--surface-2)"/>')
+        out.append(f'<line x1="0" y1="{Y0 + RH * i}" x2="{W}" y2="{Y0 + RH * i}" stroke="{GRID}" stroke-width="1"/>' + _rowname(cy, nm[a]))
+        for j, b in enumerate(cols):
+            x = X0 + CW * (j + .5)
             if a == b:
-                out.append(f'<line x1="{cx - 8}" y1="{cy + 8}" x2="{cx + 8}" y2="{cy - 8}" stroke="var(--line-strong)" stroke-width="1.5"/>')
+                out.append(f'<line x1="{x - 8}" y1="{cy + 8}" x2="{x + 8}" y2="{cy - 8}" stroke="var(--line-strong)" stroke-width="1.5"/>')
             hit = refs.get((a, b))
-            if not hit:
-                continue
-            tip = html.escape(f"{nm[a]}: " + ", ".join(r["d"] for r in hit))
-            mark = (f'<rect class="m" x="{cx - 10}" y="{cy - 10}" width="20" height="20" rx="3" fill="{CS}" stroke="var(--surface)" stroke-width="2"/>' if norm
-                    else f'<circle cx="{cx}" cy="{cy}" r="11" fill="{CT}" stroke="var(--surface)" stroke-width="2"/>')
-            g = f'<rect x="{cx - 30}" y="{cy - 26}" width="60" height="52" fill="transparent"/>{mark}<title>{tip}</title>'
-            u = hit[-1]["u"]
-            out.append(f'<a href="{html.escape(u)}" target="_blank" rel="noopener">{g}</a>' if u else f"<g>{g}</g>")
-    yb = Y0 + RH * len(rows)
-    out.append(f'<line x1="0" y1="{yb}" x2="{W}" y2="{yb}" stroke="var(--line-strong)" stroke-width="1.5"/>')
-    out.append(_t(24, yb + 42, "참조한 곳", 21, SUB))
-    for j, b in enumerate(colsA):
-        out.append(_t(X0 + CW * (j + .5), yb + 42, deg[b], 23, INK, "middle", "600"))
-    for j, (k, _) in enumerate(colsB):
-        out.append(_t(XB + BW * (j + .5), yb + 42, len({a for a, x in refs if x == k}), 23, INK, "middle", "600"))
-    return f'<div class="rs-fig rs-scroll">{_svg(W, H, out)}</div>'
+            if hit:
+                tip = html.escape(f"{nm[a]}: " + ", ".join(r["d"] for r in hit))
+                g = f'<rect x="{x - 40}" y="{cy - 24}" width="80" height="48" fill="transparent"/><circle cx="{x}" cy="{cy}" r="11" fill="{CT}" stroke="var(--surface)" stroke-width="2"/><title>{tip}</title>'
+                out.append(f'<a href="{html.escape(hit[-1]["u"])}" target="_blank" rel="noopener">{g}</a>' if hit[-1]["u"] else f"<g>{g}</g>")
+    out.append(f'<line x1="0" y1="{yb}" x2="{W}" y2="{yb}" stroke="var(--line-strong)" stroke-width="1.5"/>' + _t(16, yb + 40, "참조한 곳", 21, SUB))
+    return f'<div class="rs-fig rs-scroll">{_svg(W, yb + 60, out)}</div>'
 
 
 def _panel(title: str, inner: str, cls: str = "", sid: str = "") -> str:
@@ -395,14 +368,15 @@ def build(out: Path) -> list[dict]:
     d = load()
     (out / "research_security.json").write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     T = TEXT
-    figs = [fig_frame(), fig_stages(d), fig_matrix(d), fig_coauth(d), fig_refs(d), tab_korea(d)]
-    body = "".join(_panel(T[f"{i} 제목"], f, "rs-wide", f"rs-{i}") for i, f in enumerate(figs, 1))
+    figs = [fig_frame(), fig_matrix(d), fig_stages(d), fig_coauth(d), fig_align(d), fig_refs(d)]
+    PART = {2: "국가 비교", 3: "앞단 이동", 5: "국가 간 상호작용"}
+    body = "".join((f'<div class="rs-part"><h2>{PART[i]}</h2></div>' if i in PART else "") + _panel(T[f"{i} 제목"], f, "rs-wide", f"rs-{i}") for i, f in enumerate(figs, 1))
     crit = "".join("<p>" + html.escape(x) + "</p>" for x in T["기준"])
     co = [("NCSES(2025), Discovery: R&D Activity and Research Publications, Table SDISC-70", d["coauth"]["src"])]
     st = [(c["ko"], [(f'{r["ym"]}  {STEP[r["k"]][0]}: {r["n"]}' + (f' ({r["alt"]})' if r["alt"] else ""), r["u"]) for r in d["stages"] if r["c"] == c["id"]]) for c in d["countries"]]
     box = lambda name, inner, op="": f'<details{op} style="margin-top:10px"><summary>{name}</summary><div class="rs-src" style="margin-top:8px">{inner}</div></details>'
-    body += _panel("기준과 출처", box("기준", crit) + box("출처: 그림 2", _srcs(st)) + box("출처: 그림 3", _srcs(_doc_sources(d))) + box("출처: 그림 4", _srcs([("공저", co)]))
-                   + box("출처: 그림 5", _srcs(_ref_sources(d))))
+    body += _panel("기준과 출처", box("기준", crit) + box("출처: 그림 2", _srcs(_doc_sources(d))) + box("출처: 그림 3", _srcs(st)) + box("출처: 그림 4", _srcs([("공저", co)]))
+                   + box("출처: 그림 5, 6", _srcs(_ref_sources(d))))
     hero = (f'<span class="eyebrow">Panel 5</span><h1>{html.escape(T["제목"])}</h1><p class="rs-tags">'
             + "".join(f'<span>#{html.escape(t)}</span>' for t in T["태그"]) + "</p>")
     print(f"[research_security_site] 국가 {len(d['countries'])}개, 정책 문서 {len(d['docs'])}건, 참조 {len(d['refs'])}건, 제도 시점 {len(d['stages'])}건")
