@@ -143,23 +143,18 @@ def in_scope(panel: str) -> bool:
     return (m.group(0) in SCOPE_PANELS) if m else True
 
 
-# 하위 메뉴 여닫기: 단추로 열고, 바깥을 누르거나 Esc 를 누르면 닫는다.
-NAV_JS = """<script>(()=>{const B=[...document.querySelectorAll('.nv-group>button')];
-const shut=k=>B.forEach(b=>{if(b!==k)b.setAttribute('aria-expanded','false')});
-B.forEach(b=>b.addEventListener('click',()=>{shut(b);b.setAttribute('aria-expanded',b.getAttribute('aria-expanded')!=='true')}));
-document.addEventListener('click',e=>{if(!e.target.closest('.nv-group'))shut()});
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const o=B.find(b=>b.getAttribute('aria-expanded')==='true');if(o){shut();o.focus()}});})()</script>"""
-
-
-def nav_group(label: str, links: list[tuple[str, str]], current: str) -> str:
-    on = any(h == current for h, _ in links)
-    items = "".join(f'<a href="{h}"{chr(32) + CUR if h == current else ""}>{t}</a>' for h, t in links)
-    sid = "nv-" + re.sub(r"[^a-z]+", "-", label.lower())
-    return (f'<span class="nv-group{" on" if on else ""}"><button type="button" aria-expanded="false" aria-controls="{sid}">{label}</button>'
-            f'<span class="nv-sub" id="{sid}">{items}</span></span>')
+# 메뉴 여닫기: 오른쪽 위 단추로 열고, 바깥을 누르거나 Esc 를 누르면 닫는다.
+NAV_JS = """<script>(()=>{const b=document.querySelector('.menu-btn'),m=document.getElementById('menu');
+const set=o=>{b.setAttribute('aria-expanded',o);m.classList.toggle('open',o);m.inert=!o};set(false);
+b.addEventListener('click',()=>set(b.getAttribute('aria-expanded')!=='true'));
+document.addEventListener('click',e=>{if(!e.target.closest('.site-nav'))set(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&m.classList.contains('open')){set(false);b.focus()}});})()</script>"""
 
 
 CUR = 'aria-current="page"'
+# 페이지 머리와 첫 화면의 사진(Gemini 생성, 2026-12-29). 자료가 아니라 분위기용이므로 설명 글을 붙이지 않는다.
+PHOTO = {"ip_risk.html": "industrial.jpg", "subsea.html": "subsea.jpg", "research_security.html": "research.jpg",
+         "ai_coop.html": "ai.jpg", "records.html": "ai.jpg", "review.html": "ai.jpg"}
 TOC_RE = re.compile(r'id="(fig-[^"]+)"><div class="panel-head"><h2 class="panel-title"><span class="fig">(.*?)</span>(.*?)</h2>')
 
 
@@ -170,20 +165,20 @@ def nav(current: str) -> str:
 
     items = "".join(link(h, t) for h, t in NAV if in_scope(PANEL_OF[h]))
     if in_scope("6") and READY6:
-        items += nav_group("Reconnection Dynamics", [(h, t) for h, t, _ in RECONNECTION], current)
-    if SCOPE == "public":   # 공개 사이트에는 계정이 없어 자료와 코드북을 그대로 편다
-        items += "".join(link(h, t) for h, t in ADMIN_PAGES)
-    else:   # Admin: 자료, 코드북, 계정(functions/_middleware.js: 비밀번호 변경, 로그아웃, 계정 관리)
-        items += nav_group("Admin", ADMIN_PAGES + ([("/account", "Account")] if SCOPE == "private" else []), current)
-    lock = f'<span class="internal">{LOCK_ICON}Internal</span>' if SCOPE == "private" else ""
-    return (f'<nav class="site-nav"><div class="wrap"><a class="brand" href="index.html">{HOME_ICON}{html.escape(SITE_TITLE)}{lock}</a>'
-            f'<div class="links">{items}</div></div></nav>' + (NAV_JS if "nv-group" in items else ""))
+        items += "".join(link(h, t) for h, t, _ in RECONNECTION)
+    items += '<hr>' + "".join(link(h, t) for h, t in ADMIN_PAGES)
+    if SCOPE == "private":   # 계정(functions/_middleware.js: 비밀번호 변경, 로그아웃, 계정 관리)
+        items += link("/account", "Account")
+    lock = f'<span class="internal">{LOCK_ICON}Internal</span>' if SCOPE == "private" else "<span></span>"
+    return (f'<nav class="site-nav"><div class="bar">{lock}<a class="brand" href="index.html">{html.escape(SITE_TITLE)}</a>'
+            '<button type="button" class="menu-btn" aria-expanded="false" aria-controls="menu" aria-label="메뉴"><i></i><i></i><i></i></button></div>'
+            f'<div class="menu" id="menu">{link("index.html", "Home")}{items}</div></nav>' + NAV_JS)
 
 
 def footer(asof: str, built: str) -> str:
     sha = os.environ.get("GIT_SHA", "")[:7]
     data = f"자료 기준일 {html.escape(asof)}, " if asof else ""
-    return (f'<footer class="site-footer"><div class="wrap"><span>{html.escape(SITE_TITLE)}, 연구용 자료</span>'
+    return (f'<footer class="site-footer"><div class="wrap"><span>{html.escape(SITE_TITLE)}, 연구용 자료, 사진은 Gemini 생성</span>'
             f'<span class="build">{data}빌드 {html.escape(built)}{(", " + sha) if sha else ""}</span></div></footer>')
 
 
@@ -206,7 +201,8 @@ def page(title: str, hero: str, body: str, *, current: str = "", asof: str | Non
         body = f'<div class="wrap cols"><nav class="toc" aria-label="그림 목차">{toc}</nav><div>{body}</div></div>'
     if hero:   # 사이트를 만든 날은 푸터에만 적는다(2026-12-29)
         when = f'<p class="asof">자료 기준일 {html.escape(asof)}</p>' if asof else ""
-        hero = f'<header class="hero"><div class="wrap">{hero}{when}</div></header>\n'
+        photo = PHOTO.get(current, "texture.jpg")
+        hero = f'<header class="hero" style="--ph:url({up}img/{photo})"><div class="wrap">{hero}{when}</div></header>\n'
     return f"""<!doctype html>
 <html lang="ko">
 <head>
@@ -341,7 +337,7 @@ PANELS = [
 ]
 
 
-BLUE, ORANGE, GREY, WHITE = "#5e9df2", "#e0713f", "#8b98ab", "#f1f4f8"   # 미국, 중국, 그 밖, 강조
+BLUE, ORANGE, GREY, WHITE = "#5e9df2", "#e0713f", "#9a9a9a", "#ffffff"   # 미국, 중국, 그 밖, 강조
 
 
 def _key(*items: tuple[str, str]) -> str:
@@ -365,19 +361,19 @@ def _bars(years: range, series: list[tuple[str, str, dict]], ticks: tuple) -> st
             out.append(f'<text x="{mid}" y="222" text-anchor="{"start" if i == 0 else "end" if i == len(years) - 1 else "middle"}">{year}</text>')
         if year == peak:
             out.append(f'<text class="v" x="{mid}" y="17" text-anchor="middle">{top:,}</text>')
-    return f'<svg viewBox="0 0 620 230" role="img" aria-label="연도별 건수"><line x1="0" x2="620" y1="190.5" y2="190.5" stroke="#3d4757"/>{"".join(out)}</svg>'
+    return f'<svg viewBox="0 0 620 230" role="img" aria-label="연도별 건수"><line x1="0" x2="620" y1="190.5" y2="190.5" stroke="#3d3d3d"/>{"".join(out)}</svg>'
 
 
 def _stages(countries: list) -> str:
     """연구안보: 나라마다 위협, 전략, 거버넌스의 시작 시점."""
-    colour = {"T": "#647083", "S": "#a3afc0", "G": WHITE}
+    colour = {"T": "#6a6a6a", "S": "#ababab", "G": WHITE}
     at = lambda s: int(s["ym"][:4]) + (int(s["ym"][5:7]) - 1) / 12 if len(s.get("ym") or "") > 6 else s["y"]
     y0, y1 = (f(s["y"] for c in countries for s in c["st"]) for f in (min, max))
     X, out = lambda v: 110 + (v - y0) * 450 / max(y1 - y0, 1), []
     for i, c in enumerate(countries):
         y, xs = 22 + i * 34, [X(at(s)) for s in c["st"]]
-        out.append(f'<text class="v" x="0" y="{y + 6}">{html.escape(c["ko"])}</text><line x1="{min(xs):.1f}" x2="{max(xs):.1f}" y1="{y}" y2="{y}" stroke="#3d4757" stroke-width="2"/>'
-                   + "".join(f'<circle cx="{x:.1f}" cy="{y}" r="7" fill="{colour[s["k"]]}" stroke="#0c1016" stroke-width="2"><title>{html.escape(str(s.get("ym") or s["y"]))} {html.escape(s.get("t", ""))}</title></circle>' for x, s in zip(xs, c["st"])))
+        out.append(f'<text class="v" x="0" y="{y + 6}">{html.escape(c["ko"])}</text><line x1="{min(xs):.1f}" x2="{max(xs):.1f}" y1="{y}" y2="{y}" stroke="#3d3d3d" stroke-width="2"/>'
+                   + "".join(f'<circle cx="{x:.1f}" cy="{y}" r="7" fill="{colour[s["k"]]}" stroke="#000000" stroke-width="2"><title>{html.escape(str(s.get("ym") or s["y"]))} {html.escape(s.get("t", ""))}</title></circle>' for x, s in zip(xs, c["st"])))
     H = 38 + len(countries) * 34
     out += [f'<text x="{X(y):.1f}" y="{H}" text-anchor="middle">{y}</text>' for y in range(y0, y1 + 1, 2)]
     return _key((colour["T"], "위협"), (colour["S"], "전략"), (colour["G"], "거버넌스")) + f'<svg viewBox="0 0 620 {H + 10}" role="img" aria-label="나라별 시작 시점">{"".join(out)}</svg>'
@@ -412,34 +408,52 @@ def row_stat(href: str, out: Path) -> tuple[str, str]:
     return "", ""
 
 
+RAIL_JS = """<script>(()=>{const R=[...document.querySelectorAll('.rail a')],S=[...document.querySelectorAll('.sc')];
+const io=new IntersectionObserver(E=>E.forEach(e=>{if(!e.isIntersecting)return;e.target.classList.add('on');const k=S.indexOf(e.target);R.forEach((a,i)=>a.classList.toggle('on',i===k))}),{rootMargin:'-45% 0px -45% 0px'});
+S.forEach(s=>io.observe(s))})()</script>"""
+
+
 def render_index(out: Path) -> str:
-    """첫 화면: 자료로 그린 망(히어로), 판단 대기, 패널마다 한 줄(제목, 대표 수치, 그림). page() 틀을 쓰지 않고 nav()와 footer()만 같이 쓴다."""
+    """첫 화면: 한 화면씩 넘기는 사진과 패널마다 대표 수치, 그림. 왼쪽에 번호 목차를 고정한다. page() 틀을 쓰지 않고 nav()와 footer()만 같이 쓴다."""
     pending = ai_coop_site.pending_proposals() if in_scope("2") else []
-    net, cap = subsea_site.hero_net() if in_scope("3") else ai_coop_site.hero_net()
-    hero = (f'<header class="stage"><div class="wrap"><h1>{"".join(f"<span>{html.escape(w)}</span>" for w in HERO_WORDS[SCOPE])}</h1>'
-            f'<p class="when">자료 기준일 {html.escape(default_asof())}</p>{net}<p class="cap">{html.escape(cap)}</p></div></header>')
-    row = lambda href, no, title, stat, fig: f'<a class="row" href="{href}"><span class="no">{no}</span><div><h2>{html.escape(title)}</h2>{stat}</div><div>{fig}</div></a>'
     shown = [p for p in PANELS if in_scope(PANEL_OF[p[1]]) and (READY6 or PANEL_OF[p[1]] != "6")]
-    rows = "".join(row(href, i + 1 if len(shown) > 1 else "", title, *row_stat(href, out)) for i, (_, href, title, _) in enumerate(shown))   # 번호는 그 사이트 안에서 1부터 다시 센다
+    img = lambda f, lazy=True: f'<img class="ph" src="img/{f}" alt=""{" loading=lazy" if lazy else ""} decoding="async">'
+    title = " ".join(HERO_WORDS[SCOPE][:-1]), HERO_WORDS[SCOPE][-1]
+    scenes = [("Home", "title", img("ai.jpg" if SCOPE == "public" else "hero.jpg", False)
+               + f'<div class="in"><h1><span>{html.escape(title[0])}</span><span>{title[1]}</span></h1><p class="when">자료 기준일 {html.escape(default_asof())}</p></div>'
+               '<a class="cue" href="#s2"><i></i>Scroll down</a>')]
+    for _, href, name, _ in shown:
+        stat, fig = row_stat(href, out)
+        net = ""
+        if href == "ai_coop.html":   # 공개 사이트: 사진 대신 거래망
+            svg, cap = ai_coop_site.hero_net()
+            net = f'<figure class="dealnet">{svg}<figcaption>{html.escape(cap)}</figcaption></figure>'
+        back = net or img(PHOTO[href])
+        scenes.append((dict(NAV).get(href, name), "net-scene" if net else "", f'{back}<div class="in"><h2>{html.escape(name)}</h2>{stat}<div class="fig">{fig}</div><a class="more" href="{href}">자세히 보기</a></div>'))
     if pending:
         by = Counter(p["task"] for p in pending)
-        tally = "".join(f"<span>{label}<b>{by[k]}건</b></span>" for k, label in (("A", "새 사건"), ("B", "갱신"), ("C", "재검토")))
-        rows += row("review.html", "", "판단 대기", f'<div class="st"><b>{len(pending)}<i>건</i></b></div>', f'<div class="tally">{tally}</div>')
+        tally = "".join(f"<span>{t}<b>{by[k]}건</b></span>" for k, t in (("A", "새 사건"), ("B", "갱신"), ("C", "재검토")))
+        scenes.append(("Review", "", f'{img("texture.jpg")}<div class="in"><h2>판단 대기</h2><div class="st"><b>{len(pending)}<i>건</i></b></div>'
+                       f'<div class="tally">{tally}</div><a class="more" href="review.html">판단하기</a></div>'))
     foot = footer(default_asof(), datetime.now().strftime("%Y-%m-%d %H:%M"))
+    last = len(scenes)
+    body = "".join(f'<section class="sc {cls}" id="s{i}">{inner}{foot if i == last else ""}</section>' for i, (_, cls, inner) in enumerate(scenes, 1))
+    rail = "".join(f'<a href="#s{i}"><b>{i:02d}</b><span>{html.escape(label)}</span></a>' for i, (label, _, _) in enumerate(scenes, 1))
     return f"""<!doctype html>
-<html lang="ko">
+<html lang="ko" class="ln-root">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(SITE_TITLE)}</title>
 <link rel="stylesheet" href="site.css?v={asset_v('site.css')}">
 <link rel="stylesheet" href="landing.css?v={asset_v('landing.css')}">
+<script>document.documentElement.classList.add('js')</script>
 </head>
 <body class="ln">
 {nav("index.html")}
-{hero}
-<main class="wrap rows{"" if len(shown) > 1 else " solo"}">{rows}</main>
-{foot}
+<nav class="rail" aria-label="화면 목차">{rail}</nav>
+<main>{body}</main>
+{RAIL_JS}
 </body>
 </html>
 """

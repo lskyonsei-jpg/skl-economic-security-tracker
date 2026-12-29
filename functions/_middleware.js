@@ -86,7 +86,7 @@ async function session(req, env) {
 const CSS = `
 :root{color-scheme:dark}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:#0c1016;color:#e7ecf3;font:17px/1.6 "Pretendard","Noto Sans KR","Malgun Gothic",system-ui,sans-serif}
+body{margin:0;min-height:100vh;background:#000000;color:#e7ecf3;font:17px/1.6 "Pretendard","Noto Sans KR","Malgun Gothic",system-ui,sans-serif}
 main{max-width:880px;margin:0 auto;padding:72px 24px}
 .narrow{max-width:420px;margin:0 auto}
 .brand{display:flex;align-items:center;gap:10px;font-weight:600;color:#f5f8fc;margin-bottom:36px}
@@ -98,7 +98,7 @@ label{display:block;color:#a9b3c2;margin-bottom:14px}
 input[type=text],input[type=password]{display:block;width:100%;margin-top:6px;padding:10px 12px;background:#101622;border:1px solid #3a4659;border-radius:8px;color:#e7ecf3;font:inherit}
 input:focus{outline:2px solid #a9b3c2;outline-offset:1px}
 .check{display:flex;align-items:center;gap:8px}
-button,.btn{display:inline-block;padding:9px 20px;border-radius:0;border:1px solid #f5f8fc;background:#f5f8fc;color:#0c1016;font:inherit;font-weight:600;cursor:pointer;text-decoration:none}
+button,.btn{display:inline-block;padding:9px 20px;border-radius:0;border:1px solid #f5f8fc;background:#f5f8fc;color:#000000;font:inherit;font-weight:600;cursor:pointer;text-decoration:none}
 button.ghost,.btn.ghost{background:transparent;color:#e7ecf3;border-color:#3a4659;font-weight:400}
 button.danger{background:transparent;color:#f3a77e;border-color:#6b3f2a;font-weight:400}
 .msg{padding:10px 14px;border-radius:8px;margin-bottom:18px;background:#101622;border:1px solid #3a4659}

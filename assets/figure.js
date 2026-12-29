@@ -34,7 +34,7 @@
     const at = r => [r.left - x0 + P, r.top - y0 + TOP];
     const no = fig.querySelector('.fig').textContent, title = fig.querySelector('.panel-title').textContent.slice(no.length);
     g.font = `400 16px ${fam}`; g.fillStyle = tok('--ink-2'); g.fillText(no, P, 30);
-    g.font = `500 25px ${tok('--font-title')}`; g.fillStyle = tok('--title'); g.fillText(title, P, 58);
+    g.font = `400 25px ${tok('--font-title')}`; g.fillStyle = tok('--title'); g.fillText(title, P, 58);
     svgs.forEach((s, i) => { const r = s.getBoundingClientRect(), [x, y] = at(r); g.drawImage(ims[i], x, y, r.width, r.height); });
     marks.forEach(m => {
       const s = getComputedStyle(m), [x, y] = at(m.getBoundingClientRect()), h = m.getBoundingClientRect().height, i = m.querySelector('i'); let tx = x;
