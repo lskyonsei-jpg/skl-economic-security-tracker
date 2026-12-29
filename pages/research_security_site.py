@@ -50,7 +50,7 @@ STYLE = """<style>
 .rs-r { cursor: pointer; }
 .rs-r .hl { opacity: 0; }
 .rs-r.on .hl { opacity: 1; }
-#rs-river { cursor: crosshair; touch-action: pan-y; }
+.rs-river { cursor: crosshair; touch-action: pan-y; }
 .rs-cur { pointer-events: none; }
 .rs-lg { display: flex; flex-wrap: wrap; gap: 4px 26px; margin: 0 0 14px; color: var(--ink-2); }
 .rs-lg i { display: inline-block; width: 13px; height: 13px; margin-right: 9px; border-radius: 50%; vertical-align: -1px; }
@@ -60,20 +60,33 @@ STYLE = """<style>
 .rs-w td:first-child { min-width: 90px; }
 .rs-fig a:hover circle { stroke: #fff; }
 body:not(.ln) :is(.rs-lg, .rs-lg *) { font-size: 13pt !important; }
-@media (max-width: 760px) { .rs-scroll { overflow-x: auto; } .rs-scroll svg { width: 1000px !important; min-width: 1000px; max-width: none !important; } }
+.rs-m { display: none; }
+@media (max-width: 760px) {
+  .rs-d { display: none; }
+  .rs-m { display: block; max-width: 560px; }
+  .rs-w, .rs-w tbody, .rs-w tr, .rs-w td { display: block; width: 100%; min-width: 0 !important; }
+  .rs-w tr:first-child { display: none; }
+  .rs-w tr { padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .rs-w td { padding: 4px 0 !important; border: 0 !important; white-space: normal; }
+  .rs-w td:first-child { color: var(--title); font-weight: 600; }
+  .rs-w td:nth-child(2)::before { content: "위협: "; color: var(--muted); }
+  .rs-w td:nth-child(3)::before { content: "전략: "; color: var(--muted); }
+  .rs-w td:nth-child(4)::before { content: "거버넌스: "; color: var(--muted); }
+}
 </style>"""
 
 # 물길: 화면에 들어오면 왼쪽에서 오른쪽으로 그리고, 마우스를 올리면 그 시점의 단계별 국가 수를 보인다.
-RIVER_JS = """(function(){var D=DATA,s=document.getElementById("rs-river"),w=s.querySelector(".rs-wipe"),c=s.querySelector(".rs-cur"),n=s.querySelectorAll(".rs-n"),
-P=[[1996,236],[2011,330],[2018,440],[2027,1250]],still=matchMedia("(prefers-reduced-motion: reduce)").matches,run=0;
+RIVER_JS = """(function(){var D=DATA;VIEWS.forEach(function(V){var s=document.getElementById(V[0]),P=V[1],W=V[2],L=P[0][1],R=P[3][1],w=s.querySelector(".rs-wipe"),c=s.querySelector(".rs-cur"),n=s.querySelectorAll(".rs-n"),
+still=matchMedia("(prefers-reduced-motion: reduce)").matches,run=0;
 function year(x){for(var i=1;i<P.length;i++)if(x<=P[i][1]||i===P.length-1){var a=P[i-1],b=P[i];return a[0]+(x-a[1])/(b[1]-a[1])*(b[0]-a[0])}}
 function put(y){n.forEach(function(t){t.firstChild.data=D[t.dataset.k].filter(function(v){return v<=y}).length})}
 function rest(){put(9999);c.setAttribute("opacity",0)}
 function at(x){var y=year(x);put(y);c.setAttribute("opacity",1);c.setAttribute("transform","translate("+x+",0)");c.querySelector("text").textContent=Math.floor(y)}
-function play(){var t0;run=1;function f(t){t0=t0||t;var k=Math.min((t-t0)/5200,1),x=236+k*1014;w.setAttribute("width",x);at(x);if(k<1&&run)requestAnimationFrame(f);else{run=0;w.setAttribute("width",1400);rest()}}requestAnimationFrame(f)}
-if(!still&&"IntersectionObserver" in window){w.setAttribute("width",236);var o=new IntersectionObserver(function(e){if(e[0].isIntersecting){o.disconnect();play()}},{threshold:.35});o.observe(s)}
-s.addEventListener("pointermove",function(e){if(run)return;var r=s.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*1400;x<236||x>1250?rest():at(x)});
-s.addEventListener("pointerleave",function(){if(!run)rest()})})();"""
+function play(){var t0;run=1;function f(t){t0=t0||t;var k=Math.min((t-t0)/5200,1),x=L+k*(R-L);w.setAttribute("width",x);at(x);if(k<1&&run)requestAnimationFrame(f);else{run=0;w.setAttribute("width",W);rest()}}requestAnimationFrame(f)}
+if(!still&&"IntersectionObserver" in window){w.setAttribute("width",L);var o=new IntersectionObserver(function(e){if(e[0].isIntersecting){o.disconnect();play()}},{threshold:.35});o.observe(s)}
+function move(e){if(run)return;var r=s.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*W;x<L||x>R?rest():at(x)}
+s.addEventListener("pointermove",move);s.addEventListener("pointerdown",move);
+s.addEventListener("pointerleave",function(){if(!run)rest()})})})();"""
 
 
 def load(path: Path = SEED) -> dict:
@@ -112,27 +125,39 @@ def _row(cid: str, y: float, h: float, inner: str, W: int = 1500, x0: int = 0) -
     return f'<g class="rs-r{" on" if cid == "KOR" else ""}" data-c="{cid}"><rect class="hl" x="{x0}" y="{y}" width="{W - x0}" height="{h}" rx="8" fill="var(--surface-2)"/>{inner}</g>'
 
 
-def _rowname(cy, name, col=None) -> str:
+def _both(fn, d: dict) -> str:
+    """넓은 화면용과 휴대폰용(폭 342) 그림을 함께 넣고 CSS 가 하나만 보인다."""
+    return f'<div class="rs-d">{fn(d)}</div><div class="rs-m">{fn(d, True)}</div>'
+
+
+def _rowname(cy, name, col=None, m=False) -> str:
+    if m:
+        return _t(6, cy + 5, name, 14, INK, "start", "600")
     return (f'<circle cx="24" cy="{cy}" r="8" fill="{col}"/>' if col else "") + _t(46 if col else 16, cy + 7, name, 23, INK, "start", "600")
 
 
-def _sx(ym: str) -> float:
+AXIS_X = {False: ((1996, 236), (2011, 330), (2018, 440), (2027, 1250)), True: ((1996, 4), (2011, 34), (2018, 74), (2027, 338))}
+
+
+def _sx(ym: str, m: bool = False) -> float:
     """1996~2010, 2011~2017년은 간격을 줄이고 2018년부터 고르게 편다."""
-    y, m = ym.split(".")
-    v = int(y) + (int(m) - .5) / 12
-    pts = ((1996, 236), (2011, 330), (2018, 440), (2027, 1250))
+    y, mo = ym.split(".")
+    v = int(y) + (int(mo) - .5) / 12
+    pts = AXIS_X[m]
     for (a, xa), (b, xb) in zip(pts, pts[1:]):
         if v <= b:
             return xa + (v - a) / (b - a) * (xb - xa)
     return pts[-1][1]
 
 
-def fig_upstream(d: dict) -> str:
+def _river(d: dict, m: bool = False) -> str:
     """앞단 이동의 물길. 띠의 두께 = 그 단계의 규제를 둔 곳의 수. 하류에서 갈라진 물길이 제도 시작 시점에 중류와 상류에 닿는다."""
-    W, H, GAP, END = 1400, 880, 13, 1250
+    W, H, GAP, END = (342, 560, 7, 338) if m else (1400, 880, 13, 1250)
+    X1, g = AXIS_X[m][0][1], "m" if m else ""   # g = id 접미사
+    sx = lambda ym: _sx(ym, m)
     ids = [c["id"] for c in d["countries"]]
     at = {(r["c"], r["k"]): r["ym"] for r in d["stages"]}
-    top = {k: y for k, _, _, _, y, _ in LANE}
+    top = {"res": 84, "inv": 264, "trd": 444} if m else {k: y for k, _, _, _, y, _ in LANE}
     slot = {}
     for k in ("inv", "res"):
         for n, c in enumerate(sorted(ids, key=lambda c: at[c, k])):
@@ -140,108 +165,135 @@ def fig_upstream(d: dict) -> str:
     for n, c in enumerate(sorted(ids, key=lambda c: at[c, "exp"], reverse=True)):
         slot[c, "trd"] = top["trd"] + n * GAP
     out = ['<defs>'
-           f'<linearGradient id="rs-g1" gradientUnits="userSpaceOnUse" x1="0" y1="{top["trd"]}" x2="0" y2="{top["inv"] + 90}"><stop offset="0" stop-color="#6a6a6a"/><stop offset="1" stop-color="#a8a8a8"/></linearGradient>'
-           f'<linearGradient id="rs-g2" gradientUnits="userSpaceOnUse" x1="0" y1="{top["trd"]}" x2="0" y2="{top["res"] + 90}"><stop offset="0" stop-color="#6a6a6a"/><stop offset=".5" stop-color="#a8a8a8"/><stop offset="1" stop-color="#ffffff"/></linearGradient>'
-           f'<clipPath id="rs-clip"><rect class="rs-wipe" x="0" y="0" width="{W}" height="{H}"/></clipPath></defs>']
+           f'<linearGradient id="rs-g1{g}" gradientUnits="userSpaceOnUse" x1="0" y1="{top["trd"]}" x2="0" y2="{top["inv"] + (40 if m else 90)}"><stop offset="0" stop-color="#6a6a6a"/><stop offset="1" stop-color="#a8a8a8"/></linearGradient>'
+           f'<linearGradient id="rs-g2{g}" gradientUnits="userSpaceOnUse" x1="0" y1="{top["trd"]}" x2="0" y2="{top["res"] + (40 if m else 90)}"><stop offset="0" stop-color="#6a6a6a"/><stop offset=".5" stop-color="#a8a8a8"/><stop offset="1" stop-color="#ffffff"/></linearGradient>'
+           f'<clipPath id="rs-clip{g}"><rect class="rs-wipe" x="0" y="0" width="{W}" height="{H}"/></clipPath></defs>']
     # 시간축
-    for y in (1996, 2011, *range(2018, 2027)):
-        x = _sx(f"{y}.01")
-        out.append(f'<line x1="{x:.1f}" y1="70" x2="{x:.1f}" y2="{H - 60}" stroke="{GRID}" stroke-width="1"/>' + _t(x, H - 26, y, 21, SUB, "middle"))
-    climbs, lanes, half = [], [], {}
+    for y in (1996, 2018, 2020, 2022, 2024, 2026) if m else (1996, 2011, *range(2018, 2027)):
+        x = sx(f"{y}.01")
+        out.append(f'<line x1="{x:.1f}" y1="{20 if m else 70}" x2="{x:.1f}" y2="{H - (30 if m else 60)}" stroke="{GRID}" stroke-width="1"/>'
+                   + (_t(0 if y == 1996 else x, H - 10, y, 12, SUB, "start" if y == 1996 else "middle") if m else _t(x, H - 26, y, 21, SUB, "middle")))
+    climbs, lanes = [], []
     col = {k: v for k, *_, v in LANE}
     line = lambda path, ink: f'<path d="{path}" fill="none" stroke="{ink}" stroke-width="{GAP + .8}"/>'
 
     def climb(c: str, a: str, b: str, ink: str) -> None:
         """올라가는 구간은 띠 뒤에, 도달한 뒤의 구간은 띠로 앞에 그린다."""
-        x, ya, yb = _sx(at[c, b]), slot[c, a], slot[c, b]
-        run = 90 if x < 420 else 150 if ya - yb < 400 else 230   # 2018년 이전은 축이 좁아 곡선도 좁힌다
-        x0 = max(x - run, _sx(at[c, a]) if a == "inv" else 236)   # 중류에 닿은 뒤에만 상류로 갈라진다
+        x, ya, yb = sx(at[c, b]), slot[c, a], slot[c, b]
+        run = (26 if x < 74 else 46 if ya - yb < 250 else 68) if m else 90 if x < 420 else 150 if ya - yb < 400 else 230   # 2018년 이전은 축이 좁아 곡선도 좁힌다
+        x0 = max(x - run, sx(at[c, a]) if a == "inv" else X1)   # 중류에 닿은 뒤에만 상류로 갈라진다
         climbs.append(line(f"M{x0:.1f} {ya}C{x0 + (x - x0) * .62:.1f} {ya} {x0 + (x - x0) * .38:.1f} {yb} {x:.1f} {yb}l1 0", ink))
         lanes.append(line(f"M{x:.1f} {yb}L{END} {yb}", col[b]))
 
     for c in ids:
-        y, x = slot[c, "trd"], _sx(at[c, "exp"])
-        lanes += [line(f"M236 {y}L{x:.1f} {y}", col["trd"]), line(f"M{x:.1f} {y}L{END} {y}", "#8c8c8c")]
-        climb(c, "trd", "inv", "url(#rs-g1)")
-        climb(c, "inv" if at[c, "inv"] < at[c, "res"] else "trd", "res", "url(#rs-g2)")
-    for k in ("inv", "res"):
-        c = sorted(ids, key=lambda c: at[c, k])[4]
-        half[k] = at[c, k]
-    out.append('<g clip-path="url(#rs-clip)">' + "".join(climbs + lanes)
-               + _t(_sx("2024.03"), top["trd"] + 144, "신흥기술 수출통제", 21, SUB, "middle") + "</g>")
-    for x in ((_sx("1996.01") + _sx("2011.01")) / 2, (_sx("2011.01") + _sx("2018.01")) / 2):   # 축을 줄인 구간
-        out.append(f'<path d="M{x - 9:.1f} {H - 24}l7 -20M{x + 2:.1f} {H - 24}l7 -20" stroke="{SUB}" stroke-width="2" fill="none"/>')
+        y, x = slot[c, "trd"], sx(at[c, "exp"])
+        lanes += [line(f"M{X1} {y}L{x:.1f} {y}", col["trd"]), line(f"M{x:.1f} {y}L{END} {y}", "#8c8c8c")]
+        climb(c, "trd", "inv", f"url(#rs-g1{g})")
+        climb(c, "inv" if at[c, "inv"] < at[c, "res"] else "trd", "res", f"url(#rs-g2{g})")
+    half = {k: sorted(at[c, k] for c in ids)[4] for k in ("inv", "res")}
+    out.append(f'<g clip-path="url(#rs-clip{g})">' + "".join(climbs + lanes)
+               + _t(sx("2024.03"), top["trd"] + (82 if m else 144), "신흥기술 수출통제", 12 if m else 21, SUB, "middle") + "</g>")
+    ax = [sx("1996.01"), sx("2011.01"), sx("2018.01")]
+    for x in [(ax[0] + ax[2]) / 2 + 8] if m else [(ax[0] + ax[1]) / 2, (ax[1] + ax[2]) / 2]:   # 축을 줄인 구간
+        q, h, b0 = (4, -11, H - 10) if m else (7, -20, H - 24)
+        out.append(f'<path d="M{x - q - 2:.1f} {b0}l{q} {h}M{x + 1:.1f} {b0}l{q} {h}" stroke="{SUB}" stroke-width="{1.2 if m else 2}" fill="none"/>')
+    halo = lambda t: t.replace("<text ", '<text stroke="#000" stroke-width="8" stroke-linejoin="round" paint-order="stroke" ')
     for k, a, b, sub, y, _ in LANE:
+        if m:
+            y = top[k] - 38
+            out.append(halo(_t(0, y, b, 20, INK)) + halo(_t(46, y, f"{a}, {sub}", 13, SUB)))
+            out.append(halo(f'<text class="rs-n" data-k="{k}" x="{W}" y="{y}" font-size="22" fill="{INK}" text-anchor="end">10<tspan dx="4" font-size="13" fill="{SUB}">/10</tspan></text>'))
+            if k in half:
+                out.append(halo(_t(W, y + 18, f"5곳째 {half[k]}", 12, SUB, "end")))
+            continue
         if k in half:
             out.append(_t(W, y + 92, f"5곳째 {half[k]}", 21, SUB, "end"))
         out.append(_t(0, y + 8, a, 21, SUB) + _t(0, y + 48, b, 34, INK) + _t(0, y + 82, sub, 21, SUB))
         out.append(f'<text class="rs-n" data-k="{k}" x="{W}" y="{y + 56}" font-size="44" fill="{INK}" text-anchor="end">10<tspan font-size="21" fill="{SUB}">/10</tspan></text>')
-    out.append(f'<g class="rs-cur" opacity="0"><line x1="0" y1="56" x2="0" y2="{H - 60}" stroke="#ffffff" stroke-width="1.5"/>' + _t(0, 40, "", 23, INK, "middle") + "</g>")
-    svg = _svg(W, H, out).replace("<svg ", '<svg id="rs-river" role="img" aria-label="규제가 교역에서 투자, 연구 단계로 올라가는 흐름" ', 1)
-    key = lambda k: sorted(int(at[c, k][:4]) + (int(at[c, k][5:]) - .5) / 12 for c in ids)
-    data = json.dumps({"res": key("res"), "inv": key("inv"), "trd": [1995.5] + [1996.9] * 9}, separators=(",", ":"))
-    return f'<div class="rs-fig rs-scroll">{svg}</div><script>{RIVER_JS.replace("DATA", data)}</script>'
+    out.append(f'<g class="rs-cur" opacity="0"><line x1="0" y1="{20 if m else 56}" x2="0" y2="{H - (30 if m else 60)}" stroke="#ffffff" stroke-width="1.5"/>' + _t(0, 14 if m else 40, "", 14 if m else 23, INK, "middle") + "</g>")
+    return _svg(W, H, out).replace("<svg ", f'<svg id="rs-river{g}" class="rs-river" role="img" aria-label="규제가 교역에서 투자, 연구 단계로 올라가는 흐름" ', 1)
 
 
-def fig_matrix(d: dict) -> str:
-    """행 = 국가(유형별), 열 = 기준 6개. 맨 아래 = 해당 국가 수."""
-    W, X0, CW, Y0, RH, GAP = 1500, 420, 168, 104, 54, 16
+def fig_upstream(d: dict) -> str:
+    key = lambda k: sorted(int(r["ym"][:4]) + (int(r["ym"][5:]) - .5) / 12 for r in d["stages"] if r["k"] == k)
+    dump = lambda v: json.dumps(v, separators=(",", ":"))
+    js = RIVER_JS.replace("DATA", dump({"res": key("res"), "inv": key("inv"), "trd": [1995.5] + [1996.9] * 9}))
+    js = js.replace("VIEWS", dump([["rs-river", AXIS_X[False], 1400], ["rs-riverm", AXIS_X[True], 342]]))
+    return f'<div class="rs-fig">{_both(_river, d)}</div><script>{js}</script>'
+
+
+def _matrix(d: dict, m: bool = False) -> str:
+    """행 = 국가(유형별), 열 = 기준 6개. 맨 아래 = 해당 국가 수. 휴대폰은 유형 이름을 묶음 위에 둔다."""
+    W, X0, CW, Y0, RH, GAP = (342, 62, 45, 74, 38, 14) if m else (1500, 420, 168, 104, 54, 16)
+    BW, BH, SW = (15, 9, 1.6) if m else (48, 14, 2.5)
     cs = d["countries"]
-    xc = lambda j: X0 + CW * (j + .5) + (j // 2) * 18
+    xc = lambda j: X0 + CW * (j + .5) + (j // 2) * (5 if m else 18)
     out = []
     for i, k in enumerate("tsg"):
-        a, b = xc(2 * i) - CW / 2 + 8, xc(2 * i + 1) + CW / 2 - 8
-        out.append(_t((a + b) / 2, 28, AXIS[k], 23, INK, "middle", "600") + f'<line x1="{a}" y1="44" x2="{b}" y2="44" stroke="var(--line-strong)" stroke-width="1.5"/>')
+        a, b = xc(2 * i) - CW / 2 + (3 if m else 8), xc(2 * i + 1) + CW / 2 - (3 if m else 8)
+        out.append(_t((a + b) / 2, 14 if m else 28, AXIS[k], 14 if m else 23, INK, "middle", "600") + f'<line x1="{a}" y1="{24 if m else 44}" x2="{b}" y2="{24 if m else 44}" stroke="var(--line-strong)" stroke-width="1.5"/>')
     for j, (_, _, n, _) in enumerate(CRIT):
-        out.append(_t(xc(j), 78, n, 21, SUB, "middle"))
+        if m:
+            out += [_t(xc(j), 42 + 15 * i, w, 12, SUB, "middle") for i, w in enumerate(n.rsplit(" ", 1))]
+        else:
+            out.append(_t(xc(j), 78, n, 21, SUB, "middle"))
     y = Y0
     for k, tn in d["types"].items():
         grp = [c for c in cs if c["type"] == k]
         h = RH * len(grp)
         out.append(f'<line x1="0" y1="{y - GAP / 2}" x2="{W}" y2="{y - GAP / 2}" stroke="{GRID}" stroke-width="1.5"/>')
-        out.append(f'<rect x="4" y="{y + 6}" width="6" height="{h - 12}" rx="3" fill="var(--line-strong)"/>' + _t(26, y + 34, tn, 22, SUB))
+        if m:
+            out.append(_t(0, y + 16, tn, 13, SUB))
+            y += 24
+        else:
+            out.append(f'<rect x="4" y="{y + 6}" width="6" height="{h - 12}" rx="3" fill="var(--line-strong)"/>' + _t(26, y + 34, tn, 22, SUB))
         for c in grp:
             cy = y + RH / 2
             mark = len(out)
-            out.append(_t(215, cy + 7, c["ko"], 23, INK, "start", "600"))
+            out.append(_rowname(cy, c["ko"], m=True) if m else _t(215, cy + 7, c["ko"], 23, INK, "start", "600"))
             for j, (ax, p, _, vals) in enumerate(CRIT):
                 v, alt = c[ax][p], c["altp"].get(ax) == p
                 col = MARK
-                m = (f'<rect x="{xc(j) - 48}" y="{cy - 14}" width="96" height="28" rx="6" fill="{col if v and not alt else "none"}" stroke="{col}" stroke-width="{2.5 if v or alt else 0}"'
-                     + (' stroke-dasharray="5 5"' if alt and not v else "") + '/>') if v or alt else f'<line x1="{xc(j) - 9}" y1="{cy}" x2="{xc(j) + 9}" y2="{cy}" stroke="{MUTE}" stroke-width="2"/>'
+                mk = (f'<rect x="{xc(j) - BW}" y="{cy - BH}" width="{BW * 2}" height="{BH * 2}" rx="{4 if m else 6}" fill="{col if v and not alt else "none"}" stroke="{col}" stroke-width="{SW if v or alt else 0}"'
+                     + (' stroke-dasharray="' + ("3 3" if m else "5 5") + '"' if alt and not v else "") + '/>') if v or alt else f'<line x1="{xc(j) - (5 if m else 9)}" y1="{cy}" x2="{xc(j) + (5 if m else 9)}" y2="{cy}" stroke="{MUTE}" stroke-width="2"/>'
                 tip = html.escape(f'{c["ko"]}, {vals[v]}: {c["why"][ax]}' + (f' ({c["alt"][ax]})' if alt else ""))
-                out.append(f'<g><rect x="{xc(j) - CW / 2}" y="{y}" width="{CW}" height="{RH}" fill="transparent"/>{m}<title>{tip}</title></g>')
-            out[mark:] = [_row(c["id"], y + 2, RH - 4, "".join(out[mark:]), W, 190)]
+                out.append(f'<g><rect x="{xc(j) - CW / 2}" y="{y}" width="{CW}" height="{RH}" fill="transparent"/>{mk}<title>{tip}</title></g>')
+            out[mark:] = [_row(c["id"], y + 2, RH - 4, "".join(out[mark:]), W, 0 if m else 190)]
             y += RH
         y += GAP
-    out.append(f'<line x1="0" y1="{y - GAP / 2}" x2="{W}" y2="{y - GAP / 2}" stroke="var(--line-strong)" stroke-width="1.5"/>' + _t(26, y + 34, "해당 국가", 22, SUB))
+    out.append(f'<line x1="0" y1="{y - GAP / 2}" x2="{W}" y2="{y - GAP / 2}" stroke="var(--line-strong)" stroke-width="1.5"/>' + (_t(6, y + 22, "해당 국가", 12, SUB) if m else _t(26, y + 34, "해당 국가", 22, SUB)))
     for j, (ax, p, _, _) in enumerate(CRIT):
-        out.append(_t(xc(j), y + 36, f"{sum(c[ax][p] for c in cs)}/{len(cs)}", 25, INK, "middle", "600"))
+        out.append(_t(xc(j), y + (22 if m else 36), f"{sum(c[ax][p] for c in cs)}/{len(cs)}", 13 if m else 25, INK, "middle", "600"))
+    return _svg(W, int(y + (34 if m else 60)), out)
+
+
+def fig_matrix(d: dict) -> str:
+    cs = d["countries"]
     lg = ('<div class="rs-lg"><span><i class="sq" style="background:var(--ink-2)"></i>해당</span><span><i class="sq o"></i>해당, 기준에 따라 달라짐</span>'
           '<span><i class="sq o" style="border-style:dashed"></i>비해당, 기준에 따라 달라짐</span></div>')
     rows = "".join("<tr><td>" + c["ko"] + "</td>" + "".join("<td>" + html.escape(c["why"][a]) + (". 다른 기준: " + html.escape(c["alt"][a]) if a in c["alt"] else "") + "</td>" for a in "tsg") + "</tr>" for c in cs)
-    return (f'<div class="rs-fig">{lg}<div class="rs-scroll">{_svg(W, int(y + 60), out)}</div></div>'
+    return (f'<div class="rs-fig">{lg}{_both(_matrix, d)}</div>'
             f'<details style="margin-top:14px"><summary>판정 근거</summary><div class="tablebox"><table class="rs-w"><tr><th>국가</th><th>위협</th><th>전략</th><th>거버넌스</th></tr>{rows}</table></div></details>')
 
 
-def fig_align(d: dict) -> str:
+def _align(d: dict, m: bool = False) -> str:
     """동조화의 세 경로. 채움 = 문서나 합의로 확인, 속 빔 = 회원이지만 문서 언급을 찾지 못함."""
     nm = _name(d)
     has = {(r["a"], r["b"]) for r in d["refs"] if r["kind"] == "n"}
     MEM = {"MOU": (), "EUN": ("FRA", "DEU", "NLD"), "G7": ("USA", "CAN", "FRA", "GBR", "DEU", "JPN", "EU")}
     cols = (("MOU", "대미", "기술번영합의"), ("EUN", "유럽 역내", "EU 규범"), ("G7", "G7", "공동 규범"))
     rows = ["KOR", "JPN", "GBR", "DEU", "NLD", "FRA", "CAN", "EU", "USA", "AUS"]
-    W, X0, CW, Y0, RH = 1500, 300, 400, 96, 50
+    W, X0, CW, Y0, RH = (342, 78, 88, 48, 38) if m else (1500, 300, 400, 96, 50)
     H = Y0 + RH * len(rows) + 10
     out = []
     for j, (_, a, b) in enumerate(cols):
-        out.append(_t(X0 + CW * (j + .5), 32, a, 23, INK, "middle", "600") + _t(X0 + CW * (j + .5), 66, b, 20, SUB, "middle"))
+        out.append(_t(X0 + CW * (j + .5), 14 if m else 32, a, 14 if m else 23, INK, "middle", "600") + _t(X0 + CW * (j + .5), 34 if m else 66, b, 12 if m else 20, SUB, "middle"))
     for i, c in enumerate(rows):
         y = Y0 + RH * i
         cy = y + RH / 2
         out.append(f'<line x1="0" y1="{y}" x2="{W}" y2="{y}" stroke="{GRID}" stroke-width="1"/>')
         mark = len(out)
-        out.append(_rowname(cy, nm[c]))
+        out.append(_rowname(cy, nm[c], m=m))
         for j, (k, a, _) in enumerate(cols):
             hit, mem = (c, k) in has, c in MEM[k]
             if not (hit or mem):
@@ -250,14 +302,18 @@ def fig_align(d: dict) -> str:
             if hit and k == "G7" and not mem:
                 src = "비회원. " + src
             x = X0 + CW * (j + .5)
-            out.append(f'<g><rect x="{x - 60}" y="{y}" width="120" height="{RH}" fill="transparent"/><rect x="{x - 48}" y="{cy - 13}" width="96" height="26" rx="6" fill="{MARK if hit else "none"}" stroke="{MARK}" stroke-width="2.5"/><title>{html.escape(nm[c] + ": " + src)}</title></g>')
+            out.append(f'<g><rect x="{x - (40 if m else 60)}" y="{y}" width="{80 if m else 120}" height="{RH}" fill="transparent"/><rect x="{x - (24 if m else 48)}" y="{cy - (9 if m else 13)}" width="{48 if m else 96}" height="{18 if m else 26}" rx="{4 if m else 6}" fill="{MARK if hit else "none"}" stroke="{MARK}" stroke-width="{1.6 if m else 2.5}"/><title>{html.escape(nm[c] + ": " + src)}</title></g>')
         out[mark:] = [_row(c, y + 2, RH - 4, "".join(out[mark:]), W)]
+    return _svg(W, H, out)
+
+
+def fig_align(d: dict) -> str:
     lg = f'<div class="rs-lg"><span><i class="sq" style="background:{MARK}"></i>문서나 합의로 확인</span><span><i class="sq o" style="border-color:{MARK}"></i>회원, 문서 언급 미확인</span></div>'
-    return f'<div class="rs-fig">{lg}<div class="rs-scroll">{_svg(W, H, out)}</div></div>'
+    return f'<div class="rs-fig">{lg}{_both(_align, d)}</div>'
 
 
-def fig_refs(d: dict) -> str:
-    """행 = 참조하는 문서의 국가, 열 = 참조되는 제도."""
+def _refs(d: dict, m: bool = False) -> str:
+    """행 = 참조하는 문서의 국가, 열 = 참조되는 제도. 휴대폰은 열 이름을 두 줄로 엇갈려 놓는다."""
     nm = _name(d)
     ids = [c["id"] for c in d["countries"]]
     refs = {}
@@ -268,29 +324,33 @@ def fig_refs(d: dict) -> str:
     odeg = {a: len({b for x, b in refs if x == a}) for a in ids}
     rows = sorted(ids, key=lambda a: -odeg[a])
     cols = sorted([c for c in ids if c != "EU"], key=lambda b: -deg[b])
-    W, X0, CW, Y0, RH = 1500, 220, 138, 96, 50
+    W, X0, CW, Y0, RH = (342, 66, 30, 72, 38) if m else (1500, 220, 138, 96, 50)
     yb = Y0 + RH * len(rows)
-    out = [_t(16, 32, "참조한 국가", 21, SUB), _t(X0 + 10, 32, "참조된 제도", 21, SUB)]
+    out = [_t(6, 14, "참조한 국가", 12, SUB), _t(W, 14, "참조된 제도", 12, SUB, "end")] if m else [_t(16, 32, "참조한 국가", 21, SUB), _t(X0 + 10, 32, "참조된 제도", 21, SUB)]
     for j, b in enumerate(cols):
         x = X0 + CW * (j + .5)
-        out.append(_t(x, 72, nm[b], 21, INK, "middle") + _t(x, yb + 40, deg[b], 23, INK, "middle", "600"))
+        out.append(_t(x, 40 + 20 * (j % 2) if m else 72, nm[b], 12 if m else 21, INK, "middle") + _t(x, yb + (24 if m else 40), deg[b], 14 if m else 23, INK, "middle", "600"))
     for i, a in enumerate(rows):
         cy = Y0 + RH * (i + .5)
         out.append(f'<line x1="0" y1="{Y0 + RH * i}" x2="{W}" y2="{Y0 + RH * i}" stroke="{GRID}" stroke-width="1"/>')
         mark = len(out)
-        out.append(_rowname(cy, nm[a]))
+        out.append(_rowname(cy, nm[a], m=m))
         for j, b in enumerate(cols):
-            x = X0 + CW * (j + .5)
+            x, e = X0 + CW * (j + .5), 5 if m else 8
             if a == b:
-                out.append(f'<line x1="{x - 8}" y1="{cy + 8}" x2="{x + 8}" y2="{cy - 8}" stroke="var(--line-strong)" stroke-width="1.5"/>')
+                out.append(f'<line x1="{x - e}" y1="{cy + e}" x2="{x + e}" y2="{cy - e}" stroke="var(--line-strong)" stroke-width="1.5"/>')
             hit = refs.get((a, b))
             if hit:
                 tip = html.escape(f"{nm[a]}: " + ", ".join(r["d"] for r in hit))
-                g = f'<rect x="{x - 40}" y="{cy - 24}" width="80" height="48" fill="transparent"/><circle cx="{x}" cy="{cy}" r="11" fill="{MARK}" stroke="var(--surface)" stroke-width="2"/><title>{tip}</title>'
+                g = f'<rect x="{x - (15 if m else 40)}" y="{cy - (19 if m else 24)}" width="{30 if m else 80}" height="{38 if m else 48}" fill="transparent"/><circle cx="{x}" cy="{cy}" r="{6.5 if m else 11}" fill="{MARK}" stroke="var(--surface)" stroke-width="2"/><title>{tip}</title>'
                 out.append(f'<a href="{html.escape(hit[-1]["u"])}" target="_blank" rel="noopener">{g}</a>' if hit[-1]["u"] else f"<g>{g}</g>")
         out[mark:] = [_row(a, Y0 + RH * i + 2, RH - 4, "".join(out[mark:]), W)]
-    out.append(f'<line x1="0" y1="{yb}" x2="{W}" y2="{yb}" stroke="var(--line-strong)" stroke-width="1.5"/>' + _t(16, yb + 40, "참조한 곳", 21, SUB))
-    return f'<div class="rs-fig rs-scroll">{_svg(W, yb + 60, out)}</div>'
+    out.append(f'<line x1="0" y1="{yb}" x2="{W}" y2="{yb}" stroke="var(--line-strong)" stroke-width="1.5"/>' + _t(6 if m else 16, yb + (24 if m else 40), "참조한 곳", 12 if m else 21, SUB))
+    return _svg(W, yb + (36 if m else 60), out)
+
+
+def fig_refs(d: dict) -> str:
+    return f'<div class="rs-fig">{_both(_refs, d)}</div>'
 
 
 def _srcs(groups) -> str:
