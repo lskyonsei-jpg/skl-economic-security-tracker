@@ -54,6 +54,7 @@
   stage.addEventListener('pointermove', e => { const r = stage.getBoundingClientRect(); mouse.tx = e.clientX - r.left; mouse.ty = e.clientY - r.top; mouse.ta = 1; });
   stage.addEventListener('pointerleave', () => { mouse.ta = .55; });
   const R = 260;
+  let raf = 0;
   function frame(t) {
     mouse.x += (mouse.tx - mouse.x) * .08; mouse.y += (mouse.ty - mouse.y) * .08; mouse.a += (mouse.ta - mouse.a) * .05;
     ctx.clearRect(0, 0, W, H);
@@ -73,7 +74,11 @@
       ctx.beginPath(); ctx.arc(nx, ny, 1.1 + k * 1.2, 0, 6.283); ctx.fill();
       if (k > .55) { ctx.fillStyle = `rgba(180,215,255,${a * .18})`; ctx.beginPath(); ctx.arc(nx, ny, 6 * k, 0, 6.283); ctx.fill(); }
     }
-    requestAnimationFrame(frame);
+    raf = requestAnimationFrame(frame);
   }
-  requestAnimationFrame(frame);
+  /* 첫 화면이 보일 때만 그린다 */
+  new IntersectionObserver(es => {
+    cancelAnimationFrame(raf);
+    if (es[es.length - 1].isIntersecting) raf = requestAnimationFrame(frame);
+  }).observe(stage);
 })();

@@ -420,13 +420,14 @@ svg text[fill="#1a202c"] { fill: var(--title) !important; }
 
 /* ================= 공통 층: 유리 지구본 ================= */
 html { background: var(--bg); }
-body {
+body { background: transparent; letter-spacing: -0.01em; }
+/* 고정 배경은 별도 층에 둔다. background-attachment: fixed 는 스크롤할 때마다 본문(해저케이블의 큰 SVG)을 다시 그리게 한다 (2026-12-29) */
+body:not(.ln)::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; will-change: transform;
   background:
     radial-gradient(1100px 620px at 82% -8%, rgba(70, 110, 180, .16), transparent 62%),
     radial-gradient(900px 600px at -10% 110%, rgba(40, 70, 130, .10), transparent 60%),
     var(--bg);
-  background-attachment: fixed;
-  letter-spacing: -0.01em;
 }
 a:hover { text-decoration-color: var(--mint); }
 h1, h2, h3, h4 { font-family: var(--font-title); font-weight: 500; letter-spacing: -0.025em; }
