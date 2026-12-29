@@ -1,4 +1,4 @@
-/* 첫 화면 전용 (2026-12-29, 참조: pagani.com/huayra). 한 화면에 한 패널, 전폭 사진, 왼쪽 번호 목차. 내비와 푸터, 토큰은 site.css. */
+/* 첫 화면 전용 (2026-12-29, 참조: pagani.com/huayra). 한 화면에 한 패널, 전폭 사진, 왼쪽 번호 목차. 내비와 푸터, 토큰은 site.css, 사진은 assets/img. */
 .ln { font-size: 20px; line-height: 1.6; background: #000; }
 .ln .site-nav { position: fixed; left: 0; right: 0; background: none; }
 .sc { position: relative; display: flex; align-items: center; min-height: 100vh; min-height: 100svh; overflow: hidden; background: #000; isolation: isolate; }
