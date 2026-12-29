@@ -176,3 +176,16 @@ body.ln { font-size: 20px; line-height: 1.55; background: #05070a; color: #e7ecf
   .th-private .stage .copy { top: 30%; bottom: auto; }
 }
 @media (prefers-reduced-motion: reduce) { .th-private .stage .sea img { animation: none !important; opacity: 1 !important; } }
+
+/* 카드의 대표 수치 (2026-12-29) */
+.pcard .no { font-family: "JetBrains Mono", monospace; font-size: 15px; font-weight: 400; line-height: 1.4; letter-spacing: 0; background: none; color: #7c8592; }
+.pcard h3 { margin: 26px 0 10px; min-height: 2.6em; }
+@media (max-width: 1100px) { .pcard h3 { min-height: 0; } }
+.cs { margin: 40px 0 28px; }
+.cs-n { display: flex; align-items: baseline; gap: 6px; font-size: 19px; color: #858c97; }
+.cs-n b { font-size: 68px; font-weight: 250; line-height: 1; letter-spacing: -0.05em; color: #f5f7fa; font-variant-numeric: tabular-nums; }
+.cs-l { margin-top: 12px; font-size: 16px; line-height: 1.5; color: #a1abba; }
+.cs-f { height: 72px; margin-top: 26px; }
+.cs-f svg { display: block; width: 100%; height: 72px; opacity: .8; }
+.cards[style*="--n:3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 1100px) { .cards[style*="--n"] { grid-template-columns: minmax(0, 1fr); } }

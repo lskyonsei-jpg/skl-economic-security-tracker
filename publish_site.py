@@ -26,10 +26,12 @@ import os
 import re
 import shutil
 import sys
+from collections import Counter
 from datetime import datetime
 from pathlib import Path
 
 import ai_coop_site
+import figure
 import ip_risk_site
 import research_security_site
 import subsea_site
@@ -108,6 +110,7 @@ def asset_v(name: str) -> str:
 # 2026-12-21: 다시 한 패널(3, Subsea Cables)로 묶고 미-중, 영-미, 그림(subsea_figs.html) 세 쪽을 하위 탭으로 둔다. 패널 4 번호는 비운다.
 # 2026-12-23: 네 쪽을 subsea.html 한 쪽으로 합쳤다.
 # build(scope=...) 가 이 값을 바꾸고, 내비·랜딩·자료·코드북이 모두 이 값을 보고 그 범위의 패널만 싣는다.
+READY6 = False   # 패널 6(Reconnection Dynamics)은 내용이 들어갈 때까지 내비와 첫 화면에서 숨긴다(2026-12-29)
 SCOPES = {"public": ("2",), "private": ("1", "3", "5", "6"), "all": ("1", "2", "3", "5", "6")}
 PANEL_OF = {"ip_risk.html": "1", "ai_coop.html": "2", "subsea.html": "3", "research_security.html": "5",
             "reconnection_semiconductors.html": "6", "reconnection_rare_earths.html": "6"}
@@ -166,7 +169,7 @@ def nav(current: str) -> str:
         return f'<a href="{h}"{chr(32) + CUR if h == current else ""}>{t}</a>'
 
     items = "".join(link(h, t) for h, t in NAV if in_scope(PANEL_OF[h]))
-    if in_scope("6"):
+    if in_scope("6") and READY6:
         items += nav_group("Reconnection Dynamics", [(h, t) for h, t, _ in RECONNECTION], current)
     if SCOPE == "public":   # 공개 사이트에는 계정이 없어 자료와 코드북을 그대로 편다
         items += "".join(link(h, t) for h, t in ADMIN_PAGES)
@@ -187,17 +190,18 @@ def footer(asof: str, built: str) -> str:
 def page(title: str, hero: str, body: str, *, current: str = "", asof: str | None = None,
          head: str = "", depth: int = 0) -> str:
     """hero 는 민트 띠 안쪽(eyebrow·h1 등). 비우면 띠와 Last update 를 넣지 않는다(변경 리포트).
-    asof 는 푸터의 자료 기준일. 주지 않으면 GTA 자료 기준일(state.json)."""
+    asof 는 히어로 아래와 푸터의 자료 기준일. 주지 않으면 그 사이트의 기본 자료 기준일. 빈 문자열이면 적지 않는다."""
     now = datetime.now()
+    asof = default_asof() if asof is None else asof
     up = "../" * depth
     chrome_nav = nav(current)
-    foot = footer(STATE.get("data_end_date", "—") if asof is None else asof, now.strftime("%Y-%m-%d %H:%M"))
+    foot = footer(asof, now.strftime("%Y-%m-%d %H:%M"))
     if depth:
         chrome_nav = chrome_nav.replace('href="', f'href="{up}').replace(f'href="{up}/', 'href="/')
         foot = foot.replace('href="', f'href="{up}')
-    if hero:   # Last update = 사이트를 마지막으로 만든 날 (자료 기준일은 푸터)
+    if hero:   # 사이트를 만든 날은 푸터에만 적는다(2026-12-29)
         hero = (f'<header class="hero"><div class="wrap">{hero}</div></header>\n'
-                f'<div class="wrap last-update">Last update {now:%Y-%m-%d}</div>\n')
+                + (f'<div class="wrap last-update">자료 기준일 {html.escape(asof)}</div>\n' if asof else ""))
     return f"""<!doctype html>
 <html lang="ko">
 <head>
@@ -209,10 +213,17 @@ def page(title: str, hero: str, body: str, *, current: str = "", asof: str | Non
 <body>
 {chrome_nav}
 {hero}{body}
-{foot}
+{foot}{f'<script src="{up}figure.js?v={asset_v("figure.js")}"></script>' if 'data-fig=' in body else ""}
 </body>
 </html>
 """
+
+
+def default_asof() -> str:
+    """공개 사이트는 AI 협력 사건 자료, 비공개 사이트는 GTA 자료의 기준일."""
+    if SCOPE == "public":
+        return ai_coop_site.load_events()[1]["as_of"][:10] or "—"
+    return STATE.get("data_end_date", "—")
 
 
 ROW_RE = re.compile(r"<tr>(.*?)</tr>", re.S)
@@ -325,7 +336,50 @@ PANELS = [
 ]
 
 
-def render_index() -> str:
+def _bars(values: list, colours: list) -> str:
+    """카드의 작은 막대그림. values[i] 는 아래부터 쌓을 값의 목록."""
+    top, n, out = max(map(sum, values)) or 1, len(values), []
+    for i, v in enumerate(values):
+        y = 72.0
+        for x, c in zip(v, colours):
+            h = 70 * x / top
+            y -= h
+            if h:
+                out.append(f'<rect x="{i * 320 / n:.1f}" y="{y:.1f}" width="{320 / n - 3:.1f}" height="{h:.1f}" fill="{c}"/>')
+    return f'<svg viewBox="0 0 320 72" preserveAspectRatio="none" aria-hidden="true">{"".join(out)}</svg>'
+
+
+def card_stat(href: str, out: Path) -> str:
+    """첫 화면 카드의 대표 수치와 작은 그림. 패널이 만든 JSON 만 읽고, 자료가 없거나 모양이 바뀌면 비워 둔다."""
+    load = lambda f: json.loads((out / f).read_text(encoding="utf-8"))
+    try:
+        if href == "ip_risk.html":
+            ms = [m for m in load("ip_sectors.json")["measures"] if not m["x"]]
+            ys = range(min(m["y"] for m in ms), max(m["y"] for m in ms) + 1)
+            c = Counter((m["y"], m["m"]) for m in ms)
+            n, unit, label = len(ms), "건", f"미국과 중국의 산업정책 후보 조치, {ys[0]}~{ys[-1]}년"
+            fig = _bars([[c[y, 0], c[y, 1]] for y in ys], ["#9cc8ff", "#f3a77e"])
+        elif href == "subsea.html":
+            c = Counter(y for y, _ in load("subsea_panel.json")["world"]["cables"])
+            ys = range(2001, max(c) + 1)
+            n, unit, label = sum(c[y] for y in ys), "건", f"국가 간 신설 해저케이블, {ys[0]}~{ys[-1]}년(계획 포함)"
+            fig = _bars([[c[y]] for y in ys], ["#9cc8ff"])
+        elif href == "research_security.html":
+            n, unit, label, fig = len(load("research_security.json")["countries"]), "개국", "연구안보 정책 비교", ""
+        elif href == "ai_coop.html":
+            es = load("ai_coop.json")["events"]
+            c = Counter(int(e["date"][:4]) for e in es)
+            ys = range(min(c), max(c) + 1)
+            n, unit, label = len(es), "건", f"한미 AI 협력 거래, {ys[0]}~{ys[-1]}년"
+            fig = _bars([[c[y]] for y in ys], ["#9cc8ff"])
+        else:
+            return ""
+    except (OSError, KeyError, ValueError, TypeError):
+        return ""
+    return f'<div class="cs"><div class="cs-n"><b>{n:,}</b>{unit}</div><div class="cs-l">{label}</div><div class="cs-f">{fig}</div></div>'
+
+
+def render_index(out: Path) -> str:
     """랜딩은 page() 틀을 쓰지 않는다. 전폭 히어로(유리 지구본)와 섹션 구성이 달라서다.
     내비·푸터는 nav()·footer() 를 그대로 쓰고, CSS 는 site.css + landing.css, 움직임은 landing.js."""
     now = datetime.now()
@@ -364,11 +418,11 @@ def render_index() -> str:
                    '<span class="bt pri">검토 ↗</span></div></a>'
                    '</div></section>')
 
-    shown = [p for p in PANELS if in_scope(PANEL_OF[p[1]])]
+    shown = [p for p in PANELS if in_scope(PANEL_OF[p[1]]) and (READY6 or PANEL_OF[p[1]] != "6")]
     cards = "".join(
         f'<a class="gcard pcard rv" style="--d:.{i + 1}s" href="{href}"><i class="spot"></i>'
         + (f'<div class="top"><span class="no">{i + 1:02d}</span></div>' if len(shown) > 1 else '')
-        + f'<h3>{html.escape(title)}</h3><span class="tag">{html.escape(tag)}</span>'
+        + f'<h3>{html.escape(title)}</h3><span class="tag">{html.escape(tag)}</span>{card_stat(href, out)}'
         '<div class="go"><span>열기</span><span class="arr">↗</span></div></a>'
         for i, (no, href, title, tag) in enumerate(shown))   # 번호는 그 사이트 안에서 1부터 다시 센다
     horizon = "" if sea else '<img class="horizon" src="img/globe.jpg" alt="" aria-hidden="true">'
@@ -378,7 +432,7 @@ def render_index() -> str:
 
     c1, c2 = CODA_WORDS[SCOPE]
     coda = f'<section class="coda"><div class="wrap"><div class="mark-word rv">{c1}<span>{c2}</span></div></div></section>'
-    foot = footer(STATE.get("data_end_date", "—"), now.strftime("%Y-%m-%d %H:%M"))
+    foot = footer(default_asof(), now.strftime("%Y-%m-%d %H:%M"))
     return f"""<!doctype html>
 <html lang="ko">
 <head>
@@ -502,7 +556,7 @@ def render_codebook() -> str:
         if text.strip():
             parts.append(collapse_h2(md_to_html_plain(text)))
     body = (f'<section class="section"><div class="wrap"><div class="codebook">{"".join(parts)}</div></div></section>')
-    return page(f"코드북 · {SITE_TITLE}", eyebrow_admin("Codebook") + '<h1>코드북</h1>', body, current="codebook.html")
+    return page(f"코드북 · {SITE_TITLE}", eyebrow_admin("Codebook") + '<h1>코드북</h1>', body, current="codebook.html", asof="")
 
 
 def collect(logs: Path) -> list[Report]:
@@ -548,9 +602,10 @@ def build(logs: Path = LOGS, out: Path = SITE, quiet: bool = False, scope: str =
     shutil.copy2(HERE / "assets" / "site.css", out / "site.css")
     shutil.copy2(HERE / "assets" / "landing.css", out / "landing.css")   # 랜딩 전용(2026-12-17)
     shutil.copy2(HERE / "assets" / "landing.js", out / "landing.js")
+    shutil.copy2(HERE / "assets" / "figure.js", out / "figure.js")
+    figure.SITE = SITE_TITLE
     shutil.copytree(HERE / "assets" / "img", out / "img")               # 히어로 실사 이미지(Gemini 생성)
 
-    (out / "index.html").write_text(relabel(render_index()), encoding="utf-8")
     (out / "data.html").write_text(relabel(render_data(reports)), encoding="utf-8")
     (out / "codebook.html").write_text(relabel(render_codebook()), encoding="utf-8")
     for report in reports:
@@ -567,6 +622,7 @@ def build(logs: Path = LOGS, out: Path = SITE, quiet: bool = False, scope: str =
         spec = dict(spec)
         spec.pop("panel", None)
         (out / spec.pop("file")).write_text(relabel(page(**spec)), encoding="utf-8")
+    (out / "index.html").write_text(relabel(render_index(out)), encoding="utf-8")   # 카드 수치가 패널 JSON 을 읽으므로 마지막에
 
     if not quiet:
         size = sum(p.stat().st_size for p in out.rglob("*") if p.is_file())

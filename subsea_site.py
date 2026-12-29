@@ -14,6 +14,8 @@ from datetime import date
 from itertools import combinations
 from pathlib import Path
 
+import figure
+
 HERE = Path(__file__).resolve().parent
 SEED = HERE / "data" / "seed" / "subsea_panel_20261223.json"
 EVENTS = HERE / "data" / "seed" / "subsea_figs_20261221.json"
@@ -35,33 +37,26 @@ KO3 = KO2 | {"GRC": "그리스", "QAT": "카타르", "OMN": "오만", "YEM": "�
 NAMES: dict = {}   # 도구설명용 나라 이름(한국어가 없으면 영어)
 
 STYLE = """<style>
-.sx { padding: 72px 0 0; }
-.sx:last-of-type { padding-bottom: 40px; }
-.sx-h { display: flex; align-items: baseline; gap: 18px; margin: 0 0 30px; padding-top: 20px; border-top: 1px solid var(--line-strong); }
-.sx-h b { font-family: var(--mono); font-weight: 400; color: var(--muted); }
-.sx svg { display: block; width: 100%; height: auto; }
-.sx svg text { font-family: var(--font); font-size: 21px; fill: #a9b3c2; }
-.sx svg text.k { fill: #f5f8fc; }
-.sx svg text.m { fill: #7c8798; }
-.sx svg text.y { font-size: 28px; fill: #f5f8fc; font-weight: 300; }
-.sx svg text.n { font-size: 52px; fill: #f5f8fc; font-weight: 200; letter-spacing: -.03em; }
-.sx svg a:hover text { fill: #fff; text-decoration: underline; }
+.fig-body svg { display: block; width: 100%; height: auto; }
+.fig-body svg text { font-family: var(--font); font-size: 21px; fill: #a9b3c2; }
+.fig-body svg text.k { fill: #f5f8fc; }
+.fig-body svg text.m { fill: #7c8798; }
+.fig-body svg text.y { font-size: 28px; fill: #f5f8fc; font-weight: 300; }
+.fig-body svg text.n { font-size: 52px; fill: #f5f8fc; font-weight: 200; letter-spacing: -.03em; }
+.fig-body svg a:hover text { fill: #fff; text-decoration: underline; }
 .sx-lg { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 0 0 10px; color: var(--ink-2); }
 .sx-lg i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 8px; }
 .sx-lg i.o { background: none !important; border: 1.5px dashed #a9b3c2; }
-body:not(.ln) .sx-lg, body:not(.ln) .sx-lg *, body:not(.ln) .sx-n, body:not(.ln) .sx-n * { font-size: 13pt !important; }
+body:not(.ln) .sx-lg, body:not(.ln) .sx-lg * { font-size: 13pt !important; }
 .sx-b { display: inline-flex; gap: 4px; margin: 6px 0 22px; padding: 4px; border: 1px solid var(--line-strong); border-radius: 999px; }
 .sx-b button { padding: 8px 22px; border: 0; border-radius: 999px; background: none; color: var(--ink-2); font: inherit; cursor: pointer; }
 .sx-b button[aria-pressed="true"] { background: #f5f8fc; color: #05070a; }
 body:not(.ln) .sx-b button { font-size: 15pt !important; }
 .sx-lg i.h { border: 1.5px solid #8593aa; }
 .sx-lg i.x { width: auto; height: auto; color: #e8604c; font-style: normal; font-weight: 700; }
-.sx-n { margin: 16px 0 0; color: var(--muted); }
-.sx-n a { color: inherit; }
-.sx-n p { margin: 0 0 6px; }
 .sx-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
 .sx-p { margin: 0 0 14px; font-weight: 300; }
-body:not(.ln) .sx .sx-p { font-size: 19pt !important; }
+body:not(.ln) .sx-p { font-size: 19pt !important; }
 @media (max-width: 760px) { .sx-f { overflow-x: auto; } .sx-f svg { width: 900px; } .sx-2 { grid-template-columns: 1fr; } }
 </style>"""
 
@@ -83,8 +78,21 @@ def legend(*items) -> str:
     return '<div class="sx-lg">' + "".join(f"<span>{mark(c)}{esc(t)}</span>" for c, t in items) + "</div>"
 
 
-def section(no, title: str, body: str) -> str:
-    return f'<section class="sx"><div class="wrap"><h2 class="sx-h"><b>{no}</b>{esc(title)}</h2>{body}</div></section>'
+SRC = {"map": "TeleGeography(CC BY-NC-SA 3.0)", "cap": "각 케이블의 설계 용량 공표 자료", "gdp": "IMF", "trade": "BaTIS", "wb": "World Bank"}
+
+
+def write_csvs(out: Path, R: dict) -> dict:
+    """그림마다 내려받을 CSV. 화면에 그린 값만 담는다."""
+    nm, put, cables = lambda n: NAMES.get(n, n), figure.write_csv, R["world"]["cables"]
+    rel = lambda keys: [[me, axis, n, nm(n), *R["rel"][k]["pts"][n]] for me, axis, k in keys for n in sorted(R["rel"][k]["pts"])]
+    head = ["country", "x_variable", "partner_iso3", "partner", "x_2018", "tbps_2018", "x_2025", "tbps_2025"]
+    timing = [["케이블", y, name, {"us": "미국", "cn": "중국", "both": "미중 직접 연결"}[k], "계획" if plan else ""] for name, y, k, plan in R["timing"] if y >= 2017]
+    timing += [["취소", d, name, "미중 직접 연결", ""] for name, d in CANCELLED] + [["정책", d, lab, {"us": "미국", "cn": "중국"}[lane], url] for lane, d, lab, url in events()]
+    return {"world": put(out, "subsea_1-1_world", ["year", "countries"], [[y, "; ".join(map(nm, c))] for y, c in cables if 2001 <= y <= 2030]),
+            "china": put(out, "subsea_1-2_china", ["year", "countries"], [[y, "; ".join(map(nm, c))] for y, c in cables if 2010 <= y <= 2017 and "CHN" in c]),
+            "demand": put(out, "subsea_2_demand", head, rel([("USA", "gdp_bn_usd", "gdp_us"), ("CHN", "gdp_bn_usd", "gdp_cn"), ("USA", "digital_trade_mn_usd", "trade_us"), ("CHN", "digital_trade_mn_usd", "trade_cn")])),
+            "distance": put(out, "subsea_3_distance", head, rel([("USA", "km", "dist_us"), ("CHN", "km", "dist_cn")])),
+            "timing": put(out, "subsea_4_timing", ["type", "date", "name", "side", "note"], timing)}
 
 
 # ---------------- 1 전체 망 ----------------
@@ -250,11 +258,6 @@ def fig_time(cables: list) -> str:
     return svg(1400, bottom + 70, "케이블 개통과 정책 시점", "".join(line + words + dots))
 
 
-def sources() -> str:
-    return ('<section class="sx"><div class="wrap"><p class="sx-n" style="border-top:1px solid var(--line-strong);padding-top:20px">자료 <a href="https://www.submarinecablemap.com/" target="_blank" rel="noopener">TeleGeography (CC BY-NC-SA 3.0)</a>'
-            ' · <a href="codebook.html#subsea">코드북</a></p></div></section>')
-
-
 def build(out: Path) -> list[dict]:
     if not SEED.is_file():
         return []
@@ -262,13 +265,14 @@ def build(out: Path) -> list[dict]:
     (out / "subsea_panel.json").write_text(json.dumps(R, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     y0, y1 = 2018, 2025
     NAMES.update(R["world"]["names"] | KO3)
-    body = (
-        section("1-1", "전 세계 해저케이블 구조도", fig_world(R, ((2001, 2018), (2019, 2030))))
-        + section("1-2", "중국의 해저케이블 연결 변화", fig_world(R, ((2010, 2013), (2014, 2017)), "CHN"))
-        + section(2, "통신 수요와 해저케이블 용량", legend(("h", y0), ("#8593aa", y1)) + fig_demand(R["rel"]))
-        + section(3, "지리적 거리와 해저케이블 용량", legend(("h", y0), ("#8593aa", y1)) + fig_distance(R["rel"]))
-        + section(4, "미중 해저케이블의 주요 시점", legend((BOTH, "미중 직접 연결"), (None, "계획"), ("x", "취소")) + fig_time(R["timing"]))
-        + sources())
+    c = write_csvs(out, R)
+    fig = lambda no, title, inner, src, key: figure.figure(f"fig-{no}", f"그림 {no}", title, inner, source=", ".join(SRC[k] for k in src), asof=R["as_of"], code="subsea", csv=c[key])
+    body = '<div class="wrap figures">' + (
+        fig("1-1", "전 세계 해저케이블 구조도", fig_world(R, ((2001, 2018), (2019, 2030))), ["map"], "world")
+        + fig("1-2", "중국의 해저케이블 연결 변화", fig_world(R, ((2010, 2013), (2014, 2017)), "CHN"), ["map"], "china")
+        + fig("2", "통신 수요와 해저케이블 용량", legend(("h", y0), ("#8593aa", y1)) + fig_demand(R["rel"]), ["map", "cap", "gdp", "trade"], "demand")
+        + fig("3", "지리적 거리와 해저케이블 용량", legend(("h", y0), ("#8593aa", y1)) + fig_distance(R["rel"]), ["map", "cap", "wb"], "distance")
+        + fig("4", "미중 해저케이블의 주요 시점", legend((BOTH, "미중 직접 연결"), (None, "계획"), ("x", "취소")) + fig_time(R["timing"]), ["map"], "timing")) + "</div>"
     print(f"[subsea_site] 전 세계 {R['net']['nets']['all']['n']}건")
     return [{"file": "subsea.html", "panel": "3", "title": "해저케이블의 안보화 · SKL", "hero": f'<span class="eyebrow">Panel 3 · Subsea Cables</span><h1>{TITLE}</h1>',
              "head": "\n" + STYLE, "body": body, "current": "subsea.html", "asof": R["as_of"]}]

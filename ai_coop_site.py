@@ -19,6 +19,7 @@ from collections import Counter
 from pathlib import Path
 
 import collect_ai_coop as cc
+import figure
 
 HERE = Path(__file__).resolve().parent
 EVENTS = HERE / "data" / "ai_coop_events.json"
@@ -145,7 +146,7 @@ def hero(current: str, meta: str = "") -> str:
             f'{subnav(current)}</div>{meta}')
 
 
-def render(agg: dict, meta: dict) -> dict:
+def render(agg: dict, meta: dict, csvs: dict) -> dict:
     """ai_coop.html 의 페이지 사양(publish_site.page 인자 + file)."""
     n = agg["n"]
     asof = meta.get("fetched_at", "")[:10] or "—"
@@ -192,22 +193,16 @@ def render(agg: dict, meta: dict) -> dict:
         f'<li><span>{html.escape(p["us"])}</span><span class="arrow">↔</span><span>{html.escape(p["kr"])}</span><span class="n">{p["n"]}</span></li>'
         for p in agg["pairs"][:15])
 
+    src = "언론 보도와 기업 발표"
+    fig = lambda i, no, title, inner, **k: figure.figure(f"fig-{i}", no, title, inner, source=src, asof=asof, code="panel2", **k)
+    figs = (
+        fig(1, "그림 1", "거래 타임라인", '<div id="tl-legend" class="legend"></div><div class="timeline-wrap"><svg id="timeline" viewBox="0 0 1000 440" aria-label="한미 AI 협력 거래 타임라인"></svg><div id="tl-tip" class="tooltip"></div></div>', csv=csvs["timeline"])
+        + fig(2, "표 1", f"단계별 건수와 비중(전체 {n}건)", f'<div class="bars">{bars}</div>', png=False, csv=csvs["stage"])
+        + fig(3, "표 2", "미국 주체와 한국 주체의 조합(상위 15개)", f'<ul class="pairs">{pairs}</ul>', png=False, csv=csvs["pairs"])
+        + fig(4, "표 3", "분야별 단계", f'<div class="table">{matrix_html}</div>', png=False, csv=csvs["matrix"])
+        + fig(5, "표 4", "첫 관측 단계에서 현재 단계로의 이행", f'<div class="table">{ladder_html}</div>', png=False, csv=csvs["ladder"]))
     body = f'''
-<div class="wrap">
-  <section class="section">
-    <span class="eyebrow">Timeline</span>
-    <div class="panel"><div class="panel-head"><span>거래 타임라인 — 단계별 날짜, 같은 거래는 선으로 연결</span><span id="tl-legend" class="legend"></span><a href="codebook.html#panel2">코드북</a></div>
-      <div class="panel-body timeline-wrap"><svg id="timeline" viewBox="0 0 1000 440" aria-label="한미 AI 협력 거래 타임라인"></svg><div id="tl-tip" class="tooltip"></div></div></div>
-  </section>
-  <section class="section grid grid-2">
-    <div><span class="eyebrow">Lifecycle</span><div class="panel"><div class="panel-head">단계별 건수 · 비중 (분모 {n}건)</div><div class="panel-body bars">{bars}</div></div></div>
-    <div><span class="eyebrow">Ladder</span><div class="panel"><div class="panel-head">이행 사다리 — 첫 관측 단계 → 현재 단계</div><div class="panel-body" style="overflow-x:auto">{ladder_html}</div></div></div>
-  </section>
-  <section class="section grid grid-2">
-    <div><span class="eyebrow">Sector × Lifecycle</span><div class="panel"><div class="panel-head">분야 × 단계 매트릭스</div><div class="panel-body" style="overflow-x:auto">{matrix_html}</div></div></div>
-    <div><span class="eyebrow">Actors</span><div class="panel"><div class="panel-head">미국 주체 ↔ 한국 주체 (상위 15 조합)</div><div class="panel-body"><ul class="pairs" style="list-style:none;margin:0;padding:0">{pairs}</ul></div></div></div>
-  </section>
-</div>
+<div class="wrap figures">{figs}</div>
 <script>
 const STAGES={json.dumps(agg["stages"], ensure_ascii=False)};
 const STAGE_DATE={json.dumps(STAGE_DATE, ensure_ascii=False)};
@@ -529,7 +524,16 @@ def build(out: Path) -> list[dict]:
     (out / "review.json").write_text(json.dumps({"pending": len(props), "by_task": {k: sum(1 for p in props if p["task"] == k) for k in "ABC"}}, ensure_ascii=False), encoding="utf-8")
     n_xlsx = write_xlsx(out, meta["as_of"])
     print(f"[ai_coop_site] 거래 {agg['n']}건 (확정 {agg['status'].get('confirmed', 0)}, 자동 {agg['status'].get('auto', 0)}) · Excel {n_xlsx}행")
-    return [render(agg, {"fetched_at": meta["as_of"]}),
+    st = agg["stages"]
+    csvs = {
+        "timeline": figure.write_csv(out, "ai_coop_timeline", ["id", "title", "us_parties", "kr_parties", "sectors", "lifecycle", "canceled", *STAGE_DATE.values()],
+                                     [[e["id"], e["content"], "; ".join(e["us"]), "; ".join(e["kr"]), "; ".join(e["sector"]), e["lifecycle"], e["canceled"], *(e[c] for c in STAGE_DATE.values())] for e in events]),
+        "stage": figure.write_csv(out, "ai_coop_stage", ["lifecycle", "count"], [[s, agg["stage_total"].get(s, 0)] for s in st]),
+        "pairs": figure.write_csv(out, "ai_coop_pairs", ["us_party", "kr_party", "count"], [[p["us"], p["kr"], p["n"]] for p in agg["pairs"][:15]]),
+        "matrix": figure.write_csv(out, "ai_coop_sector_stage", ["sector", *st], [[k, *(agg["matrix"][k].get(s, 0) for s in st)] for k in agg["sectors"]]),
+        "ladder": figure.write_csv(out, "ai_coop_ladder", ["first_stage", *st], [[a, *(agg["ladder"][a].get(b, 0) for b in st)] for a in st]),
+    }
+    return [render(agg, {"fetched_at": meta["as_of"]}, csvs),
             render_records(agg, {"fetched_at": meta["as_of"]}),
             render_review(props, raw_by_id)]   # 원 레코드(track·sectors) 기준
 

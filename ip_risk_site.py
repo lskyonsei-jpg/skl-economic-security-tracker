@@ -17,6 +17,8 @@ from collections import Counter, defaultdict
 from datetime import date, datetime
 from pathlib import Path
 
+import figure
+
 HERE = Path(__file__).resolve().parent
 MASTER = HERE / "cache" / "master.parquet"
 # 화면 자료의 시작일. 수집(auto_update.py START_DATE)은 2008-01-01부터지만 화면은 2010-01-01부터(2026-08-18 결정).
@@ -330,6 +332,9 @@ def build(out: Path, asof: str) -> list[dict]:
     # (전에는 고정된 ?v=20260824 에 cache:'no-store' 라 방문마다 5MB 를 다시 받았다).
     style, body = TEMPLATE.read_text(encoding="utf-8").split("</style>", 1)
     body = body.replace("__BUILD__", datetime.now().strftime("%Y%m%d%H%M"))
+    for i, (title, code, source) in enumerate((("피영향 건수와 지정학적 위치", "scatter", "Global Trade Alert, BSV, IMF DOTS, World Bank WDI"),
+                                               ("피영향국 블록 구성", "composition", "Global Trade Alert, BSV")), start=1):
+        body = body.replace(f"__HEAD{i}__", figure.head(f"그림 {i}", title, code)).replace(f"__FOOT{i}__", figure.foot(f"그림 {i}", title, source, asof, csv="js"))
     return [{"file": "ip_risk.html", "title": "Distortive Industrial Policy Tracker · SKL",
              "hero": '<span class="eyebrow">Panel 1 · GTA × BSV</span><h1>Distortive Industrial Policy Tracker</h1>',
              "head": "\n" + style + "</style>", "body": body.strip(), "current": "ip_risk.html", "asof": asof}]

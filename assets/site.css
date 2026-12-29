@@ -571,3 +571,22 @@ details > summary::before { color: var(--mint); }
 body:not(.ln) .site-nav .brand .internal { font-size: 13pt !important; }
 .site-nav .brand .internal .lock { width: 13px; height: 13px; }
 @media (max-width: 700px) { .site-nav .brand .internal { padding: 2px 7px; } }
+
+/* ================= 그림의 공통 틀 (figure.py, 2026-12-29) ================= */
+.figure { overflow: hidden; scroll-margin-top: 92px; }
+.figure + .figure { margin-top: 24px; }
+.fig-body .pairs { margin: 0; columns: 2; column-gap: 56px; }
+.fig-body .pairs li { break-inside: avoid; }
+.figures { padding-top: 40px; padding-bottom: 40px; }
+.fig-body { padding: 22px 24px; position: relative; }
+.fig-body.table, .fig-body .table { overflow-x: auto; }
+.fig-body .note { margin: 14px 0 0; }
+.fig-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 24px; padding: 12px 24px; border-top: 1px solid var(--glass-line); color: var(--muted); }
+.fig-tools { display: flex; flex-wrap: wrap; gap: 4px; margin-right: -10px; }
+.fig-tools > * { padding: 4px 10px; border: 0; border-radius: 999px; background: none; color: var(--ink-2); font: inherit; line-height: 1.5; cursor: pointer; transition: color .2s, background .2s; }
+.fig-tools > *:hover { color: var(--title); background: rgba(255, 255, 255, .07); text-decoration: none; }
+body:not(.ln) :is(.fig-src, .fig-tools > *) { font-size: 13pt !important; }
+.last-update { font-family: var(--font); letter-spacing: 0; }
+@media (max-width: 900px) { .grid-2, .grid-3 { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 700px) { .fig-body { padding: 16px 14px; } .fig-foot { padding: 12px 14px; } .panel { min-width: 0; } .panel-body { overflow-x: auto; }
+  .fig-body .pairs { columns: 1; } .bars .row { grid-template-columns: 100px minmax(0, 1fr) max-content; } .bars .row > :last-child { white-space: nowrap; } .panel-body td a { word-break: break-all; } }
