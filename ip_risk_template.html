@@ -1,12 +1,11 @@
 <style>
 /* 패널 1 전용 — 토큰(site.css)만 참조한다. 이 조각은 ip_risk_site.py 가 읽고 publish_site.page() 가 틀을 씌운다. */
-main.wrap{padding-top:40px;padding-bottom:40px}
 .year-slider{display:grid;grid-template-columns:auto minmax(120px,1fr) 84px;align-items:center;gap:14px;min-width:0}
 .year-slider output{text-align:right;color:var(--ink);letter-spacing:0;white-space:nowrap}
 .panel{overflow:hidden}
 .scatter{margin-top:0}
 .scatter svg{display:block;width:100%;height:auto}
-.rank-control{padding:14px 18px;background:var(--surface-2);border-top:1px solid var(--line)}   /* 그림 아래 (연구자 지시 2026-10-23) */
+.rank-control{padding:22px 0 0;margin-top:14px;border-top:1px solid var(--line)}   /* 그림 아래 (연구자 지시 2026-10-23) */
 .rank-control label{display:block}
 .rank-control select{width:100%;margin-top:6px}
 .axis{stroke:var(--line-strong);stroke-width:1}
@@ -23,7 +22,7 @@ main.wrap{padding-top:40px;padding-bottom:40px}
 .regtable th,.regtable td{padding:8px 12px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
 .regtable th:first-child,.regtable td:first-child{text-align:left}
 .regtable thead th{border-bottom:1px solid var(--line-strong)}
-.regtable td.sig3{color:var(--seq-5);font-weight:700}.regtable td.sig2{color:var(--seq-4)}.regtable td.sig1{color:var(--mint-deep)}.regtable td.signone{color:var(--muted)}
+.regtable td.sig3{color:var(--title);font-weight:700}.regtable td.sig2{color:var(--ink)}.regtable td.sig1{color:var(--ink-2)}.regtable td.signone{color:var(--muted)}
 .reg-note{color:var(--muted);margin:8px 0 0}
 .empty{padding:24px;text-align:center;color:var(--muted)}
 .composition-wrap svg{display:block;width:100%;height:auto}

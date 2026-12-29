@@ -142,8 +142,31 @@ def subnav(current: str) -> str:
 
 
 def hero(current: str, meta: str = "") -> str:
-    return (f'<span class="eyebrow">Panel 2 · AI Cooperation</span><div class="hero-row"><h1>{html.escape(TITLE)}</h1>'
+    return (f'<div class="hero-row"><h1>{html.escape(TITLE)}</h1>'
             f'{subnav(current)}</div>{meta}')
+
+
+def hero_net() -> tuple[str, str]:
+    """첫 화면의 거래망: 왼쪽 미국 주체, 오른쪽 한국 주체, 선 굵기 = 함께한 거래 수. (svg, 설명)"""
+    events = load_events()[0]
+    pair = Counter((u, k) for e in events for u in e["us"] for k in e["kr"])
+    deg = [Counter(p[i] for p in pair.elements()) for i in (0, 1)]
+    order = [sorted(d, key=lambda n: (-d[n], n)) for d in deg]
+    for _ in range(6):   # 선이 덜 엇갈리도록 상대편 자리의 평균 순서로 다시 줄 세운다
+        for i in (0, 1):
+            pos = {n: j / max(len(order[1 - i]) - 1, 1) for j, n in enumerate(order[1 - i])}
+            mean = {n: sum(pos[p[1 - i]] * c for p, c in pair.items() if p[i] == n) / deg[i][n] for n in order[i]}
+            order[i].sort(key=lambda n: (mean[n], n))
+    W, H, X = 760, 760, (215, 560)
+    Y = [{n: 20 + (j + .5) * (H - 40) / len(o) for j, n in enumerate(o)} for o in order]
+    mid = sum(X) / 2
+    out = [f'<path d="M{X[0]} {Y[0][u]:.1f}C{mid} {Y[0][u]:.1f} {mid} {Y[1][k]:.1f} {X[1]} {Y[1][k]:.1f}" fill="none" stroke="#66738a" stroke-width="{.8 + .9 * c:.1f}" opacity=".5"/>' for (u, k), c in pair.items()]
+    for i, colour, side, anchor in ((0, "#5e9df2", -1, "end"), (1, "#d5dbe4", 1, "start")):
+        for n, y in Y[i].items():
+            r = 2.5 + 2 * deg[i][n] ** .5
+            out.append(f'<circle cx="{X[i]}" cy="{y:.1f}" r="{r:.1f}" fill="{colour}"/><text x="{X[i] + side * (r + 8):.1f}" y="{y + 6:.1f}" text-anchor="{anchor}">{html.escape(n)}</text>')
+    label = f"한미 AI 협력 거래 {len(events)}건의 미국 주체(왼쪽)와 한국 주체(오른쪽)"
+    return f'<svg class="net deals" viewBox="0 0 {W} {H}" role="img" aria-label="{label}">{"".join(out)}</svg>', label
 
 
 def render(agg: dict, meta: dict, csvs: dict) -> dict:

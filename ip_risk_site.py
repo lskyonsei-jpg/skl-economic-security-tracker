@@ -336,5 +336,5 @@ def build(out: Path, asof: str) -> list[dict]:
                                                ("피영향국 블록 구성", "composition", "Global Trade Alert, BSV")), start=1):
         body = body.replace(f"__HEAD{i}__", figure.head(f"그림 {i}", title, code)).replace(f"__FOOT{i}__", figure.foot(f"그림 {i}", title, source, asof, csv="js"))
     return [{"file": "ip_risk.html", "title": "Distortive Industrial Policy Tracker · SKL",
-             "hero": '<span class="eyebrow">Panel 1 · GTA × BSV</span><h1>Distortive Industrial Policy Tracker</h1>',
+             "hero": '<h1>Distortive Industrial Policy Tracker</h1>',
              "head": "\n" + style + "</style>", "body": body.strip(), "current": "ip_risk.html", "asof": asof}]

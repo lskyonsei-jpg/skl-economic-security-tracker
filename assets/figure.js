@@ -33,8 +33,8 @@
     g.scale(k, k); g.fillStyle = tok('--bg'); g.fillRect(0, 0, W, H); g.textBaseline = 'middle';
     const at = r => [r.left - x0 + P, r.top - y0 + TOP];
     const no = fig.querySelector('.fig').textContent, title = fig.querySelector('.panel-title').textContent.slice(no.length);
-    g.font = `400 16px ${fam}`; g.fillStyle = tok('--mint'); g.fillText(no, P, 30);
-    g.font = `500 25px ${fam}`; g.fillStyle = tok('--title'); g.fillText(title, P, 58);
+    g.font = `400 16px ${fam}`; g.fillStyle = tok('--ink-2'); g.fillText(no, P, 30);
+    g.font = `500 25px ${tok('--font-title')}`; g.fillStyle = tok('--title'); g.fillText(title, P, 58);
     svgs.forEach((s, i) => { const r = s.getBoundingClientRect(), [x, y] = at(r); g.drawImage(ims[i], x, y, r.width, r.height); });
     marks.forEach(m => {
       const s = getComputedStyle(m), [x, y] = at(m.getBoundingClientRect()), h = m.getBoundingClientRect().height, i = m.querySelector('i'); let tx = x;
@@ -51,6 +51,14 @@
     });
     g.font = `400 14px ${fam}`; g.fillStyle = tok('--muted'); g.fillText(fig.querySelector('.fig-src').textContent, P, H - 26, W - P * 2);
     return new Promise(ok => cv.toBlob(ok, 'image/png'));
+  }
+
+  // 왼쪽 그림 목차: 화면 위쪽에 걸린 그림을 표시한다
+  const toc = new Map([...document.querySelectorAll('.toc a')].map(a => [a.hash.slice(1), a]));
+  if (toc.size) {
+    const figs = [...toc.keys()].map(id => document.getElementById(id));
+    const mark = () => { const now = figs.filter(f => f.getBoundingClientRect().top < innerHeight * .4).pop() || figs[0]; toc.forEach((a, id) => a.classList.toggle('on', id === now.id)); };
+    let wait; addEventListener('scroll', () => { wait ??= requestAnimationFrame(() => { wait = null; mark(); }); }, { passive: true }); mark();
   }
 
   const cell = v => { v = v == null ? '' : String(v); return /[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v; };
