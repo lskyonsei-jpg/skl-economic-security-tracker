@@ -28,7 +28,8 @@
     "s": "연방 지원 연구 전반. 외국 인재계획 참여 시 연구비 금지",
     "g": "연구비 기관이 심사. 법률과 인증 의무"
    },
-   "alt": {}
+   "alt": {},
+   "altp": {}
   },
   {
    "id": "AUS",
@@ -53,6 +54,9 @@
    },
    "alt": {
     "t": "경제 손실을 결과로 언급한 것까지 인정하면 경제안보 포함"
+   },
+   "altp": {
+    "t": 0
    }
   },
   {
@@ -78,6 +82,9 @@
    },
    "alt": {
     "t": "Braun 외(2026) 기준으로는 비지목"
+   },
+   "altp": {
+    "t": 1
    }
   },
   {
@@ -103,6 +110,9 @@
    },
    "alt": {
     "t": "Braun 외(2026) 기준으로는 비지목"
+   },
+   "altp": {
+    "t": 1
    }
   },
   {
@@ -128,6 +138,9 @@
    },
    "alt": {
     "s": "외국 접촉 관리 의무를 제한으로 보면 지정 분야 제한"
+   },
+   "altp": {
+    "s": 1
    }
   },
   {
@@ -153,6 +166,9 @@
    },
    "alt": {
     "g": "절차서는 법령이 아니어서 제재를 빼면 권고"
+   },
+   "altp": {
+    "g": 1
    }
   },
   {
@@ -179,6 +195,10 @@
    "alt": {
     "t": "경제 손실을 결과로 언급한 것까지 인정하면 경제안보 포함",
     "s": "ATAS만 보면 지정 분야 제한"
+   },
+   "altp": {
+    "t": 0,
+    "s": 0
    }
   },
   {
@@ -204,6 +224,9 @@
    },
    "alt": {
     "t": "원문 표현은 경제안보가 아닌 경제 이익"
+   },
+   "altp": {
+    "t": 0
    }
   },
   {
@@ -230,6 +253,10 @@
    "alt": {
     "t": "2020년 서한 기준으로는 비지목(특정국을 겨냥하지 않는다고 명시)",
     "g": "국가 지침에 구속력이 있다고 보면 의무"
+   },
+   "altp": {
+    "t": 1,
+    "g": 1
    }
   },
   {
@@ -255,6 +282,9 @@
    },
    "alt": {
     "t": "연구안보 정의에는 경제안보가 없음"
+   },
+   "altp": {
+    "t": 0
    }
   }
  ],
@@ -1291,119 +1321,246 @@
    "u": "https://www.whitehouse.gov/releases/2025/10/u-s-korea-technology-prosperity-deal"
   }
  ],
- "frameworks": [
+ "stages": [
   {
-   "lane": "safety",
-   "y": 1975,
-   "ym": "1975.02",
-   "n": "아실로마 회의",
-   "t": "재조합 DNA 아실로마 회의(과학계 자율 규율)",
-   "u": ""
+   "c": "USA",
+   "k": "inv",
+   "ym": "2018.11",
+   "n": "외국인투자위원회(CFIUS) 핵심기술 시범사업 시행",
+   "u": "https://home.treasury.gov/system/files/206/Fact-Sheet-FIRRMA-Pilot-Program.pdf",
+   "alt": ""
   },
   {
-   "lane": "safety",
-   "y": 1983,
-   "ym": "1983",
-   "n": "WHO 생물안전 지침",
-   "t": "WHO 실험실 생물안전 매뉴얼 초판",
-   "u": "https://iris.who.int/server/api/core/bitstreams/41034b03-94b4-4fd6-9c6b-7662117127ac/content"
+   "c": "USA",
+   "k": "exp",
+   "ym": "2020.01",
+   "n": "지리공간 영상 분석 AI 소프트웨어 단독 통제",
+   "u": "https://www.federalregister.gov/documents/2020/01/06/2019-27649/addition-of-software-specially-designed-to-automate-the-analysis-of-geospatial-imagery-to-the-export",
+   "alt": ""
   },
   {
-   "lane": "safety",
-   "y": 2000,
-   "ym": "2000.01",
-   "n": "카르타헤나 의정서",
-   "t": "생명공학 생물안전 카르타헤나 의정서 채택",
-   "u": "https://www.cbd.int/doc/legal/cartagena-protocol-en.pdf"
+   "c": "USA",
+   "k": "res",
+   "ym": "2021.01",
+   "n": "국가안보 대통령각서 NSPM-33",
+   "u": "https://trumpwhitehouse.archives.gov/presidential-actions/presidential-memorandum-united-states-government-supported-research-development-national-security-policy/",
+   "alt": ""
   },
   {
-   "lane": "safety",
-   "y": 2010,
-   "ym": "2010.09",
-   "n": "싱가포르 선언",
-   "t": "연구 무결성 싱가포르 선언(51개국 340명)",
-   "u": "https://www.wcrif.org/guidance/singapore-statement"
+   "c": "AUS",
+   "k": "inv",
+   "ym": "2021.01",
+   "n": "외국인투자 개혁법 시행, 국가안보 사업 의무 심사",
+   "u": "https://www.jonesday.com/en/insights/2021/01/significant-changes-to-australias-foreign-investment-framework-commenced-on-1-january-2021",
+   "alt": "국방, 정보 기술만 명시"
   },
   {
-   "lane": "security",
-   "y": 2004,
-   "ym": "2004",
-   "n": "핑크 보고서",
-   "t": "미국 NRC 핑크 보고서, 이중용도 연구의 오용 위험(생물테러)",
-   "u": "https://www.ncbi.nlm.nih.gov/books/n/nap24761/ch1"
+   "c": "AUS",
+   "k": "exp",
+   "ym": "2024.09",
+   "n": "국방전략물자목록(DSGL 2024)에 양자컴퓨터와 반도체 품목 신설",
+   "u": "https://www.legislation.gov.au/F2024L01024/asmade/2024-08-16/es/original/pdf",
+   "alt": ""
   },
   {
-   "lane": "security",
-   "y": 2012,
-   "ym": "2012.02",
-   "n": "WHO 이중용도 협의",
-   "t": "WHO 이중용도 우려 연구(DURC) 기술 협의",
-   "u": "https://cdn.who.int/media/docs/default-source/research-for-health/durc_feb2013_full_mtg_report.pdf"
+   "c": "AUS",
+   "k": "res",
+   "ym": "2019.11",
+   "n": "대학 외국 간섭 대응 지침(UFIT) 초판",
+   "u": "https://www.rmit.edu.au/news/media-releases-and-expert-comments/2019/nov/taskforce-announcement",
+   "alt": ""
   },
   {
-   "lane": "security",
-   "y": 2021,
-   "ym": "2021.06",
-   "n": "G7 연구 컴팩트",
-   "t": "G7 연구 컴팩트, 연구 생태계 보안·무결성 작업반(SIGRE) 설립",
-   "u": "https://www.gov.uk/government/publications/g7-2021-research-compact/g7-2021-research-compact"
+   "c": "CAN",
+   "k": "inv",
+   "ym": "2021.03",
+   "n": "투자 국가안보 심사 지침 개정, 민감기술 명시",
+   "u": "https://www.canada.ca/en/innovation-science-economic-development/news/2021/03/minister-champagne-highlights-updated-guidelines-on-national-security-review-of-foreign-investments.html",
+   "alt": ""
   },
   {
-   "lane": "security",
-   "y": 2022,
-   "ym": "2022.09",
-   "n": "WHO 생명과학 지침",
-   "t": "WHO 생명과학 책임 활용 글로벌 지침 틀",
-   "u": "https://iris.who.int/server/api/core/bitstreams/4f495bfb-769a-458a-92e3-ea6d3e37d749/content"
+   "c": "CAN",
+   "k": "exp",
+   "ym": "2024.07",
+   "n": "수출통제목록에 양자컴퓨터와 첨단 반도체 추가(SOR/2024-112)",
+   "u": "https://gazette.gc.ca/rp-pr/p2/2024/2024-06-19/html/sor-dors112-eng.html",
+   "alt": ""
   },
   {
-   "lane": "nsec",
-   "y": 1996,
-   "ym": "1996",
-   "n": "바세나르 체제",
-   "t": "바세나르 체제(이중용도 수출통제), 연구 활동 자체는 대상 밖",
-   "u": "",
-   "hollow": true
+   "c": "CAN",
+   "k": "res",
+   "ym": "2021.07",
+   "n": "연구협력 국가안보 지침",
+   "u": "https://uwaterloo.ca/research/national-safeguarding-research-guidelines",
+   "alt": ""
   },
   {
-   "lane": "nsec",
-   "y": 2022,
-   "ym": "2022.06",
-   "n": "OECD 보고서",
-   "t": "OECD 연구 무결성·보안 보고서, 국가·경제안보 보호를 전면에",
-   "u": "https://www.oecd.org/en/publications/integrity-and-security-in-the-global-research-ecosystem_1c416f43-en.html"
+   "c": "FRA",
+   "k": "inv",
+   "ym": "2019.01",
+   "n": "시행령 2018-1057, AI와 반도체 연구개발을 사전 승인 대상에 추가",
+   "u": "https://www.tresor.economie.gouv.fr/Articles/2019/01/04/renforcement-du-dispositif-de-controle-des-investissements-etrangers-dans-les-entreprises-sensibles",
+   "alt": ""
   },
   {
-   "lane": "nsec",
-   "y": 2022,
-   "ym": "2022.06",
-   "n": "G7 공통 가치와 원칙",
-   "t": "G7 연구보안·무결성 공통 가치와 원칙",
-   "u": "https://science.gc.ca/site/science/en/safeguarding-your-research/general-information-research-security/international-research-security-resources/g7-common-values-and-principles-research-security-and-research-integrity"
+   "c": "FRA",
+   "k": "exp",
+   "ym": "2024.03",
+   "n": "2024년 2월 2일 명령, 양자와 반도체 기술 통제",
+   "u": "https://akingump.com/en/insights/alerts/international-unilateral-export-controls-an-increased-focus-on-advanced-technologies",
+   "alt": ""
   },
   {
-   "lane": "nsec",
-   "y": 2023,
+   "c": "FRA",
+   "k": "res",
+   "ym": "2011.11",
+   "n": "국가 과학기술 잠재력 보호 제도(PPST) 시행령",
+   "u": "https://armement.defense.gouv.fr/sites/default/files/2022-02/4.%20D%C3%A9cret%202011-1425%20du%2002%2011%2011.pdf",
+   "alt": ""
+  },
+  {
+   "c": "KOR",
+   "k": "inv",
+   "ym": "2011.07",
+   "n": "산업기술보호법 개정, 국가핵심기술 보유기관의 해외 인수합병 신고",
+   "u": "https://koreascience.kr/article/JAKO201113663902101.pdf",
+   "alt": "국가 연구개발비를 받은 국가핵심기술에 한정. 외국인투자촉진법 기준으로는 2024.08"
+  },
+  {
+   "c": "KOR",
+   "k": "exp",
+   "ym": "2025.02",
+   "n": "전략물자 수출입고시 개정, 양자컴퓨터 등 21개 품목 추가",
+   "u": "https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/170186/view",
+   "alt": ""
+  },
+  {
+   "c": "KOR",
+   "k": "res",
+   "ym": "2023.09",
+   "n": "연구보안 체계 내실화 방안",
+   "u": "https://www.pacst.go.kr/jsp/council/councilArchiveView.jsp?archive_id=1115&cpage=10",
+   "alt": ""
+  },
+  {
+   "c": "JPN",
+   "k": "inv",
+   "ym": "2019.08",
+   "n": "대내직접투자 사전신고 업종에 집적회로 제조업 등 추가",
+   "u": "https://www.soumu.go.jp/menu_news/s-news/01tsushin08_02000105.html",
+   "alt": ""
+  },
+  {
+   "c": "JPN",
+   "k": "exp",
+   "ym": "2023.07",
+   "n": "첨단 반도체 제조장비 수출 허가제 시행",
+   "u": "https://akingump.com/en/insights/alerts/international-unilateral-export-controls-an-increased-focus-on-advanced-technologies",
+   "alt": ""
+  },
+  {
+   "c": "JPN",
+   "k": "res",
+   "ym": "2021.04",
+   "n": "연구 인테그리티 확보 대응방침",
+   "u": "https://www.mext.go.jp/content/20211201-mxt_kagkoku-000019002_1.pdf",
+   "alt": ""
+  },
+  {
+   "c": "GBR",
+   "k": "inv",
+   "ym": "2018.06",
+   "n": "기업법 개정, 군사, 컴퓨팅 하드웨어, 양자 분야 인수 심사 기준 하향",
+   "u": "https://www.gov.uk/government/news/new-merger-and-takeover-rules-come-into-force",
+   "alt": ""
+  },
+  {
+   "c": "GBR",
+   "k": "exp",
+   "ym": "2024.04",
+   "n": "수출통제 개정규정 2024, 반도체와 양자 품목 추가",
+   "u": "https://www.gov.uk/government/publications/notice-to-exporters-202404-the-export-control-amendment-regulations-2024/nte-202404-the-export-control-amendment-regulations-2024",
+   "alt": ""
+  },
+  {
+   "c": "GBR",
+   "k": "res",
+   "ym": "2019.09",
+   "n": "Trusted Research 지침",
+   "u": "https://www.npsa.gov.uk/system/files/NPSA%20TR%20Guidance%20for%20Academics_2025.pdf",
+   "alt": "2007년 유학생 사전 승인(ATAS)을 포함하면 2007년"
+  },
+  {
+   "c": "DEU",
+   "k": "inv",
+   "ym": "2021.05",
+   "n": "대외경제령 17차 개정, AI, 반도체, 양자 등 16개 분야 신고 의무",
+   "u": "https://www.nortonrosefulbright.com/en-de/knowledge/publications/e123c3f6/foreign-investment-control-in-germany-new-challenges-for-companies",
+   "alt": ""
+  },
+  {
+   "c": "DEU",
+   "k": "exp",
+   "ym": "2024.07",
+   "n": "대외경제령 21차 개정, 양자컴퓨터와 반도체 장비 통제",
+   "u": "https://www.noerr.com/en/insights/germany-expands-export-controls-on-emerging-technologies",
+   "alt": ""
+  },
+  {
+   "c": "DEU",
+   "k": "res",
+   "ym": "2025.12",
+   "n": "연구안보 강화 합의문",
+   "u": "https://www.uni-marburg.de/de/international/profil/china-kompetenz-marburg/handreichungen/25-eckpunkte-forschungssicherheit.pdf",
+   "alt": ""
+  },
+  {
+   "c": "NLD",
+   "k": "inv",
    "ym": "2023.06",
-   "n": "EU 경제안보 전략",
-   "t": "유럽 경제안보 전략, 기술 유출을 4대 위험의 하나로 적시",
-   "u": "https://ec.europa.eu/commission/presscorner/api/files/document/print/en/ip_23_3358/IP_23_3358_EN.pdf"
+   "n": "투자심사법(Vifo)과 민감기술 시행령 시행",
+   "u": "https://zoek.officielebekendmakingen.nl/stb-2023-174.pdf",
+   "alt": ""
   },
   {
-   "lane": "nsec",
-   "y": 2024,
-   "ym": "2024.02",
-   "n": "G7 모범 사례",
-   "t": "G7 안전·개방 연구 모범 사례(SIGRE)",
-   "u": "https://www.science.gc.ca/site/science/en/safeguarding-your-research/general-information-research-security/international-research-security-resources/g7-best-practices-secure-and-open-research"
+   "c": "NLD",
+   "k": "exp",
+   "ym": "2023.09",
+   "n": "첨단 반도체 제조장비 수출 허가제 시행",
+   "u": "https://www.rijksoverheid.nl/actueel/nieuws/2023/06/30/aanvullende-exportmaatregelen-kabinet-voor-geavanceerde-productieapparatuur-halfgeleiders",
+   "alt": ""
   },
   {
-   "lane": "nsec",
-   "y": 2024,
-   "ym": "2024.05",
-   "n": "EU 이사회 권고",
-   "t": "연구안보 강화 EU 이사회 권고",
-   "u": "https://eur-lex.europa.eu/eli/C/2024/3510/oj/eng"
+   "c": "NLD",
+   "k": "res",
+   "ym": "2022.01",
+   "n": "국가 지식안보 지침",
+   "u": "https://european-research-area.ec.europa.eu/sites/default/files/documents/2024-08/National%20Knowledge%20Security%20Guidelines.pdf",
+   "alt": ""
+  },
+  {
+   "c": "EU",
+   "k": "inv",
+   "ym": "2020.10",
+   "n": "외국인직접투자 심사 규정(2019/452) 적용, AI와 반도체 명시",
+   "u": "https://cms.law/en/gbr/legal-updates/the-new-eu-framework-for-screening-foreign-investment-is-now-in-force",
+   "alt": ""
+  },
+  {
+   "c": "EU",
+   "k": "exp",
+   "ym": "2025.11",
+   "n": "이중용도 통제목록 개정, 양자와 반도체 장비 추가",
+   "u": "https://www.cooley.com/news/insight/2025/2025-12-05-eu--issues-2025-update-to-dual-use-control-list",
+   "alt": ""
+  },
+  {
+   "c": "EU",
+   "k": "res",
+   "ym": "2022.01",
+   "n": "연구혁신 외국 간섭 대응 실무 지침",
+   "u": "https://data.consilium.europa.eu/doc/document/ST-5396-2022-INIT/en/pdf",
+   "alt": ""
   }
  ]
 }
