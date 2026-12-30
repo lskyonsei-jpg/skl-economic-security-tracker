@@ -22,7 +22,7 @@ def _no(no: str) -> str:
 
 
 def head(no: str, title: str, code: str = "") -> str:
-    link = f'<a href="codebook.html#{code}">Codebook</a>' if code else ""
+    link = f'<a class="cb" href="codebook.html#{code}">Codebook ↗\ufe0e</a>' if code else ""
     return f'<div class="panel-head"><h2 class="panel-title"><span class="fig">{_e(_no(no))}</span>{_e(title)}</h2>{link}</div>'
 
 

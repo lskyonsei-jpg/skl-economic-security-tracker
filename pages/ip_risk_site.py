@@ -335,6 +335,6 @@ def build(out: Path, asof: str) -> list[dict]:
     for i, (title, code, source) in enumerate((("피영향 건수와 지정학적 위치", "scatter", "Global Trade Alert, BSV, IMF DOTS, World Bank WDI"),
                                                ("피영향국 블록 구성", "composition", "Global Trade Alert, BSV")), start=1):
         body = body.replace(f"__HEAD{i}__", figure.head(f"그림 {i}", title, code)).replace(f"__FOOT{i}__", figure.foot(f"그림 {i}", title, source, asof, csv="js"))
-    return [{"file": "ip_risk.html", "title": "Distortive Industrial Policy Tracker · SKL",
-             "hero": '<h1>Distortive Industrial Policy Tracker</h1>',
+    return [{"file": "ip_risk.html", "title": "Industrial Policy · SKL",
+             "hero": '<h1>Industrial Policy</h1>',
              "head": "\n" + style + "</style>", "body": body.strip(), "current": "ip_risk.html", "asof": asof}]

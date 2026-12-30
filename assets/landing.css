@@ -1,13 +1,13 @@
 /* 첫 화면 전용 (2026-12-30). 사진 한 장, 이름, 고정 링크. 스크롤 고정과 나타나기 효과를 쓰지 않는다. */
-.ln { display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; font-size: 20px; line-height: 1.6; background: #000; }
+.ln { display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; font-size: 20px; line-height: 1.6; background: var(--bg); }
 .ln .site-nav { position: absolute; left: 0; right: 0; background: none; }
-.home { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 110px 20px 60px; text-align: center; background: #000 center / cover no-repeat; box-shadow: inset 0 0 0 100vmax rgba(0, 0, 0, .46); }
+.home { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 110px 20px 60px; text-align: center; background: var(--bg) center / cover no-repeat; box-shadow: inset 0 0 0 100vmax rgba(0, 0, 0, .46); }
 .home h1 { margin: 0; font-size: 54px; font-weight: 400; line-height: 1.35; letter-spacing: .14em; text-transform: uppercase; color: #fff; }
 .home h1 span { display: block; }
 .home .when { margin: 24px 0 0; color: var(--ink); }
 .go { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 52px; margin-top: 64px; }
 .go a { padding-bottom: 6px; border-bottom: 1px solid rgba(255, 255, 255, .5); font-family: var(--font-title); letter-spacing: .1em; text-transform: uppercase; color: #fff; }
 .go a:hover { border-color: #fff; text-decoration: none; }
-.ln .site-footer { margin: 0; border: 0; background: #0b0d10; }
+.ln .site-footer { margin: 0; border: 0; background: var(--bg); }
 .ln .site-footer .wrap { max-width: none; padding-top: 18px; padding-bottom: 18px; }
 @media (max-width: 700px) { .home h1 { font-size: clamp(28px, 8vw, 40px); letter-spacing: .08em; } .go { gap: 14px 32px; margin-top: 48px; } }

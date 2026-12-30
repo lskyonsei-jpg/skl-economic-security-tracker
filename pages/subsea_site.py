@@ -21,7 +21,7 @@ HERE = Path(__file__).resolve().parents[1]   # 저장소 루트
 SEED = HERE / "data" / "seed" / "subsea" / "subsea_panel_20261223.json"
 EVENTS = HERE / "data" / "seed" / "subsea" / "subsea_figs_20261221.json"
 
-TITLE = "해저케이블의 안보화"
+TITLE = "Subsea Cables"
 BLUE, RED, BOTH = "#4f9bf5", "#e8604c", "#dfe5ee"   # 미국, 중국, 직접 연결(무채색)
 INK, INK2, MUTED, LINE, DIM = "#f5f8fc", "#a9b3c2", "#7c8798", "#1b2331", "#3a4659"
 KO = {"USA": "미국", "CHN": "중국", "JPN": "일본", "KOR": "한국", "TWN": "대만", "PHL": "필리핀", "SGP": "싱가포르", "IDN": "인도네시아",
@@ -101,7 +101,7 @@ def fig_world(R: dict, periods: tuple, focus: str = "") -> str:
     """두 기간에 새로 개통한 케이블의 국가망을 나란히 둔다. 나라 자리와 원, 선의 척도는 두 그림이 같다. focus 를 주면 그 나라의 선만 색으로 두고 그 나라의 연결국부터 이름을 적는다."""
     w, W, H = R["world"], 690, 760
     P = {n: (x / 1400 * W, y) for n, (x, y) in R["layout"].items()}
-    halo = ' stroke="#000000" stroke-width="5" paint-order="stroke"'
+    halo = ' stroke="var(--bg)" stroke-width="5" paint-order="stroke"'
     colour = {n: c for n, c in (("USA", BLUE), ("CHN", RED)) if focus in ("", n)}
     out = []
     for a, b in periods:
@@ -117,7 +117,7 @@ def fig_world(R: dict, periods: tuple, focus: str = "") -> str:
         order = sorted(deg, key=lambda n: (n not in colour, n not in mate, -deg[n], n))
         rad = {n: 2 + math.sqrt(deg[n]) * 1.9 for n in deg}
         for n in reversed(order):
-            dots.append(f'<circle cx="{P[n][0]:.1f}" cy="{P[n][1]:.1f}" r="{rad[n]:.1f}" fill="{colour.get(n, "#9aa7ba")}" stroke="#000000" stroke-width="1.2"><title>{esc(NAMES.get(n, n))} {deg[n]}건</title></circle>')
+            dots.append(f'<circle cx="{P[n][0]:.1f}" cy="{P[n][1]:.1f}" r="{rad[n]:.1f}" fill="{colour.get(n, "#9aa7ba")}" stroke="var(--bg)" stroke-width="1.2"><title>{esc(NAMES.get(n, n))} {deg[n]}건</title></circle>')
         for n in [n for n in order if n in (KO3 if focus else KO) and (not focus or n in mate or n == focus)][:40 if focus else 16]:   # 케이블이 많은 나라부터, 이미 놓인 이름과 겹치지 않을 때만 적는다
             half = len(NAMES[n]) * 10
             x = min(max(P[n][0], half + 2), W - half - 2)
@@ -146,7 +146,7 @@ def scatter(rows: list, label: str, size: dict) -> str:
     """세로로 쌓은 산점도. 세로 = 설계 용량(Tbps, 로그, 0은 축 위), 빈 원 2018년, 찬 원 2025년. 이름은 GDP가 큰 나라부터 겹치지 않는 자리에만 적는다."""
     L, R, H = 92, 1360, 560
     ylo, yhi = math.log10(.03), math.log10(3000)
-    halo = ' stroke="#000000" stroke-width="5" paint-order="stroke"'
+    halo = ' stroke="var(--bg)" stroke-width="5" paint-order="stroke"'
     out = []
     for i, row in enumerate(rows):
         t, pts = i * H + 40, row["pts"]
@@ -170,7 +170,7 @@ def scatter(rows: list, label: str, size: dict) -> str:
             c, big = {"USA": BLUE, "CHN": RED}.get(n, "#8593aa"), n in hot
             if b and x0 and (x0, a) != (x1, b):
                 lines.append(f'<line x1="{X(x0):.1f}" y1="{Y(a):.1f}" x2="{X(x1):.1f}" y2="{Y(b):.1f}" stroke="{c}" stroke-width="{3 if big else 1.4}" opacity="{1 if big else .4}"/>')
-                dots.append(f'<circle cx="{X(x0):.1f}" cy="{Y(a):.1f}" r="{6 if big else 4}" fill="#000000" stroke="{c}" stroke-width="1.8"/>')
+                dots.append(f'<circle cx="{X(x0):.1f}" cy="{Y(a):.1f}" r="{6 if big else 4}" fill="var(--bg)" stroke="{c}" stroke-width="1.8"/>')
                 boxes.append((X(x0) - 5, Y(a) - 5, X(x0) + 5, Y(a) + 5))
             r = 10 if big else 6.5 if b else 4
             dots.append(f'<circle cx="{X(x1):.1f}" cy="{Y(b):.1f}" r="{r}" fill="{c}" opacity="{1 if b or big else .45}"><title>{esc(NAMES.get(n, n))} {b:,.1f} Tbps</title></circle>')
@@ -239,7 +239,7 @@ def fig_time(cables: list) -> str:
     L, R, y0, y1, ax = 90, 1370, 2017, 2031, 370
     X = lambda t: L + (t - y0) / (y1 - y0) * (R - L)
     tt = lambda s: (lambda d: d.year + (d.timetuple().tm_yday - 1) / 365)(date.fromisoformat(s))
-    halo = ' stroke="#000000" stroke-width="7" paint-order="stroke"'
+    halo = ' stroke="var(--bg)" stroke-width="7" paint-order="stroke"'
     line, dots, words = [f'<line x1="{L}" x2="{R}" y1="{ax}" y2="{ax}" stroke="{DIM}"/>'], [], []
     bottom = ax + 100 + 36 * 2
     for y in range(2017, 2031):
@@ -254,7 +254,7 @@ def fig_time(cables: list) -> str:
         c = {"us": BLUE, "cn": RED, "both": BOTH}[kind]
         k = cnt[kind, y] = cnt.get((kind, y), 0) + 1
         yy = ax if kind == "both" else ax + (-1 if kind == "us" else 1) * (25 + (k - 1) * 21)
-        style = f'fill="#000000" stroke="{c}" stroke-width="2" stroke-dasharray="3 3"' if plan else f'fill="{c}" stroke="#000000" stroke-width="2"'
+        style = f'fill="var(--bg)" stroke="{c}" stroke-width="2" stroke-dasharray="3 3"' if plan else f'fill="{c}" stroke="var(--bg)" stroke-width="2"'
         dots.append(f'<circle cx="{X(y + .5):.1f}" cy="{yy}" r="{11 if kind == "both" else 8}" {style}><title>{esc(name)} {y}</title></circle>')
     for i, (name, d) in enumerate(CANCELLED):   # 취소된 미중 직접 연결은 같은 축 위에 X로 놓는다. 2주 차이인 둘째만 한 칸 내린다
         x, yc, a = X(tt(d)), ax + 21 * (i == 1), 7
@@ -286,5 +286,5 @@ def build(out: Path) -> list[dict]:
         + fig("3", "지리적 거리와 해저케이블 용량", legend(("h", y0), ("#8593aa", y1)) + fig_distance(R["rel"]), ["map", "cap", "wb"], "distance")
         + fig("4", "미중 해저케이블의 주요 시점", legend((BOTH, "미중 직접 연결"), (None, "계획"), ("x", "취소")) + fig_time(R["timing"]), ["map"], "timing")) + "</div>"
     print(f"[subsea_site] 전 세계 {R['net']['nets']['all']['n']}건")
-    return [{"file": "subsea.html", "panel": "3", "title": "해저케이블의 안보화 · SKL", "hero": f'<h1>{TITLE}</h1>',
+    return [{"file": "subsea.html", "panel": "3", "title": f"{TITLE} · SKL", "hero": f'<h1>{TITLE}</h1>',
              "head": "\n" + STYLE, "body": body, "current": "subsea.html", "asof": R["as_of"]}]

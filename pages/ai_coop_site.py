@@ -132,7 +132,7 @@ def aggregate(events: list[dict]) -> dict:
 
 
 # 페이지 틀(내비·히어로 띠·Last update·푸터)은 publish_site.page() 가 씌운다. 여기서는 히어로 안쪽과 본문만 만든다.
-TITLE = "한미 AI 협력 트래커"
+TITLE = "AI Cooperation"
 
 
 def subnav(current: str) -> str:
@@ -333,7 +333,7 @@ def render_records(agg: dict, meta: dict) -> dict:
     """records.html 의 페이지 사양. 사건 목록 전체 표 + 검색 + 기관 현황 + Excel 다운로드."""
     n = agg["n"]
     asof = meta.get("fetched_at", "")[:10] or "—"
-    spec = {"file": "records.html", "title": f"거래 목록 · {TITLE} · SKL", "hero": hero("records.html"),
+    spec = {"file": "records.html", "title": f"Records · {TITLE} · SKL", "hero": hero("records.html"),
             "current": "records.html", "asof": asof}
     if n == 0:
         return spec | {"body": '<div class="wrap section"><div class="empty">아직 사건 자료가 없습니다.</div></div>'}
@@ -344,7 +344,7 @@ def render_records(agg: dict, meta: dict) -> dict:
     <span class="eyebrow">Records</span>
     <div class="panel">
       <div class="panel-head records-tools"><span>거래 목록 {n}건 (최신순)</span>
-        <span class="tools"><input id="q" type="search" placeholder="Search"><a class="btn small" href="{XLSX_FILE}" download>Excel</a><a href="codebook.html#panel2">Codebook</a></span></div>
+        <span class="tools"><input id="q" type="search" placeholder="Search"><a class="btn small" href="{XLSX_FILE}" download>Excel</a><a class="btn small" href="codebook.html#panel2">Codebook ↗︎</a></span></div>
       <div class="tablebox" style="border:0;margin:0"><div id="org-card"></div>
         <table id="records"><thead><tr>{head}</tr></thead><tbody></tbody></table></div>
     </div>
@@ -534,7 +534,7 @@ def render_review(props: list[dict], events_by_id: dict) -> dict:
 })();
 </script>""" % json.dumps(REPO)
     body = howto + "".join(sections) + submit_bar + script
-    return {"file": "review.html", "title": "판단 대기 · SKL", "hero": hero("review.html", hero_meta),
+    return {"file": "review.html", "title": f"Review · {TITLE} · SKL", "hero": hero("review.html", hero_meta),
             "body": body, "current": "review.html", "asof": ""}
 
 

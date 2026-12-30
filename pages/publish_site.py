@@ -143,15 +143,17 @@ def in_scope(panel: str) -> bool:
     return (m.group(0) in SCOPE_PANELS) if m else True
 
 
-# 메뉴 여닫기: 오른쪽 위 단추로 열고, 바깥을 누르거나 Esc 를 누르면 닫는다.
+# 휴대폰(768px 미만) 메뉴 여닫기: 오른쪽 위 단추로 열고, 바깥을 누르거나 Esc 를 누르면 닫는다.
 NAV_JS = """<script>(()=>{const b=document.querySelector('.menu-btn'),m=document.getElementById('menu');
-const set=o=>{b.setAttribute('aria-expanded',o);m.classList.toggle('open',o);m.inert=!o};set(false);
+const q=matchMedia('(max-width: 767.98px)');
+const set=o=>{b.setAttribute('aria-expanded',o);m.classList.toggle('open',o);m.inert=q.matches&&!o};set(false);q.addEventListener('change',()=>set(false));
 b.addEventListener('click',()=>set(b.getAttribute('aria-expanded')!=='true'));
 document.addEventListener('click',e=>{if(!e.target.closest('.site-nav'))set(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&m.classList.contains('open')){set(false);b.focus()}});})()</script>"""
 
 
 CUR = 'aria-current="page"'
+M_ONLY = ' class="m-only"'   # 휴대폰 서랍 메뉴에만 보이는 항목
 # 페이지 머리와 첫 화면의 사진(Gemini 생성, 2026-12-29). 자료가 아니라 분위기용이므로 설명 글을 붙이지 않는다.
 PHOTO = {"ip_risk.html": "industrial.jpg", "subsea.html": "subsea.jpg", "research_security.html": "research.jpg",
          "ai_coop.html": "ai.jpg", "records.html": "ai.jpg", "review.html": "ai.jpg"}
@@ -160,27 +162,29 @@ TOC_RE = re.compile(r'id="(fig-[^"]+)"><div class="panel-head"><h2 class="panel-
 
 def nav(current: str) -> str:
     current = "ai_coop.html" if current in PANEL2_PAGES else current
-    def link(h: str, t: str) -> str:
-        return f'<a href="{h}"{chr(32) + CUR if h == current else ""}>{t}</a>'
+    def link(h: str, t: str, cls: str = "") -> str:
+        return f'<a{cls} href="{h}"{chr(32) + CUR if h == current else ""}>{t}</a>'
 
     if SCOPE == "public":
         items = "".join(link(h, t) for h, t in NAV if in_scope(PANEL_OF[h]))
     else:   # 프로젝트가 늘어도 메뉴는 그대로다. 목록은 projects.html 에만 있다(2026-12-30)
         items = f'<a href="projects.html"{chr(32) + CUR if current == "projects.html" or current in PANEL_OF else ""}>Projects</a>'
-    items += '<hr>' + "".join(link(h, t) for h, t in ADMIN_PAGES)
+    items += '<hr class="m-only">' + "".join(link(h, t) for h, t in ADMIN_PAGES)
     if SCOPE == "private":   # 계정(functions/_middleware.js: 비밀번호 변경, 로그아웃, 계정 관리)
         items += link("/account", "Account")
-    lock = f'<span class="internal">{LOCK_ICON}Internal</span>' if SCOPE == "private" else "<span></span>"
-    return (f'<nav class="site-nav"><div class="bar">{lock}<a class="brand" href="index.html">{html.escape(SITE_TITLE)}</a>'
+    lock = f'<span class="internal">{LOCK_ICON}Internal</span>' if SCOPE == "private" else ""
+    return (f'<nav class="site-nav"><div class="bar"><a class="brand" href="index.html">{html.escape(SITE_TITLE)}</a>{lock}'
             '<button type="button" class="menu-btn" aria-expanded="false" aria-controls="menu" aria-label="Menu"><i></i><i></i><i></i></button></div>'
-            f'<div class="menu" id="menu">{link("index.html", "Home")}{items}</div></nav>' + NAV_JS)
+            f'<div class="menu" id="menu">{link("index.html", "Home", M_ONLY)}{items}</div></nav>' + NAV_JS)
 
 
-def footer(asof: str, built: str) -> str:
-    sha = os.environ.get("GIT_SHA", "")[:7]
-    data = f"Last Updated {html.escape(asof)}, " if asof else ""
-    return (f'<footer class="site-footer"><div class="wrap"><span>{html.escape(SITE_TITLE)}. For research use. Photos generated with Gemini.</span>'
-            f'<span class="build">{data}Build {html.escape(built)}{(", " + sha) if sha else ""}</span></div></footer>')
+def footer() -> str:
+    return f'<footer class="site-footer"><div class="wrap"><span>{html.escape(SITE_TITLE)}. For research use.</span></div></footer>'
+
+
+def build_meta() -> str:
+    """만든 시각과 커밋은 화면에 적지 않고 머리말에만 남긴다(배포 확인용, 2026-12-30)."""
+    return f'<meta name="build" content="{datetime.now():%Y-%m-%d %H:%M} {os.environ.get("GIT_SHA", "")[:7]}">'
 
 
 FONTS = """<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -191,21 +195,19 @@ FONTS = """<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><l
 def page(title: str, hero: str, body: str, *, current: str = "", asof: str | None = None,
          head: str = "", depth: int = 0) -> str:
     """hero 는 민트 띠 안쪽(eyebrow·h1 등). 비우면 띠와 Last update 를 넣지 않는다(변경 리포트).
-    asof 는 히어로 아래와 푸터의 자료 기준일. 주지 않으면 그 사이트의 기본 자료 기준일. 빈 문자열이면 적지 않는다."""
-    now = datetime.now()
+    asof 는 히어로 아래의 자료 기준일. 주지 않으면 그 사이트의 기본 자료 기준일. 빈 문자열이면 적지 않는다."""
     asof = default_asof() if asof is None else asof
     up = "../" * depth
     chrome_nav = nav(current)
-    foot = footer(asof, now.strftime("%Y-%m-%d %H:%M"))
+    foot = footer()
     if depth:
         chrome_nav = chrome_nav.replace('href="', f'href="{up}').replace(f'href="{up}/', 'href="/')
-        foot = foot.replace('href="', f'href="{up}')
     figs = TOC_RE.findall(body)
     if len(figs) > 1:   # 그림이 둘 이상이면 왼쪽에 그림 목차를 둔다
         short = all(no.startswith("Figure ") for _, no, _ in figs)
         toc = "".join(f'<a href="#{i}"><span>{no[7:] if short else no}</span><span>{t}</span></a>' for i, no, t in figs)
         body = f'<div class="wrap cols"><nav class="toc" aria-label="Figures">{toc}</nav><div>{body}</div></div>'
-    if hero:   # 사이트를 만든 날은 푸터에만 적는다(2026-12-29)
+    if hero:
         when = f'<p class="asof">Last Updated {html.escape(asof)}</p>' if asof else ""
         photo = PHOTO.get(current, "texture.jpg")
         head = f'\n<link rel="preload" as="image" href="{up}img/{photo}">' + head
@@ -216,6 +218,7 @@ def page(title: str, hero: str, body: str, *, current: str = "", asof: str | Non
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)}</title>
+{build_meta()}
 {FONTS}
 <link rel="stylesheet" href="{up}site.css?v={asset_v('site.css')}">{head}
 </head>
@@ -338,9 +341,9 @@ def render_report(report: Report) -> str:
 # 패널 카드: (번호, 파일, 제목, 보조 라벨)
 PANELS = [
     ("01", "ip_risk.html", "Distortive Industrial Policy Tracker", "GTA × BSV"),
-    ("02", "ai_coop.html", "한미 AI 협력 트래커", "AI Cooperation"),
-    ("03", "subsea.html", "해저케이블의 안보화", "Subsea Cables"),
-    ("05", "research_security.html", "연구안보의 국가 비교", "Research Security"),
+    ("02", "ai_coop.html", "Korea–U.S. AI Cooperation Tracker", "AI Cooperation"),
+    ("03", "subsea.html", "Securitization of Subsea Infrastructure", "Subsea Cables"),
+    ("05", "research_security.html", "Cross-National Policy Comparison", "Research Security"),
     ("06", "reconnection_semiconductors.html", "분절화와 재연결", "Reconnection Dynamics"),
 ]
 
@@ -351,7 +354,7 @@ def render_projects(asof: dict[str, str]) -> str:
     shown.sort(key=lambda p: asof.get(p[1], ""), reverse=True)
     rows = "".join(
         f'<a class="proj" href="{href}"><img src="img/{PHOTO.get(href, "texture.jpg")}" alt=""><span class="t"><b>{html.escape(dict(NAV).get(href, sub))}</b>{html.escape(name)}</span>'
-        f'<span class="d">Last Updated <br>{html.escape(asof.get(href) or "-")}</span></a>' for _, href, name, sub in shown)
+        f'<span class="d">{html.escape(asof.get(href) or "-")}</span></a>' for _, href, name, sub in shown)
     return page(f"Projects · {SITE_TITLE}", "<h1>Projects</h1>", f'<main class="wrap projs">{rows}</main>', current="projects.html", asof="")
 
 
@@ -368,6 +371,7 @@ def render_index(asof: str) -> str:
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(SITE_TITLE)}</title>
+{build_meta()}
 <link rel="preload" as="image" href="img/{photo}">
 {FONTS}
 <link rel="stylesheet" href="site.css?v={asset_v('site.css')}">
@@ -380,7 +384,7 @@ def render_index(asof: str) -> str:
 <p class="when">Last Updated {html.escape(asof)}</p>
 <nav class="go" aria-label="Sections">{"".join(f'<a href="{h}">{t}</a>' for h, t in links)}</nav>
 </main>
-{footer("", datetime.now().strftime("%Y-%m-%d %H:%M"))}
+{footer()}
 </body>
 </html>
 """
@@ -532,7 +536,7 @@ def build(logs: Path = LOGS, out: Path = SITE, quiet: bool = False, scope: str =
     shutil.copy2(HERE / "assets" / "landing.css", out / "landing.css")   # 랜딩 전용(2026-12-17)
     shutil.copy2(HERE / "assets" / "figure.js", out / "figure.js")
     figure.SITE = SITE_TITLE
-    shutil.copytree(HERE / "assets" / "img", out / "img")               # 연구안보 머리 사진(Gemini 생성)
+    shutil.copytree(HERE / "assets" / "img", out / "img")               # 머리 사진(Gemini 생성)
 
     (out / "data.html").write_text(relabel(render_data(reports)), encoding="utf-8")
     (out / "codebook.html").write_text(relabel(render_codebook()), encoding="utf-8")

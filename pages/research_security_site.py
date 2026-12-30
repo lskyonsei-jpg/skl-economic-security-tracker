@@ -29,7 +29,7 @@ AXIS = {"t": "위협", "s": "전략", "g": "거버넌스"}
 STEP = {"trd": "전략물자 수출통제", "inv": "투자 심사", "res": "연구안보", "exp": "신흥기술 수출통제"}
 
 TEXT = {
-    "제목": "연구안보의 국가 비교",
+    "제목": "Research Security",
     "1": "앞단 이동의 논리",
     "2": "동조화와 모방",
     "3": "위협, 전략, 거버넌스 비교",
@@ -109,7 +109,7 @@ def _svg(W: int, H: int, body: list[str]) -> str:
     """색과 글자 크기를 style 로 옮긴다. 사이트 CSS(svg text 21px, 밝은 판 재도색)가 속성보다 앞서기 때문이다."""
     inner = re.sub(r"<(circle|rect|line|path|text|tspan)((?:\s[^<>]*?)?)(/?)>", lambda m: _styled(m)[:-1] + m.group(3) + ">", "".join(body))
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" '
-            f'style="font-family:{FONT};letter-spacing:0;background:var(--surface);max-width:100%;height:auto;display:block;border-radius:12px">' + inner + "</svg>")
+            f'style="font-family:{FONT};letter-spacing:-.02em;background:var(--surface);max-width:100%;height:auto;display:block;border-radius:12px">' + inner + "</svg>")
 
 
 def _name(d: dict) -> dict:
@@ -253,8 +253,8 @@ def _net(d: dict, kind: str) -> str:
     for c in ids + (["G7"] if kind == "n" else []):
         (x, y), q = pos[c], rad(c)
         fill = US if c == "USA" else "#ffffff"
-        out.append(f'<g data-c="{c}"><circle cx="{x}" cy="{y}" r="{q + 10}" fill="transparent"/><circle cx="{x}" cy="{y}" r="{q}" fill="{fill}" stroke="#000" stroke-width="3"/>'
-                   + f'<text x="{x}" y="{y - q - 10}" font-size="22" fill="{INK}" text-anchor="middle" stroke="#000" stroke-width="6" paint-order="stroke">{nm.get(c, c)}</text></g>')
+        out.append(f'<g data-c="{c}"><circle cx="{x}" cy="{y}" r="{q + 10}" fill="transparent"/><circle cx="{x}" cy="{y}" r="{q}" fill="{fill}" stroke="var(--bg)" stroke-width="3"/>'
+                   + f'<text x="{x}" y="{y - q - 10}" font-size="22" fill="{INK}" text-anchor="middle" stroke="var(--bg)" stroke-width="6" paint-order="stroke">{nm.get(c, c)}</text></g>')
     label = {"n": ("동조화", "합의와 규범에 맞춤"), "r": ("모방", "먼저 만든 제도를 참고")}[kind]
     return _svg(W, H, [_t(0, 24, label[0], 27, INK), _t(94 if kind == "n" else 66, 24, label[1], 20, SUB)] + out)
 
