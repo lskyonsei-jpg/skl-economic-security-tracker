@@ -20,7 +20,7 @@ class Arc extends Curve {
 }
 
 export function makeGlobe(U, src, ready) {
-  const g = new Group(), u = { uT: U.uT, uMap: { value: null }, uGrow: { value: 0 }, uVia: { value: 0 }, uDay: { value: 0 }, uPx: U.uPx };
+  const g = new Group(), u = { uT: U.uT, uMap: { value: null }, uGrow: { value: 0 }, uVia: { value: 0 }, uSat: { value: 0 }, uDay: { value: 0 }, uPx: U.uPx };
   const ball = new Mesh(new SphereGeometry(1, 96, 64), new ShaderMaterial({ uniforms: u,
     vertexShader: "varying vec2 k;varying vec3 n,v;void main(){k=uv;n=normalize(normalMatrix*normal);vec4 e=modelViewMatrix*vec4(position,1.);v=normalize(-e.xyz);gl_Position=projectionMatrix*e;}",
     fragmentShader: `precision highp float;varying vec2 k;varying vec3 n,v;uniform sampler2D uMap;uniform float uT,uDay;${NOISE}
@@ -53,8 +53,13 @@ vec3 c=mix(a,b,smoothstep(.15,.85,t));c=mix(c,vec3(1.,.985,.94),clamp(h*.9+exp(-
   const dots = new Points(pg, new ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false,
     vertexShader: `attribute vec4 q;varying vec3 c;uniform float uPx,uGrow,uVia;${tone}void main(){float g=clamp((q.z>.5?uVia:uGrow)*1.7-q.y*.7,0.,1.);c=tone(q.w);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_PointSize=uPx*(q.w>1.5?15.:9.)*smoothstep(q.x*.9,q.x*.9+.1,g+.001);}`,
     fragmentShader: "varying vec3 c;void main(){float r=length(gl_PointCoord-.5)*2.;float a=1.-smoothstep(.55,1.,r);gl_FragColor=vec4(mix(vec3(1.,.985,.94),c,smoothstep(.30,.55,r)),a);}" }));
-  halo.renderOrder = 1; ball.renderOrder = 1.5; lines.renderOrder = 2; dots.renderOrder = 3; for (const m of [ball, halo, lines, dots]) m.frustumCulled = false;
-  g.add(halo, ball, lines, dots); g.userData.u = u;
+  // 지구를 도는 위성군: 세 궤도에 고르게 놓인 빛점. 로켓에서 흩어진 위성이 이어진 것이다
+  const NS = 54, sg = new BufferGeometry(); sg.setAttribute("position", new BufferAttribute(new Float32Array(NS * 3), 3)); sg.setAttribute("w", new BufferAttribute(new Float32Array(Array.from({ length: NS }, (_, i) => [i % 3, Math.floor(i / 3) / (NS / 3)]).flat()), 2));
+  const swarm = new Points(sg, new ShaderMaterial({ uniforms: u, transparent: true, depthWrite: false,
+    vertexShader: "attribute vec2 w;uniform float uT,uPx,uSat;varying float o;void main(){float a=6.2832*w.y+uT*.035+w.x*.4,i=.92+w.x*.16,m=w.x*2.094;vec3 p=vec3(cos(a),sin(a)*sin(i),sin(a)*cos(i));p.xz=mat2(cos(m),sin(m),-sin(m),cos(m))*p.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(p*1.09,1.);gl_PointSize=uPx*11.;o=uSat;}",
+    fragmentShader: "varying float o;void main(){float r=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(1.,.96,.88,o*(smoothstep(.45,.25,r)+.35*smoothstep(1.,.2,r)));}" }));
+  halo.renderOrder = 1; ball.renderOrder = 1.5; lines.renderOrder = 2; dots.renderOrder = 3; swarm.renderOrder = 2.5; for (const m of [ball, halo, lines, dots, swarm]) m.frustumCulled = false;
+  g.add(halo, ball, lines, dots, swarm); g.userData.u = u;
   new TextureLoader().load(src, (t) => { t.anisotropy = 8; u.uMap.value = t; g.userData.ok = true; ready?.(); });
   return g;
 }

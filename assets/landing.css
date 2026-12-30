@@ -24,7 +24,7 @@
 .voyage .bg { animation: none; }
 .voyage canvas.bg { display: block; opacity: 0; transition: opacity .6s; }
 .live .voyage canvas.bg { opacity: 1; }
-.long .voyage { height: 1390vh; }   /* voyage.js 의 SCROLL 마지막 값 + 1 */
+.long .voyage { height: 1400vh; }   /* voyage.js 의 SCROLL 마지막 값 + 1 */
 .long .voyage .home { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 0; }
 .long .site-nav { position: fixed; }
 .voyage .home::before { background: linear-gradient(180deg, rgba(28, 38, 176, .5) 0, rgba(28, 38, 176, 0) 20%); }

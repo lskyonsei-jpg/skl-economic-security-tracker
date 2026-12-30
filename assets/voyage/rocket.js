@@ -78,12 +78,16 @@ export function makeUpper() {
   const mDk = std(0x2a3170, .5, .2), mBell = std(0x8d90b8, .35, .6, { side: DoubleSide }), pts = [];
   for (let i = 0; i <= 24; i++) pts.push([R0, (11.2 * i) / 24]); for (let i = 1; i <= 26; i++) { const t = i / 26; pts.push([R0 * Math.pow(Math.max(0, 1 - Math.pow(t, 1.9)), .72), 11.2 + (SHIP2 - 11.2) * t]); }
   // 회전체의 v 는 점의 순번이라 높이로 다시 매긴다
-  const b = lathe(pts, mSkin), uv = b.geometry.attributes.uv, po = b.geometry.attributes.position; for (let i = 0; i < uv.count; i++) uv.setY(i, po.getY(i) / SHIP2); g.add(b);
+  const fixV = (b) => { const uv = b.geometry.attributes.uv, po = b.geometry.attributes.position; for (let i = 0; i < uv.count; i++) uv.setY(i, po.getY(i) / SHIP2); return b; };
+  g.add(fixV(lathe(pts.slice(0, 25), mSkin)));
+  // 앞부분은 좌우로 갈라지는 덮개다. 우주에서 벌어지면 안에 쌓인 위성이 나온다
+  const mNose = mSkin.clone(); mNose.side = DoubleSide; const nose = [1, -1].map((s) => { const q = new Group(), h = fixV(new Mesh(new LatheGeometry(pts.slice(24).map(([r, y]) => new Vector2(r, y)), 28, s > 0 ? 0 : Math.PI, Math.PI), mNose)), uv = h.geometry.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * .5 + (s > 0 ? 0 : .5)); h.castShadow = h.receiveShadow = true; q.add(h); h.position.set(-s * R0, -11.2, 0); q.position.set(s * R0, 11.2, 0); q.userData.s = s; return q; });
+  const lid = new Mesh(new CylinderGeometry(R0 - .02, R0 - .02, .1, 40), std(0x2a3170, .5, .2)); lid.position.y = 11.2; g.add(lid);
   const cap = new Mesh(new CylinderGeometry(R0 - .02, R0 - .02, .1, 40), mDk); cap.position.y = .1; g.add(cap); engines(g, mBell, [[.45, 3, 1.1], [1.0, 3, 1.5]], 0);
   const flap = (w, h, k) => { const s = new Shape(); s.moveTo(0, 0); s.lineTo(w, h * .08); s.lineTo(w, h * .55); s.lineTo(0, h); s.closePath(); const m = new Mesh(new ExtrudeGeometry(s, { depth: .22, bevelEnabled: false }), mDk); m.castShadow = true; return m; };
-  for (const s of [1, -1]) { const a = flap(2.0, 5.2); a.scale.x = s; a.position.set(s * (R0 - .1), .3, -.11); g.add(a); const f = flap(1.35, 3.2); f.scale.x = s; f.position.set(s * (R0 - .32), 12.0, -.11); g.add(f); }
-  for (const m of [...g.children]) if (m.scale.x < 0) { m.geometry = m.geometry.clone().scale(-1, 1, 1); m.scale.x = 1; const ix = m.geometry.attributes.position; for (const at of Object.values(m.geometry.attributes)) for (let i = 0; i < at.count; i += 3) for (let k = 0; k < at.itemSize; k++) { const p = i * at.itemSize + k, q = (i + 2) * at.itemSize + k, v = at.array[p]; at.array[p] = at.array[q]; at.array[q] = v; } }
-  return fuse(g);
+  for (const s of [1, -1]) { const a = flap(2.0, 5.2); a.scale.x = s; a.position.set(s * (R0 - .1), .3, -.11); g.add(a); const f = flap(1.35, 3.2); f.scale.x = s; f.position.set(s * (R0 - .32) - s * R0, .8, -.11); nose[s > 0 ? 0 : 1].add(f); }
+  for (const m of [...g.children, ...nose.flatMap((q) => q.children)]) if (m.scale.x < 0) { m.geometry = m.geometry.clone().scale(-1, 1, 1); m.scale.x = 1; const ix = m.geometry.attributes.position; for (const at of Object.values(m.geometry.attributes)) for (let i = 0; i < at.count; i += 3) for (let k = 0; k < at.itemSize; k++) { const p = i * at.itemSize + k, q = (i + 2) * at.itemSize + k, v = at.array[p]; at.array[p] = at.array[q]; at.array[q] = v; } }
+  g.add(...nose); fuse(g, nose); g.userData.open = (o) => { for (const q of nose) q.rotation.z = -q.userData.s * o * 2.05; }; return g;
 }
 
 // 불꽃: 안쪽은 아이보리, 바깥과 끝은 코랄. 높이 오를수록 넓게 퍼진다

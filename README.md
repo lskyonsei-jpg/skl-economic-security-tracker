@@ -26,7 +26,7 @@
 
 | 화면 | 내용 | 코드 |
 |---|---|---|
-| `index.html` | 비공개 사이트의 첫 화면은 스크롤에 따라 해저케이블선, 로켓 발사, 우주, 밤의 지구, 태평양 하강, 1단 재사용, 연구실로 이어지는 3차원 장면이고, 구간마다 프로젝트 박스가 뜬다. 공개 사이트는 전폭 사진 한 화면이다 (2026-12-30, `assets/landing.css`, `assets/voyage/`) | `pages/publish_site.py`, `assets/voyage/voyage.js` |
+| `index.html` | 비공개 사이트의 첫 화면은 스크롤에 따라 해저케이블선, 로켓 발사, 위성군, 밤의 지구, 태평양 하강과 로켓 회수, 연구실로 이어지는 3차원 장면이고, 구간마다 프로젝트 박스가 뜬다. 공개 사이트는 전폭 사진 한 화면이다 (2026-12-30, `assets/landing.css`, `assets/voyage/`) | `pages/publish_site.py`, `assets/voyage/voyage.js` |
 | `projects.html` | 프로젝트 목록(비공개 사이트). `publish_site.PANELS` 에 한 줄을 넣으면 목록에 한 줄이 는다 | `pages/publish_site.py` |
 | `ip_risk.html` 패널 1 | Distortive Industrial Policy Tracker — GTA(매일 API) × BSV ideal point × IMF DOTS·WDI. 산점도·회귀, 블록 구성 (지도·순위·추이·HS 필터는 2026-10-22 삭제) | `pages/ip_risk_site.py`(자료) + `pages/ip_risk_template.html`(패널 CSS·본문·스크립트) |
 | `ai_coop.html` 패널 2 | 한미 AI 협력 트래커 Dashboard — 거래 타임라인(단계별 날짜, 같은 거래는 선으로 연결, 점 클릭 → 거래 목록의 그 행), 단계(lifecycle)별 건수, 이행 사다리(첫 관측 단계 → 현재 단계), 분야×단계, 주체 조합 | `pages/ai_coop_site.py` |
