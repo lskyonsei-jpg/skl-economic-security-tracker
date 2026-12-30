@@ -154,12 +154,13 @@ def _logic(d: dict, m: bool = False) -> str:
         p, q = ease((u / L - .16) / .3), ease((u / L - .55) / .24)
         return mix(mix(a, b, p), c, q) * sp, mix(mix(1.1, 1.5, p), 1.75, q) * (.62 if m else 1)
 
-    shade = f'<linearGradient id="rs-f{"m" if m else ""}" x1="0" y1="0" {"x2=\'0\' y2=\'1\'" if m else "x2=\'1\' y2=\'0\'"} gradientUnits="objectBoundingBox"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#8a8a8a"/></linearGradient>'
+    gid, tip = ("rs-fm", 'x2="0" y2="1"') if m else ("rs-f", 'x2="1" y2="0"')
+    shade = f'<linearGradient id="{gid}" x1="0" y1="0" {tip} gradientUnits="objectBoundingBox"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#8a8a8a"/></linearGradient>'
     out.append(f"<defs>{shade}</defs>")
     steps = [L * k / 70 for k in range(71)]
     for i in range(N):
         pts = [(u, *side(i, u)) for u in steps]
-        out.append("<path d=\"M" + "L".join(P(u, v - w) for u, v, w in pts) + "L" + "L".join(P(u, v + w) for u, v, w in reversed(pts)) + f'Z" fill="url(#rs-f{"m" if m else ""})"/>')
+        out.append("<path d=\"M" + "L".join(P(u, v - w) for u, v, w in pts) + "L" + "L".join(P(u, v + w) for u, v, w in reversed(pts)) + f'Z" fill="url(#{gid})"/>')
     # 상대국으로 빠지는 경로와 관문
     names = [("3", "연구안보", "공개 의무, 위험 평가"), ("2", "투자 심사", "거래별 심사"), ("1", "수출통제", "품목 목록")]
     stage = [("연구", "지식, 인력"), ("기업", "지분, 기술"), ("교역", "물자, 장비")]
