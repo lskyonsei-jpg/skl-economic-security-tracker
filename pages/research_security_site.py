@@ -26,7 +26,7 @@ CRIT = [("t", 0, "Economic security", ("Security-centred", "Economic security in
         ("s", 0, "Designated fields", ("All research", "Designated fields")), ("s", 1, "Restriction", ("Risk management", "Restriction")),
         ("g", 0, "Government decision", ("Institutional decision", "Government decision")), ("g", 1, "Mandatory", ("Non-binding", "Mandatory"))]
 AXIS = {"t": "Threat", "s": "Strategy", "g": "Governance"}
-SHORT = {"USA": "US", "GBR": "UK", "KOR": "S. Korea"}   # 휴대폰 그림의 좁은 자리에 쓰는 이름
+SHORT = {"USA": "US", "GBR": "UK", "KOR": "S. Korea", "NLD": "NL"}   # 휴대폰 그림의 좁은 자리에 쓰는 이름
 STEP = {"trd": "Strategic goods export controls", "inv": "Investment screening", "res": "Research security", "exp": "Emerging technology export controls"}
 
 TEXT = {

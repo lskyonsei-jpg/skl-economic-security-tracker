@@ -34,10 +34,10 @@
 | `records.html` | 거래 목록(레코드 1개 = 거래 1건, 스키마 v2 2026-10-26) — 열 이름은 변수명 그대로(lifecycle·canceled 포함). title 클릭 → 나머지 변수(단계별 날짜·summary·note·merged_from·updates·sources 등), 기관명 클릭 → 그 기관의 현황. `ai_coop_events.xlsx`(레코드 전체, rejected 제외) 다운로드 | `pages/ai_coop_site.py` |
 | `review.html` | 판단 대기 — 자동 제안(A 새 사건·B 갱신·C 재검토)에 승인·기각·보류를 적어 GitHub Issue 로 제출 | `pages/ai_coop_site.py` |
 | `subsea.html` 패널 3 | 해저케이블의 안보화(2026-12-23 한 쪽으로 통합). 전 세계 구조도(2001~2018, 2019~2030 비교), 중국의 연결 변화(2010~2013, 2014~2017), 통신 수요와 용량(미국, 중국), 지리적 거리와 용량, 주요 시점. | `collect/subsea_panel_prep.py`(계산), `pages/subsea_site.py`(화면) |
-| `research_security.html` 패널 5 | Research Security(2026-12-21 추가, 2026-12-30 재구성). 앞단 이동의 논리, 동조화와 모방, 국가 비교(위협, 전략, 거버넌스) |
+| `research_security.html` 패널 5 | Research Security(2026-12-21 추가, 2026-12-30 재구성). Upstream Extension of Economic Security(앞단 이동), Alignment and Emulation, 국가 비교(Threat, Strategy, and Governance) |
 | `reconnection_semiconductors.html`, `reconnection_rare_earths.html` 패널 6 | Reconnection Dynamics 하위 두 쪽(반도체, 희토류). 2026-12-24 메뉴와 빈 자리만 만들었다. | `pages/publish_site.py` (`render_reconnection`) |
 | `data.html` | 사이트 JSON, 저장소, 연결된 API 목록, GTA 변경 리포트 목록 | `pages/publish_site.py` (`APIS`) |
-| `admin.html`, `admin_design.html`, `codebook.html` | Admin(비공개 사이트, SKL 계정만). 계정 관리, 색 코드와 레퍼런스 사진, Codebook(`문서/코드북_패널.md`, `문서/코드북.md`). 공개 사이트에는 만들지 않는다 | `pages/publish_site.py` (`render_admin`), `functions/_middleware.js` (`OWNER_PAGES`) |
+| `admin.html`, `admin_design.html`, `codebook.html` | Admin(비공개 사이트, SKL 계정만). 계정 관리, 색 코드와 레퍼런스 사진, Codebook(영문본 `문서/코드북_패널_en.md`, `문서/코드북_en.md`). 공개 사이트에는 만들지 않는다 | `pages/publish_site.py` (`render_admin`), `functions/_middleware.js` (`OWNER_PAGES`) |
 | `r/*.html` | GTA 변경 리포트 | `pages/publish_site.py` |
 
 랜딩을 뺀 모든 페이지의 틀(내비·히어로·Last update·푸터)은 `publish_site.page()` 하나가 만든다. 랜딩은 `render_index()` 가 같은 nav()·footer() 로 직접 쓴다. 패널 모듈은 JSON 과 본문만 만들고 페이지 사양을 돌려준다(2026-10-23, 패널 1 만 손으로 쓴 내비를 들고 있다가 어긋난 일 이후).
@@ -63,7 +63,7 @@
 - **panel2** (한미 AI 협력): 보관함에서 사건·제안 파일 내려받기 → `collect/ai_coop_tasks.py apply`(연구자 결정 반영) → 반영 결과 올림 → `daily`(검색·중복 제거·코딩·제안) → 사건·제안 파일 올림. 단계별 설명은 코드북 "업데이트 Agent 작동 순서"
 - **site** (둘 다 끝난 뒤, 실패해도): 보관함 전부 내려받기 → `pages/publish_site.py` → GitHub Pages 배포(마지막 배포와 같은 커밋이면 `.deploy_stamp` 커밋을 만들고 그 커밋으로 배포 실행을 새로 띄운다 — Pages 가 같은 SHA 재배포를 무시하기 때문) → 아티팩트·30일 지난 실행 기록 정리 → 메일(`MAIL_USER`·`MAIL_PASS` 있을 때: 예약 실행 결과와 모든 실패, 수동 실행의 `mail` 입력이나 커밋 메시지 `[mail]` 로도)
 
-코드만 push 하면 자료 갱신 없이 빌드·배포만 한다. `문서/` 는 코드북 2종(`코드북_패널.md`, `코드북.md`)만 빌드를 일으킨다. 수동 실행(Actions → pipeline → Run workflow)에서 패널 1 GTA 모드·기준자료, 패널 2 일일 실행, 메일 여부를 따로 고른다.
+코드만 push 하면 자료 갱신 없이 빌드·배포만 한다. `문서/` 는 코드북(`코드북_패널.md`, `코드북.md`와 각 영문본 `_en.md`)만 빌드를 일으킨다. 수동 실행(Actions → pipeline → Run workflow)에서 패널 1 GTA 모드·기준자료, 패널 2 일일 실행, 메일 여부를 따로 고른다.
 
 ## 비밀값 (Settings → Secrets and variables → Actions)
 
@@ -89,7 +89,8 @@
 - `D_IP_bert_3 == 1` 은 산업정책 후보군이다. 확정 라벨이 아니다.
 - GTA Red/Amber 는 외국 상업이익에 해로운 조치, Green 은 비차별적 자유화. 환경 분류가 아니다.
 - `Affected Jurisdiction` 은 수혜국이 아니라 상업적 이해가 영향받는 국가다.
-- 분석 단위는 intervention. 열 정의와 GTA 가 공지 없이 바꾸는 것들은 `문서/코드북.md`, 화면 산식은 `문서/코드북_패널.md`.
+- 분석 단위는 intervention. 열 정의와 GTA 가 공지 없이 바꾸는 것들은 `문서/코드북.md`, 화면 산식은 `문서/코드북_패널.md`. 화면에는 영문본(`_en.md`)이 실리므로 두 언어본을 함께 고친다.
+- 화면은 모두 영어다(2026-12-30). AI 협력 자료 원본은 한국어이고 화면 표기는 `pages/ai_coop_en.py`가 바꾼다. 2026-12-30까지의 번역은 `data/seed/ai_coop/ai_coop_en_20261230.json`, 그 뒤는 `ai_coop_tasks.py daily`가 하루 최대 4회 호출로 번역해 `ai_coop_state.json`의 `en`에 쌓는다. 번역이 없으면 원문이 보인다. GTA 변경 리포트의 고정 문구는 `pages/report_en.py`가 바꾼다.
 
 ## 재현
 
