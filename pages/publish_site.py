@@ -380,7 +380,7 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
   try{
     const {start}=await import('./voyage/voyage.min.js?v=__V__');
     document.body.classList.add('long');
-    start({canvas:root.querySelector('canvas'),stage:root.querySelector('.home'),root,earth:'voyage/earth.jpg',
+    start({canvas:root.querySelector('canvas'),stage:root.querySelector('.home'),root,earth:'voyage/earth.webp',
       onReady:()=>document.body.classList.add('live'),
       onTitle:o=>cap.forEach(e=>{e.style.opacity=o;e.style.visibility=o<.02?'hidden':''})});
   }catch(e){document.body.classList.remove('long','live');console.warn(e)}
@@ -395,10 +395,10 @@ def render_index(asof: str) -> str:
     links = [("ai_coop.html", "AI Cooperation")] if SCOPE == "public" else [("projects.html", "Projects")]
     links += [("data.html", "Data")] + ([("review.html", f"Review ({len(pending)})")] if pending else [])
     voyage = SCOPE != "public"
-    photo = "img/ai.jpg" if not voyage else "voyage/start.jpg"
+    photo = "img/ai.jpg" if not voyage else "voyage/start.webp"
     if voyage:   # 휴대폰은 세로 구도의 사진을 쓴다
-        preload = f'<link rel="preload" as="image" href="{photo}" media="(min-aspect-ratio: 9/10)"><link rel="preload" as="image" href="voyage/start_m.jpg" media="(max-aspect-ratio: 8999/10000)">'
-        bg = f'<picture><source media="(max-aspect-ratio: 8999/10000)" srcset="voyage/start_m.jpg"><img class="bg" src="{photo}" alt=""></picture><canvas class="bg" aria-hidden="true"></canvas>'
+        preload = f'<link rel="preload" as="image" href="{photo}" media="(min-aspect-ratio: 9/10)"><link rel="preload" as="image" href="voyage/start_m.webp" media="(max-aspect-ratio: 8999/10000)">'
+        bg = f'<picture><source media="(max-aspect-ratio: 8999/10000)" srcset="voyage/start_m.webp"><img class="bg" src="{photo}" alt=""></picture><canvas class="bg" aria-hidden="true"></canvas>'
     else:
         preload, bg = f'<link rel="preload" as="image" href="{photo}">', f'<img class="bg" src="{photo}" alt="">'
     return f"""<!doctype html>
@@ -602,7 +602,7 @@ def build(logs: Path = LOGS, out: Path = SITE, quiet: bool = False, scope: str =
     shutil.copy2(HERE / "assets" / "figure.js", out / "figure.js")
     if scope != "public":   # 첫 화면 장면
         (out / "voyage").mkdir()
-        for name in ("voyage.min.js", "earth.jpg", "start.jpg", "start_m.jpg"):
+        for name in ("voyage.min.js", "earth.webp", "start.webp", "start_m.webp"):
             shutil.copy2(HERE / "assets" / "voyage" / name, out / "voyage" / name)
     figure.SITE = SITE_TITLE
     shutil.copytree(HERE / "assets" / "img", out / "img")               # 머리 사진(Gemini 생성)
