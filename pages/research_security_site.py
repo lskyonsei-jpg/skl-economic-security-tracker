@@ -3,7 +3,7 @@
 그림 1. 앞단 이동의 논리. 한 단계의 통제가 남긴 경로를 앞 단계의 통제가 막는다. 자료 값을 그린 그림이 아니다.
 그림 2. 동조화와 모방. 같은 국가 배치에서 두 작용의 연결 모양을 견준다.
 그림 3. 국가 비교(위협, 전략, 거버넌스). 국가 10개 x 기준 6개.
-색은 회색의 밝기와 미국의 파랑만 쓴다. 움직이는 효과는 쓰지 않는다.
+색은 회색의 밝기와 미국의 파랑만 쓴다(값은 site.css 의 .paper). 움직이는 효과는 쓰지 않는다.
 자료: data/seed/research_security/research_security_20261229.json. 논거, 판정 규칙, 한계는 문서/코드북_패널.md.
 """
 from __future__ import annotations
@@ -19,8 +19,8 @@ import figure
 SEED = Path(__file__).resolve().parents[1] / "data" / "seed" / "research_security" / "research_security_20261229.json"
 FONT = "'Pretendard Variable','Malgun Gothic','Noto Sans KR','Apple SD Gothic Neo',sans-serif"
 INK, SUB, MUTE, GRID = "var(--title)", "var(--ink-2)", "var(--muted)", "var(--line)"
-MARK = "#ece4dc"
-US = "#8fd0ff"
+MARK = "var(--bloc-self)"
+US = "var(--fig-us)"
 # 기준: (축, 자리, 열 이름, 값 이름(0, 1))
 CRIT = [("t", 0, "경제안보 포함", ("안보 중심", "경제안보 포함")), ("t", 1, "특정국 지목", ("비지목", "특정국 지목")),
         ("s", 0, "지정 분야 한정", ("연구 전반", "지정 분야")), ("s", 1, "제한", ("위험관리", "제한")),
@@ -111,8 +111,8 @@ def _name(d: dict) -> dict:
 
 
 def _row(cid: str, y: float, h: float, inner: str, W: int = 1500, x0: int = 0) -> str:
-    """국가 한 줄. 위쪽 단추에서 고른 국가의 줄만 배경이 밝아진다."""
-    return f'<g class="rs-r{" on" if cid == "KOR" else ""}" data-c="{cid}"><rect class="hl" x="{x0}" y="{y}" width="{W - x0}" height="{h}" rx="8" fill="var(--surface-2)"/>{inner}</g>'
+    """국가 한 줄. 누른 국가의 줄만 옅은 회색으로 표시한다."""
+    return f'<g class="rs-r" data-c="{cid}"><rect class="hl" x="{x0}" y="{y}" width="{W - x0}" height="{h}" rx="8" fill="var(--surface-2)"/>{inner}</g>'
 
 
 def _both(fn, d: dict) -> str:
@@ -149,7 +149,7 @@ def _logic(d: dict, m: bool = False) -> str:
         return mix(mix(a, b, p), c, q) * sp, mix(mix(1.1, 1.5, p), 1.75, q) * (.62 if m else 1)
 
     gid, tip = ("rs-fm", 'x2="0" y2="1"') if m else ("rs-f", 'x2="1" y2="0"')
-    shade = f'<linearGradient id="{gid}" x1="0" y1="0" {tip} gradientUnits="objectBoundingBox"><stop offset="0" stop-color="#fbf3e4"/><stop offset="1" stop-color="#949cec"/></linearGradient>'
+    shade = f'<linearGradient id="{gid}" x1="0" y1="0" {tip} gradientUnits="objectBoundingBox"><stop offset="0" stop-color="#a9aeb8"/><stop offset="1" stop-color="#4d525d"/></linearGradient>'
     out.append(f"<defs>{shade}</defs>")
     steps = [L * k / 70 for k in range(71)]
     for i in range(N):
@@ -160,7 +160,7 @@ def _logic(d: dict, m: bool = False) -> str:
     stage = [("연구", "지식, 인력"), ("기업", "지분, 기술"), ("교역", "물자, 장비")]
     ways = [("흩어진 가닥", 11, 8.5, 1.8), ("묶음", 5, 15, 7), ("덩어리", 1, 0, 46)]
     passes = [lambda j: j % 4 != 1, lambda j: j in (1, 3), lambda j: False]
-    inks = ["#fbf3e4", "#e0dae2", "#aab0ee"]
+    inks = ["#a0a5af", "#808590", "#5f6470"]   # 갈라지는 자리의 띠 색과 같다
     for n, u in enumerate(us):
         _, cnt, gap, w = ways[n]
         k = .6 if m else 1
@@ -174,29 +174,29 @@ def _logic(d: dict, m: bool = False) -> str:
                 out.append(f'<path d="M{P(u + du, gate)}L{P(u + du, end)}" fill="none" stroke="{inks[n]}" stroke-width="{w * k * .8:.1f}" opacity=".5"/>')
         half = 62 * k
         dash = ("2 7" if m else "3 11", "15 6" if m else "25 9", "")[n]
-        out.append(f'<path d="M{P(u - half, gate)}L{P(u + half, gate)}" stroke="#fbf3e4" stroke-width="{4 if m else 6}"' + (f' stroke-dasharray="{dash}"' if dash else "") + ' fill="none"/>')
+        out.append(f'<path d="M{P(u - half, gate)}L{P(u + half, gate)}" stroke="{INK}" stroke-width="{4 if m else 6}"' + (f' stroke-dasharray="{dash}"' if dash else "") + ' fill="none"/>')
         no, g, how = names[n]
         a, b = stage[n]
         if m:
             out.append(_t(186, u - 50, a, 20, INK) + _t(230, u - 50, b, 13, SUB))
             out.append(_t(186, u + 58, f"{no}  {g}", 16, INK) + _t(186, u + 77, how, 13, SUB))
         else:
-            out.append(_t(u, 42, a, 34, INK, "middle") + _t(u, 74, b, 21, SUB, "middle"))
-            out.append(_t(u + 82, c0 + gate - 2, f"{no}  {g}", 25, INK) + _t(u + 82, c0 + gate + 30, how, 21, SUB))
+            out.append(_t(u, 42, a, 34, INK, "middle") + _t(u, 76, b, 24, SUB, "middle"))
+            out.append(_t(u + 82, c0 + gate - 2, f"{no}  {g}", 25, INK) + _t(u + 82, c0 + gate + 32, how, 24, SUB))
     # 막힌 뒤 앞 단계에 남는 경로
     for a, b, label in ((2, 1, "소수 지분, 합작, 초기 기업"), (1, 0, "공동연구, 인력, 자금")):
         k = .6 if m else 1
         ua, ub = us[a] - 74 * k, us[b] + 74 * k
         if m:
             va, vb, vm = gate - 6, gate - 6, gate - 30
-            out.append(f'<path d="M{P(ua, va)}C{P(ua - 40, vm)} {P(ub + 60, vm)} {P(ub + 4, vb)}" fill="none" stroke="#fbf3e4" stroke-width="1.4" stroke-dasharray="5 4"/>')
-            out.append(f'<path d="M{P(ub + 11, vb - 7)}L{P(ub + 3, vb)}L{P(ub + 13, vb + 2)}" fill="none" stroke="#fbf3e4" stroke-width="1.4"/>')
+            out.append(f'<path d="M{P(ua, va)}C{P(ua - 40, vm)} {P(ub + 60, vm)} {P(ub + 4, vb)}" fill="none" stroke="{INK}" stroke-width="1.4" stroke-dasharray="5 4"/>')
+            out.append(f'<path d="M{P(ub + 11, vb - 7)}L{P(ub + 3, vb)}L{P(ub + 13, vb + 2)}" fill="none" stroke="{INK}" stroke-width="1.4"/>')
             out.append(_t(186, (ua + ub) / 2 + 12, label.replace(", 초기 기업", ""), 13, INK))
         else:
             va, vm = gate - 22, gate - 122
-            out.append(f'<path d="M{P(ua, va)}C{P(ua - 50, vm)} {P(ub + 90, vm)} {P(ub, va - 6)}" fill="none" stroke="#fbf3e4" stroke-width="2" stroke-dasharray="7 6"/>')
-            out.append(f'<path d="M{P(ub + 17, va - 16)}L{P(ub - 1, va - 5)}L{P(ub + 4, va - 25)}" fill="none" stroke="#fbf3e4" stroke-width="2"/>')
-            out.append(_t((ua + ub) / 2, c0 + gate - 112, label, 21, INK, "middle"))
+            out.append(f'<path d="M{P(ua, va)}C{P(ua - 50, vm)} {P(ub + 90, vm)} {P(ub, va - 6)}" fill="none" stroke="{INK}" stroke-width="2" stroke-dasharray="7 6"/>')
+            out.append(f'<path d="M{P(ub + 17, va - 16)}L{P(ub - 1, va - 5)}L{P(ub + 4, va - 25)}" fill="none" stroke="{INK}" stroke-width="2"/>')
+            out.append(_t((ua + ub) / 2, c0 + gate - 112, label, 24, INK, "middle"))
     if m:
         out.append(f'<path d="M{P(30, end)}L{P(L - 30, end)}" stroke="{SUB}" stroke-width="1.2"/>' + _t(W - 2, 18, "상대국", 14, INK, "end"))
     else:
@@ -233,7 +233,7 @@ def _net(d: dict, kind: str) -> str:
         L = math.hypot(x1 - x0, y1 - y0)
         ux, uy = (x1 - x0) / L, (y1 - y0) / L
         us = b == "USA"
-        col, w = (US if us else "#ccc9ec"), (5 if kind == "n" else 2.2)
+        col, w = (US if us else "var(--mark)"), (5 if kind == "n" else 2.2)
         bend = 0 if kind == "n" else 34
         mx, my = (x0 + x1) / 2 - uy * bend, (y0 + y1) / 2 + ux * bend
         dx, dy = x1 - mx, y1 - my
@@ -246,11 +246,12 @@ def _net(d: dict, kind: str) -> str:
         out.append(f'<g data-e="{a} {b}">{g}<title>{html.escape(f"{nm.get(a, a)}, {nm.get(b, b)}: {doc}")}</title></g>')
     for c in ids + (["G7"] if kind == "n" else []):
         (x, y), q = pos[c], rad(c)
-        fill = US if c == "USA" else "#fbf3e4"
+        ty = y + q + 26 if c in ({"KOR", "JPN", "AUS"} if kind == "n" else {"KOR", "JPN", "AUS", "NLD"}) else y - q - 10   # 화살표가 위로 들어오는 나라는 이름을 아래에 적는다
+        fill = US if c == "USA" else "var(--bloc-self)"
         out.append(f'<g data-c="{c}"><circle cx="{x}" cy="{y}" r="{q + 10}" fill="transparent"/><circle cx="{x}" cy="{y}" r="{q}" fill="{fill}" stroke="var(--bg)" stroke-width="3"/>'
-                   + f'<text x="{x}" y="{y - q - 10}" font-size="22" fill="{INK}" text-anchor="middle" stroke="var(--bg)" stroke-width="6" paint-order="stroke">{nm.get(c, c)}</text></g>')
+                   + f'<text x="{x}" y="{ty}" font-size="22" fill="{INK}" text-anchor="middle" stroke="var(--bg)" stroke-width="6" paint-order="stroke">{nm.get(c, c)}</text></g>')
     label = {"n": ("동조화", "합의, 규범 언급"), "r": ("모방", "다른 나라 제도 참조")}[kind]
-    return _svg(W, H, [_t(0, 24, label[0], 27, INK), _t(94 if kind == "n" else 66, 24, label[1], 20, SUB)] + out)
+    return _svg(W, H, [_t(0, 24, label[0], 27, INK), _t(94 if kind == "n" else 66, 24, label[1], 22, SUB)] + out)
 
 
 def fig_net(d: dict) -> str:
@@ -268,12 +269,12 @@ def _matrix(d: dict, m: bool = False) -> str:
     out = []
     for i, k in enumerate("tsg"):
         a, b = xc(2 * i) - CW / 2 + (3 if m else 8), xc(2 * i + 1) + CW / 2 - (3 if m else 8)
-        out.append(_t((a + b) / 2, 14 if m else 28, AXIS[k], 14 if m else 23, INK, "middle", "600") + f'<line x1="{a}" y1="{24 if m else 44}" x2="{b}" y2="{24 if m else 44}" stroke="var(--line-strong)" stroke-width="1.5"/>')
+        out.append(_t((a + b) / 2, 14 if m else 28, AXIS[k], 14 if m else 25, INK, "middle", "600") + f'<line x1="{a}" y1="{24 if m else 44}" x2="{b}" y2="{24 if m else 44}" stroke="var(--line-strong)" stroke-width="1.5"/>')
     for j, (_, _, n, _) in enumerate(CRIT):
         if m:
             out += [_t(xc(j), 42 + 15 * i, w, 12, SUB, "middle") for i, w in enumerate(n.rsplit(" ", 1))]
         else:
-            out.append(_t(xc(j), 78, n, 21, SUB, "middle"))
+            out.append(_t(xc(j), 80, n, 24, SUB, "middle"))
     y = Y0
     for k, tn in d["types"].items():
         grp = [c for c in cs if c["type"] == k]
@@ -283,11 +284,11 @@ def _matrix(d: dict, m: bool = False) -> str:
             out.append(_t(0, y + 16, tn, 13, SUB))
             y += 24
         else:
-            out.append(f'<rect x="4" y="{y + 6}" width="6" height="{h - 12}" rx="3" fill="var(--line-strong)"/>' + _t(26, y + 34, tn, 22, SUB))
+            out.append(f'<rect x="4" y="{y + 6}" width="6" height="{h - 12}" rx="3" fill="var(--line-strong)"/>' + _t(26, y + 35, tn, 24, SUB))
         for c in grp:
             cy = y + RH / 2
             mark = len(out)
-            out.append(_rowname(cy, c["ko"], m=True) if m else _t(215, cy + 7, c["ko"], 23, INK, "start", "600"))
+            out.append(_rowname(cy, c["ko"], m=True) if m else _t(215, cy + 7, c["ko"], 24, INK, "start", "600"))
             for j, (ax, p, _, vals) in enumerate(CRIT):
                 v, alt = c[ax][p], c["altp"].get(ax) == p
                 col = MARK
@@ -298,7 +299,7 @@ def _matrix(d: dict, m: bool = False) -> str:
             out[mark:] = [_row(c["id"], y + 2, RH - 4, "".join(out[mark:]), W, 0 if m else 190)]
             y += RH
         y += GAP
-    out.append(f'<line x1="0" y1="{y - GAP / 2}" x2="{W}" y2="{y - GAP / 2}" stroke="var(--line-strong)" stroke-width="1.5"/>' + (_t(6, y + 22, "해당 국가", 12, SUB) if m else _t(26, y + 34, "해당 국가", 22, SUB)))
+    out.append(f'<line x1="0" y1="{y - GAP / 2}" x2="{W}" y2="{y - GAP / 2}" stroke="var(--line-strong)" stroke-width="1.5"/>' + (_t(6, y + 22, "해당 국가", 12, SUB) if m else _t(26, y + 35, "해당 국가", 24, SUB)))
     for j, (ax, p, _, _) in enumerate(CRIT):
         out.append(_t(xc(j), y + (22 if m else 36), f"{sum(c[ax][p] for c in cs)}/{len(cs)}", 13 if m else 25, INK, "middle", "600"))
     return _svg(W, int(y + (34 if m else 60)), out)
@@ -350,7 +351,7 @@ def build(out: Path) -> list[dict]:
     }
     draw = {"1": (fig_logic, "DIUx(2018), JASON(2019), NSDD-189(1985)를 바탕으로 작성"), "2": (fig_net, "각국 연구안보 문서, 기술번영합의"), "3": (fig_matrix, "각국 연구안보 문서")}
     body = '<div class="wrap figures">' + "".join(
-        figure.figure(f"fig-{k}", f"그림 {k}", T[k], fn(d), source=src, asof=d["as_of"], code="research_security", csv=csvs[k]) for k, (fn, src) in draw.items())
+        figure.figure(f"fig-{k}", f"그림 {k}", T[k], fn(d), source=src, asof=d["as_of"], code="research_security", csv=csvs[k], paper=True) for k, (fn, src) in draw.items())
     crit = "".join("<p>" + html.escape(x) + "</p>" for x in T["기준"])
     st = [(c["ko"], [(f'{r["ym"]}  {STEP[r["k"]]}: {r["n"]}' + (f' ({r["alt"]})' if r["alt"] else ""), r["u"]) for r in d["stages"] if r["c"] == c["id"]]) for c in d["countries"]]
     lit = [("논거", [("DIUx(2018), China's Technology Transfer Strategy, 23~24쪽: 투자 심사는 지배 지분이 없는 합작과 소수 지분을 다루지 못하고, 수출통제는 품목 중심이라 초기 기술과 투자를 다루도록 만든 제도가 아님", "https://www.k-state.edu/research/faculty/fso/documents/diux-study.pdf"),

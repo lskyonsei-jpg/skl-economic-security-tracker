@@ -22,8 +22,8 @@ SEED = HERE / "data" / "seed" / "subsea" / "subsea_panel_20261223.json"
 EVENTS = HERE / "data" / "seed" / "subsea" / "subsea_figs_20261221.json"
 
 TITLE = "Subsea Cables"
-BLUE, RED, BOTH = "#8fd0ff", "#ff8575", "#fbf3e4"   # 미국, 중국, 직접 연결(무채색)
-INK, INK2, MUTED, LINE, DIM = "#fbf3e4", "#d3d4f0", "#b7bbea", "#3d48d0", "#737ce4"
+BLUE, RED, BOTH = "var(--fig-us)", "var(--fig-cn)", "var(--ink)"   # 미국, 중국, 직접 연결(무채색)
+INK, INK2, MARK, LINE, DIM = "var(--ink)", "var(--ink-2)", "var(--mark)", "var(--line)", "var(--line-strong)"   # 값은 site.css 의 .paper
 KO = {"USA": "미국", "CHN": "중국", "JPN": "일본", "KOR": "한국", "TWN": "대만", "PHL": "필리핀", "SGP": "싱가포르", "IDN": "인도네시아",
       "MYS": "말레이시아", "VNM": "베트남", "THA": "태국", "AUS": "호주", "BRN": "브루나이", "GBR": "영국", "FRA": "프랑스", "DEU": "독일",
       "IND": "인도", "BRA": "브라질", "ITA": "이탈리아", "EGY": "이집트", "COL": "콜롬비아", "CAN": "캐나다", "MEX": "멕시코", "ESP": "스페인",
@@ -39,24 +39,23 @@ NAMES: dict = {}   # 도구설명용 나라 이름(한국어가 없으면 영어
 
 STYLE = """<style>
 .fig-body svg { display: block; width: 100%; height: auto; }
-.fig-body svg text { font-family: var(--font); font-size: 21px; fill: #d3d4f0; }
-.fig-body svg text.k { fill: #fbf3e4; }
-.fig-body svg text.m { fill: #b7bbea; }
-.fig-body svg text.y { font-size: 28px; fill: #fbf3e4; font-weight: 300; }
-.fig-body svg text.n { font-size: 52px; fill: #fbf3e4; font-weight: 200; letter-spacing: -.03em; }
-.fig-body svg a:hover text { fill: #fff; text-decoration: underline; }
+.fig-body svg text { font-family: var(--font); font-size: 24px; fill: var(--ink-2); }
+.fig-body svg text.k { fill: var(--ink); }
+.fig-body svg text.m { fill: var(--muted); }
+.fig-body svg text.y { font-size: 28px; fill: var(--ink); font-weight: 500; }
+.fig-body svg a:hover text { fill: var(--ink); text-decoration: underline; }
 .sx-lg { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 0 0 10px; color: var(--ink-2); }
 .sx-lg i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 8px; }
-.sx-lg i.o { background: none !important; border: 1.5px dashed #d3d4f0; }
+.sx-lg i.o { background: none !important; border: 1.5px dashed var(--ink-2); }
 body:not(.ln) .sx-lg, body:not(.ln) .sx-lg * { font-size: 13pt !important; }
 .sx-b { display: inline-flex; gap: 24px; margin: 6px 0 22px; }
 .sx-b button { padding: 2px 0 4px; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--muted); font: inherit; cursor: pointer; }
 .sx-b button[aria-pressed="true"] { color: var(--title); border-color: var(--title); }
 body:not(.ln) .sx-b button { font-size: 15pt !important; }
-.sx-lg i.h { border: 1.5px solid #a3a9ea; }
-.sx-lg i.x { width: auto; height: auto; color: #ff8575; font-style: normal; font-weight: 700; }
+.sx-lg i.h { border: 1.5px solid var(--mark); }
+.sx-lg i.x { width: auto; height: auto; color: var(--fig-cn); font-style: normal; font-weight: 700; }
 .sx-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
-.sx-p { margin: 0 0 14px; font-weight: 300; }
+.sx-p { margin: 0 0 14px; color: var(--ink); }
 body:not(.ln) .sx-p { font-size: 15pt !important; }
 @media (max-width: 760px) { .sx-f { overflow-x: auto; } .sx-f svg { width: 900px; } .sx-2 { grid-template-columns: 1fr; } }
 </style>"""
@@ -104,29 +103,43 @@ def fig_world(R: dict, periods: tuple, focus: str = "") -> str:
     halo = ' stroke="var(--bg)" stroke-width="5" paint-order="stroke"'
     colour = {n: c for n, c in (("USA", BLUE), ("CHN", RED)) if focus in ("", n)}
     out = []
+    top = max(0, int(min(P[n][1] for y, c in w["cables"] for n in c if any(a <= y <= b for a, b in periods))) - 16)   # 위쪽 빈자리만 잘라 내고 두 그림의 자리는 같게 둔다
     for a, b in periods:
         cs = [c for y, c in w["cables"] if a <= y <= b]
         deg, pair = Counter(n for c in cs for n in c), Counter(p for c in cs for p in combinations(sorted(c), 2))
-        edges, dots, words, put = [], [], [], []
+        edges, dots, words, put, lead = [], [], [], [], []
         for (m, n), k in sorted(pair.items(), key=lambda e: (len(set(colour) & set(e[0])) == 1, e[1], e[0])):
             own = set(colour) & {m, n}
-            c = colour[next(iter(own))] if len(own) == 1 else "#7c85e6"
+            c = colour[next(iter(own))] if len(own) == 1 else MARK
             (x1, y1), (x2, y2) = P[m], P[n]
-            edges.append(f'<path d="M{x1:.1f} {y1:.1f}L{x2:.1f} {y2:.1f}" stroke="{c}" stroke-width="{.2 + .5 * min(k, 9) + bool(focus and own):.1f}" opacity="{(.8 if focus else .6) if len(own) == 1 else .2}"/>')
+            edges.append(f'<path d="M{x1:.1f} {y1:.1f}L{x2:.1f} {y2:.1f}" stroke="{c}" stroke-width="{.2 + .5 * min(k, 9) + bool(focus and own):.1f}" opacity="{(.8 if focus else .6) if len(own) == 1 else .3}"/>')
         mate = {n for p in pair if focus in p for n in p} - {focus}
         order = sorted(deg, key=lambda n: (n not in colour, n not in mate, -deg[n], n))
         rad = {n: 2 + math.sqrt(deg[n]) * 1.9 for n in deg}
         for n in reversed(order):
-            dots.append(f'<circle cx="{P[n][0]:.1f}" cy="{P[n][1]:.1f}" r="{rad[n]:.1f}" fill="{colour.get(n, "#c3c6f0")}" stroke="var(--bg)" stroke-width="1.2"><title>{esc(NAMES.get(n, n))} {deg[n]}건</title></circle>')
-        for n in [n for n in order if n in (KO3 if focus else KO) and (not focus or n in mate or n == focus)][:40 if focus else 16]:   # 케이블이 많은 나라부터, 이미 놓인 이름과 겹치지 않을 때만 적는다
-            half = len(NAMES[n]) * 10
-            x = min(max(P[n][0], half + 2), W - half - 2)
-            for y in (P[n][1] - rad[n] - 6, P[n][1] + rad[n] + 21, *((P[n][1] - rad[n] - 27, P[n][1] + rad[n] + 42, P[n][1] - rad[n] - 48) if focus else ())):
-                if all(abs(q[0] - x) > q[2] + half + 4 or abs(q[1] - y) > 21 for q in put):
-                    put.append((x, y, half))
-                    words.append(text(x, y, NAMES[n], "k", "middle", halo))
-                    break
-        out.append(f'<div><p class="sx-p">{a}~{b}년 {f"새 케이블로 {KO[focus]}과 이어진 나라 {len(mate)}개국" if focus else f"신설 {len(cs)}건"}</p><svg viewBox="0 0 {W} {H}" role="img" aria-label="{a}~{b}년에 새로 개통한 해저케이블의 국가망">{"".join(edges + dots + words)}</svg></div>')
+            dots.append(f'<circle cx="{P[n][0]:.1f}" cy="{P[n][1]:.1f}" r="{rad[n]:.1f}" fill="{colour.get(n, MARK)}" stroke="var(--bg)" stroke-width="1.2"><title>{esc(NAMES.get(n, n))} {deg[n]}건</title></circle>')
+        for n in [n for n in order if n in (KO3 if focus else KO) and (not focus or n in mate or n == focus)][:40 if focus else 16]:   # 케이블이 많은 나라부터, 이름끼리 겹치지 않고 점을 가장 적게 가리는 자리에 적는다. 떨어지면 가는 선으로 잇는다
+            half, (px, py), best = len(NAMES[n]) * 11 + 2, P[n], None
+            for gap in (3, 16, 32, 50, 70):
+                for k in range(24):
+                    ux, uy = math.cos(k * math.pi / 12), math.sin(k * math.pi / 12)
+                    x, y = px + ux * (rad[n] + gap + half), py + uy * (rad[n] + gap + 12)
+                    if x - half < 2 or x + half > W - 2 or y - 12 < top + 2 or y + 12 > H - 2 or any(abs(q[0] - x) < q[2] + half + 3 and abs(q[1] - y) < 25 for q in put):
+                        continue
+                    ex, ey = min(max(px, x - half), x + half), min(max(py, y - 11), y + 11)
+                    if any(abs(px + (ex - px) * t / 8 - q[0]) < q[2] and abs(py + (ey - py) * t / 8 - q[1]) < 12 for q in put for t in range(1, 9)):
+                        continue
+                    hide = sum((9 if m == n or m in colour else 5 if rad[m] > 6 else 2) for m in deg if abs(P[m][0] - x) < half + rad[m] and abs(P[m][1] - y) < 11 + rad[m])
+                    cost = hide * 12 + gap + (0 if abs(ux) < .3 else 4)
+                    if best is None or cost < best[0]:
+                        best = (cost, x, y, ex, ey, gap)
+            if best:
+                _, x, y, ex, ey, gap = best
+                put.append((x, y, half))
+                words.append(text(x, y + 8, NAMES[n], "k", "middle", halo))
+                if gap > 3:
+                    lead.append(f'<path d="M{px:.1f} {py:.1f}L{ex:.1f} {ey:.1f}" stroke="{INK}" stroke-width="1"/>')
+        out.append(f'<div><p class="sx-p">{a}~{b}년 {f"새 케이블로 {KO[focus]}과 이어진 나라 {len(mate)}개국" if focus else f"신설 {len(cs)}건"}</p><svg viewBox="0 {top} {W} {H - top}" role="img" aria-label="{a}~{b}년에 새로 개통한 해저케이블의 국가망">{"".join(edges + dots + lead + words)}</svg></div>')
     return f'<div class="sx-2">{"".join(out)}</div>'
 
 
@@ -167,9 +180,9 @@ def scatter(rows: list, label: str, size: dict) -> str:
         lines, dots, words, boxes = [], [], [], []
         for n in reversed(order):
             x0, a, x1, b = pts[n]
-            c, big = {"USA": BLUE, "CHN": RED}.get(n, "#a3a9ea"), n in hot
+            c, big = {"USA": BLUE, "CHN": RED}.get(n, MARK), n in hot
             if b and x0 and (x0, a) != (x1, b):
-                lines.append(f'<line x1="{X(x0):.1f}" y1="{Y(a):.1f}" x2="{X(x1):.1f}" y2="{Y(b):.1f}" stroke="{c}" stroke-width="{3 if big else 1.4}" opacity="{1 if big else .4}"/>')
+                lines.append(f'<line x1="{X(x0):.1f}" y1="{Y(a):.1f}" x2="{X(x1):.1f}" y2="{Y(b):.1f}" stroke="{c}" stroke-width="{3 if big else 1.4}" opacity="{1 if big else .5}"/>')
                 dots.append(f'<circle cx="{X(x0):.1f}" cy="{Y(a):.1f}" r="{6 if big else 4}" fill="var(--bg)" stroke="{c}" stroke-width="1.8"/>')
                 boxes.append((X(x0) - 5, Y(a) - 5, X(x0) + 5, Y(a) + 5))
             r = 10 if big else 6.5 if b else 4
@@ -178,22 +191,22 @@ def scatter(rows: list, label: str, size: dict) -> str:
         near = [(1, 0, 0), (-1, 0, 0), (0, -1, 0), (0, 1, 0)] + [(a, b, g) for g in (22, 40, 58) for a, b in ((0, -1), (1, -1), (-1, -1), (1, 1), (-1, 1), (0, 1))]
         rank = sorted((n for n in pts if n in KO2), key=lambda n: (n not in hot, -size.get(n, 0)))
         for n in [n for n in rank if pts[n][3]] + [n for n in rank if not pts[n][3]][:9]:
-            x, y, w, r = X(pts[n][2]), Y(pts[n][3]), len(KO2[n]) * 20, 10 if n in hot else 7
+            x, y, w, r = X(pts[n][2]), Y(pts[n][3]), len(KO2[n]) * 23, 10 if n in hot else 7
             for a, b, g in near:   # 바로 옆 네 자리가 막히면 조금 떨어진 자리에 적고 가는 선으로 잇는다
-                bx, by = x + a * (r + 5 + g * .6), y + (7 if not b else -r - 6 - g if b < 0 else r + 20 + g)
+                bx, by = x + a * (r + 5 + g * .6), y + (7 if not b else -r - 6 - g if b < 0 else r + 23 + g)
                 l = bx if a > 0 else bx - w if a < 0 else bx - w / 2
-                box = (l - 3, by - 18, l + w + 3, by + 4)
+                box = (l - 3, by - 20, l + w + 3, by + 5)
                 if l > L and l + w < 1398 and by < Z + 8 and by > t + 24 and not any(box[0] < q[2] and q[0] < box[2] and box[1] < q[3] and q[1] < box[3] for q in boxes):
                     boxes.append(box)
                     if g:
-                        lines.append(f'<line x1="{x:.1f}" y1="{y:.1f}" x2="{bx:.1f}" y2="{by + 3 if b < 0 else by - 17:.1f}" stroke="#d3d4f0" stroke-width="1" opacity=".55"/>')
+                        lines.append(f'<line x1="{x:.1f}" y1="{y:.1f}" x2="{bx:.1f}" y2="{by + 3 if b < 0 else by - 20:.1f}" stroke="{INK2}" stroke-width="1" opacity=".7"/>')
                     words.append(text(bx, by, KO2[n], "k", "start" if a > 0 else "end" if a < 0 else "middle", halo))
                     break
         out += lines + dots + words
     return svg(1400, len(rows) * H - 10, label, "".join(out))
 
 
-def fig_demand(d: dict) -> str:
+def fig_demand(d: dict, key: str) -> str:
     """위 미국, 아래 중국. 단추로 가로축(GDP, 디지털 교역)을 두 그림에 함께 바꾼다."""
     axis = {"gdp": ("GDP", "상대국 GDP(달러)", (.2, 40000), [(1, "10억"), (10, "100억"), (100, "1천억"), (1000, "1조"), (10000, "10조")]),
             "trade": ("디지털 교역", "상대국과의 디지털 서비스 수출입(달러)", (1, 300000), [(1, "1백만"), (10, "1천만"), (100, "1억"), (1000, "10억"), (10000, "100억"), (100000, "1천억")])}
@@ -202,7 +215,7 @@ def fig_demand(d: dict) -> str:
         rows = [{"title": f"{who}과 상대국", "unit": unit, "pts": d[f"{k}_{me}"]["pts"], "log": True, "range": rng, "ticks": ticks} for who, me in (("미국", "us"), ("중국", "cn")) if d[f"{k}_{me}"]["pts"]]
         btn += f'<button type="button" data-k="{k}" aria-pressed="{"false" if i else "true"}">{name}</button>'
         fig += f'<div data-k="{k}"{" hidden" if i else ""}>' + scatter(rows, f"상대국의 {name}와 해저케이블 용량", d["size"]) + "</div>"
-    return (f'<div id="demand"><div class="sx-b" role="group" aria-label="가로축">{btn}</div>{fig}</div>'
+    return (f'<div id="demand"><div class="sx-b" role="group" aria-label="가로축">{btn}</div>{key}{fig}</div>'
             '<script>(function(r){var b=r.querySelectorAll("button");b.forEach(function(e){e.addEventListener("click",function(){'
             'b.forEach(function(o){o.setAttribute("aria-pressed",o===e)});r.querySelectorAll("div[data-k]").forEach(function(g){g.hidden=g.dataset.k!==e.dataset.k})})})})(document.getElementById("demand"));</script>')
 
@@ -278,12 +291,12 @@ def build(out: Path) -> list[dict]:
     y0, y1 = 2018, 2025
     NAMES.update(R["world"]["names"] | KO3)
     c = write_csvs(out, R)
-    fig = lambda no, title, inner, src, key: figure.figure(f"fig-{no}", f"그림 {no}", title, inner, source=", ".join(SRC[k] for k in src), asof=R["as_of"], code="subsea", csv=c[key])
+    fig = lambda no, title, inner, src, key: figure.figure(f"fig-{no}", f"그림 {no}", title, inner, source=", ".join(SRC[k] for k in src), asof=R["as_of"], code="subsea", csv=c[key], paper=True)
     body = '<div class="wrap figures">' + (
         fig("1-1", "전 세계 해저케이블 구조도", fig_world(R, ((2001, 2018), (2019, 2030))), ["map"], "world")
         + fig("1-2", "중국의 해저케이블 연결 변화", fig_world(R, ((2010, 2013), (2014, 2017)), "CHN"), ["map"], "china")
-        + fig("2", "통신 수요와 해저케이블 용량", legend(("h", y0), ("#a3a9ea", y1)) + fig_demand(R["rel"]), ["map", "cap", "gdp", "trade"], "demand")
-        + fig("3", "지리적 거리와 해저케이블 용량", legend(("h", y0), ("#a3a9ea", y1)) + fig_distance(R["rel"]), ["map", "cap", "wb"], "distance")
+        + fig("2", "통신 수요와 해저케이블 용량", fig_demand(R["rel"], legend(("h", y0), (MARK, y1))), ["map", "cap", "gdp", "trade"], "demand")
+        + fig("3", "지리적 거리와 해저케이블 용량", legend(("h", y0), (MARK, y1)) + fig_distance(R["rel"]), ["map", "cap", "wb"], "distance")
         + fig("4", "미중 해저케이블의 주요 시점", legend((BOTH, "미중 직접 연결"), (None, "계획"), ("x", "취소")) + fig_time(R["timing"]), ["map"], "timing")) + "</div>"
     print(f"[subsea_site] 전 세계 {R['net']['nets']['all']['n']}건")
     return [{"file": "subsea.html", "panel": "3", "title": f"{TITLE} · SKL", "hero": f'<h1>{TITLE}</h1>',

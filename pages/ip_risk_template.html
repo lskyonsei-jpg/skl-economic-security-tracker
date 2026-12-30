@@ -13,7 +13,7 @@
 .scatter text{font-size:21px;fill:var(--ink)}
 .scatter text.sub{fill:var(--ink-2)}
 .scatter text.title{font-weight:400}
-.scatter text.iso{font-weight:700;letter-spacing:.02em;paint-order:stroke;stroke:#fbf3e4;stroke-width:5px;stroke-linejoin:round}
+.scatter text.iso{font-weight:700;letter-spacing:.02em;paint-order:stroke;stroke:var(--surface);stroke-width:5px;stroke-linejoin:round}
 .scatter circle.dot{cursor:pointer}
 .scatter .axis{stroke-width:1.4}
 .figure>.table{overflow-x:auto}
@@ -26,9 +26,9 @@
 .reg-note{color:var(--muted);margin:8px 0 0}
 .empty{padding:24px;text-align:center;color:var(--muted)}
 .composition-wrap svg{display:block;width:100%;height:auto}
-.comp-axis{font-size:21px;fill:var(--ink-2)}
+.comp-axis{font-size:21px;fill:var(--ink-2);paint-order:stroke;stroke:var(--surface);stroke-width:6px;stroke-linejoin:round}
 .comp-title{font-size:23px;font-weight:700;fill:var(--ink)}
-.comp-label{font-size:20px;fill:#fbf3e4}
+.comp-label{font-size:20px;fill:var(--surface)}
 .comp-na-label{font-size:20px;fill:var(--ink)}
 .comp-legend{display:flex;gap:22px;flex-wrap:wrap;padding:14px 0 0;color:var(--ink-2)}
 .comp-legend i{display:inline-block;width:18px;height:18px;margin-right:8px;vertical-align:-2px}
@@ -36,20 +36,20 @@
 </style>
 <main class="wrap">
 
-<section class="panel figure scatter" id="fig-1">__HEAD1__<div class="fig-body scatter-wrap"><svg id="scatter" viewBox="0 0 1000 500" aria-label="피영향 건수와 지정학적 위치"></svg><div id="scatter-tip" class="tooltip"></div></div><div class="table"><table class="regtable" id="regtable"></table></div><div class="rank-control" style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><label class="year-slider">시작연도<input id="scatter-from" type="range" min="2010" max="2026" value="2010" step="1"><output id="scatter-from-label">2010</output></label><label class="year-slider">끝연도<input id="scatter-to" type="range" min="2010" max="2026" value="2026" step="1"><output id="scatter-to-label">2026</output></label><label class="year-slider" style="grid-column:1/-1">무역비중 상위 N개국만<input id="scatter-topn" type="range" min="3" max="200" value="200" step="1"><output id="scatter-topn-label">전체</output></label><label style="grid-column:1/-1">가로축 지표<select id="scatter-xvar"><option value="bsv_ideal_point">BSV ideal point (Bailey et al. 2017)</option><option value="fed_bloc">Fed 블록 3분류 — 중국 / 비동맹 / 미국 (FEDS Notes 2025)</option></select></label><label style="grid-column:1/-1">원 크기 지표<select id="scatter-sizevar"><option value="uniform">동일 — 위치와 건수만 (기본)</option><option value="trade_share">무역비중 — 시행국 상품무역 대비 (IMF DOTS)</option><option value="gdp_usd">GDP (World Bank WDI)</option></select></label><label class="scatter-targeted-label" style="grid-column:1/-1"><input id="scatter-targeted" type="checkbox"><span>Targeted만 보기 (GTA가 직접 지목한 국가만<span id="targeted-n"></span>)</span></label></div>__FOOT1__</section>
+<section class="panel figure scatter" id="fig-1">__HEAD1__<div class="fig-body paper scatter-wrap"><svg id="scatter" viewBox="0 0 1000 500" aria-label="피영향 건수와 지정학적 위치"></svg><div id="scatter-tip" class="tooltip"></div></div><div class="table"><table class="regtable" id="regtable"></table></div><div class="rank-control" style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><label class="year-slider">시작연도<input id="scatter-from" type="range" min="2010" max="2026" value="2010" step="1"><output id="scatter-from-label">2010</output></label><label class="year-slider">끝연도<input id="scatter-to" type="range" min="2010" max="2026" value="2026" step="1"><output id="scatter-to-label">2026</output></label><label class="year-slider" style="grid-column:1/-1">무역비중 상위 N개국만<input id="scatter-topn" type="range" min="3" max="200" value="200" step="1"><output id="scatter-topn-label">전체</output></label><label style="grid-column:1/-1">가로축 지표<select id="scatter-xvar"><option value="bsv_ideal_point">BSV ideal point (Bailey et al. 2017)</option><option value="fed_bloc">Fed 블록 3분류 — 중국 / 비동맹 / 미국 (FEDS Notes 2025)</option></select></label><label style="grid-column:1/-1">원 크기 지표<select id="scatter-sizevar"><option value="uniform">동일 — 위치와 건수만 (기본)</option><option value="trade_share">무역비중 — 시행국 상품무역 대비 (IMF DOTS)</option><option value="gdp_usd">GDP (World Bank WDI)</option></select></label><label class="scatter-targeted-label" style="grid-column:1/-1"><input id="scatter-targeted" type="checkbox"><span>Targeted만 보기 (GTA가 직접 지목한 국가만<span id="targeted-n"></span>)</span></label></div>__FOOT1__</section>
 
-<section class="panel figure scatter" id="fig-2">__HEAD2__<div class="fig-body"><div class="composition-wrap"><svg id="composition" viewBox="0 0 1000 760" aria-label="미국과 중국의 현재 유효 산업정책 피영향국 블록별 등장 건수"></svg></div><div class="comp-legend"><span><i style="background:var(--bloc-self)"></i>자국 블록</span><span><i style="background:var(--bloc-neutral)"></i>비동맹</span><span><i style="background:var(--bloc-other)"></i>상대 블록</span></div><div id="composition-note" class="reg-note"></div></div><div class="rank-control"><label>보기 방식<select id="comp-mode"><option value="cumulative">누적 — 그해 12/31에 유효한 조치</option><option value="annual">연도별 — 그해 발표된 조치</option></select></label></div>__FOOT2__</section>
+<section class="panel figure scatter" id="fig-2">__HEAD2__<div class="fig-body paper"><div class="composition-wrap"><svg id="composition" viewBox="0 0 1000 760" aria-label="미국과 중국의 현재 유효 산업정책 피영향국 블록별 등장 건수"></svg></div><div class="comp-legend"><span><i style="background:var(--bloc-self)"></i>자국 블록</span><span><i style="background:var(--bloc-neutral)"></i>비동맹</span><span><i style="background:var(--bloc-other)"></i>상대 블록</span><span>*2026년은 부분연도</span></div><div id="composition-note" class="reg-note"></div></div><div class="rank-control"><label>보기 방식<select id="comp-mode"><option value="cumulative">누적 — 그해 12/31에 유효한 조치</option><option value="annual">연도별 — 그해 발표된 조치</option></select></label></div>__FOOT2__</section>
 </main>
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let D,XMIN=-2,XMAX=3,MAXSIZE=.2;
-const RMIN=3,RMAX=26,RUNI=9;
+const RMIN=3,RMAX=26,RUNI=6.5;
 // 원 크기 기본값은 동일(교수님 지시 2026-10-23: 경제규모 원은 더 많이 겨냥된 것처럼 보여 디셉티브). 무역비중·GDP 는 선택지.
 function rOf(v){if(state.sizevar==='uniform')return RUNI;return v==null?6:RMIN+Math.sqrt(Math.min(v,MAXSIZE)/MAXSIZE)*(RMAX-RMIN)}
 const sizeKey=()=>state.sizevar==='uniform'?'trade_share':state.sizevar;   // 툴팁에 보일 크기 지표
 const labelPick=(items,byRad)=>state.sizevar==='uniform'?items.slice().sort((a,b)=>b.r.exposed_count-a.r.exposed_count).slice(0,10):byRad.slice(0,10);   // ISO3 라벨 10개: 동일 크기면 건수 상위
 function fmtSize(v,metric){if(v==null)return'자료없음';metric=metric||state.sizevar;return metric==='gdp_usd'?`$${(v/1e9).toLocaleString(undefined,{maximumFractionDigits:0})}B`:`${(v*100).toFixed(2)}%`}
-const tok=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const tok=n=>getComputedStyle($('.paper')).getPropertyValue(n).trim();
 const state={yearFrom:2010,yearTo:2026,topN:200,xvar:'bsv_ideal_point',sizevar:'uniform',compMode:'cumulative',targetedOnly:false};
 let SEC=null;
 function computeScatterDomain(xk,sk){xk=xk||state.xvar;sk=sk||state.sizevar;if(xk!=='fed_bloc'){const ip=D.rows.filter(r=>r[xk]!=null).map(r=>r[xk]);XMIN=Math.min(...ip);XMAX=Math.max(...ip)}const sv=D.rows.filter(r=>r[sk]!=null).map(r=>r[sk]);MAXSIZE=sv.length?Math.max(...sv):.2}
@@ -119,7 +119,7 @@ function isoLabels(items,picks,pl,pr,oy,plotB){const W=42,H=18,put=[],segs=[];le
  return rings+lines+words}
 function pickCountStep(mx){for(const st of [1,2,5,10,20,25,50,100,200,250,500,1000,2000,2500,5000,10000]){if(Math.ceil(mx/st)<=5)return st}return 20000}
 function scatterPanel(svgId,key){const svg=$('#'+svgId),gap=34,subW=(1000-36-gap*2-12)/2,oy=74,plotH=330,plotB=oy+plotH;let out='';const stats=[];
-[['United States of America','미국',0,tok('--mint-deep'),'#fbf3e4',tok('--mint-deep')],['China','중국',1,tok('--coral'),tok('--ink'),tok('--coral-deep')]].forEach(([imp,label,idx,color,labelColor,lineColor])=>{
+[['United States of America','미국',0,tok('--fig-us')],['China','중국',1,tok('--fig-cn')]].forEach(([imp,label,idx,color])=>{
  const ox=36+gap+idx*(subW+gap),pl=ox+86,pr=ox+subW-10,plotW=pr-pl;
  const pooled=poolRows(imp,state.yearFrom,state.yearTo,key);
  const ranked=pooled.slice().sort((a,b)=>(b.trade_share??-1)-(a.trade_share??-1));
@@ -134,16 +134,17 @@ function scatterPanel(svgId,key){const svg=$('#'+svgId),gap=34,subW=(1000-36-gap
  const x=v=>pl+(v-XMIN)/(XMAX-XMIN)*plotW,y=v=>plotB-v/yMax*plotH;
  let grid='';
  for(let k=0;k<=nT;k++){const yv=step*k,py=y(yv);grid+=`<line class="gridline" x1="${pl}" x2="${pr}" y1="${py}" y2="${py}"/><text x="${pl-10}" y="${py+8}" text-anchor="end">${yv.toLocaleString()}</text>`}
- for(let k=0;k<=4;k++){const xv=XMIN+(XMAX-XMIN)*k/4,px=x(xv);grid+=`<text x="${px}" y="${plotB+30}" text-anchor="middle">${xv.toFixed(1)}</text>`}grid+=`<line class="gridline" x1="${x(0)}" x2="${x(0)}" y1="${oy}" y2="${plotB}" stroke-dasharray="3,3"/>`;
- out+=`<text class="title" x="${ox+subW/2}" y="26" text-anchor="middle">${label} 시행 · ${state.yearFrom}~${state.yearTo}</text>`;
- out+=`<text class="sub" x="${ox+subW/2}" y="56" text-anchor="middle">n=${rows.length}${fit?` · r=${fit.r.toFixed(2)}`:' · n&lt;5'}</text>`;
+ for(let xv=Math.ceil(XMIN);xv<=XMAX;xv++){const px=x(xv);grid+=`<line class="axis" x1="${px}" x2="${px}" y1="${plotB}" y2="${plotB+6}"/><text x="${px}" y="${plotB+30}" text-anchor="middle">${xv}</text>`}grid+=`<line class="gridline" x1="${x(0)}" x2="${x(0)}" y1="${oy}" y2="${plotB}" stroke-dasharray="3,3"/>`;
+ out+=`<text class="title" x="${ox+subW/2}" y="26" text-anchor="middle">${label} 시행, ${state.yearFrom}~${state.yearTo}</text>`;
+ out+=`<text class="sub" x="${ox+subW/2}" y="56" text-anchor="middle">n=${rows.length}${fit?`, r=${fit.r.toFixed(2)}`:', n&lt;5'}</text>`;
  out+=grid;
  out+=`<line class="axis" x1="${pl}" x2="${pr}" y1="${plotB}" y2="${plotB}"/><line class="axis" x1="${pl}" x2="${pl}" y1="${oy}" y2="${plotB}"/>`;
- if(fit){const xs=rows.map(r=>r[key]),x0=Math.min(...xs),x1v=Math.max(...xs),y0=Math.max(0,Math.min(yMax,fit.a+fit.b*x0)),y1v=Math.max(0,Math.min(yMax,fit.a+fit.b*x1v));
-  out+=`<line x1="${x(x0).toFixed(1)}" y1="${y(y0).toFixed(1)}" x2="${x(x1v).toFixed(1)}" y2="${y(y1v).toFixed(1)}" stroke="${lineColor}" stroke-width="3.5" stroke-dasharray="10,6" opacity=".95"/>`}
+ let line='';if(fit){const xs=rows.map(r=>r[key]),x0=Math.min(...xs),x1v=Math.max(...xs),y0=Math.max(0,Math.min(yMax,fit.a+fit.b*x0)),y1v=Math.max(0,Math.min(yMax,fit.a+fit.b*x1v));
+  line=`<line x1="${x(x0).toFixed(1)}" y1="${y(y0).toFixed(1)}" x2="${x(x1v).toFixed(1)}" y2="${y(y1v).toFixed(1)}" stroke="${tok('--ink')}" stroke-width="2.4" pointer-events="none"/>`}
  const items=rows.map(r=>({r,rad:rOf(r[state.sizevar]),cx:x(r[key]),cy:y(r.exposed_count)}));
  const byRad=items.slice().sort((a,b)=>b.rad-a.rad);
- out+=byRad.map(it=>`<circle class="dot" cx="${it.cx.toFixed(1)}" cy="${it.cy.toFixed(1)}" r="${it.rad.toFixed(1)}" fill="${color}" fill-opacity=".9" stroke="#fbf3e4" stroke-width="1.4" data-tip="${esc(it.r.affected_country)}|${it.r[key].toFixed(3)}|${it.r.exposed_count.toLocaleString()}|${esc(fmtSize(it.r[sizeKey()],sizeKey()))}"></circle>`).join('');
+ out+=byRad.map(it=>`<circle class="dot" cx="${it.cx.toFixed(1)}" cy="${it.cy.toFixed(1)}" r="${it.rad.toFixed(1)}" fill="${color}" fill-opacity=".7" stroke="${tok('--surface')}" stroke-width="1.4" data-tip="${esc(it.r.affected_country)}|${it.r[key].toFixed(3)}|${it.r.exposed_count.toLocaleString()}|${esc(fmtSize(it.r[sizeKey()],sizeKey()))}"></circle>`).join('');
+ out+=line;   // 회귀선은 점 위에 그린다
  // ISO3 라벨은 10개만: 크기 지표를 골랐으면 가장 큰 원, 동일 크기면 건수 상위.
  out+=isoLabels(items,labelPick(items,byRad),pl,pr,oy,plotB);
  out+=`<text class="sub" x="${ox+subW/2}" y="${plotB+66}" text-anchor="middle">BSV ideal point (친중 ← → 친미)</text>`});
@@ -168,7 +169,7 @@ function welch(a,b){if(!a||!b||a.n<2||b.n<2)return null;
  const t=(a.mean-b.mean)/Math.sqrt(den),df=den*den/((va*va)/(a.n-1)+(vb*vb)/(b.n-1));
  return{t,df,p:pFromT(t,df),diff:a.mean-b.mean}}
 function blocPanel(svgId){const svg=$('#'+svgId),gap=34,subW=(1000-36-gap*2-12)/2,oy=74,plotH=330,plotB=oy+plotH;let out='';const stats=[];
- [['United States of America','미국',0,tok('--mint-deep'),'#fbf3e4',tok('--mint-deep')],['China','중국',1,tok('--coral'),tok('--ink'),tok('--coral-deep')]].forEach(([imp,label,idx,color,labelColor,lineColor])=>{
+ [['United States of America','미국',0,tok('--fig-us')],['China','중국',1,tok('--fig-cn')]].forEach(([imp,label,idx,color])=>{
   const ox=36+gap+idx*(subW+gap),pl=ox+86,pr=ox+subW-10,plotW=pr-pl;
   const pooled=poolRows(imp,state.yearFrom,state.yearTo,'fed_bloc');
   const ranked=pooled.slice().sort((a,b)=>(b.trade_share??-1)-(a.trade_share??-1));
@@ -183,8 +184,8 @@ function blocPanel(svgId){const svg=$('#'+svgId),gap=34,subW=(1000-36-gap*2-12)/
   for(let k=0;k<=nT;k++){const yv=step*k,py=y(yv);grid+=`<line class="gridline" x1="${pl}" x2="${pr}" y1="${py}" y2="${py}"/><text x="${pl-10}" y="${py+8}" text-anchor="end">${yv.toLocaleString()}</text>`}
   for(let k=1;k<3;k++){const px=pl+bandW*k;grid+=`<line class="gridline" x1="${px}" x2="${px}" y1="${oy}" y2="${plotB}" stroke-dasharray="3,3"/>`}
   BLOCS.forEach(([k,nm],i)=>{const g=groups[k];grid+=`<text x="${cx0(i)}" y="${plotB+30}" text-anchor="middle">${nm}</text><text class="sub" x="${cx0(i)}" y="${plotB+58}" text-anchor="middle" style="fill:var(--muted)">n=${g?g.n:0}</text>`});
-  out+=`<text class="title" x="${ox+subW/2}" y="26" text-anchor="middle">${label} 시행 · ${state.yearFrom}~${state.yearTo}</text>`;
-  out+=`<text class="sub" x="${ox+subW/2}" y="56" text-anchor="middle">n=${rows.length} · 실선 = 블록 평균</text>`;
+  out+=`<text class="title" x="${ox+subW/2}" y="26" text-anchor="middle">${label} 시행, ${state.yearFrom}~${state.yearTo}</text>`;
+  out+=`<text class="sub" x="${ox+subW/2}" y="56" text-anchor="middle">n=${rows.length}, 실선 = 블록 평균</text>`;
   out+=grid;
   out+=`<line class="axis" x1="${pl}" x2="${pr}" y1="${plotB}" y2="${plotB}"/><line class="axis" x1="${pl}" x2="${pl}" y1="${oy}" y2="${plotB}"/>`;
   // 같은 밴드 안에서 점이 완전히 겹치지 않게 결정적 지터를 준다(난수 아님 —
@@ -192,9 +193,9 @@ function blocPanel(svgId){const svg=$('#'+svgId),gap=34,subW=(1000-36-gap*2-12)/
   const jit=iso=>{let h=0;for(let i=0;i<iso.length;i++)h=(h*31+iso.charCodeAt(i))%1000;return (h/1000-.5)*bandW*.72};
   const items=rows.map(r=>{const i=BLOCS.findIndex(([k])=>k===r.fed_bloc);return{r,rad:rOf(r[state.sizevar]),cx:cx0(i<0?1:i)+jit(r.affected_iso3),cy:y(r.exposed_count)}});
   const byRad=items.slice().sort((a,b)=>b.rad-a.rad);
-  out+=byRad.map(it=>`<circle class="dot" cx="${it.cx.toFixed(1)}" cy="${it.cy.toFixed(1)}" r="${it.rad.toFixed(1)}" fill="${color}" fill-opacity=".85" stroke="#fbf3e4" stroke-width="1.4" data-tip="${esc(it.r.affected_country)}|${esc(BLOCS.find(([k])=>k===it.r.fed_bloc)?.[1]??'분류없음')}|${it.r.exposed_count.toLocaleString()}|${esc(fmtSize(it.r[sizeKey()],sizeKey()))}"/>`).join('');
+  out+=byRad.map(it=>`<circle class="dot" cx="${it.cx.toFixed(1)}" cy="${it.cy.toFixed(1)}" r="${it.rad.toFixed(1)}" fill="${color}" fill-opacity=".7" stroke="${tok('--surface')}" stroke-width="1.4" data-tip="${esc(it.r.affected_country)}|${esc(BLOCS.find(([k])=>k===it.r.fed_bloc)?.[1]??'분류없음')}|${it.r.exposed_count.toLocaleString()}|${esc(fmtSize(it.r[sizeKey()],sizeKey()))}"/>`).join('');
   BLOCS.forEach(([k],i)=>{const g=groups[k];if(!g)return;const py=y(Math.min(g.mean,yMax));
-   out+=`<line x1="${(cx0(i)-bandW*.42).toFixed(1)}" x2="${(cx0(i)+bandW*.42).toFixed(1)}" y1="${py.toFixed(1)}" y2="${py.toFixed(1)}" stroke="${lineColor}" stroke-width="3.5" opacity=".95"/>`});
+   out+=`<line x1="${(cx0(i)-bandW*.42).toFixed(1)}" x2="${(cx0(i)+bandW*.42).toFixed(1)}" y1="${py.toFixed(1)}" y2="${py.toFixed(1)}" stroke="${tok('--ink')}" stroke-width="3"/>`});
   out+=isoLabels(items,labelPick(items,byRad),pl,pr,oy,plotB);
   out+=`<text class="sub" x="${ox+subW/2}" y="${plotB+88}" text-anchor="middle">Fed 블록 (친중 ← → 친미)</text>`});
  out+=`<text class="sub" transform="rotate(-90)" x="-${oy+plotH/2}" y="26" text-anchor="middle">피영향 건수</text>`;svg.innerHTML=out;bindScatterTip(svg);return stats}
@@ -224,8 +225,8 @@ function drawCompositionBars(rows){const svg=$('#composition');if(!svg)return;co
   const rs=rows.filter(v=>v.implementer===imp);
   const mx=rs.reduce((a,r)=>Math.max(a,r.classified_count),0)||1;
   const step=pickCountStep(mx),nT=Math.max(1,Math.ceil(mx/step)),axisMax=step*nT;
-  out+=`<text class="comp-title" x="${barX+barW/2}" y="28" text-anchor="middle">${label} 시행</text>`;
-  for(let t=0;t<=4;t+=2){const v=Math.round(axisMax*t/4),x=barX+barW*t/4;out+=`<text class="comp-axis" x="${x}" y="62" text-anchor="${t===0?'start':t===4?'end':'middle'}">${v.toLocaleString()}</text>`}
+  out+=`<text class="comp-title" x="${barX+barW/2}" y="28" text-anchor="middle">${label} 시행(피영향국 등장 건수)</text>`;
+  for(let t=0;t<=4;t+=2){const v=Math.round(axisMax*t/4),x=barX+barW*t/4;out+=`<line class="gridline" x1="${x}" x2="${x}" y1="${top-2}" y2="${top+years.length*rowH-8}"/>`;out+=`<text class="comp-axis" x="${x}" y="62" text-anchor="${t===0?'start':t===4?'end':'middle'}">${v.toLocaleString()}</text>`}
   years.forEach((year,yi)=>{const r=rs.find(v=>v.year===year),y=top+yi*rowH;if(!r)return;out+=`<text class="comp-axis" x="${barX-10}" y="${y+21}" text-anchor="end">${year}</text>`;let x=barX;
    [['own_bloc_count',tok('--bloc-self'),'comp-label'],['nonaligned_count',tok('--bloc-neutral'),'comp-na-label'],['opposing_bloc_count',tok('--bloc-other'),'comp-label']].forEach(([ck,color,cls])=>{const w=barW*r[ck]/axisMax,group=ck==='own_bloc_count'?'자국 블록':ck==='nonaligned_count'?'비동맹':'상대 블록';out+=`<rect x="${x.toFixed(1)}" y="${y}" width="${w.toFixed(1)}" height="${barH}" fill="${color}"><title>${label} ${year} · ${group} ${r[ck].toLocaleString()}건</title></rect>`;if(w>=r[ck].toLocaleString().length*12+8)out+=`<text class="${cls}" x="${(x+w/2).toFixed(1)}" y="${y+21}" text-anchor="middle">${r[ck].toLocaleString()}</text>`;x+=w});
    out+=`<text class="comp-axis" x="${(x+8).toFixed(1)}" y="${y+21}">${r.classified_count.toLocaleString()}${year===2026?'*':''}</text>`})});
@@ -234,5 +235,5 @@ function drawComposition(){if(!D||!D.composition||!D.composition_annual)return;c
  const notes=[['United States of America','미국'],['China','중국']].map(([imp,label])=>{const rs=rows.filter(r=>r.implementer===imp);
   if(mode==='cumulative'){const last=rs.slice().sort((a,b)=>a.year-b.year).at(-1);if(!last)return `${label}: 자료 없음`;return `${label} ${last.year}년: ${last.classified_count.toLocaleString()}건 (BSV 없는 국가 ${last.excluded_count.toLocaleString()}건 제외)`}
   const ex=rs.reduce((s,r)=>s+r.excluded_count,0),cl=rs.reduce((s,r)=>s+r.classified_count,0);return `${label} 합계: ${cl.toLocaleString()}건 (BSV 없는 국가 ${ex.toLocaleString()}건 제외)`});
- $('#composition-note').textContent=(mode==='cumulative'?'그해 12/31에 유효했던 조치 기준. ':'그해 발표된 조치 기준. ')+notes.join(' · ')+' · *2026년은 부분연도'}
+ $('#composition-note').textContent=(mode==='cumulative'?'그해 12/31에 유효했던 조치 기준. ':'그해 발표된 조치 기준. ')+notes.join(', ')}
 </script>

@@ -55,6 +55,21 @@
   --gray-line: #9aa1ec;
   /* 화면 틀의 보조색(메뉴, 목차의 현재 위치). 그림 안에서는 쓰지 않는다 */
   --accent: #ff7a6b;
+  /* 그림(흰 바탕)의 나라 색. 모든 그림이 이 두 값을 쓴다 */
+  --fig-us: #1b5fa6;
+  --fig-cn: #cf3f2c;
+}
+
+/* 연구 결과 그림: 논문에 그대로 넣는 흰 바탕(2026-12-30). 토큰 이름은 같고 값만 바뀐다 */
+.paper {
+  color-scheme: light;
+  --bg: #ffffff; --surface: #ffffff; --surface-2: #f3f3f4; --navy: #ffffff;
+  --line: #dcdee2; --line-strong: #8f949e;
+  --title: #16181d; --ink: #16181d; --ink-2: #3d414a; --muted: #5d626d;
+  --mint: #16181d; --hl: #f3f3f4;
+  --sky: var(--fig-us); --mint-deep: var(--fig-us); --coral: var(--fig-cn); --coral-deep: var(--fig-cn);
+  --mark: #7d838f;          /* 미국과 중국이 아닌 나라의 점과 선 */
+  --bloc-self: #30343d; --bloc-neutral: #c3c7ce; --bloc-other: #6c727e;
 }
 
 
@@ -572,6 +587,9 @@ body:not(.ln) .figure .panel-title { font-size: 21pt !important; font-family: va
 .panel-head .cb:hover { border-color: var(--title); color: var(--title); text-decoration: none; }
 body:not(.ln) .figure .panel-title .fig { font-size: 13pt !important; }
 .fig-body { padding: 0; position: relative; }
+.fig-body.paper { padding: 28px 32px; background: var(--bg); color: var(--ink); }
+.paper ::selection { background: #cfe0f3; color: var(--ink); }
+@media (max-width: 700px) { .fig-body.paper { padding: 18px 14px; } }
 .fig-body.table, .fig-body .table { overflow-x: auto; }
 .fig-body .note { margin: 14px 0 0; }
 .fig-body .pairs { margin: 0; columns: 2; column-gap: 56px; }

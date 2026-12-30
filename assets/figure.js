@@ -3,7 +3,7 @@
   const FONT = 'https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/variable/woff2/PretendardVariable.woff2';
   const PROPS = ['fill', 'stroke', 'stroke-width', 'stroke-dasharray', 'stroke-linecap', 'stroke-linejoin', 'opacity', 'fill-opacity', 'stroke-opacity',
     'font-family', 'font-size', 'font-weight', 'letter-spacing', 'text-anchor', 'paint-order'];
-  const LEGEND = '.sx-p, .sx-lg > span, .comp-legend > span, .legend > span';
+  const LEGEND = '.sx-p, .sx-lg > span, .rs-lg > span, .comp-legend > span, .legend > span';
   let font;
   const loadFont = () => font ??= fetch(FONT).then(r => r.ok ? r.blob() : Promise.reject()).then(b => new Promise(ok => {
     const f = new FileReader(); f.onload = () => ok(`@font-face{font-family:"Pretendard Variable";font-weight:45 920;src:url(${f.result}) format("woff2")}`); f.readAsDataURL(b);
@@ -27,14 +27,17 @@
     const css = await loadFont(), ims = await Promise.all(svgs.map(s => image(s, css)));
     const rs = [...svgs, ...marks].map(e => e.getBoundingClientRect());
     const x0 = Math.min(...rs.map(r => r.left)), x1 = Math.max(...rs.map(r => r.right)), y0 = Math.min(...rs.map(r => r.top)), y1 = Math.max(...rs.map(r => r.bottom));
-    const P = 36, TOP = 92, BOT = 62, W = x1 - x0 + P * 2, H = y1 - y0 + TOP + BOT, k = Math.max(2, 2400 / W);
+    const paper = fig.querySelector('.fig-body.paper');   // 논문용: 제목과 출처는 논문의 캡션에 적으므로 그림과 범례만 담는다
+    const P = paper ? 16 : 36, TOP = paper ? P : 92, BOT = paper ? P : 62, W = x1 - x0 + P * 2, H = y1 - y0 + TOP + BOT, k = Math.max(2, (paper ? 4200 : 2400) / W);
     const cv = document.createElement('canvas'); cv.width = Math.round(W * k); cv.height = Math.round(H * k);
-    const g = cv.getContext('2d'), root = getComputedStyle(document.documentElement), tok = n => root.getPropertyValue(n).trim(), fam = tok('--font');
+    const g = cv.getContext('2d'), root = getComputedStyle(paper || document.documentElement), tok = n => root.getPropertyValue(n).trim(), fam = tok('--font');
     g.scale(k, k); g.fillStyle = tok('--bg'); g.fillRect(0, 0, W, H); g.textBaseline = 'middle';
     const at = r => [r.left - x0 + P, r.top - y0 + TOP];
-    const no = fig.querySelector('.fig').textContent, title = fig.querySelector('.panel-title').textContent.slice(no.length);
-    g.font = `400 16px ${fam}`; g.fillStyle = tok('--ink-2'); g.fillText(no, P, 30);
-    g.font = `400 25px ${tok('--font-title')}`; g.fillStyle = tok('--title'); g.fillText(title, P, 58);
+    if (!paper) {
+      const no = fig.querySelector('.fig').textContent, title = fig.querySelector('.panel-title').textContent.slice(no.length);
+      g.font = `400 16px ${fam}`; g.fillStyle = tok('--ink-2'); g.fillText(no, P, 30);
+      g.font = `400 25px ${tok('--font-title')}`; g.fillStyle = tok('--title'); g.fillText(title, P, 58);
+    }
     svgs.forEach((s, i) => { const r = s.getBoundingClientRect(), [x, y] = at(r); g.drawImage(ims[i], x, y, r.width, r.height); });
     marks.forEach(m => {
       const s = getComputedStyle(m), [x, y] = at(m.getBoundingClientRect()), h = m.getBoundingClientRect().height, i = m.querySelector('i'); let tx = x;
@@ -49,7 +52,7 @@
       }
       g.font = `${s.fontWeight} ${s.fontSize} ${fam}`; g.fillStyle = s.color; g.fillText([...m.childNodes].filter(n => n.nodeType === 3).map(n => n.data).join('').trim(), tx, y + h / 2);
     });
-    g.font = `400 14px ${fam}`; g.fillStyle = tok('--muted'); g.fillText(fig.querySelector('.fig-src').textContent, P, H - 26, W - P * 2);
+    if (!paper) { g.font = `400 14px ${fam}`; g.fillStyle = tok('--muted'); g.fillText(fig.querySelector('.fig-src').textContent, P, H - 26, W - P * 2); }
     return new Promise(ok => cv.toBlob(ok, 'image/png'));
   }
 
