@@ -24,7 +24,7 @@ function makePlough() {
   g.scale.setScalar(1.3); return fuse(g);
 }
 
-const NP = 190, NR = 9;       // 케이블의 마디와 둘레
+const NP = 230, NR = 9;       // 케이블의 마디와 둘레
 export function makeLay(U) {
   const g = new Group(), X = { uT: U.uT, ...CUTU, uPl: { value: new Vector4() }, uEnd: { value: 0 } };
   // 해저
@@ -79,21 +79,27 @@ void main(){vec3 n=normalize(m);float l=clamp(dot(n,normalize(vec3(.1,.7,.55))),
     plough.position.set(px, py, lerp(hang.z, 0, down)); plough.rotation.set(0, 0, lerp(Math.sin(down * Math.PI) * .10, Math.atan((bed(px + 3, 0) - bed(px - 3, 0)) / 6), on) + Math.sin(time * 1.3) * .012 * (1 - on));
     c0.set(px + 8.4, py + 3.6, plough.position.z); if (k < .3) c0.lerp(V.set(px, py + 6.2, plough.position.z), 1 - smoothstep(k, .14, .3)); T.copy(hang).sub(c0); const L = T.length(); wire.scale.y = L; wire.position.copy(c0).addScaledVector(T, .5); wire.quaternion.setFromUnitVectors(Y, T.normalize());
     // 케이블 점: 갑판 위 → 물속으로 늘어진 곡선 → 매설기 → 고랑
-    const dl = u.deckLine, ND = 60, NS = 78, NT = NP - ND - NS; let i = 0;
+    const dl = u.deckLine, ND = 100, NS = 78, NT = NP - ND - NS; let i = 0;
     for (; i < ND; i++) { const t = (i / (ND - 1)) * (dl.length - 1), j = Math.min(dl.length - 2, Math.floor(t)), f = t - j, q = (a) => dl[clamp(a, 0, dl.length - 1)], cr = (m) => { const [a, b, c, d] = [q(j - 1)[m], q(j)[m], q(j + 1)[m], q(j + 2)[m]]; return .5 * (2 * b + (c - a) * f + (2 * a - 5 * b + 4 * c - d) * f * f + (3 * b - a - 3 * c + d) * f * f * f); }; local(ship, pts[i].set(cr(0), cr(1), 0)); }
     c0.copy(pts[ND - 1]); c3.set(px + 5.9, py + 6.4, plough.position.z); const drop = c0.y - c3.y; c1.set(c0.x - 1.2 - drop * .16, c0.y - 2 - drop * .42, c0.z); c2.set(c3.x + 2 + drop * .34, c3.y + 1 + drop * .10, c3.z);
     for (let m = 1; m <= NS; m++, i++) { const t = m / NS, q = 1 - t; pts[i].set(0, 0, 0).addScaledVector(c0, q * q * q).addScaledVector(c1, 3 * q * q * t).addScaledVector(c2, 3 * q * t * t).addScaledVector(c3, t * t * t); }
     const end = s1 - 101 - 7, tail = Math.max(0, px - 3.4 - end) * on;
     for (let m = 0; i <= NP; m++, i++) { const t = m / NT, x = px + 4.4 - Math.min(t, .12) / .12 * 9.4 - Math.max(0, t - .12) / .88 * tail; pts[i].set(x, m === 0 ? py + 6 : t < .12 ? lerp(py + 5.6, by - .2, smoothstep(t, .01, .115) * on + (1 - on) * t * .6) : bed(x, 0) + .12, plough.position.z); }
     // 눈금의 기준은 해저에 놓인 자리다
-    let at0 = 0; for (i = 1; i <= NP; i++) len[i] = len[i - 1] + pts[i].distanceTo(pts[i - 1]); at0 = len[ND + NS - 1] + px;
+    const flow = (time * 3.2) % 12834; let at0 = 0; for (i = 1; i <= NP; i++) len[i] = len[i - 1] + pts[i].distanceTo(pts[i - 1]); at0 = len[ND + NS - 1] + px;
     for (i = 0; i <= NP; i++) {
       T.copy(pts[Math.min(NP, i + 1)]).sub(pts[Math.max(0, i - 1)]).normalize(); N1.crossVectors(Zx, T).normalize(); B.crossVectors(T, N1);
-      const r = .36 * thin; for (let j = 0; j < NR; j++) { const t = j / NR * 6.2832, c = Math.cos(t), d = Math.sin(t), q = i * NR + j; V.set(0, 0, 0).addScaledVector(N1, c).addScaledVector(B, d); cn.setXYZ(q, V.x, V.y, V.z); cp.setXYZ(q, pts[i].x + V.x * r, pts[i].y + V.y * r, pts[i].z + V.z * r); cu.setXY(q, at0 - len[i], t); }
+      const r = .36 * thin; for (let j = 0; j < NR; j++) { const t = j / NR * 6.2832, c = Math.cos(t), d = Math.sin(t), q = i * NR + j; V.set(0, 0, 0).addScaledVector(N1, c).addScaledVector(B, d); cn.setXYZ(q, V.x, V.y, V.z); cp.setXYZ(q, pts[i].x + V.x * r, pts[i].y + V.y * r, pts[i].z + V.z * r); cu.setXY(q, at0 - len[i] + (i < ND + NS ? flow : 0), t); }
     }
     cp.needsUpdate = cn.needsUpdate = cu.needsUpdate = true;
+    // 케이블은 멈춰 있을 때도 조금씩 풀린다. 통과 활차는 케이블이 나간 길이만큼 돈다
+    const pay = at0 + flow; for (const d of u.drums) d.rotation.y = -pay / 5.05; for (const w of u.wheels) w.rotation.z = pay / 2.05;
     // 중계기: 케이블과 함께 내려간다
-    const first = Math.ceil((at0 - len[NP]) / 31) * 31; reps.forEach((r, m) => { const v = at0 - (first + m * 31); r.visible = v > len[ND - 8] && v < len[NP] && thin > .5; if (!r.visible) return; let j = 1; while (j < NP && len[j] < v) j++; const t = (v - len[j - 1]) / Math.max(1e-4, len[j] - len[j - 1]); r.position.lerpVectors(pts[j - 1], pts[j], t); r.quaternion.setFromUnitVectors(Y, T.copy(pts[j]).sub(pts[j - 1]).normalize()); });
+    const mid = len[ND + NS]; reps.forEach((r, m) => {
+      const laid = m > 5, base = laid ? at0 : pay, from = laid ? mid + 4 : len[ND - 6], v = from + (((base - from) % 31) + 31) % 31 + (laid ? m - 6 : m) * 31;
+      r.visible = v < (laid ? len[NP] : mid - 1) && thin > .5; if (!r.visible) return; let j = 1; while (j < NP && len[j] < v) j++;
+      const t = (v - len[j - 1]) / Math.max(1e-4, len[j] - len[j - 1]); r.position.lerpVectors(pts[j - 1], pts[j], t); r.quaternion.setFromUnitVectors(Y, T.copy(pts[j]).sub(pts[j - 1]).normalize());
+    });
     X.uPl.value.set(px, 0, open, on); X.uEnd.value = end; cone.material.uniforms.o.value = open; cone.visible = floor.visible = silt.visible = snow.visible = open > .01;
     silt.material.uniforms.uAt.value.set(px, by, 0); silt.material.uniforms.uO.value = on * open; snow.material.uniforms.uAt.value.set(px + 30, 0, 0); snow.material.uniforms.uO.value = open;
     plough.traverse((m) => (m.castShadow = k < .4)); g.updateMatrixWorld(true);

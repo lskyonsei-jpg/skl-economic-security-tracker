@@ -111,7 +111,7 @@ def asset_v(name: str) -> str:
 # 2026-12-21: 다시 한 패널(3, Subsea Cables)로 묶고 미-중, 영-미, 그림(subsea_figs.html) 세 쪽을 하위 탭으로 둔다. 패널 4 번호는 비운다.
 # 2026-12-23: 네 쪽을 subsea.html 한 쪽으로 합쳤다.
 # build(scope=...) 가 이 값을 바꾸고, 내비·랜딩·자료·코드북이 모두 이 값을 보고 그 범위의 패널만 싣는다.
-READY6 = False   # 패널 6(Reconnection Dynamics)은 내용이 들어갈 때까지 내비와 첫 화면에서 숨긴다(2026-12-29)
+READY6 = False   # 패널 6(Reconnection Dynamics)은 내용이 들어갈 때까지 링크 없이 TBD 로 싣는다(2026-12-30). 쪽이 완성되면 True 로 바꾼다
 SCOPES = {"public": ("2",), "private": ("1", "3", "5", "6"), "all": ("1", "2", "3", "5", "6")}
 PANEL_OF = {"ip_risk.html": "1", "ai_coop.html": "2", "subsea.html": "3", "research_security.html": "5",
             "reconnection_semiconductors.html": "6", "reconnection_rare_earths.html": "6"}
@@ -158,9 +158,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&h.matches(':hover,:
 CUR = 'aria-current="page"'
 M_ONLY = ' class="m-only"'   # 휴대폰 서랍 메뉴에만 보이는 항목
 # 페이지 머리와 첫 화면의 사진(Gemini 생성, 2026-12-30). 자료가 아니라 분위기용이므로 설명 글을 붙이지 않는다.
-PHOTO = {"": "mic.jpg", "ip_risk.html": "industrial.jpg", "subsea.html": "subsea.jpg", "research_security.html": "research.jpg",
+PHOTO = {"MIC 2.0": "mic.jpg", "Reconnection Dynamics": "reconnection.jpg", "ip_risk.html": "industrial.jpg", "subsea.html": "subsea.jpg", "research_security.html": "research.jpg",
          "ai_coop.html": "ai.jpg", "records.html": "ai.jpg", "review.html": "ai.jpg"}
-PHOTO_Y = {"industrial.jpg": 84, "subsea.jpg": 88, "research.jpg": 36, "ai.jpg": 14}   # 페이지 머리에서 보일 세로 위치(%)
+PHOTO_Y = {"industrial.jpg": 84, "subsea.jpg": 88, "research.jpg": 66, "ai.jpg": 14}   # 페이지 머리에서 보일 세로 위치(%)
 TOC_RE = re.compile(r'id="(fig-[^"]+)"><div class="panel-head"><h2 class="panel-title"><span class="fig">(.*?)</span>(.*?)</h2>')
 
 
@@ -351,23 +351,23 @@ PANELS = [
     ("", "", "Military Industry Complex 2.0", "MIC 2.0"),
     ("01", "ip_risk.html", "Distortive Industrial Policy Tracker", "GTA × BSV"),
     ("02", "ai_coop.html", "Korea–U.S. AI Cooperation Tracker", "AI Cooperation"),
+    ("06", "reconnection_semiconductors.html" if READY6 else "", "Fragmentation and Reconnection", "Reconnection Dynamics"),
     ("05", "research_security.html", "Cross-National Policy Comparison", "Research Security"),
-    ("06", "reconnection_semiconductors.html", "분절화와 재연결", "Reconnection Dynamics"),
 ]
 
 
 def shown_projects() -> list[tuple]:
     """지금 사이트에 싣는 프로젝트. 메뉴와 projects.html 이 함께 쓴다."""
-    return [p for p in PANELS if (in_scope(PANEL_OF[p[1]]) and (READY6 or PANEL_OF[p[1]] != "6") if p[1] else SCOPE != "public")]
+    return [p for p in PANELS if (in_scope(PANEL_OF[p[1]]) if p[1] else SCOPE != "public")]
 
 
 def project_name(p: tuple) -> str:
     return dict(NAV).get(p[1], p[3])
 
 
-def card_photo(href: str) -> str:
+def card_photo(p: tuple) -> str:
     """목록과 첫 화면 박스에 쓰는 작은 대표사진(assets/img/s, 가로 720px). 큰 사진을 바꾸면 함께 다시 만든다."""
-    return "img/s/" + PHOTO.get(href, "texture.jpg").replace(".jpg", ".webp")
+    return "img/s/" + PHOTO.get(p[1] or p[3], "texture.jpg").replace(".jpg", ".webp")
 
 
 def render_projects(asof: dict[str, str]) -> str:
@@ -376,7 +376,7 @@ def render_projects(asof: dict[str, str]) -> str:
     for p in shown_projects():
         _, href, name, _ = p
         tag, end = (f'a class="proj" href="{href}"', "a") if href else ('div class="proj"', "div")
-        rows += (f'<{tag}><img src="{card_photo(href)}" alt=""><span class="t"><b>{html.escape(project_name(p))}</b>{html.escape(name)}</span>'
+        rows += (f'<{tag}><img src="{card_photo(p)}" alt=""><span class="t"><b>{html.escape(project_name(p))}</b>{html.escape(name)}</span>'
                  f'<span class="d">{html.escape(asof.get(href) or "-") if href else "TBD"}</span></{end}>')
     return page(f"Projects · {SITE_TITLE}", "<h1>Projects</h1>", f'<main class="wrap projs">{rows}</main>', current="projects.html", asof="")
 
@@ -390,7 +390,7 @@ def render_stops() -> str:
     for p in shown_projects():
         _, href, name, _ = p
         tag, end = (f'a class="stop" href="{href}"', "a") if href else ('div class="stop"', "div")
-        cards += (f'<{tag}><img src="{card_photo(href)}" width="720" height="405" alt=""><span class="n"><b>{html.escape(project_name(p))}</b>'
+        cards += (f'<{tag}><img src="{card_photo(p)}" width="720" height="405" alt=""><span class="n"><b>{html.escape(project_name(p))}</b>'
                   f'{ARROW if href else "<i>TBD</i>"}</span><span class="s">{html.escape(name)}</span></{end}>')
     return f'<section class="stops" aria-label="Projects">{cards}</section>'
 

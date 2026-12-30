@@ -68,7 +68,7 @@ function rail(g, mat, pts, h = 1, step = 1.5) {
 
 export function makeShip() {
   const g = new Group(), P = (c, r, m = 0, look, env = .9, ex) => paint(std(c, r, m, ex), look, env);
-  const mHull = paint(new MeshStandardMaterial({ roughness: .42, metalness: .08, side: DoubleSide }), "hull", .9), mDeck = P(0x6b739c, .82, 0, "deck", .3), mIv = P(0xefe6d6, .5, .04), mRed = P(0xd9402f, .46, .06), mNavy = P(0x222a63, .5, .15), mSt = P(0xaab0c6, .42, .55), mDk = P(0x171b3a, .55, .3), mGlass = P(0x0b1034, .08, .2, "steel", 2.2), mWire = P(0xe9e4da, .5, .1), mHole = P(0x20264f, .9, 0, "deck", .15), mPad = P(0x3b4377, .8, 0, "deck", .3);
+  const mHull = paint(new MeshStandardMaterial({ roughness: .42, metalness: .08, side: DoubleSide }), "hull", .9), mDeck = P(0x6b739c, .82, 0, "deck", .3), mIv = P(0xefe6d6, .5, .04), mRed = P(0xd9402f, .46, .06), mNavy = P(0x222a63, .5, .15), mSt = P(0xaab0c6, .42, .55), mDk = P(0x171b3a, .55, .3), mGlass = P(0x0b1034, .08, .2, "steel", 2.2), mWire = mIv, mHole = P(0x20264f, .9, 0, "deck", .15), mPad = P(0x3b4377, .8, 0, "deck", .3);
   put(g, hull(), mHull); const top = put(g, strip((s) => { const z = Math.max(0, beam(s) - .14), y = deckY(s) - .7; return [edgeX(s), y, z, edgeX(s), y, -z]; }), mDeck); top.castShadow = false;
   for (const k of [1, -1]) put(g, strip((s) => { const z = Math.max(.02, beam(s)), y = deckY(s) + .02; return k > 0 ? [edgeX(s), y, z + .07, edgeX(s), y, Math.max(0, z - .2)] : [edgeX(s), y, -Math.max(0, z - .2), edgeX(s), y, -z - .07]; }), mIv);
   // 물 아래: 구상선수, 추진기, 키
@@ -119,24 +119,25 @@ export function makeShip() {
     const e = [5.4, 13.9, z], f = [-1.4, 12.1, z]; beamBox(g, mIv, [x - .3, 11, z], e, .95, .6, .6); beamBox(g, mIv, e, f, .56, .3, .42); bar(g, mSt, .15, [x - .8, 10.2, z], [10.2, 12, z]); bar(g, mSt, .12, [8.6, 12.4, z], [4, 13.2, z]); drum(g, mSt, .3, .8, e[0], e[1], z, 18, "z"); bar(g, mDk, .035, f, [f[0], 10.4, z]); block(g, mDk, .3, .5, .24, f[0], 10.2, z, .08);
   }
 
-  // ---- 해저케이블 장비: 케이블을 감은 회전 통 셋(뒤의 것이 풀린다), 케이블을 넘기는 아치
+  // ---- 해저케이블 장비: 케이블을 감은 회전 통 셋. 앞 통의 케이블이 아치를 넘어 다음 통으로 이어지고, 뒤 통에서 뱃고물로 나간다
   const gear = new Group(), drums = [], W = [];
-  const coil = canvasTex(16, 512, (x, w, h) => { x.fillStyle = "#c9402f"; x.fillRect(0, 0, w, h); for (let i = 0; i < 26; i++) { const y = i * h / 26, q = x.createLinearGradient(0, y, 0, y + h / 26); q.addColorStop(0, "#5c1420"); q.addColorStop(.3, "#ea5a45"); q.addColorStop(.55, "#ff8a72"); q.addColorStop(1, "#6a1822"); x.fillStyle = q; x.fillRect(0, y, w, h / 26); } });
-  const spiral = canvasTex(512, 512, (x) => { x.fillStyle = "#8a2028"; x.fillRect(0, 0, 512, 512); x.scale(.5, .5); x.translate(512, 512); for (let r = 120; r < 512; r += 10.6) { x.lineWidth = 7.4; x.strokeStyle = "#e0523f"; x.beginPath(); x.arc(0, 0, r, 0, 6.3); x.stroke(); x.lineWidth = 2.2; x.strokeStyle = "#ff947d"; x.beginPath(); x.arc(-1, -1.2, r, 0, 6.3); x.stroke(); } x.strokeStyle = "rgba(60,10,24,.6)"; x.lineWidth = 5; for (let i = 0; i < 5; i++) { x.beginPath(); x.arc(0, 0, 160 + i * 72, i * 1.3, i * 1.3 + .5); x.stroke(); } });
+  const coil = canvasTex(512, 512, (x, w, h) => { x.fillStyle = "#c9402f"; x.fillRect(0, 0, w, h); for (let i = 0; i < 26; i++) { const y = i * h / 26, q = x.createLinearGradient(0, y, 0, y + h / 26); q.addColorStop(0, "#5c1420"); q.addColorStop(.3, "#ea5a45"); q.addColorStop(.55, "#ff8a72"); q.addColorStop(1, "#6a1822"); x.fillStyle = q; x.fillRect(0, y, w, h / 26); x.fillStyle = "#f3e2cd"; for (const o of [0, .29, .57, .86]) x.fillRect(((o + i * .113) % 1) * w, y + 3, 22, h / 26 - 6); } });
+  const spiral = canvasTex(512, 512, (x) => { x.fillStyle = "#8a2028"; x.fillRect(0, 0, 512, 512); x.scale(.5, .5); x.translate(512, 512); for (let r = 120; r < 512; r += 10.6) { x.lineWidth = 7.4; x.strokeStyle = "#e0523f"; x.beginPath(); x.arc(0, 0, r, 0, 6.3); x.stroke(); x.lineWidth = 2.2; x.strokeStyle = "#ff947d"; x.beginPath(); x.arc(-1, -1.2, r, 0, 6.3); x.stroke(); } x.strokeStyle = "#f3e2cd"; x.lineWidth = 7; for (let i = 0, r = 120; r < 512; r += 10.6, i++) for (let j = 0; j < 2; j++) { const a = i * .83 + j * 3.1; x.beginPath(); x.arc(0, 0, r, a, a + 46 / r); x.stroke(); } });
   const mCoil = P(0xffffff, .55, .05, "steel", .4, { map: coil }), mTop = P(0xffffff, .55, .05, "steel", .4, { map: spiral });
   [[-27.6, 2.1], [-13.6, 3.3], [.4, 3.6]].forEach(([x, h]) => {
-    const d = new Group(); d.position.set(x, 0, 0); drum(d, mIv, 5.5, .3, 0, 5.0, 0, 72); drum(d, mDk, 5.2, .22, 0, 4.76, 0, 48);
+    const d = new Group(); d.position.set(x, 0, 0); drum(gear, mIv, 5.5, .3, x, 5.0, 0, 56); drum(gear, mDk, 5.2, .22, x, 4.76, 0, 40);
     put(d, new CylinderGeometry(5.05, 5.05, h, 72, 1, true), mCoil, 0, 5.15 + h / 2, 0); put(d, new CylinderGeometry(5.05, 5.05, .02, 72), mTop, 0, 5.15 + h, 0);
-    put(d, new LatheGeometry([[1.5, 5.1], [1.35, 8], [1.15, 9.5], [.9, 9.8], [0, 9.8]].map(([a, b]) => new Vector2(a, b)), 40), mIv);
+    put(gear, new LatheGeometry([[1.5, 5.1], [1.35, 8], [1.15, 9.5], [.9, 9.8], [0, 9.8]].map(([a, b]) => new Vector2(a, b)), 32), mIv, x);
     for (let i = 0; i < 24; i++) { const a = i * Math.PI / 12, c = Math.cos(a), s = Math.sin(a); bar(d, mIv, .075, [c * 5.32, 5.1, s * 5.32], [c * 5.32, 9.4, s * 5.32], .06, 6); if (i % 3 === 0) { bar(d, mIv, .05, [c * 5.32, 9.4, s * 5.32], [c * 1.2, 9.5, s * 1.2], undefined, 5); } }
     for (const y of [6.6, 8, 9.4]) put(d, new TorusGeometry(5.32, y > 9 ? .1 : .055, 5, 48), mIv, 0, y, 0, Math.PI / 2);
     fuse(d); gear.add(d); drums.push(d);
     for (const k of [1, -1]) block(gear, mNavy, 1.3, .8, .8, x + 3.9, 4.95, k * 4.9, .1);
   });
-  const arch = (t) => { const a = Math.PI * (.10 + .84 * t); return [-32.9 + 5.7 * Math.cos(a), 8.0 + 4.6 * Math.sin(a)]; };
-  for (let i = 0; i < 16; i++) { const p = arch(i / 16), q = arch((i + 1) / 16), up = (v, k) => [-32.9 + (v[0] + 32.9) * k, 8 + (v[1] - 8) * k]; const p2 = up(p, 1.17), q2 = up(q, 1.17); for (const z of [-.55, .55]) { bar(gear, mIv, .09, [...p, z], [...q, z]); bar(gear, mIv, .07, [...p2, z], [...q2, z]); bar(gear, mIv, .05, [...p, z], i % 2 ? [...p2, z] : [...q2, z], undefined, 5); } bar(gear, mDk, .12, [...p, -.6], [...p, .6]); bar(gear, mIv, .05, [...p2, -.55], [...p2, .55], undefined, 5); }
+  const arches = [[-6.6, 6.75, 9.5, 2.9, 0, 1], [-20.6, 6.75, 9.5, 2.9, 0, 1], [-32.9, 5.7, 8, 4.6, .10, .84]].map(([cx, rx, cy, ry, a0, da]) => (t, k = 1) => { const a = Math.PI * (a0 + da * t); return [cx + rx * k * Math.cos(a), cy + ry * Math.sin(a) * k + (k - 1) * 1.2]; });
+  for (const arch of arches) for (let i = 0; i < 14; i++) { const p = arch(i / 14), q = arch((i + 1) / 14), p2 = arch(i / 14, 1.13), q2 = arch((i + 1) / 14, 1.13); for (const z of [-.55, .55]) { bar(gear, mIv, .09, [...p, z], [...q, z], .09, 5); bar(gear, mIv, .07, [...p2, z], [...q2, z], .07, 5); bar(gear, mIv, .05, [...p, z], i % 2 ? [...p2, z] : [...q2, z], undefined, 4); } bar(gear, mDk, .12, [...p, -.6], [...p, .6]); }
+  for (const x of [-6.6, -20.6]) for (const z of [-1.5, 1.5]) bar(gear, mIv, .15, [x, 4.7, z], [x, 12.3, z * .37]);
   for (const z of [-1.9, 1.9]) bar(gear, mIv, .16, [-33.4, 4.7, z], [-33, 12.5, z * .3]);
-  W.push([-27.6, 7.4], [-27.3, 9.2]); for (let i = 0; i <= 10; i++) { const [x, y] = arch(i / 10); W.push([x, y + .34]); }
+  W.push([4.6, 8.9], [2.2, 9.15]); arches.forEach((arch, n) => { for (let i = n ? 1 : 0; i <= 10; i++) { const [x, y] = arch(i / 10); W.push([x, y + .36]); } });
   // 통 사이의 갑판 설비: 컨테이너, 유압 장치, 통로, 환기통
   for (const [x, z, w, m] of [[-20.6, 3.6, 2.2, mNavy], [-20.6, -3.4, 2.2, mIv], [-6.6, -3.7, 2.1, mNavy], [-6.6, 3.4, 2.1, mSt], [8.4, 3.2, 2.4, mIv], [8.4, -3.4, 2.4, mNavy]]) { block(gear, m, w, 2.1, 4, x, 5.85, z, .08); for (let i = 0; i < 9; i++) block(gear, m, w + .09, 1.8, .13, x, 5.85, z - 1.7 + i * .42, .03); block(gear, mSt, w * .5, .3, 1.3, x, 7.05, z, .08); }
   for (const k of [1, -1]) { rail(gear, mWire, [[-37.6, 4.7, k * 5.55], [12.6, 4.7, k * 5.55]], .7, 2.4); bar(gear, mSt, .11, [-37, 4.95, k * 5.75], [12.6, 4.95, k * 5.75]); }
@@ -146,7 +147,7 @@ export function makeShip() {
   const tail = new Group();
   block(tail, mNavy, 5, .5, 2.6, -42, 4.85, 0, .1); for (const k of [1, -1]) { block(tail, mIv, 4.6, .8, 1.5, -42, 7.06 + k * .95, 0, .3); for (let i = 0; i < 6; i++) drum(tail, mDk, .3, 1.56, -43.9 + i * .76, 7.06 + k * .62, 0, 18, "z"); } for (const x of [-44, -40]) for (const z of [-.95, .95]) block(tail, mRed, .34, 3.9, .3, x, 6.7, z, .06);
   const cheek = (r) => { const s = new Shape(); s.moveTo(4.4, -1.6); s.lineTo(4.4, .4); s.quadraticCurveTo(2.6, r * .96, 0, r); s.absarc(0, 0, r, Math.PI / 2, Math.PI * 1.12, false); s.lineTo(1.5, -1.6); s.closePath(); return new ExtrudeGeometry(s, { depth: .2, bevelEnabled: true, bevelSize: .07, bevelThickness: .07, bevelSegments: 2, curveSegments: 22 }); };
-  const wheels = []; for (const z of [0, -4.1, 4.1]) { for (const k of [-.72, .52]) put(tail, cheek(2.75), mIv, -50.6, 4.6, z + k); const w = new Group(); w.position.set(-50.6, 4.6, z); drum(w, mSt, 2.05, .9, 0, 0, 0, 48, "z"); for (let i = 0; i < 10; i++) { const a = i * .628; drum(w, mDk, .27, .94, Math.cos(a) * 1.4, Math.sin(a) * 1.4, 0, 14, "z"); } fuse(w); g.add(w); wheels.push(w); }
+  const wheels = []; for (const z of [0, -4.1, 4.1]) { for (const k of [-.72, .52]) put(tail, cheek(2.75), mIv, -50.6, 4.6, z + k); const w = new Group(); w.position.set(-50.6, 4.6, z); drum(w, mSt, 2.05, .9, 0, 0, 0, 48, "z"); for (let i = 0; i < 10; i++) { const a = i * .628; drum(w, mDk, .27, .94, Math.cos(a) * 1.4, Math.sin(a) * 1.4, 0, 14, "z"); } if (z) tail.add(w); else { fuse(w); g.add(w); wheels.push(w); } }
   for (const z of [-5.7, 5.7]) { block(tail, mIv, 3.6, 1.9, 1.5, -42.6, 5.6, z * .92, .1); for (let i = 0; i < 6; i++) block(tail, mNavy, .06, 1.4, 1.52, -44 + i * .56, 5.6, z * .92, .02); }
   W.push([-39.6, 7.1], [-42, 7.06], [-46, 7.06], [-49.4, 7.02], [-50.6, 6.96], [-52, 6.5], [-52.9, 5.3]); fuse(tail); g.add(tail);
   const frame2 = new Group(); frame2.position.set(-46.6, 5, 0); for (const z of [-5.3, 5.3]) { beamBox(frame2, mRed, [0, 0, z], [0, 12.4, z * .86], 1.25, .8, .85); block(frame2, mIv, 1.7, .8, 1.3, 0, .1, z, .12); bar(frame2, mSt, .17, [0, 5.4, z * .95], [3.4, .2, z * .95]); bar(frame2, mSt, .25, [1.7, 2.7, z * .95], [3.4, .2, z * .95]); }
