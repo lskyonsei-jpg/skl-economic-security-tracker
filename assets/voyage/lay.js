@@ -69,7 +69,7 @@ void main(){vec3 n=normalize(m);float l=clamp(dot(n,normalize(vec3(.1,.7,.55))),
   const pts = Array.from({ length: NP + 1 }, () => new Vector3()), len = new Float32Array(NP + 1), c0 = new Vector3(), c1 = new Vector3(), c2 = new Vector3(), c3 = new Vector3(), T = new Vector3(), N1 = new Vector3(), B = new Vector3(), V = new Vector3(), Y = new Vector3(0, 1, 0), Zx = new Vector3(0, 0, 1);
   const local = (ship, v) => g.worldToLocal(ship.localToWorld(v));
   // k: 매설기가 내려온 정도(0 뱃고물에 매달림, 1 해저), s: 배가 간 거리, s1: 해저에 닿을 때의 거리, thin: 케이블 굵기, open: 물 단면이 열린 정도
-  g.userData.update = (ship, k, s, s1, thin, open, time) => {
+  g.userData.update = (ship, k, s, s1, thin, open, time, way) => {
     g.visible = thin > .01; if (!g.visible) return;
     const u = ship.userData; g.updateMatrixWorld(true);
     const lean = lerp(-.05, .62, smoothstep(k, 0, .16)); u.tail.rotation.z = lean; u.tail.updateMatrixWorld(true);
@@ -86,7 +86,7 @@ void main(){vec3 n=normalize(m);float l=clamp(dot(n,normalize(vec3(.1,.7,.55))),
     const end = s1 - 101 - 7, tail = Math.max(0, px - 3.4 - end) * on;
     for (let m = 0; i <= NP; m++, i++) { const t = m / NT, x = px + 4.4 - Math.min(t, .12) / .12 * 9.4 - Math.max(0, t - .12) / .88 * tail; pts[i].set(x, m === 0 ? py + 6 : t < .12 ? lerp(py + 5.6, by - .2, smoothstep(t, .01, .115) * on + (1 - on) * t * .6) : bed(x, 0) + .12, plough.position.z); }
     // 눈금의 기준은 해저에 놓인 자리다
-    const flow = (time * 3.2) % 12834; let at0 = 0; for (i = 1; i <= NP; i++) len[i] = len[i - 1] + pts[i].distanceTo(pts[i - 1]); at0 = len[ND + NS - 1] + px;
+    const flow = way % 12834; let at0 = 0; for (i = 1; i <= NP; i++) len[i] = len[i - 1] + pts[i].distanceTo(pts[i - 1]); at0 = len[ND + NS - 1] + px;
     for (i = 0; i <= NP; i++) {
       T.copy(pts[Math.min(NP, i + 1)]).sub(pts[Math.max(0, i - 1)]).normalize(); N1.crossVectors(Zx, T).normalize(); B.crossVectors(T, N1);
       const r = .36 * thin; for (let j = 0; j < NR; j++) { const t = j / NR * 6.2832, c = Math.cos(t), d = Math.sin(t), q = i * NR + j; V.set(0, 0, 0).addScaledVector(N1, c).addScaledVector(B, d); cn.setXYZ(q, V.x, V.y, V.z); cp.setXYZ(q, pts[i].x + V.x * r, pts[i].y + V.y * r, pts[i].z + V.z * r); cu.setXY(q, at0 - len[i] + (i < ND + NS ? flow : 0), t); }

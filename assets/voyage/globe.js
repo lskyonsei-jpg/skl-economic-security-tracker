@@ -20,16 +20,18 @@ class Arc extends Curve {
 }
 
 export function makeGlobe(U, src, ready) {
-  const g = new Group(), u = { uT: U.uT, uMap: { value: null }, uGrow: { value: 0 }, uVia: { value: 0 }, uSat: { value: 0 }, uDay: { value: 0 }, uPx: U.uPx };
+  const g = new Group(), u = { uT: U.uT, uMap: { value: null }, uGrow: { value: 0 }, uVia: { value: 0 }, uSat: { value: 0 }, uDay: { value: 0 }, uDive: { value: 0 }, uPx: U.uPx };
   const ball = new Mesh(new SphereGeometry(1, 96, 64), new ShaderMaterial({ uniforms: u,
     vertexShader: "varying vec2 k;varying vec3 n,v;void main(){k=uv;n=normalize(normalMatrix*normal);vec4 e=modelViewMatrix*vec4(position,1.);v=normalize(-e.xyz);gl_Position=projectionMatrix*e;}",
-    fragmentShader: `precision highp float;varying vec2 k;varying vec3 n,v;uniform sampler2D uMap;uniform float uT,uDay;${NOISE}
+    fragmentShader: `precision highp float;varying vec2 k;varying vec3 n,v;uniform sampler2D uMap;uniform float uT,uDay,uDive;${NOISE}
 void main(){vec3 t=texture2D(uMap,k).rgb;float b=min(t.r,min(t.g,t.b)),land=smoothstep(.035,.115,b);vec3 l=max(t-vec3(min(b,.14)),0.)/.86;
 vec3 N=normalize(n);float f=1.-max(dot(N,normalize(v)),0.),lit=clamp(dot(N,normalize(vec3(-.55,.55,.62))),0.,1.);
 vec3 c=mix(vec3(.060,.085,.50),vec3(.125,.160,.70),land)*(.55+.75*lit);
 float cl=smoothstep(.52,.80,fbm(k*vec2(26.,13.)+vec2(uT*.004,0.)));c=mix(c,vec3(.30,.34,.86)*(.5+.6*lit),cl*.30*smoothstep(.02,.22,1.-k.y)*smoothstep(.02,.22,k.y));
 // 낮의 태평양: 바다는 밝은 울트라마린, 육지는 아이보리, 해안은 얕은 물빛으로 밝혀 대륙의 윤곽이 드러난다
-float sh=smoothstep(.55,1.,lit);vec3 dy=mix(mix(vec3(.075,.12,.66),vec3(.19,.27,.95),sh),mix(vec3(.80,.72,.66),vec3(1.,.95,.86),sh)*(.86+.22*fbm(k*vec2(120.,60.))),land);dy=mix(dy,vec3(.97,.97,1.),smoothstep(.56,.84,fbm(k*vec2(34.,19.)+fbm(k*vec2(60.,30.))*1.4+vec2(uT*.004,3.)))*.62);
+float sh=smoothstep(.55,1.,lit);vec3 dy=mix(mix(vec3(.075,.12,.66),vec3(.19,.27,.95),sh),mix(vec3(.80,.72,.66),vec3(1.,.95,.86),sh)*(.86+.22*fbm(k*vec2(120.,60.))),land);vec2 kc=k*vec2(34.,19.)+fbm(k*vec2(60.,30.))*1.4+vec2(uT*.004,3.);float cv=fbm(kc);
+if(uDive>0.){vec2 z=k*vec2(420.,210.);float w=fbm(z),h=fbm(z*2.3+w*1.6+9.);cv+=uDive*((w-.5)*.30+(h-.5)*.22+.05);}      // 다가갈수록 구름의 결이 드러난다
+dy=mix(dy,vec3(.97,.97,1.),smoothstep(.56,mix(.84,.76,uDive),cv)*mix(.62,.86,uDive));
 c=mix(c,dy*(.80+.34*lit),uDay);cl=max(cl,uDay);float o=pow(l.r,1.15),a=pow(l.g,.95),z=pow(l.b,.95);
 c+=(vec3(1.,.93,.80)*o*.62+mix(vec3(.45,.76,1.),vec3(1.),a*.55)*a*1.25+mix(vec3(1.,.47,.40),vec3(1.,.93,.85),z*.55)*z*1.25)*(1.-cl*.35)*(1.-uDay*.9);
 c+=vec3(.42,.47,1.)*pow(f,3.2)*(.35+.95*lit)+vec3(1.,.62,.50)*pow(f,9.)*lit*.55;gl_FragColor=vec4(c,1.);}` }));

@@ -52,7 +52,7 @@ function slab(g, mat, pts, width, bevel = .22) {      // 옆모습을 그려 폭
   const s = new Shape(pts.map(([x, y]) => new Vector2(x, y))), geo = new ExtrudeGeometry(s, { depth: width - 2 * bevel, bevelEnabled: true, bevelSize: bevel, bevelOffset: -bevel, bevelThickness: bevel, bevelSegments: 3 }); return put(g, geo, mat, 0, 0, -width / 2 + bevel);
 }
 // 난간: 네모 막대 수백 개를 처음부터 한 덩어리로 만든다(막대마다 메시를 만들면 준비가 늦어진다)
-function rail(g, mat, pts, h = 1, step = 1.5) {
+export function rail(g, mat, pts, h = 1, step = 1.5) {
   const pos = [], nor = [], uv = [], idx = [];
   const stick = (r, x0, y0, z0, x1, y1, z1) => {
     const dx = x1 - x0, dy = y1 - y0, dz = z1 - z0, l = Math.hypot(dx, dy, dz), up = Math.abs(dy) > l * .7, k = Math.hypot(dx, dz) || 1, a = up ? [1, 0, 0] : [-dz / k, 0, dx / k], c = up ? [0, 0, 1] : [0, 1, 0], o = pos.length / 3;

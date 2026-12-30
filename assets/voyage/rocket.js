@@ -1,90 +1,52 @@
-// 해상 발사대, 로켓(1단과 2단), 불꽃, 연기, 구름. 1 단위 = 약 3m 로 배와 같은 축척이다.
-import { Group, Mesh, InstancedBufferGeometry, InstancedBufferAttribute, BufferGeometry, BufferAttribute, PlaneGeometry, LatheGeometry, CylinderGeometry, SphereGeometry, ExtrudeGeometry, Shape, Vector2, Vector3, Vector4, MeshStandardMaterial, ShaderMaterial, DoubleSide } from "three";
-import { rnd, canvasTex, std, box, rod, NOISE, fuse, lerp, IVORY, CORAL } from "./kit.js";
+// 로켓(1단과 2단), 불꽃, 연기, 구름. 발사대는 pad.js 에 있다. 1 단위 = 약 3m 로 배와 같은 축척이다.
+import { Group, Mesh, CapsuleGeometry, InstancedBufferGeometry, InstancedBufferAttribute, BufferGeometry, BufferAttribute, PlaneGeometry, LatheGeometry, CylinderGeometry, ExtrudeGeometry, Shape, Vector2, Vector3, Vector4, MeshStandardMaterial, ShaderMaterial, DoubleSide } from "three";
+import { rnd, canvasTex, std, box, NOISE, fuse } from "./kit.js";
 
 export const BASE = 10.6, BOOST = 23.7, SHIP2 = 17, R0 = 1.5, CATCH = 14.4;   // 발사대 위 높이, 1단과 2단 길이, 반지름, 회수 때 1단 바닥 높이
 
-// 두 점을 잇는 막대
-const A = new Vector3(), Y = new Vector3(0, 1, 0);
-function bar(g, mat, r, p, q) {
-  A.set(q[0] - p[0], q[1] - p[1], q[2] - p[2]); const len = A.length(), m = new Mesh(new CylinderGeometry(r, r, len, 6), mat);
-  m.position.set((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2); m.quaternion.setFromUnitVectors(Y, A.normalize()); m.castShadow = m.receiveShadow = true; g.add(m); return m;
-}
-
-export function makePad() {
-  const g = new Group(), mIv = std(IVORY, .6), mRed = std(CORAL, .55), mDk = std(0x2a3170, .55, .2), mSt = std(0xd9d2cc, .5, .25), mDeck = std(0xcfc8c6, .85);
-  // 갑판과 다리
-  box(g, mDeck, 58, 1.6, 40, 2, 5.2, 0); box(g, mRed, 58.6, .8, 40.6, 2, 4.2, 0); box(g, mIv, 58.4, .35, 40.4, 2, 6.05, 0);
-  for (const x of [-22, 2, 26]) for (const z of [-15, 15]) { const c = new Mesh(new CylinderGeometry(2.3, 2.3, 9, 24), mIv); c.position.set(x, .2, z); c.castShadow = true; g.add(c); const r = new Mesh(new CylinderGeometry(2.36, 2.36, 1.1, 24), mRed); r.position.set(x, 2.2, z); g.add(r); }
-  for (const z of [-15, 15]) { bar(g, mRed, .35, [-22, 1, z], [2, 4, z]); bar(g, mRed, .35, [26, 1, z], [2, 4, z]); }
-  for (let i = 0; i < 30; i++) for (const z of [-20, 20]) bar(g, mIv, .06, [-26.5 + i * 2, 6, z], [-26.5 + i * 2, 7.3, z]);
-  for (const z of [-20, 20]) for (const y of [6.7, 7.3]) bar(g, mIv, .06, [-26.5, y, z], [31, y, z]);
-  // 로켓 받침
-  const ring = new Mesh(new CylinderGeometry(3.1, 3.3, 1, 32, 1, true), std(0xe9dfcc, .5, .2, { side: DoubleSide })); ring.position.y = BASE - .5; ring.castShadow = true; g.add(ring);
-  for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 + .3; bar(g, mDk, .42, [Math.cos(a) * 4.1, 5.9, Math.sin(a) * 4.1], [Math.cos(a) * 3, BASE - .3, Math.sin(a) * 3]); }
-  // 격납동, 탱크
-  box(g, mIv, 13, 8, 11, -18, 10, -11); box(g, mRed, 13.3, .7, 11.3, -18, 14.2, -11); box(g, mDk, 5, 5.4, .1, -18, 8.8, -5.45); for (let i = 0; i < 5; i++) box(g, mDk, .1, .8, 1.1, -11.45, 11.6, -15 + i * 2);
-  for (let i = 0; i < 4; i++) { const c = new Mesh(new CylinderGeometry(1.7, 1.7, 7, 28), mIv); c.position.set(-24.5 + i * 4.1, 9.5, -1); c.castShadow = c.receiveShadow = true; g.add(c); const d = new Mesh(new SphereGeometry(1.7, 28, 12, 0, 7, 0, 1.571), mIv); d.scale.y = .5; d.position.set(-24.5 + i * 4.1, 13, -1); d.castShadow = true; g.add(d); const s = new Mesh(new CylinderGeometry(1.73, 1.73, .5, 28), mRed); s.position.set(-24.5 + i * 4.1, 11.8, -1); g.add(s); }
-  for (const z of [2, 2.6]) bar(g, mSt, .16, [-24, 6.5, z], [-3, 6.5, z]);
-  // 회수탑: 네 기둥과 가새
-  const X = 10.5, h = 2.7, top = 62, L = [[X - h, -h], [X + h, -h], [X + h, h], [X - h, h]];
-  for (const [x, z] of L) box(g, mRed, .8, top - 6, .8, x, 6 + (top - 6) / 2, z);
-  const N = 12, dy = (top - 6) / N;
-  for (let i = 0; i < N; i++) for (let k = 0; k < 4; k++) { const p = L[k], q = L[(k + 1) % 4], y = 6 + i * dy; bar(g, mRed, .2, [p[0], y + dy, p[1]], [q[0], y + dy, q[1]]); i % 2 ^ k % 2 ? bar(g, mRed, .16, [p[0], y, p[1]], [q[0], y + dy, q[1]]) : bar(g, mRed, .16, [p[0], y + dy, p[1]], [q[0], y, q[1]]); }
-  box(g, mDk, 1.3, top - 8, 1.3, X, 6 + (top - 8) / 2, 0);
-  box(g, mIv, 7, 1.1, 7, X, top + .4, 0); box(g, mIv, 2.6, 2.4, 3.4, X + 1, top + 2, 0); box(g, mRed, 12, .7, .8, X - 5, top + 2.4, 0); rod(g, mIv, .14, 9, X + 1.4, top + 7, 0);
-  box(g, mIv, 1.0, .9, 2.2, X - 5.8, 49, 0); box(g, mRed, 6, .5, 1.1, X - 3.6, 49, 0);          // 2단 연결 팔
-  // 회수 팔: 탑의 양옆에 축을 두고 집게처럼 닫힌다
-  const arms = [];
-  for (const s of [1, -1]) {
-    const a = new Group(), len = 16; a.position.set(X - h - .2, 36, s * 3.0);
-    for (const y of [0, 2.3]) for (const z of [0, s * 1.1]) box(a, mDk, len, .3, .3, -len / 2, y, z);
-    for (let i = 0; i < 8; i++) { const x0 = -i * 2, x1 = x0 - 2; for (const z of [0, s * 1.1]) bar(a, mDk, .11, [x0, i % 2 ? 0 : 2.3, z], [x1, i % 2 ? 2.3 : 0, z]); bar(a, mDk, .09, [x1, 2.3, 0], [x1, 2.3, s * 1.1]); bar(a, mDk, .09, [x1, 0, 0], [x1, 0, s * 1.1]); }
-    box(a, mRed, len - 1, .35, .5, -len / 2 - .4, 2.6, -s * .1); fuse(a); a.userData.s = s; g.add(a); arms.push(a);
-  }
-  box(g, mDk, 2, 4.6, 7.4, X - h, 37, 0);
-  // 탑 꼭대기에서 도는 기중기: 새 2단을 들어 온다
-  const crane = new Group(); crane.position.set(X, top + 2.6, 0); box(crane, mRed, 14, .9, 1.1, -5, .4, 0); box(crane, mDk, 3, 2, 2, 4, .2, 0); box(crane, mIv, 1.4, 1, 1.6, -10.5, -.3, 0); for (let i = 0; i < 6; i++) bar(crane, mRed, .12, [-i * 2, .8, 0], [-i * 2 - 1, 2.2, 0]), bar(crane, mRed, .12, [-i * 2 - 1, 2.2, 0], [-i * 2 - 2, .8, 0]); box(crane, mRed, 12, .25, .25, -5.5, 2.2, 0);
-  fuse(crane); const hook = new Mesh(new CylinderGeometry(.09, .09, 1, 6).translate(0, -.5, 0), mDk); hook.position.set(-10.5, -.6, 0); crane.add(hook); crane.userData.hook = hook; g.add(crane);
-  fuse(g, [...arms, crane]); Object.assign(g.userData, { arms, crane, top }); return g;
-}
-
 // 몸체 무늬: 세로는 v, 둘레는 u
-const skin = (o) => canvasTex(1024, 1024, (x, w, h) => {
-  x.fillStyle = "#f8efdf"; x.fillRect(0, 0, w, h);
-  for (let i = 0; i < 260; i++) { x.fillStyle = `rgba(${rnd() < .5 ? "255,255,255" : "120,105,120"},${rnd() * .07})`; x.fillRect(rnd() * w, rnd() * h, 4 + rnd() * 60, 20 + rnd() * 120); }
-  if (o.tile) { x.fillStyle = "#262d78"; x.fillRect(w * .5, 0, w * .5, h); for (let j = 0; j < 72; j++) for (let i = 0; i < 26; i++) { const k = rnd(); x.fillStyle = k < .5 ? `rgba(120,135,235,${k * .3})` : `rgba(10,12,60,${(k - .5) * .5})`; x.fillRect(w * .5 + i * 19.7 + (j % 2) * 9.8, j * 14.2, 18.2, 12.8); } }
-  for (let i = 1; i < o.rings; i++) { const y = (i / o.rings) * h; x.fillStyle = "rgba(70,60,100,.34)"; x.fillRect(0, y, w, 2.5); x.fillStyle = "rgba(255,255,255,.5)"; x.fillRect(0, y + 2.5, w, 2); }
+const skin = (o) => canvasTex(1024, 2048, (x, w, h) => {
+  x.fillStyle = "#e9e4de"; x.fillRect(0, 0, w, h);
+  for (let i = 0; i < 420; i++) { x.fillStyle = `rgba(${rnd() < .5 ? "255,255,255" : "96,92,122"},${rnd() * .05})`; x.fillRect(rnd() * w, rnd() * h, 2 + rnd() * 34, 60 + rnd() * 420); }      // 세로로 흐른 얼룩
+  if (o.tile) { x.fillStyle = "#20254f"; x.fillRect(w * .5, 0, w * .5, h); const R = 9; for (let j = 0; j * R * 1.5 < h; j++) for (let i = 0; i * R * 1.76 < w * .5; i++) { const k = rnd(); x.fillStyle = k < .5 ? `rgba(120,130,190,${k * .22})` : `rgba(6,8,30,${(k - .5) * .5})`; x.fillRect(w * .5 + i * R * 1.76 + (j % 2) * R * .88, j * R * 1.5, R * 1.62, R * 1.36); } x.fillStyle = "rgba(20,22,52,.7)"; for (let i = 0; i < 90; i++) x.fillRect(w * .5 - 7 - rnd() * 8, i * h / 90, 14, h / 90 - 2), x.fillRect(w - 7 - rnd() * 8, i * h / 90, 14, h / 90 - 2); }
+  for (let i = 1; i < o.rings; i++) { const y = (i / o.rings) * h; x.fillStyle = "rgba(60,58,92,.40)"; x.fillRect(0, y, w, 2); x.fillStyle = "rgba(255,255,255,.30)"; x.fillRect(0, y + 2, w, 2); x.fillStyle = "rgba(60,58,92,.18)"; x.fillRect(((i * 397) % 1000) / 1000 * w, y, 2, h / o.rings); }
   for (const [a, b, c] of o.bands) { x.fillStyle = c; x.fillRect(0, (1 - b) * h, w, (b - a) * h); }
-  if (o.soot) { const s = x.createLinearGradient(0, h, 0, h * .55); s.addColorStop(0, "rgba(60,50,110,.62)"); s.addColorStop(.4, "rgba(70,60,120,.22)"); s.addColorStop(1, "rgba(70,60,120,0)"); x.fillStyle = s; x.fillRect(0, h * .5, w, h * .5); for (let i = 0; i < 70; i++) { x.fillStyle = `rgba(50,40,90,${rnd() * .16})`; const y = h * (.6 + rnd() * .4); x.fillRect(rnd() * w, y, 4 + rnd() * 16, h - y); } }
+  for (const [u, a, b] of o.marks ?? []) { x.fillStyle = "rgba(44,46,84,.85)"; x.fillRect(u * w, (1 - b) * h, 14, (b - a) * h); }
+  if (o.vent) for (let i = 0; i < 30; i++) { x.fillStyle = "#15193c"; x.fillRect((i + .14) * w / 30, h * .012, w / 30 * .72, h * .040); }      // 단 사이의 배기 창
+  if (o.soot) { const s = x.createLinearGradient(0, h, 0, h * .42); s.addColorStop(0, "rgba(34,32,58,.80)"); s.addColorStop(.25, "rgba(48,44,76,.42)"); s.addColorStop(1, "rgba(60,54,90,0)"); x.fillStyle = s; x.fillRect(0, h * .4, w, h * .6);
+    for (let i = 0; i < 260; i++) { const y = h * (.35 + rnd() * .6), W = 2 + rnd() * 12, q = x.createLinearGradient(0, y, 0, h); q.addColorStop(0, "rgba(38,34,62,0)"); q.addColorStop(1, `rgba(38,34,62,${rnd() * .30})`); x.fillStyle = q; x.fillRect(rnd() * w, y, W, h - y); } }
 });
-const lathe = (pts, mat) => { const m = new Mesh(new LatheGeometry(pts.map(([r, y]) => new Vector2(r, y)), 56), mat); m.castShadow = m.receiveShadow = true; return m; };
-function engines(g, mat, list, y) { for (const [r, n, s] of list) for (let i = 0; i < n; i++) { const a = (i / n) * 6.283 + r, m = new Mesh(new CylinderGeometry(.13 * s, .3 * s, .8 * s, 14, 1, true), mat); m.position.set(Math.cos(a) * r, y - .3 * s, Math.sin(a) * r); g.add(m); } }
+const lathe = (pts, mat, seg = 64) => { const m = new Mesh(new LatheGeometry(pts.map(([r, y]) => new Vector2(r, y)), seg), mat); m.castShadow = m.receiveShadow = true; return m; };
+const BELL = [[.13, .02], [.12, -.06], [.17, -.18], [.24, -.36], [.285, -.56], [.30, -.78]];
+function engines(g, mat, list, y) { for (const [r, n, s] of list) for (let i = 0; i < n; i++) { const a = (i / n) * 6.283 + r, m = lathe(BELL.map(([q, h]) => [q * s, h * s]), mat, 16); m.position.set(Math.cos(a) * r, y, Math.sin(a) * r); g.add(m); } }
 
 export function makeBooster() {
-  const g = new Group(), mCh = std(0xe9dfcc, .5, .1), mSkin = new MeshStandardMaterial({ map: skin({ rings: 14, soot: true, bands: [[.60, .665, "#f25f4c"], [.675, .685, "#f25f4c"], [.955, 1, "#2a3170"]] }), roughness: .42, metalness: .12 });
-  const mDk = std(0x2a3170, .45, .3), mBell = std(0x8d90b8, .35, .6, { side: DoubleSide });
+  const g = new Group(), mSkin = new MeshStandardMaterial({ map: skin({ rings: 18, soot: true, vent: true, bands: [[.655, .69, "#c9483b"]], marks: [[.31, .05, .93], [.82, .36, .93]] }), roughness: .36, metalness: .30 });
+  const mCh = std(0xc9c5c8, .45, .3), mDk = std(0x282d52, .5, .35), mBell = std(0x77799a, .32, .7, { side: DoubleSide });
   const pts = []; for (let i = 0; i <= 40; i++) pts.push([R0, (BOOST * i) / 40]); g.add(lathe(pts, mSkin));
-  const cap = new Mesh(new CylinderGeometry(R0 - .02, R0 - .02, .1, 40), mDk); cap.position.y = BOOST - .4; g.add(cap); const low = cap.clone(); low.position.y = .12; g.add(low);
-  engines(g, mBell, [[0, 1, 1], [.62, 6, 1], [1.2, 12, .9]], 0);
-  for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + .78, q = new Group(); q.rotation.y = a;          // 긴 덮개, 격자 날개
-    box(q, mCh, .5, 8.6, .8, R0 + .08, 4.4, 0);
-    const f = new Group(); f.position.set(R0, BOOST - 2.6, 0); for (let k = 0; k <= 4; k++) { box(f, mDk, .07, .42, 1.9, .25 + k * .42, 0, 0); box(f, mDk, 1.75, .42, .07, 1.1, 0, -.95 + k * .475); } q.add(f); g.add(q); }
-  for (const z of [1, -1]) box(g, mDk, .7, .35, .5, 0, BOOST - 1.6, z * (R0 + .2));                          // 회수 팔에 걸리는 핀
+  g.add(lathe([[R0 - .3, BOOST - .02], [R0 + .02, BOOST - .02], [R0 + .05, BOOST - .12], [R0 + .02, BOOST - .22], [R0, BOOST - .24]], mCh)); g.add(lathe([[R0 + .01, 1.0], [R0 + .07, .92], [R0 + .09, .1], [R0 + .02, -.12], [R0 - .2, -.12], [R0 - .22, .1]], mDk));
+  const cap = new Mesh(new CylinderGeometry(R0 - .02, R0 - .02, .1, 40), mDk); cap.position.y = BOOST - .5; g.add(cap); const low = cap.clone(); low.position.y = .12; g.add(low);
+  engines(g, mBell, [[0, 1, 1], [.62, 6, 1], [1.2, 12, .9]], .02);
+  for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + .78, q = new Group(); q.rotation.y = a;          // 배관 덮개, 격자 날개
+    const c = new Mesh(new CapsuleGeometry(.40, 7.4, 6, 14), mCh); c.scale.set(.62, 1, 1); c.position.set(R0 + .02, 4.9, 0); c.castShadow = c.receiveShadow = true; q.add(c);
+    const f = new Group(); f.position.set(R0 + .02, BOOST - 2.5, 0); const W = 1.9, D = 1.75, n = 6;
+    box(f, mDk, .5, .34, .5, .1, 0, 0); for (const z of [-1, 1]) box(f, mDk, D, .40, .06, .35 + D / 2, 0, z * W / 2); for (const x of [0, D]) box(f, mDk, .06, .40, W, .35 + x, 0, 0);
+    for (let k = 1; k < n; k++) { box(f, mDk, .022, .34, W, .35 + k * D / n, 0, 0); box(f, mDk, D, .34, .022, .35 + D / 2, 0, -W / 2 + k * W / n); } q.add(f); g.add(q); }
+  for (const z of [1, -1]) { const p = new Mesh(new CylinderGeometry(.16, .16, .62, 14), mDk); p.rotation.x = Math.PI / 2; p.position.set(0, BOOST - 1.6, z * (R0 + .24)); p.castShadow = true; g.add(p); box(g, mCh, .7, .7, .12, 0, BOOST - 1.6, z * (R0 + .02)); }       // 회수 팔에 걸리는 핀
   return fuse(g);
 }
 export function makeUpper() {
-  const g = new Group(), mSkin = new MeshStandardMaterial({ map: skin({ rings: 9, tile: true, bands: [[.03, .06, "#f25f4c"]] }), roughness: .42, metalness: .1 });
-  const mDk = std(0x2a3170, .5, .2), mBell = std(0x8d90b8, .35, .6, { side: DoubleSide }), pts = [];
+  const g = new Group(), mSkin = new MeshStandardMaterial({ map: skin({ rings: 13, tile: true, bands: [[.03, .042, "#c9483b"]] }), roughness: .38, metalness: .26 });
+  const mDk = std(0x282d52, .5, .3), mBell = std(0x77799a, .32, .7, { side: DoubleSide }), pts = [];
   for (let i = 0; i <= 24; i++) pts.push([R0, (11.2 * i) / 24]); for (let i = 1; i <= 26; i++) { const t = i / 26; pts.push([R0 * Math.pow(Math.max(0, 1 - Math.pow(t, 1.9)), .72), 11.2 + (SHIP2 - 11.2) * t]); }
   // 회전체의 v 는 점의 순번이라 높이로 다시 매긴다
   const fixV = (b) => { const uv = b.geometry.attributes.uv, po = b.geometry.attributes.position; for (let i = 0; i < uv.count; i++) uv.setY(i, po.getY(i) / SHIP2); return b; };
   g.add(fixV(lathe(pts.slice(0, 25), mSkin)));
   // 앞부분은 좌우로 갈라지는 덮개다. 우주에서 벌어지면 안에 쌓인 위성이 나온다
   const mNose = mSkin.clone(); mNose.side = DoubleSide; const nose = [1, -1].map((s) => { const q = new Group(), h = fixV(new Mesh(new LatheGeometry(pts.slice(24).map(([r, y]) => new Vector2(r, y)), 28, s > 0 ? 0 : Math.PI, Math.PI), mNose)), uv = h.geometry.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * .5 + (s > 0 ? 0 : .5)); h.castShadow = h.receiveShadow = true; q.add(h); h.position.set(-s * R0, -11.2, 0); q.position.set(s * R0, 11.2, 0); q.userData.s = s; return q; });
-  const lid = new Mesh(new CylinderGeometry(R0 - .02, R0 - .02, .1, 40), std(0x2a3170, .5, .2)); lid.position.y = 11.2; g.add(lid);
+  const lid = new Mesh(new CylinderGeometry(R0 - .02, R0 - .02, .1, 40), mDk); lid.position.y = 11.2; g.add(lid);
   const cap = new Mesh(new CylinderGeometry(R0 - .02, R0 - .02, .1, 40), mDk); cap.position.y = .1; g.add(cap); engines(g, mBell, [[.45, 3, 1.1], [1.0, 3, 1.5]], 0);
-  const flap = (w, h, k) => { const s = new Shape(); s.moveTo(0, 0); s.lineTo(w, h * .08); s.lineTo(w, h * .55); s.lineTo(0, h); s.closePath(); const m = new Mesh(new ExtrudeGeometry(s, { depth: .22, bevelEnabled: false }), mDk); m.castShadow = true; return m; };
+  const flap = (w, h, k) => { const s = new Shape(); s.moveTo(0, 0); s.lineTo(w * .9, h * .05); s.quadraticCurveTo(w, h * .06, w, h * .13); s.lineTo(w, h * .46); s.quadraticCurveTo(w, h * .55, w * .88, h * .62); s.lineTo(0, h); s.closePath(); const m = new Mesh(new ExtrudeGeometry(s, { depth: .12, bevelEnabled: true, bevelSize: .07, bevelThickness: .07, bevelOffset: -.07, bevelSegments: 2 }), mDk); m.castShadow = true; return m; };
   for (const s of [1, -1]) { const a = flap(2.0, 5.2); a.scale.x = s; a.position.set(s * (R0 - .1), .3, -.11); g.add(a); const f = flap(1.35, 3.2); f.scale.x = s; f.position.set(s * (R0 - .32) - s * R0, .8, -.11); nose[s > 0 ? 0 : 1].add(f); }
   for (const m of [...g.children, ...nose.flatMap((q) => q.children)]) if (m.scale.x < 0) { m.geometry = m.geometry.clone().scale(-1, 1, 1); m.scale.x = 1; const ix = m.geometry.attributes.position; for (const at of Object.values(m.geometry.attributes)) for (let i = 0; i < at.count; i += 3) for (let k = 0; k < at.itemSize; k++) { const p = i * at.itemSize + k, q = (i + 2) * at.itemSize + k, v = at.array[p]; at.array[p] = at.array[q]; at.array[q] = v; } }
   g.add(...nose); fuse(g, nose); g.userData.open = (o) => { for (const q of nose) q.rotation.z = -q.userData.s * o * 2.05; }; return g;
@@ -136,15 +98,22 @@ c=mix(c,c*vec3(.55,.56,.92),uNight*.7);gl_FragColor=vec4(c,a*o);}` }));
   m.frustumCulled = false; m.renderOrder = 2; m.userData.u = u; return m;
 }
 
-// 화면을 스쳐 가는 구름. 밀도 1 이면 화면을 모두 덮어, 우주에서 바다로 내려오는 장면을 잇는다
+// 화면을 스쳐 가는 구름. uZ 가 음수면 위로 흐르고(상승), 아니면 가운데에서 바깥으로 다가와 지나간다(하강). 밀도 1 이면 화면을 모두 덮는다
 export function makeCloud(U) {
-  const u = { uT: U.uT, uD: { value: 0 }, uY: { value: 0 }, uA: { value: 1 } };
+  const u = { uT: U.uT, uD: { value: 0 }, uY: { value: 0 }, uA: { value: 1 }, uZ: { value: -1 } };
   const m = new Mesh(new PlaneGeometry(2, 2), new ShaderMaterial({ uniforms: u, transparent: true, depthTest: false, depthWrite: false,
     vertexShader: "varying vec2 k;void main(){k=position.xy;gl_Position=vec4(position.xy,0.,1.);}",
-    fragmentShader: `precision highp float;varying vec2 k;uniform float uT,uD,uY,uA;${NOISE}
+    fragmentShader: `precision highp float;varying vec2 k;uniform float uT,uD,uY,uA,uZ;${NOISE}
 float f6(vec2 p){float a=.5,s=0.;for(int i=0;i<6;i++){s+=a*vn(p);p=mat2(1.6,1.2,-1.2,1.6)*p;a*=.5;}return s;}
-void main(){vec2 p=vec2(k.x*uA*.62,k.y)*1.15+vec2(uT*.012,uY);vec2 q=vec2(fbm(p*1.1+3.),fbm(p*1.1+9.));vec2 w=p*1.2+q*1.25;float n=f6(w),m=f6(w+vec2(-.10,.26));
-float a=smoothstep(1.0-uD*1.12,1.34-uD*1.12,n+.12);float l=smoothstep(-.17,.15,(n-m)+(n-.5)*.35+k.y*.03);
-vec3 c=mix(vec3(.60,.63,.97),vec3(1.,.976,.94),l);c=mix(c,vec3(.93,.93,1.),smoothstep(.75,1.,uD)*.45);gl_FragColor=vec4(c,a);}` }));
+void main(){float a,l;vec3 c;
+if(uZ<0.){vec2 p=vec2(k.x*uA*.62,k.y)*1.15+vec2(uT*.012,uY);vec2 q=vec2(fbm(p*1.1+3.),fbm(p*1.1+9.));vec2 w=p*1.2+q*1.25;float n=f6(w),m=f6(w+vec2(-.10,.26));
+a=smoothstep(1.0-uD*1.12,1.34-uD*1.12,n+.12);l=smoothstep(-.17,.15,(n-m)+(n-.5)*.35+k.y*.03);c=mix(vec3(.52,.56,.95),vec3(.97,.95,.96),l);}
+else{vec2 p=vec2(k.x*uA*.62,k.y+.12);a=0.;c=vec3(.60,.64,.96);      // 세 겹이 차례로 커지며 지나간다. 가까운 겹이 앞을 덮는다
+for(int i=0;i<3;i++){float t=fract(uZ/3.+float(i)/3.),id=floor(uZ/3.+float(i)/3.)*7.3+float(i)*3.1,s=exp2(2.1-t*3.6),fade=smoothstep(0.,.28,t)*(1.-smoothstep(.72,1.,t));
+vec2 w=p*s+id+vec2(uT*.010,0.);w+=(fbm(w*.8+3.)-.5)*.9;float n=f6(w),m=vn((w+vec2(-.16,.30))*1.)*.5+vn((w+vec2(-.16,.30))*2.1+5.)*.25+.125;
+float d=smoothstep(.98-uD*.80,1.24-uD*.74,n+.16)*fade;l=clamp(.50+(n-m)*1.7+k.y*.10,0.,1.);c=mix(c,mix(vec3(.47,.52,.93),vec3(.95,.94,.98),l),d);a=a+d*(1.-a);}
+a=max(a,smoothstep(.72,1.,uD));}
+c=mix(c,vec3(.15,.19,.70),smoothstep(-.10,.88,k.y)*.80);      // 위쪽은 짙은 하늘빛으로 눌러 상단 메뉴가 읽히게 한다
+gl_FragColor=vec4(c,a);}` }));
   m.frustumCulled = false; m.renderOrder = 9; m.userData.u = u; return m;
 }
