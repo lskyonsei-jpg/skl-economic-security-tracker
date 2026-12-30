@@ -10,12 +10,19 @@ const LOCK_SEC = 900, MAX_FAIL_ID = 8, MAX_FAIL_IP = 30;
 const ID_RE = /^[a-z0-9][a-z0-9._-]{2,31}$/;
 const PW_MIN = 8, PW_MAX = 128;
 const TITLE = "SKL Economic Security Tracker";
+// 로그인한 사람의 머리글자를 사이트 이름 앞에 보인다. 여기에 없는 계정은 SKL.
+// 저장소가 공개이므로 아이디를 적지 않고 아이디 SHA-256 의 앞 4자리로 찾는다.
+const INITIALS = { "29a6": "SJL", "8567": "JMK", "edb2": "AJW" };
 const te = new TextEncoder();
 
 const b64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const unb64u = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4)), (c) => c.charCodeAt(0));
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const norm = (s) => String(s ?? "").trim().toLowerCase();
+async function initials(id) {
+  const d = new Uint8Array(await crypto.subtle.digest("SHA-256", te.encode(id)));
+  return INITIALS[[...d.slice(0, 2)].map((b) => b.toString(16).padStart(2, "0")).join("")] || "SKL";
+}
 const today = () => new Date().toISOString().slice(0, 10);
 const rid = () => b64u(crypto.getRandomValues(new Uint8Array(12)));
 
@@ -79,7 +86,7 @@ async function session(req, env) {
   try { p = JSON.parse(new TextDecoder().decode(unb64u(body))); } catch { return null; }
   if (!p.exp || p.exp < Date.now() / 1000) return null;
   const u = await getUser(env, p.u);
-  return u && u.v === p.v ? { ...u, id: p.u } : null;    // 비밀번호가 바뀌거나 계정이 지워지면 기존 세션은 끝난다
+  return u && u.v === p.v ? { ...u, id: p.u, tag: await initials(p.u) } : null;    // 비밀번호가 바뀌거나 계정이 지워지면 기존 세션은 끝난다
 }
 
 // ---- 화면 ----
@@ -96,6 +103,7 @@ h2{font-size:20px;font-weight:600;color:#fbf3e4;margin:40px 0 14px}
 .box{background:#2632c4;border:1px solid #3d48d0;border-radius:14px;padding:24px}
 label{display:block;color:#d3d4f0;margin-bottom:14px}
 input[type=text],input[type=password]{display:block;width:100%;margin-top:6px;padding:10px 12px;background:#1c26b0;border:1px solid #737ce4;border-radius:8px;color:#f1e9dd;font:inherit}
+::placeholder{color:#b7bbea;opacity:1}
 input:focus{outline:2px solid #d3d4f0;outline-offset:1px}
 .check{display:flex;align-items:center;gap:8px}
 button,.btn{display:inline-block;padding:9px 20px;border-radius:0;border:1px solid #fbf3e4;background:#fbf3e4;color:#1c26b0;font:inherit;font-weight:600;cursor:pointer;text-decoration:none}
@@ -120,20 +128,20 @@ function html(title, body, status = 200, headers = {}) {
     { status, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Frame-Options": "DENY", "Referrer-Policy": "same-origin", ...headers } },
   );
 }
-const brand = `<div class="brand">${TITLE}<span class="tag">Internal</span></div>`;
+const brand = (me) => `<div class="brand">${me ? TITLE.replace("SKL", me.tag) : TITLE}<span class="tag">Internal</span></div>`;
 const note = (m, err) => (m ? `<p class="msg${err ? " err" : ""}">${esc(m)}</p>` : "");
 const redirect = (loc, headers = {}) => new Response(null, { status: 303, headers: { Location: loc, "Cache-Control": "no-store", ...headers } });
 const safeNext = (s) => (/^\/(?!\/)[^\s\\]*$/.test(String(s || "")) ? String(s) : "/");
 
 function loginPage(next, msg = "", status = 200) {
-  return html("로그인", `<div class="narrow">${brand}<h1>로그인</h1>${note(msg, true)}
+  return html("로그인", `<div class="narrow">${brand()}<h1>로그인</h1>${note(msg, true)}
 <form method="post" action="/login" class="box"><input type="hidden" name="next" value="${esc(next)}">
 <label>아이디<input type="text" name="id" autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus></label>
 <label>비밀번호<input type="password" name="pw" autocomplete="current-password" required></label>
 <button type="submit">로그인</button></form></div>`, status);
 }
 function setupPage(msg = "") {
-  return html("첫 관리자 계정", `<div class="narrow">${brand}<h1>첫 관리자 계정</h1>${note(msg, true)}
+  return html("첫 관리자 계정", `<div class="narrow">${brand()}<h1>첫 관리자 계정</h1>${note(msg, true)}
 <form method="post" action="/setup" class="box">
 <label>아이디<input type="text" name="id" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
 <label>비밀번호<input type="password" name="pw" autocomplete="new-password" minlength="${PW_MIN}" required></label>
@@ -142,7 +150,7 @@ function setupPage(msg = "") {
 }
 const ACCOUNT_MSG = { pw: "비밀번호를 바꿨습니다." };
 function accountPage(me, msg = "", err = false) {
-  return html("내 계정", `<div class="narrow">${brand}<h1>내 계정</h1>${note(msg, err)}
+  return html("내 계정", `<div class="narrow">${brand(me)}<h1>내 계정</h1>${note(msg, err)}
 <p>아이디 <b>${esc(me.id)}</b>${me.admin ? ' <span class="tag">관리자</span>' : ""}</p>
 <div class="row" style="margin:18px 0 8px"><a class="btn ghost" href="/">사이트로</a>${me.admin ? '<a class="btn ghost" href="/admin">계정 관리</a>' : ""}
 <form method="post" action="/logout" style="margin:0"><button class="ghost" type="submit">로그아웃</button></form></div>
@@ -165,7 +173,7 @@ ${self ? "" : `<form method="post" action="/admin"><input type="hidden" name="ac
 <form method="post" action="/admin" onsubmit="return confirm('${id} 계정을 지울까요?')"><input type="hidden" name="act" value="delete"><input type="hidden" name="id" value="${id}"><button class="danger" type="submit">삭제</button></form>`}
 </td></tr>`;
   }).join("");
-  return html("계정 관리", `${brand}<h1>계정 관리</h1>${note(msg, err)}
+  return html("계정 관리", `${brand(me)}<h1>계정 관리</h1>${note(msg, err)}
 <div class="row" style="margin-bottom:8px"><a class="btn ghost" href="/">사이트로</a><a class="btn ghost" href="/account">내 계정</a></div>
 <h2>새 계정</h2><form method="post" action="/admin" class="box"><input type="hidden" name="act" value="add">
 <label>아이디 <span class="muted">(영문 소문자, 숫자, . _ - 로 3~32자)</span><input type="text" name="id" autocomplete="off" autocapitalize="none" spellcheck="false" required></label>
@@ -241,14 +249,14 @@ export async function onRequest(ctx) {
     if (!(await checkPw(me, cur))) return accountPage(me, "현재 비밀번호가 맞지 않습니다.", true);
     const bad = pwProblem(pw, pw2);
     if (bad) return accountPage(me, bad, true);
-    const { id, ...rest } = me;
+    const { id, tag, ...rest } = me;
     const u = { ...rest, ...(await hashPw(pw)) };
     await putUser(env, id, u);
     return redirect("/account?m=pw", { "Set-Cookie": await makeCookie(env, id, u) });
   }
 
   if (path === "/admin") {
-    if (!me.admin) return html("권한 없음", `${brand}<h1>권한 없음</h1><p>관리자만 볼 수 있습니다.</p><p><a href="/">사이트로</a></p>`, 403);
+    if (!me.admin) return html("권한 없음", `${brand(me)}<h1>권한 없음</h1><p>관리자만 볼 수 있습니다.</p><p><a href="/">사이트로</a></p>`, 403);
     if (!post) return adminPage(env, me, ADMIN_MSG[url.searchParams.get("m")] || "");
     const f = await form(req);
     const act = String(f.get("act") || ""), id = norm(f.get("id")), pw = String(f.get("pw") || "");
@@ -282,8 +290,27 @@ export async function onRequest(ctx) {
     return fail("알 수 없는 요청입니다.");
   }
 
-  const res = await next();
-  const out = new Response(res.body, res);
+  // 머리글자가 다른 계정은 캐시 확인 없이 새로 받는다(같은 브라우저에서 계정을 바꿀 때 앞 사람의 화면이 남지 않게)
+  const swap = me.tag !== "SKL";
+  let ask = req;
+  if (swap) {
+    ask = new Request(req);
+    ask.headers.delete("If-None-Match");
+    ask.headers.delete("If-Modified-Since");
+  }
+  const res = await next(ask);
+  let out = new Response(res.body, res);
+  if (swap && (res.headers.get("Content-Type") || "").includes("text/html")) {
+    out.headers.delete("ETag");
+    out.headers.delete("Last-Modified");
+    let buf = "";
+    out = new HTMLRewriter().on("a.brand", {
+      text(t) {
+        buf += t.text;
+        if (t.lastInTextNode) { t.replace(buf.replace("SKL", me.tag), { html: true }); buf = ""; } else t.remove();
+      },
+    }).transform(out);
+  }
   out.headers.set("Cache-Control", "private, no-cache");
   out.headers.set("X-Robots-Tag", "noindex");
   return out;

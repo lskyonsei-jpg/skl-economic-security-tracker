@@ -46,7 +46,7 @@
 
 ## 비공개 사이트 로그인
 
-- 주소 https://skl-tracker-private.pages.dev (Cloudflare Pages `skl-tracker-private`, 패널 1, 3, 5, 6). 로그인은 아이디와 비밀번호(`functions/_middleware.js`, 2026-12-18).
+- 주소 https://skl-tracker-private.pages.dev (Cloudflare Pages `skl-tracker-private`, 패널 1, 3, 5, 6). 로그인은 아이디와 비밀번호(`functions/_middleware.js`, 2026-12-18). 사이트 이름 앞의 머리글자는 로그인한 계정에 따라 바뀐다(`INITIALS`, 없는 계정은 SKL, 2026-12-30).
 - 계정: 관리자가 `/admin` 에서 만들고, 비밀번호를 다시 정하고, 지운다. 각자 `/account`(내비 Admin 아래 Account)에서 비밀번호 변경과 로그아웃. 비밀번호가 바뀌거나 계정이 지워지면 기존 로그인은 끊긴다.
 - 저장: KV `skl-private-users`(바인딩 `USERS`, PBKDF2 해시), 세션 서명 비밀값 `SESSION_SECRET`(Pages 설정의 Secret). 둘 중 하나가 없으면 사이트가 닫힌다. Functions 무료 한도를 넘으면 열지 않고 닫힌다(Fail closed).
 - 같은 아이디로 15분 안에 8번 틀리면 15분 동안 막는다.
