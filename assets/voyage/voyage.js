@@ -1,4 +1,4 @@
-// 비공개 사이트 첫 화면의 스크롤 장면(2026-12-30). 해저케이블을 놓는 배가 돌아서 로켓을 쏘고, 1단이 육지의 탑에 돌아와 새 2단을 얹고 다시 오른다. 미국과 중국이 이어진 밤의 지구에서 도시의 연구실로 내려간다.
+// 비공개 사이트 첫 화면의 스크롤 장면(2026-12-30). 해저케이블을 놓는 배가 돌아서 로켓을 쏘고, 우주에서 미국과 중국이 이어진 밤의 지구를 본다. 내려오면 1단이 육지의 탑에 돌아와 새 2단을 얹고 다시 오르고, 옆의 연구동 유리문으로 들어가 연구실에 닿는다.
 // 고친 뒤 묶는다: npx esbuild assets/voyage/voyage.js --bundle --minify --format=esm --outfile=assets/voyage/voyage.min.js  (three 는 npm i three)
 // 장면의 순서와 위치는 아래 KEYS 와 PATH 에서 고친다. p 는 스크롤 진행(0~1).
 import {
@@ -10,16 +10,16 @@ import { rnd, canvasTex, std, box, rod, NOISE, fuse, lerp, clamp, smoothstep, IV
 import { makePad, makeBooster, makeUpper, makeFlame, makeSmoke, makeCloud, BASE, BOOST, SHIP2, CATCH } from "./rocket.js";
 import { makeShip, STAND } from "./ship.js";
 import { makeGlobe, facing } from "./globe.js";
-import { makeGround, makeBase, makeCity, makeRoom, ROOF } from "./land.js";
+import { makeGround, makeBase, makeLab, makeRoom, LAB } from "./land.js";
 
 const RAD = Math.PI / 180;
 
 // ---------------------------------------------------------------- 진행표
 // 배의 경로(x, z). 카메라는 +z 쪽에서 본다.
 const PATH = [[30, -4], [2, 14], [-30, 38], [-55, 72], [-46, 112], [-6, 134], [46, 136], [120, 128], [240, 112]];
-const PAD = new Vector3(150, 0, -420), CITY = new Vector3(-3200, 0, 2600);      // 바닷가 발사장, 연구동
-// 장면이 바뀌는 순간. 구름이나 빛이 화면을 덮고 있다: 우주에서 발사장, 발사장에서 밤의 지구, 지구에서 도시, 지붕 유리창에서 연구실
-const CUT = [.552, .768, .908, .952];
+const PAD = new Vector3(150, 0, -420);      // 바닷가 발사장
+// 장면이 바뀌는 순간. 밤의 지구는 낮의 지평선에서 물러나며 겹쳐 바뀌고, 발사장은 구름으로, 연구실은 화면을 채운 유리문 안의 사진에서 이어진다
+const CUT = [.572, .710, .934];
 // 이름: [[스크롤 진행 p, 값], ...]
 const KEYS = {
   dist: [[0, 0], [.05, 26], [.10, 58], [.16, 98], [.22, 178], [.28, 246], [.33, 272], [.36, 276]],       // 배가 경로를 따라 간 거리
@@ -37,29 +37,29 @@ const KEYS = {
   tilt: [[.395, 0], [.425, -.10], [.452, -.42], [.474, -.86], [.55, -.95]],
   part: [[.470, 0], [.482, 3.2], [.508, 16]],                                             // 1단과 2단 사이의 거리
   flip: [[.482, 0], [.522, 1.7], [.55, 2.6]],
-  fall: [[.482, 0], [.508, 9], [.55, 60]],
-  star: [[.500, 0], [.522, .85], [.536, 1], [.552, 1]],
+  fall: [[.482, 0], [.508, 9], [.55, 60], [.572, 95]],
+  star: [[.500, 0], [.522, .85], [.536, 1], [.546, 1], [.566, 0]],
   rise: [[.490, 0], [.512, .10], [.540, 1]],
   earth: [[.440, 0], [.465, .8], [.490, 1]],
-  cloud: [[.392, 0], [.411, .5], [.433, 0], [.527, 0], [.547, 1], [.557, 1], [.576, 0], [.746, 0], [.763, 1], [.773, 1], [.792, 0], [.884, 0], [.903, 1], [.912, 1], [.926, 0]],
-  drop: [[.552, 210], [.575, 112], [.595, 42], [.610, 13], [.625, 0]],                    // 회수 자리까지 남은 높이
-  settle: [[.630, 0], [.646, 1]],                                                         // 팔이 1단을 받침에 내려놓은 정도
-  steam: [[.600, 0], [.622, .7], [.642, 1.4], [.665, 2.6]],
-  swing: [[.632, 1], [.664, 0]], hoist: [[.632, 1], [.662, 1], [.684, 0]], away: [[.687, 0], [.704, 1]],       // 새 2단을 돌려 와서 얹고 기중기가 비켜난다
-  tau2: [[.698, 0], [.712, .62], [.735, 1.7], [.765, 2.9]],
-  high2: [[.706, 0], [.720, 7], [.735, 44], [.750, 140], [.768, 330]],
-  link: [[.780, 0], [.838, 1]],                                                           // 미국과 중국을 잇는 선이 그려진 정도
-  zoom: [[.768, .90], [.790, 1], [.862, 1.05], [.890, 1.9], [.908, 4.2]],                 // 지구의 크기
-  toward: [[.855, 0], [.900, 1]],                                                         // 태평양에서 한반도로
-  sat: [[.785, 0], [.80, 1], [.858, 1], [.876, 0]],
-  fallen: [[.908, 0], [.926, .42], [.952, 1]],                                            // 도시로 내려온 정도
-  flash: [[.940, 0], [.950, 1], [.954, 1], [.972, 0]],
-  room: [[.952, 0], [.988, 1]],
-  shift: [[0, .17], [.06, .13], [.165, .13], [.225, -.17], [.355, -.17], [.415, 0], [.55, 0], [.585, .13], [.700, .15], [.768, .15], [.79, .19], [.855, .19], [.89, 0], [1, 0]],     // 박스 반대쪽으로 비켜 두는 정도(화면 너비 기준)
+  cloud: [[.392, 0], [.411, .5], [.433, 0], [.684, 0], [.703, 1], [.717, 1], [.736, 0]],
+  drop: [[.710, 210], [.731, 112], [.749, 42], [.763, 13], [.777, 0]],                    // 회수 자리까지 남은 높이
+  settle: [[.782, 0], [.796, 1]],                                                         // 팔이 1단을 받침에 내려놓은 정도
+  steam: [[.754, 0], [.770, .8], [.786, 2], [.802, 3.4]],
+  swing: [[.783, 1], [.813, 0]], hoist: [[.783, 1], [.811, 1], [.831, 0]], away: [[.834, 0], [.849, 1]],       // 새 2단을 돌려 와서 얹고 기중기가 비켜난다
+  tau2: [[.844, 0], [.857, .62], [.878, 1.7], [.905, 2.9]],
+  high2: [[.851, 0], [.864, 7], [.878, 44], [.892, 140], [.908, 330]],
+  link: [[.588, 0], [.645, 1]],                                                           // 미국과 중국을 잇는 선이 그려진 정도
+  zoom: [[.53, .95], [.60, 1], [.662, 1.05], [.690, 1.9], [.710, 4.2]],                 // 지구의 크기
+  toward: [[.655, 0], [.702, 1]],                                                         // 태평양에서 한반도로
+  sat: [[.575, 0], [.592, 1], [.658, 1], [.676, 0]],
+  near: [[.530, 1], [.549, 1], [.575, .42], [.603, 0]],                                 // 낮의 지평선에서 밤의 지구 전체로 물러나는 정도
+  enter: [[.858, 0], [.876, .10], [.900, .50], [.922, .92], [.934, 1]],                   // 연구동 안으로 들어간 정도
+  room: [[.934, 0], [1, 1]],
+  shift: [[0, .17], [.06, .13], [.165, .13], [.225, -.17], [.355, -.17], [.415, 0], [.545, 0], [.595, .19], [.655, .19], [.69, 0], [.73, .12], [.850, .12], [.89, 0], [1, 0]],     // 박스 반대쪽으로 비켜 두는 정도(화면 너비 기준)
   title: [[0, 1], [.03, .9], [.058, 0]],                                                  // 첫 화면의 이름과 날짜, 휴대폰 링크
 };
 // 프로젝트 박스가 보이는 구간 [나타남, 사라짐]. 순서는 화면의 박스 순서와 같다
-const STOPS = [[.062, .176], [.222, .372], [.604, .872], [.966, 2]];
+const STOPS = [[.062, .176], [.222, .372], [.566, .694], [.930, 2]];
 // 단조 3차 보간(Fritsch-Carlson): 값이 구간 사이에서 튀지 않고 속도가 이어진다
 function monotone(xs, ys) {
   const n = xs.length, d = [], m = [];
@@ -223,12 +223,12 @@ export function start({ canvas, stage, root, earth, night, lab, still = null, on
   const sm = small ? 1024 : 2048; sun.castShadow = true; sun.shadow.mapSize.set(sm, sm); Object.assign(sun.shadow.camera, { left: -62, right: 62, top: 62, bottom: -62, near: 20, far: 420 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .05;
   scene.add(sun, sun.target, amb, fireL);
   const star = new Sprite(new SpriteMaterial({ map: glowTex(), transparent: true, depthTest: false, depthWrite: false, blending: AdditiveBlending })); star.renderOrder = 5; scene.add(star);
-  const sat = makeSatellite(); cam.add(sat); const day = makeEarth(earth, wet), globe = makeGlobe(U, night, wet), room = makeRoom(lab, wet); cam.add(day, globe); scene.add(room);
+  const sat = makeSatellite(); cam.add(sat); const day = makeEarth(earth, wet), globe = makeGlobe(U, night, wet), room = makeRoom(lab, wet); day.renderOrder = 3.5; cam.add(day, globe); scene.add(room);
   // 발사장, 도시, 로켓. 로켓의 원점은 1단 바닥이다
-  const pad = makePad(), base = makeBase(), ground = makeGround(U, SKY), city = makeCity(); pad.position.copy(PAD); base.position.copy(PAD); city.position.copy(CITY);
+  const pad = makePad(), base = makeBase(), ground = makeGround(U, SKY), hall = makeLab(room, phone()); for (const g of [pad, base, hall]) g.position.copy(PAD);
   const booster = makeBooster(), upper = makeUpper(), fire1 = makeFlame(U), fire2 = makeFlame(U); booster.add(fire1); upper.add(fire2);
   fire1.position.y = -.6; fire2.position.y = -.7; fire2.userData.u.uRad.value = 1.15;
-  const at0 = new Vector3(), smoke = makeSmoke(U, at0, new Vector3(-.2, 0, .95)), cloud = makeCloud(U); scene.add(pad, base, ground, city, booster, upper, smoke, cloud);
+  const at0 = new Vector3(), smoke = makeSmoke(U, at0, new Vector3(-.2, 0, .95)), cloud = makeCloud(U); scene.add(pad, base, ground, hall, booster, upper, smoke, cloud);
   for (const g of [booster, upper]) g.traverse((m) => { if (m.isMesh && !m.userData.u) { m.renderOrder = 1; m.material.transparent = true; } });      // 반투명 순서에 넣어야 지구 사진보다 나중에 그려진다
   const blaze = new Sprite(new SpriteMaterial({ map: canvasTex(128, 128, (x) => { const g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, "rgba(255,244,226,1)"); g.addColorStop(.18, "rgba(255,190,150,.55)"); g.addColorStop(.5, "rgba(255,120,96,.14)"); g.addColorStop(1, "rgba(255,110,100,0)"); x.fillStyle = g; x.fillRect(0, 0, 128, 128); }), transparent: true, depthWrite: false, depthTest: false, blending: AdditiveBlending })); blaze.renderOrder = 4; scene.add(blaze);      // 노즐의 빛 번짐
 
@@ -264,12 +264,12 @@ export function start({ canvas, stage, root, earth, night, lab, still = null, on
   const sc = sun.shadow.camera, bounds = (v) => { if (sc.right !== v) { Object.assign(sc, { left: -v, right: v, top: v, bottom: -v }); sc.updateProjectionMatrix(); } };
   let lastS = null, lastStop = -2;
   function draw(p, time) {
-    const part = CUT.findIndex((c) => p < c), S = part < 0 ? 4 : part;          // 0 바다와 상승, 1 발사장, 2 밤의 지구, 3 도시, 4 연구실
-    const sail = S === 0, landed = S === 1, orbit = S === 2, town = S === 3;
+    const part = CUT.findIndex((c) => p < c), S = part < 0 ? 3 : part;          // 0 바다와 상승, 1 밤의 지구, 2 발사장과 연구동, 3 연구실
+    const sail = S === 0, orbit = S === 1, landed = S === 2;
     const wide = clamp((W / H - .46) / 1.3, 0, 1), nt = sail ? K.night(p) : orbit ? 1 : 0, hi = sail ? K.high(p) : landed ? K.high2(p) : 0, space = sail ? smoothstep(p, .415, .455) : orbit ? 1 : 0;
     U.uT.value = time; U.uNight.value = nt;
-    ship.visible = wake.visible = sail && p < .43; sea.visible = (sail && p < .462) || landed || town; pad.visible = base.visible = landed; ground.visible = landed || town; city.visible = town;
-    skyM.visible = stars.visible = S < 4; cam.clearViewOffset();
+    ship.visible = wake.visible = sail && p < .43; sea.visible = (sail && p < .462) || landed; pad.visible = base.visible = ground.visible = hall.visible = landed;
+    skyM.visible = stars.visible = S < 3; cam.clearViewOffset();
 
     // 배: 앞뒤 두 점이 경로 위에 놓이게 방향을 정한다
     const s = K.dist(p); at(s, a); at(s + 26, b); at(s - 26, n); const dx = b.x - n.x, dz = b.z - n.z, hl = Math.hypot(dx, dz);
@@ -296,20 +296,28 @@ export function start({ canvas, stage, root, earth, night, lab, still = null, on
       if (tall) { r *= lerp(1.72, lerp(1.30, 1.32, w), smoothstep(p, .02, .3)); if (w > 0) look.x = lerp(look.x, stand.x + 6, w); }
       eye.set(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)).multiplyScalar(r).add(look);
     } else if (landed) {
-      const c = smoothstep(p, .575, .625), e = smoothstep(p, .63, .69), k = smoothstep(p, .70, .725), h1 = smoothstep(hi, 4, 200);
-      eye.set(PAD.x - lerp(lerp(66, 50, c), 60, e), lerp(11, 21, e) + hi * smoothstep(hi, 10, 230), PAD.z + lerp(lerp(76, 62, c), 92, e)); look.set(PAD.x + lerp(3, 1, e), lerp(33, 34, e) + D * .84 + hi * lerp(.86, 1, h1), PAD.z - 3);
+      const c = smoothstep(p, .731, .777), e = smoothstep(p, .782, .837), up1 = 34 * (1 - Math.exp(-hi / 40));
+      eye.set(PAD.x - lerp(lerp(66, 50, c), 60, e), lerp(11, 21, e), PAD.z + lerp(lerp(76, 62, c), 92, e)); look.set(PAD.x + lerp(3, 1, e), lerp(33, 34, e) + D * .84 + up1, PAD.z - 3);
       if (tall) eye.sub(look).multiplyScalar(lerp(1.3, 1.12, e)).add(look); eye.y = Math.max(eye.y, 8);
-    } else if (town) {
-      const f = K.fallen(p), h = ROOF + 1.5 + 1500 * Math.pow(1 - f, 3.1) + 26 * (1 - f), t = Math.pow(1 - f, 1.5); look.set(CITY.x, ROOF, CITY.z); eye.set(CITY.x - 20 * t, h, CITY.z + (h - ROOF) * .42 * t + .01);
+      // 연구동으로 들어간다. 끝에서 유리문 안의 사진이 화면을 채운 크기와 정확히 맞는다
+      const go = K.enter(p), turn = smoothstep(p, .856, .892);
+      if (turn > 0) {
+        const q = room.userData.u, A = cam.aspect, I = q.uI.value, sx = A > I ? 1 : A / I, sy = A > I ? I / A : 1, on = 1 - Math.pow(1 - go, 2.2);
+        a.set(PAD.x + LAB.x + (lerp(sx / 2, 1 - sx / 2, tall ? .42 : .5) - .5) * LAB.H * I, LAB.y, PAD.z + LAB.z); look.lerp(a, turn);
+        const far = LAB.H * sy / (2 * Math.tan((cam.fov * Math.PI) / 360)); eye.set(lerp(eye.x, a.x, on), lerp(eye.y, a.y, on), lerp(eye.z, a.z + far, go));
+      }
+      hall.userData.open(smoothstep(p, .866, .902));
+    } else if (orbit) {
+      const el = K.el(p) * RAD, az = K.az(p) * RAD; eye.set(0, 3000, 0); look.set(-Math.sin(az) * Math.cos(el), -Math.sin(el), -Math.cos(az) * Math.cos(el)).add(eye);
     } else { eye.set(0, 3000, 0); look.set(0, 3000 + 700, -1000); }
     if (sail && p < .445) eye.y = Math.max(eye.y, 5);          // 물 아래로 내려가지 않는다
-    cam.up.set(0, 1, 0); if (town) cam.up.set(0, .02, -1).normalize(); cam.position.copy(eye); cam.lookAt(look); cam.updateMatrixWorld(); skyM.position.copy(eye); stars.position.copy(eye);
+    cam.up.set(0, 1, 0); cam.position.copy(eye); cam.lookAt(look); cam.updateMatrixWorld(); skyM.position.copy(eye); stars.position.copy(eye);
     const cq = cam.quaternion, sh = K.shift(p), low = tall ? .13 * clamp(Math.abs(sh) / .13, 0, 1) : .10 * K.title(p);
     if (Math.abs(sh) > .002 || low > .001) cam.setViewOffset(W, H, tall ? 0 : -sh * wide * W, low * H, W, H);         // 휴대폰은 박스가 아래에 놓이므로 장면을 위로 올린다
 
     // 로켓: 가운데를 기준으로 눕는다
-    const lit = sail ? smoothstep(p, .343, .356) : landed ? smoothstep(p, .701, .712) : 0, fly = hi > 0, shake = lit > 0 && hi < 300 ? .02 : 0, T = sail ? K.tilt(p) : 0, back = landed && p < .69;
-    booster.visible = sail ? p > .206 && p < CUT[0] : landed; upper.visible = sail ? p > .206 && p < .548 : landed && p > .632;
+    const lit = sail ? smoothstep(p, .343, .356) : landed ? smoothstep(p, .847, .857) : 0, fly = hi > 0, shake = lit > 0 && hi < 300 ? .02 : 0, T = sail ? K.tilt(p) : 0, back = landed && p < .837;
+    booster.visible = sail ? p > .206 && p < .56 : landed; upper.visible = sail ? p > .206 && p < .548 : landed && p > .783;
     if (sail) {
       const sep = K.part(p), er = K.erect(p); mid.copy(stand); mid.x += Math.sin(time * 41) * shake; mid.y += 20 + hi;
       if (p < .352) { booster.quaternion.copy(ship.quaternion).multiply(dq.setFromAxisAngle(ax.set(0, 0, 1), -(1 - er) * Math.PI / 2)); booster.position.copy(stand); nose.set(0, 1, 0).applyQuaternion(booster.quaternion); upper.quaternion.copy(booster.quaternion); upper.position.copy(stand).addScaledVector(nose, BOOST); upper.rotateY(-.5); if (lit > 0) { booster.position.x += Math.sin(time * 41) * shake; } }
@@ -325,47 +333,48 @@ export function start({ canvas, stage, root, earth, night, lab, still = null, on
       // 기중기가 새 2단을 돌려 와서 1단 위에 얹는다
       const sw = K.swing(p) * 2.2, up2 = K.hoist(p) * 8.5, aw = K.away(p) * 1.5, R = 10.5, cr = pad.userData.crane; cr.rotation.y = -(sw + aw);
       upper.quaternion.identity(); upper.rotateY(-.15 - sw); upper.position.set(PAD.x + R - R * Math.cos(sw), BASE + BOOST + up2 + hi, PAD.z - R * Math.sin(sw)); if (fly) upper.position.x = booster.position.x;
-      const hook = cr.userData.hook, len = pad.userData.top + 2 - (BASE + BOOST + SHIP2 + up2) + K.away(p) * -6; hook.scale.y = Math.max(.5, len); hook.visible = p > .632;
+      const hook = cr.userData.hook, len = pad.userData.top + 2 - (BASE + BOOST + SHIP2 + up2) + K.away(p) * -6; hook.scale.y = Math.max(.5, len); hook.visible = p > .783;
     }
     // 불꽃의 길이와 세기
     const u1 = fire1.userData.u, u2 = fire2.userData.u, thin = smoothstep(hi, 180, 1000), fl = 1 + .05 * Math.sin(time * 37) + .04 * Math.sin(time * 23);
-    u1.uP.value = back ? smoothstep(p, .562, .575) * (1 - smoothstep(p, .624, .632)) : sail ? lit * (1 - smoothstep(p, .464, .472)) : lit; u1.uWide.value = back ? 0 : thin; u1.uRad.value = back ? .85 : 1.5;
+    u1.uP.value = back ? smoothstep(p, .719, .731) * (1 - smoothstep(p, .776, .783)) : sail ? lit * (1 - smoothstep(p, .464, .472)) : lit; u1.uWide.value = back ? 0 : thin; u1.uRad.value = back ? .85 : 1.5;
     u1.uLen.value = Math.min((back ? 34 : 5 + 29 * smoothstep(hi, 0, 20) + 22 * smoothstep(hi, 30, 220) + 14 * thin) * fl, back ? D + 9 : hi + (sail ? 2.6 : 5.5)); fire1.visible = booster.visible && u1.uP.value > .01;
     u2.uP.value = sail ? smoothstep(p, .476, .486) : 0; u2.uWide.value = .75; u2.uLen.value = 13 * fl; fire2.visible = u2.uP.value > .01;
     fireL.position.copy(booster.position); fireL.position.y = Math.max(fireL.position.y - 5, 9); fireL.position.z += 4; fireL.intensity = fire1.visible ? u1.uP.value * (back ? 500 : 1500) * fl * (1 - thin) : 0;
     U.uFire.value.set(booster.position.x, Math.max(booster.position.y - 7, 4), booster.position.z, fire1.visible ? u1.uP.value * (back ? .5 * (1 - smoothstep(D, 10, 120)) : 1) * (1 - smoothstep(hi, 60, 420)) : 0);
     blaze.visible = fire1.visible; blaze.position.copy(booster.position).addScaledVector(nose.set(0, 1, 0).applyQuaternion(booster.quaternion), -2.6); blaze.scale.setScalar((back ? 15 : 34) * fl); blaze.material.opacity = u1.uP.value * lerp(.95, .35, thin);
     // 연기
-    const us = smoke.userData.u; us.uTau.value = sail ? K.tau(p) : back ? K.steam(p) : K.tau2(p); us.uH.value = hi; us.uAmt.value = back ? .30 : 1; us.uTrail.value = back ? 0 : 1; smoke.visible = sail ? p > .340 && p < .46 : landed && (back ? p > .60 : p > .698);
+    const us = smoke.userData.u; us.uTau.value = sail ? K.tau(p) : back ? K.steam(p) : K.tau2(p); us.uH.value = hi; us.uAmt.value = sail ? 1 : .30; us.uTrail.value = back ? 0 : 1; smoke.visible = sail ? p > .340 && p < .46 : landed && (back ? p > .754 : p > .844);
     // 회수탑의 팔: 1단을 잡고, 받침에 내려놓고, 벌린다
-    if (landed) { const open = (1 - smoothstep(p, .592, .626)) + smoothstep(p, .646, .664); for (const m of pad.userData.arms) { m.rotation.y = m.userData.s * lerp(-.085, .46, open); m.position.y = 36 - (CATCH - BASE) * K.settle(p); } }
-    ground.userData.u.uCity.value = town ? 1 : 0; ground.position.set(town ? CITY.x : PAD.x, 4.5, town ? CITY.z : PAD.z); ground.userData.u.uAt.value.set(ground.position.x, ground.position.z);
+    if (landed) { const open = (1 - smoothstep(p, .747, .778)) + smoothstep(p, .796, .813); for (const m of pad.userData.arms) { m.rotation.y = m.userData.s * lerp(-.085, .46, open); m.position.y = 36 - (CATCH - BASE) * K.settle(p); } }
+    ground.position.set(PAD.x, 4.5, PAD.z); ground.userData.u.uAt.value.set(PAD.x, PAD.z);
 
     // 빛: 바다와 육지에서는 해, 우주에서는 카메라 왼쪽 위
-    const tgt = town ? pp.set(CITY.x, 20, CITY.z) : landed ? pp.set(PAD.x, 24, PAD.z) : pp.copy(ship.position).lerp(a.set(stand.x, 22, stand.z), smoothstep(p, .24, .32)); bounds(town ? 190 : 62);
-    sun.position.copy(tgt).addScaledVector(U.uSun.value, town ? 230 : 150); sun.target.position.copy(tgt); sun.intensity = lerp(3.1, 3.3, space); amb.intensity = lerp(1.75, 1.7, space);
+    const tgt = landed ? pp.set(PAD.x - 16, 22, PAD.z - 26) : pp.copy(ship.position).lerp(a.set(stand.x, 22, stand.z), smoothstep(p, .24, .32)); bounds(landed ? 88 : 62);
+    sun.position.copy(tgt).addScaledVector(U.uSun.value, landed ? 190 : 150); sun.target.position.copy(tgt); sun.intensity = lerp(3.1, 3.3, space); amb.intensity = lerp(1.75, 1.7, space);
     if (space > 0) { b.set(-50, 46, 90).applyQuaternion(cq); n.set(0, 0, -20).applyQuaternion(cq); sun.position.lerp(b.add(eye), space); sun.target.position.lerp(n.add(eye), space); }
-    sun.shadow.autoUpdate = (sail && p < .43) || landed || town; sun.shadow.intensity = sun.shadow.autoUpdate ? 1 : 0;      // 켜고 끄면 셰이더가 두 벌이 되므로 세기만 바꾼다
+    sun.shadow.autoUpdate = (sail && p < .43) || landed; sun.shadow.intensity = sun.shadow.autoUpdate ? 1 : 0;      // 켜고 끄면 셰이더가 두 벌이 되므로 세기만 바꾼다
 
     // 별: 멀어지는 2단이 화면의 정해진 자리에서 별이 된다
     const sb = sail ? K.star(p) : 0, r = sail ? K.rise(p) : 0;
     if (sail) { n.set(tall ? .0 : .16, tall ? .16 : .1, -1).applyQuaternion(cq).normalize(); up.copy(eye).addScaledVector(n, 5200); far.copy(upper.position); if (r > 0) far.lerp(up, r * r * r); upper.position.copy(far); star.position.copy(far); }
     star.visible = sb > .004; star.material.opacity = Math.min(1, sb * 1.3); star.scale.setScalar(far.distanceTo(eye) * (.028 + .05 * sb) * (1 + .06 * Math.sin(time * 2.3)) * (tall ? 1.15 : 1));
-    const ek = sail ? K.earth(p) : 0; day.visible = !!day.userData.ok && ek > .003;
-    if (day.visible) { const Z = 900, h = 2 * Z * Math.tan((cam.fov * Math.PI) / 360), w = Math.max(h * cam.aspect * 1.04, h * .34 * day.userData.aspect), gh = w / day.userData.aspect; day.scale.set(w, gh, 1); day.position.set(0, -h / 2 + gh / 2 - gh * .8 * (1 - ek), -Z); day.material.uniforms.uO.value = Math.min(1, ek * 2.2); }
+    const ek = sail ? K.earth(p) : 0; const dim = 1 - smoothstep(p, .534, .554); day.visible = !!day.userData.ok && ek > .003 && dim > .003;
+    if (day.visible) { const Z = 900, h = 2 * Z * Math.tan((cam.fov * Math.PI) / 360), w = Math.max(h * cam.aspect * 1.04, h * .34 * day.userData.aspect), gh = w / day.userData.aspect; day.scale.set(w, gh, 1); day.position.set(0, -h / 2 + gh / 2 - gh * .8 * (1 - ek), -Z); day.material.uniforms.uO.value = Math.min(1, ek * 2.2) * dim; }
 
     // 밤의 지구와 인공위성
-    globe.visible = orbit; const Z = 400, half = Z * Math.tan((cam.fov * Math.PI) / 360), sk = orbit && !tall ? K.sat(p) : 0;
-    if (orbit) {
+    globe.visible = orbit || sail && p > .53; const Z = 400, half = Z * Math.tan((cam.fov * Math.PI) / 360), sk = orbit && !tall ? K.sat(p) : 0;
+    if (globe.visible) {
       const R = Math.min(half * .84, half * cam.aspect * (tall ? .98 : .60)); globe.scale.setScalar(R * K.zoom(p)); globe.position.set(0, tall ? half * .10 * (1 - K.toward(p)) : 0, -Z - R * K.zoom(p)); globe.scale.multiplyScalar((Z + R) / Z);
-      const k = smoothstep(p, .768, .862); facing(lerp(48, 57, k), lerp(168, 190, k), qa); facing(36.5, 127.5, qb); globe.quaternion.copy(qa).slerp(qb, K.toward(p)); globe.userData.u.uGrow.value = K.link(p);
+      const k = smoothstep(p, .54, .662); facing(lerp(48, 57, k), lerp(168, 190, k), qa); facing(27, -97, qb); globe.quaternion.copy(qa).slerp(qb, K.toward(p)); globe.userData.u.uGrow.value = K.link(p);
+      const q = K.near(p); if (q > 0) { const r1 = globe.scale.x, a1 = Math.asin(r1 / -globe.position.z), al = lerp(a1, 58 * RAD, q), be = lerp(a1, Math.atan(-.34 * half / Z), q) - al, d = r1 / Math.sin(al); globe.position.set(0, globe.position.y * (1 - q) + d * Math.sin(be), -d * Math.cos(be)); }
     }
     sat.visible = sk > .004;
-    if (sat.visible) { const e = smoothstep(p, .78, .88), z = 60, h = half * z / Z; sat.position.set(lerp(-1.02, -.66, e) * h * cam.aspect, lerp(.60, .72, e) * h, -z); sat.scale.setScalar(sk * .52); sat.userData.body.rotation.set(.34 + Math.sin(time * .21) * .02, -.9 + 1.2 * e, .2); }
+    if (sat.visible) { const e = smoothstep(p, .57, .68), z = 60, h = half * z / Z; sat.position.set(lerp(-1.02, -.66, e) * h * cam.aspect, lerp(.60, .72, e) * h, -z); sat.scale.setScalar(sk * .52); sat.userData.body.rotation.set(.34 + Math.sin(time * .21) * .02, -.9 + 1.2 * e, .2); }
 
-    const uc = cloud.userData.u; uc.uD.value = K.cloud(p); uc.uY.value = p * (sail && p < .5 || p > .7 && p < .8 ? 34 : -46); cloud.visible = uc.uD.value > .004;
+    const uc = cloud.userData.u; uc.uD.value = K.cloud(p); uc.uY.value = p * (sail ? 34 : -46); cloud.visible = uc.uD.value > .004;
     // 연구실
-    const ur = room.userData.u, rk = K.room(p), fk = K.flash(p); ur.uF.value = S === 4 ? fk : 1; ur.uO.value = S === 4 ? 1 : town ? fk : 0; room.visible = ur.uO.value > .003; ur.uZ.value = lerp(1.55, 1.03, 1 - Math.pow(1 - rk, 2.2)); ur.uY.value = lerp(.9, 0, rk); ur.uX.value = tall ? .42 : .5;
+    const ur = room.userData.u; room.visible = S === 3; ur.uZ.value = lerp(1, 1.07, K.room(p)); ur.uX.value = tall ? .42 : .5;
     renderer.render(scene, cam); onTitle?.(K.title(p));
     const stop = STOPS.findIndex(([x, y]) => p >= x && p < y); if (stop !== lastStop) { lastStop = stop; onStop?.(stop); }
   }
@@ -396,8 +405,8 @@ export function start({ canvas, stage, root, earth, night, lab, still = null, on
   const rest = (ms) => new Promise((ok) => setTimeout(ok, ms));
   (async () => {
     draw.setup(); await Promise.race([renderer.compileAsync(scene, cam), rest(9000)]);
-    for (const q of [.12, .28, .37, .42, .45, .47, .49, .53, .60, .67, .73, .82, .93, .97]) { draw(q, 0); await rest(0); }
+    for (const q of [.12, .28, .37, .42, .45, .47, .49, .55, .60, .67, .73, .82, .87, .91, .97]) { draw(q, 0); await rest(0); }
     for (let i = 0; i < 40 && !loaded(); i++) await rest(50);
-    draw(.82, 0); await rest(0); warm = true; prev = 0; if (run) requestAnimationFrame(tick);
+    draw(.87, 0); await rest(0); warm = true; prev = 0; if (run) requestAnimationFrame(tick);
   })();
 }
