@@ -39,8 +39,9 @@ def foot(no: str, title: str, source: str, asof: str, *, png: bool = True, csv: 
     return f'<div class="fig-foot"><span class="fig-src">Source: {_e(source)}. Last Updated {_e(asof)}</span><span class="fig-tools">{tools}</span></div>'
 
 
-def figure(fid: str, no: str, title: str, body: str, *, source: str, asof: str, code: str = "", png: bool = True, csv: str = "") -> str:
-    return (f'<section class="panel figure" id="{fid}">{head(no, title, code)}<div class="fig-body">{body}</div>'
+def figure(fid: str, no: str, title: str, body: str, *, source: str, asof: str, code: str = "", png: bool = True, csv: str = "", paper: bool = False) -> str:
+    """paper: 흰 바탕의 논문용 그림(site.css 의 .paper). PNG 에도 흰 바탕에 그림만 담는다."""
+    return (f'<section class="panel figure" id="{fid}">{head(no, title, code)}<div class="fig-body{" paper" if paper else ""}">{body}</div>'
             f'{foot(no, title, source, asof, png=png, csv=csv)}</section>')
 
 
