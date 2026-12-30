@@ -15,8 +15,9 @@
 | `data/` | 사이트가 읽는 고정 자료. `seed/ai_coop`, `seed/subsea`, `seed/research_security`. 연구자가 고치는 표는 `ai_coop_orgs.csv`(기관 표기), `ai_coop_decisions.csv`(판단) | 자료 값을 바꿀 때 |
 | `pages/` | 화면 만들기. 공통 틀 `publish_site.py`와 `figure.py`, 패널별 `ip_risk_site.py`, `ai_coop_site.py`, `subsea_site.py`, `research_security_site.py` | 화면의 구성, 그림, 글을 바꿀 때 |
 | `assets/` | 디자인. `site.css`(공통), `landing.css`(첫 화면), `voyage/`(첫 화면의 3차원 장면), `figure.js`(그림 내려받기), `img/`(사진) | 색, 글꼴, 사진을 바꿀 때 |
+| `tools/` | 재현 도구. 보관함 내려받기 `fetch_state.py`, 첫 화면 장면의 묶음, 정지 사진, 속도 측정 `scene/` | 장면을 고치거나 다른 컴퓨터에서 빌드할 때 |
 | `functions/` | 비공개 사이트 로그인. Cloudflare 규칙 때문에 이름과 위치를 바꿀 수 없다 | 로그인을 바꿀 때 |
-| `문서/` | 코드북 2종, 디자인 기준, 패널 2 설계 | 산식 설명과 기준을 바꿀 때 |
+| `문서/` | 코드북 2종, 디자인 기준, 패널 2 설계, 재현 절차 | 산식 설명과 기준을 바꿀 때 |
 | `archive/` | 지금 사이트가 쓰지 않는 이전 자료와 계산(기록용) | 고치지 않는다 |
 | `.github/workflows/` | 매일 자동 실행(`pipeline.yml`) | 일정과 순서를 바꿀 때 |
 
@@ -71,6 +72,7 @@
 | `GTA_API_KEY` | GTA 수집 | 파이프라인 실패 |
 | `ANTHROPIC_API_KEY` | 패널 2 자동 코딩(Claude Opus 5.5, effort medium) | panel2 작업 전체(결정 반영 포함) 건너뜀 |
 | `MAIL_USER` + `MAIL_PASS` | 매일 예약 실행 결과와 실패를 Gmail 로 보냄(자기 자신에게). `MAIL_USER` = Gmail 주소, `MAIL_PASS` = Google 계정 [앱 비밀번호](https://myaccount.google.com/apppasswords) 16자리(2단계 인증 필요) | 메일 단계 건너뜀 |
+| `CLOUDFLARE_API_TOKEN` + `CLOUDFLARE_ACCOUNT_ID` | 비공개 사이트 배포 | 비공개 사이트 배포 건너뜀 |
 
 연결된 API 전체 목록은 사이트 `data.html`(코드는 `pages/publish_site.py` 의 `APIS`). 패널 2 설계는 `문서/20261022_설계_한미AI협력트래커_자동화.md`.
 
@@ -89,11 +91,6 @@
 - `Affected Jurisdiction` 은 수혜국이 아니라 상업적 이해가 영향받는 국가다.
 - 분석 단위는 intervention. 열 정의와 GTA 가 공지 없이 바꾸는 것들은 `문서/코드북.md`, 화면 산식은 `문서/코드북_패널.md`.
 
-## 로컬에서 확인하고 싶을 때(선택)
+## 재현
 
-```
-python -m venv .venv && .venv/Scripts/pip install -r pages/requirements.txt
-gh release download state -D cache   # master.parquet, logs.tar.gz(→ logs/) 등
-PYTHONUTF8=1 python pages/publish_site.py   # site/ 생성
-```
-
+복제한 저장소에서 사이트와 첫 화면 장면을 다시 만드는 절차, 복제되지 않는 항목은 `문서/재현절차.md` 에 있다.
