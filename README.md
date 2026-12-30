@@ -13,11 +13,11 @@
 |---|---|---|
 | `collect/` | 자료 수집과 계산. GTA `collect_gta.py`, 기준자료 `collect_reference.py`, AI 협력 `collect_ai_coop.py`와 `ai_coop_tasks.py`, 해저케이블 계산 `subsea_panel_prep.py` | 자료의 출처, 분류, 산식을 바꿀 때 |
 | `data/` | 사이트가 읽는 고정 자료. `seed/ai_coop`, `seed/subsea`, `seed/research_security`. 연구자가 고치는 표는 `ai_coop_orgs.csv`(기관 표기), `ai_coop_decisions.csv`(판단) | 자료 값을 바꿀 때 |
-| `pages/` | 화면 만들기. 공통 틀 `publish_site.py`와 `figure.py`, 패널별 `ip_risk_site.py`, `ai_coop_site.py`, `subsea_site.py`, `research_security_site.py` | 화면의 구성, 그림, 글을 바꿀 때 |
+| `pages/` | 화면 만들기. 공통 틀 `publish_site.py`와 `figure.py`, 패널별 `ip_risk_site.py`, `ai_coop_site.py`, `subsea_site.py`, `research_security_site.py`. 영문 표기 `ai_coop_en.py`, `report_en.py` | 화면의 구성, 그림, 글을 바꿀 때 |
 | `assets/` | 디자인. `site.css`(공통), `landing.css`(첫 화면), `voyage/`(첫 화면의 3차원 장면), `figure.js`(그림 내려받기), `img/`(사진) | 색, 글꼴, 사진을 바꿀 때 |
 | `tools/` | 재현 도구. 보관함 내려받기 `fetch_state.py`, 첫 화면 장면의 묶음, 정지 사진, 속도 측정 `scene/` | 장면을 고치거나 다른 컴퓨터에서 빌드할 때 |
 | `functions/` | 비공개 사이트 로그인. Cloudflare 규칙 때문에 이름과 위치를 바꿀 수 없다 | 로그인을 바꿀 때 |
-| `문서/` | 코드북 2종, 디자인 기준, 패널 2 설계, 재현 절차 | 산식 설명과 기준을 바꿀 때 |
+| `문서/` | 코드북 2종과 영문본(`_en.md`), 디자인 기준, 패널 2 설계, 재현 절차 | 산식 설명과 기준을 바꿀 때 |
 | `archive/` | 지금 사이트가 쓰지 않는 이전 자료와 계산(기록용) | 고치지 않는다 |
 | `.github/workflows/` | 매일 자동 실행(`pipeline.yml`) | 일정과 순서를 바꿀 때 |
 
