@@ -88,7 +88,7 @@ class Report:
 # ---- 모든 페이지의 틀(내비·히어로·Last update·푸터)은 여기 page() 하나만 만든다 (2026-10-23).
 # 패널 모듈(ip_risk_site, ai_coop_site)은 히어로 안쪽과 본문만 돌려주고 틀은 쓰지 않는다. 전에는 Industrial Policy
 # 페이지가 손으로 쓴 템플릿에 내비·푸터를 따로 들고 있어서, 다른 페이지에서 지운 Review 메뉴가 그 페이지에만 남았다.
-NAV = [("ip_risk.html", "Industrial Policy"), ("ai_coop.html", "AI Cooperation"), ("subsea.html", "Subsea Cables"),
+NAV = [("subsea.html", "Subsea Cables"), ("ip_risk.html", "New Industrial Policy"), ("ai_coop.html", "AI Cooperation"),
        ("research_security.html", "Research Security")]
 # 하위 메뉴가 있는 항목(2026-12-24). 단추를 누르면 아래로 펼친다.
 RECONNECTION = [("reconnection_semiconductors.html", "Semiconductors", "반도체"),
@@ -158,9 +158,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&h.matches(':hover,:
 CUR = 'aria-current="page"'
 M_ONLY = ' class="m-only"'   # 휴대폰 서랍 메뉴에만 보이는 항목
 # 페이지 머리와 첫 화면의 사진(Gemini 생성, 2026-12-30). 자료가 아니라 분위기용이므로 설명 글을 붙이지 않는다.
-PHOTO = {"ip_risk.html": "industrial.jpg", "subsea.html": "subsea.jpg", "research_security.html": "research.jpg",
+PHOTO = {"": "mic.jpg", "ip_risk.html": "industrial.jpg", "subsea.html": "subsea.jpg", "research_security.html": "research.jpg",
          "ai_coop.html": "ai.jpg", "records.html": "ai.jpg", "review.html": "ai.jpg"}
-PHOTO_Y = {"industrial.jpg": 84, "subsea.jpg": 88, "research.jpg": 62, "ai.jpg": 14}   # 페이지 머리에서 보일 세로 위치(%)
+PHOTO_Y = {"industrial.jpg": 84, "subsea.jpg": 88, "research.jpg": 36, "ai.jpg": 14}   # 페이지 머리에서 보일 세로 위치(%)
 TOC_RE = re.compile(r'id="(fig-[^"]+)"><div class="panel-head"><h2 class="panel-title"><span class="fig">(.*?)</span>(.*?)</h2>')
 
 
@@ -172,7 +172,7 @@ def nav(current: str) -> str:
     if SCOPE == "public":
         items = "".join(link(h, t) for h, t in NAV if in_scope(PANEL_OF[h]))
     else:   # Projects 에 커서나 초점이 오면 프로젝트 이름이 펼쳐진다. 항목은 projects.html 과 같은 목록에서 읽는다(2026-12-30)
-        sub = "".join(link(p[1], html.escape(project_name(p))) for p in shown_projects())
+        sub = "".join(link(p[1], html.escape(project_name(p))) if p[1] else f'<span>{html.escape(project_name(p))}<i>TBD</i></span>' for p in shown_projects())
         items = (f'<div class="has-sub"><a href="projects.html"{chr(32) + CUR if current == "projects.html" or current in PANEL_OF else ""}>Projects</a>'
                  f'<div class="sub"><div>{sub}</div></div></div>')
     items += '<hr class="m-only">' + link("data.html", "Data")
@@ -344,11 +344,13 @@ def render_report(report: Report) -> str:
                 head + body + "\n</article></main>", depth=1, current="index.html")
 
 
-# 패널 카드: (번호, 파일, 제목, 보조 라벨)
+# 패널 카드: (번호, 파일, 제목, 보조 라벨). 적은 순서가 메뉴, projects.html, 첫 화면 장면의 순서다(2026-12-30 연구자 지정).
+# 파일이 빈 항목은 아직 페이지가 없는 프로젝트다. TBD 로 적고 링크를 걸지 않는다.
 PANELS = [
+    ("03", "subsea.html", "Securitization of Subsea Infrastructure", "Subsea Cables"),
+    ("", "", "Military Industry Complex 2.0", "MIC 2.0"),
     ("01", "ip_risk.html", "Distortive Industrial Policy Tracker", "GTA × BSV"),
     ("02", "ai_coop.html", "Korea–U.S. AI Cooperation Tracker", "AI Cooperation"),
-    ("03", "subsea.html", "Securitization of Subsea Infrastructure", "Subsea Cables"),
     ("05", "research_security.html", "Cross-National Policy Comparison", "Research Security"),
     ("06", "reconnection_semiconductors.html", "분절화와 재연결", "Reconnection Dynamics"),
 ]
@@ -356,40 +358,62 @@ PANELS = [
 
 def shown_projects() -> list[tuple]:
     """지금 사이트에 싣는 프로젝트. 메뉴와 projects.html 이 함께 쓴다."""
-    return [p for p in PANELS if in_scope(PANEL_OF[p[1]]) and (READY6 or PANEL_OF[p[1]] != "6")]
+    return [p for p in PANELS if (in_scope(PANEL_OF[p[1]]) and (READY6 or PANEL_OF[p[1]] != "6") if p[1] else SCOPE != "public")]
 
 
 def project_name(p: tuple) -> str:
     return dict(NAV).get(p[1], p[3])
 
 
+def card_photo(href: str) -> str:
+    """목록과 첫 화면 박스에 쓰는 작은 대표사진(assets/img/s, 가로 720px). 큰 사진을 바꾸면 함께 다시 만든다."""
+    return "img/s/" + PHOTO.get(href, "texture.jpg").replace(".jpg", ".webp")
+
+
 def render_projects(asof: dict[str, str]) -> str:
-    """projects.html: 프로젝트 목록. PANELS 에 한 줄을 넣으면 목록에도 한 줄이 는다. 최근에 갱신한 것이 위."""
-    shown = sorted(shown_projects(), key=lambda p: asof.get(p[1], ""), reverse=True)
-    rows = "".join(
-        f'<a class="proj" href="{href}"><img src="img/{PHOTO.get(href, "texture.jpg")}" alt=""><span class="t"><b>{html.escape(project_name((_, href, name, sub)))}</b>{html.escape(name)}</span>'
-        f'<span class="d">{html.escape(asof.get(href) or "-")}</span></a>' for _, href, name, sub in shown)
+    """projects.html: 프로젝트 목록. 순서는 PANELS 를 따른다."""
+    rows = ""
+    for p in shown_projects():
+        _, href, name, _ = p
+        tag, end = (f'a class="proj" href="{href}"', "a") if href else ('div class="proj"', "div")
+        rows += (f'<{tag}><img src="{card_photo(href)}" alt=""><span class="t"><b>{html.escape(project_name(p))}</b>{html.escape(name)}</span>'
+                 f'<span class="d">{html.escape(asof.get(href) or "-") if href else "TBD"}</span></{end}>')
     return page(f"Projects · {SITE_TITLE}", "<h1>Projects</h1>", f'<main class="wrap projs">{rows}</main>', current="projects.html", asof="")
 
 
+ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>'
+
+
+def render_stops() -> str:
+    """첫 화면 장면 위에 뜨는 프로젝트 박스. 순서는 voyage.js 의 STOPS 와 같다. 좌우 배치는 landing.css 가 번갈아 정한다."""
+    cards = ""
+    for p in shown_projects():
+        _, href, name, _ = p
+        tag, end = (f'a class="stop" href="{href}"', "a") if href else ('div class="stop"', "div")
+        cards += (f'<{tag}><img src="{card_photo(href)}" width="720" height="405" alt=""><span class="n"><b>{html.escape(project_name(p))}</b>'
+                  f'{ARROW if href else "<i>TBD</i>"}</span><span class="s">{html.escape(name)}</span></{end}>')
+    return f'<section class="stops" aria-label="Projects">{cards}</section>'
+
+
 # 첫 화면 장면(비공개 사이트): 정지 사진을 먼저 보이고 3D 장면(assets/voyage)이 준비되면 같은 구도로 겹쳐 바꾼다.
-# 준비되기 전, WebGL 이 없는 기기, 움직임 줄이기 설정에서는 사진 한 화면으로 끝난다.
+# 준비되기 전, WebGL 이 없는 기기, 움직임 줄이기 설정에서는 사진 한 화면 아래에 프로젝트 박스를 나란히 둔다.
 VOYAGE_JS = """<script type="module">
-const root=document.querySelector('.voyage'),cap=document.querySelectorAll('.cap, .go');
+const root=document.querySelector('.voyage'),cap=document.querySelectorAll('.cap, .go'),stops=document.querySelectorAll('.stop'),m=innerWidth/innerHeight<.9?'_m':'';
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
   try{
     const {start}=await import('./voyage/voyage.min.js?v=__V__');
-    document.body.classList.add('long');
-    start({canvas:root.querySelector('canvas'),stage:root.querySelector('.home'),root,earth:'voyage/earth.webp',
+    document.body.classList.add('long');   // 여기서부터 박스가 목록에서 장면 위로 옮겨 간다
+    start({canvas:root.querySelector('canvas'),stage:root.querySelector('.home'),root,earth:'voyage/earth.webp',night:`voyage/night${m}.webp`,lab:`voyage/lab${m}.webp`,
       onReady:()=>document.body.classList.add('live'),
-      onTitle:o=>cap.forEach(e=>{e.style.opacity=o;e.style.visibility=o<.02?'hidden':''})});
+      onTitle:o=>cap.forEach(e=>{e.style.opacity=o;e.style.visibility=o<.02?'hidden':''}),
+      onStop:i=>stops.forEach((e,k)=>e.classList.toggle('on',k===i))});
   }catch(e){document.body.classList.remove('long','live');console.warn(e)}
 }
 </script>"""
 
 
 def render_index(asof: str) -> str:
-    """첫 화면: 전폭 사진과 이름만 둔 한 화면(2026-12-30). 프로젝트를 여기에 늘어놓지 않는다.
+    """첫 화면: 전폭 사진과 이름(2026-12-30). 비공개 사이트는 스크롤 장면의 구간마다 프로젝트 박스가 뜬다(render_stops).
     링크는 상단 메뉴가 없는 휴대폰에서만 보인다."""
     pending = ai_coop_site.pending_proposals() if in_scope("2") else []
     links = [("ai_coop.html", "AI Cooperation")] if SCOPE == "public" else [("projects.html", "Projects")]
@@ -420,7 +444,7 @@ def render_index(asof: str) -> str:
 <div class="cap"><h1 style="--n:{max(map(len, HERO_WORDS[SCOPE]))}">{"".join(f"<span>{html.escape(w)}</span>" for w in HERO_WORDS[SCOPE])}</h1>
 <p class="when">Last Updated {html.escape(asof)}</p></div>
 <nav class="go" aria-label="Sections">{"".join(f'<a href="{h}">{t}</a>' for h, t in links)}</nav>
-</main>{"</div>" + VOYAGE_JS.replace("__V__", asset_v("voyage/voyage.min.js")) if voyage else ""}
+</main>{render_stops() + "</div>" + VOYAGE_JS.replace("__V__", asset_v("voyage/voyage.min.js")) if voyage else ""}
 </body>
 </html>
 """
@@ -483,7 +507,7 @@ def render_data(reports: list[Report]) -> str:
     if in_scope("1"):   # GTA 변경 리포트는 패널 1 자료
         body += (f'<section class="section"><div class="wrap"><span class="eyebrow">GTA 변경 리포트</span><div class="panel"><div class="panel-body">'
                  f'<ul class="changes">{items or "<li>없음</li>"}</ul></div></div></div></section>')
-    body += '<div class="wrap"><p class="small credit">Photos generated with Gemini.</p></div>'
+    body += '<div class="wrap"><p class="small credit">Photos generated with Gemini.' + (" City lights on the home page: GeoNames." if SCOPE != "public" else "") + '</p></div>'
     return page(f"Data · {SITE_TITLE}", '<h1>Data</h1>', body, current="data.html")
 
 
@@ -602,7 +626,7 @@ def build(logs: Path = LOGS, out: Path = SITE, quiet: bool = False, scope: str =
     shutil.copy2(HERE / "assets" / "figure.js", out / "figure.js")
     if scope != "public":   # 첫 화면 장면
         (out / "voyage").mkdir()
-        for name in ("voyage.min.js", "earth.webp", "start.webp", "start_m.webp"):
+        for name in ("voyage.min.js", "earth.webp", "night.webp", "night_m.webp", "lab.webp", "lab_m.webp", "start.webp", "start_m.webp"):
             shutil.copy2(HERE / "assets" / "voyage" / name, out / "voyage" / name)
     figure.SITE = SITE_TITLE
     shutil.copytree(HERE / "assets" / "img", out / "img")               # 머리 사진(Gemini 생성)

@@ -535,7 +535,7 @@ details.sec.lv2 > summary { font-weight: 500; }
 .proj { display: grid; grid-template-columns: 240px minmax(0, 1fr) max-content; align-items: center; gap: 0 40px; padding: 26px 0; border-bottom: 1px solid var(--line); color: var(--ink-2); }
 .proj:hover { text-decoration: none; }
 .proj img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border: 1px solid rgba(251, 243, 228, .22); }
-.proj:hover b { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 7px; }
+a.proj:hover b { text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 2px; text-underline-offset: 7px; }
 .proj b { display: block; margin-bottom: 6px; font-family: var(--font-title); font-weight: 400; letter-spacing: .08em; text-transform: uppercase; color: var(--title); }
 body:not(.ln) .proj b { font-size: 21pt !important; line-height: 1.35; }
 body:not(.ln) .proj .d { font-size: 13pt !important; text-align: right; font-variant-numeric: tabular-nums; color: var(--ink-2); }
@@ -630,6 +630,8 @@ body:not(.ln) :is(.fig-src, .fig-tools > *) { font-size: 13pt !important; }
   .has-sub .sub > div { padding: 12px 0; background: var(--surface-2); }
   .has-sub:not(.off):is(:hover, :focus-within) .sub { visibility: visible; opacity: 1; transition: opacity .18s; }
   .menu .sub a { display: block; padding: 9px 40px 9px 22px; border: 0; white-space: nowrap; }
+  .menu .sub span { display: flex; justify-content: space-between; gap: 24px; padding: 9px 22px; white-space: nowrap; font-family: var(--font-title); font-size: 12pt !important; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .menu .sub i { font-style: normal; font-size: inherit !important; }
   .menu .sub a:hover, .menu .sub a:focus-visible { background: var(--line); }
   .menu .sub a[aria-current="page"] { border: 0; box-shadow: inset 3px 0 var(--accent); }
 }

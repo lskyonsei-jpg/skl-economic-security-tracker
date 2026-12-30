@@ -43,7 +43,10 @@ export function makePad() {
     box(a, mRed, len - 1, .35, .5, -len / 2 - .4, 2.6, -s * .1); fuse(a); a.userData.s = s; g.add(a); arms.push(a);
   }
   box(g, mDk, 2, 4.6, 7.4, X - h, 37, 0);
-  fuse(g, arms); g.userData.arms = arms; return g;
+  // 탑 꼭대기에서 도는 기중기: 새 2단을 들어 온다
+  const crane = new Group(); crane.position.set(X, top + 2.6, 0); box(crane, mRed, 14, .9, 1.1, -5, .4, 0); box(crane, mDk, 3, 2, 2, 4, .2, 0); box(crane, mIv, 1.4, 1, 1.6, -10.5, -.3, 0); for (let i = 0; i < 6; i++) bar(crane, mRed, .12, [-i * 2, .8, 0], [-i * 2 - 1, 2.2, 0]), bar(crane, mRed, .12, [-i * 2 - 1, 2.2, 0], [-i * 2 - 2, .8, 0]); box(crane, mRed, 12, .25, .25, -5.5, 2.2, 0);
+  fuse(crane); const hook = new Mesh(new CylinderGeometry(.09, .09, 1, 6).translate(0, -.5, 0), mDk); hook.position.set(-10.5, -.6, 0); crane.add(hook); crane.userData.hook = hook; g.add(crane);
+  fuse(g, [...arms, crane]); Object.assign(g.userData, { arms, crane, top }); return g;
 }
 
 // 몸체 무늬: 세로는 v, 둘레는 u
