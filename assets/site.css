@@ -2,8 +2,6 @@
    검은 바탕, 전폭 사진, 넓은 자간의 Istok Web 과 Pretendard 제목(참조: pagani.com/huayra).
    토큰 이름은 그대로 두고 값만 바꾼다(차트 JS 가 getComputedStyle 로 읽는다). 랜딩 전용은 landing.css. */
 
-@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css");
-@import url("https://fonts.googleapis.com/css2?family=Istok+Web:wght@400;700&family=JetBrains+Mono:wght@400;500&display=swap");
 
 :root {
   color-scheme: dark;
@@ -505,6 +503,17 @@ details.sec.lv2 > summary { font-weight: 500; }
 .submit-bar { background: var(--bg); border-top: 1px solid var(--line-strong); }
 .submit-bar .btn.solid { background: var(--title); border-color: var(--title); color: var(--bg); }
 .alert-dot, .lamp { box-shadow: none; animation: none; }
+
+/* Projects 목록 */
+.projs { padding-bottom: 60px; }
+.proj { display: grid; grid-template-columns: 240px minmax(0, 1fr) max-content; align-items: center; gap: 0 40px; padding: 26px 0; border-bottom: 1px solid var(--line); color: var(--ink-2); }
+.proj:hover { text-decoration: none; }
+.proj img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; opacity: .75; transition: opacity .2s; }
+.proj:hover img { opacity: 1; }
+.proj b { display: block; margin-bottom: 6px; font-family: var(--font-title); font-weight: 400; letter-spacing: .08em; text-transform: uppercase; color: var(--title); }
+body:not(.ln) .proj b { font-size: 21pt !important; line-height: 1.35; }
+body:not(.ln) .proj .d { font-size: 13pt !important; text-align: right; color: var(--muted); }
+@media (max-width: 760px) { .proj { grid-template-columns: 110px minmax(0, 1fr); gap: 4px 18px; } .proj img { grid-row: span 2; } body:not(.ln) .proj b { font-size: 15pt !important; } body:not(.ln) .proj .d { text-align: left; } .proj .d br { display: none; } }
 
 /* 푸터 */
 .site-footer { background: none; border-top: 1px solid var(--line); }

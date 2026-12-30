@@ -344,7 +344,7 @@ def render_records(agg: dict, meta: dict) -> dict:
     <span class="eyebrow">Records</span>
     <div class="panel">
       <div class="panel-head records-tools"><span>거래 목록 {n}건 (최신순)</span>
-        <span class="tools"><input id="q" type="search" placeholder="검색"><a class="btn small" href="{XLSX_FILE}" download>Excel 다운로드</a><a href="codebook.html#panel2">코드북</a></span></div>
+        <span class="tools"><input id="q" type="search" placeholder="Search"><a class="btn small" href="{XLSX_FILE}" download>Excel</a><a href="codebook.html#panel2">Codebook</a></span></div>
       <div class="tablebox" style="border:0;margin:0"><div id="org-card"></div>
         <table id="records"><thead><tr>{head}</tr></thead><tbody></tbody></table></div>
     </div>

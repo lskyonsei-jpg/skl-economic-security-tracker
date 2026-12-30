@@ -16,21 +16,26 @@ def _e(s) -> str:
     return html.escape(str(s))
 
 
+def _no(no: str) -> str:
+    """패널 모듈은 "그림 1", "표 1" 로 적고 화면에는 영어로 싣는다(2026-12-30)."""
+    return str(no).replace("그림 ", "Figure ").replace("표 ", "Table ")
+
+
 def head(no: str, title: str, code: str = "") -> str:
-    link = f'<a href="codebook.html#{code}">코드북</a>' if code else ""
-    return f'<div class="panel-head"><h2 class="panel-title"><span class="fig">{_e(no)}</span>{_e(title)}</h2>{link}</div>'
+    link = f'<a href="codebook.html#{code}">Codebook</a>' if code else ""
+    return f'<div class="panel-head"><h2 class="panel-title"><span class="fig">{_e(_no(no))}</span>{_e(title)}</h2>{link}</div>'
 
 
 def foot(no: str, title: str, source: str, asof: str, *, png: bool = True, csv: str = "") -> str:
     """csv: 파일 경로(고정 자료) 또는 "js"(화면에 보이는 값. window.figCSV[그림 id] 가 행을 돌려준다)."""
-    cite = f"{SITE}({date.today().year}), {no} “{title}”, 자료: {source}, 기준일 {asof}"
+    cite = f"{SITE}({date.today().year}), {_no(no)}. “{title}”. Source: {source}. Last Updated {asof}"
     tools = '<button type="button" data-fig="png">PNG</button>' if png else ""
     if csv == "js":
         tools += '<button type="button" data-fig="csv">CSV</button>'
     elif csv:
         tools += f'<a href="{_e(csv)}" download>CSV</a>'
-    tools += f'<button type="button" data-fig="cite" data-cite="{_e(cite)}">인용 복사</button>'
-    return f'<div class="fig-foot"><span class="fig-src">자료 {_e(source)}, 기준일 {_e(asof)}</span><span class="fig-tools">{tools}</span></div>'
+    tools += f'<button type="button" data-fig="cite" data-cite="{_e(cite)}">Cite</button>'
+    return f'<div class="fig-foot"><span class="fig-src">Source: {_e(source)}. Last Updated {_e(asof)}</span><span class="fig-tools">{tools}</span></div>'
 
 
 def figure(fid: str, no: str, title: str, body: str, *, source: str, asof: str, code: str = "", png: bool = True, csv: str = "") -> str:

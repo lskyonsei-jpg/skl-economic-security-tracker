@@ -66,12 +66,12 @@
     const b = e.target.closest('[data-fig]'); if (!b) return;
     const fig = b.closest('.figure');
     try {
-      if (b.dataset.fig === 'png') { say(b, '만드는 중'); const blob = await png(fig); save(blob, nameOf(fig) + '.png'); say(b, '저장했습니다'); }
-      if (b.dataset.fig === 'csv') { const rows = window.figCSV[fig.id](); save(new Blob(['\ufeff' + rows.map(r => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv' }), nameOf(fig) + '.csv'); say(b, '저장했습니다'); }
+      if (b.dataset.fig === 'png') { say(b, 'Saving'); const blob = await png(fig); save(blob, nameOf(fig) + '.png'); say(b, 'Saved'); }
+      if (b.dataset.fig === 'csv') { const rows = window.figCSV[fig.id](); save(new Blob(['\ufeff' + rows.map(r => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv' }), nameOf(fig) + '.csv'); say(b, 'Saved'); }
       if (b.dataset.fig === 'cite') {
         const d = new Date(), day = [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-');
-        await navigator.clipboard.writeText(`${b.dataset.cite}, ${location.origin}${location.pathname}#${fig.id} (접속일 ${day})`); say(b, '복사했습니다');
+        await navigator.clipboard.writeText(`${b.dataset.cite}, ${location.origin}${location.pathname}#${fig.id} (accessed ${day})`); say(b, 'Copied');
       }
-    } catch (err) { console.error(err); say(b, '실패했습니다'); }
+    } catch (err) { console.error(err); say(b, 'Failed'); }
   });
 })();
