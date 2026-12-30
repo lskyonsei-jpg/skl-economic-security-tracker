@@ -158,7 +158,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&h.matches(':hover,:
 CUR = 'aria-current="page"'
 M_ONLY = ' class="m-only"'   # 휴대폰 서랍 메뉴에만 보이는 항목
 # 페이지 머리와 첫 화면의 사진(Gemini 생성, 2026-12-30). 자료가 아니라 분위기용이므로 설명 글을 붙이지 않는다.
-PHOTO = {"MIC 2.0": "mic.jpg", "TW": "telecom.jpg", "Reconnection Dynamics": "reconnection.jpg", "ip_risk.html": "industrial.jpg", "subsea.html": "subsea.jpg", "research_security.html": "research.jpg",
+PHOTO = {"MIC 2.0": "mic.jpg", "6G Competition": "telecom.jpg", "Reconnection Dynamics": "reconnection.jpg", "ip_risk.html": "industrial.jpg", "subsea.html": "subsea.jpg", "research_security.html": "research.jpg",
          "ai_coop.html": "ai.jpg", "records.html": "ai.jpg", "review.html": "ai.jpg"}
 PHOTO_Y = {"industrial.jpg": 84, "subsea.jpg": 88, "research.jpg": 66, "ai.jpg": 14}   # 페이지 머리에서 보일 세로 위치(%)
 TOC_RE = re.compile(r'id="(fig-[^"]+)"><div class="panel-head"><h2 class="panel-title"><span class="fig">(.*?)</span>(.*?)</h2>')
@@ -349,7 +349,7 @@ def render_report(report: Report) -> str:
 PANELS = [
     ("03", "subsea.html", "Securitization of Subsea Infrastructure", "Subsea Cables"),
     ("01", "ip_risk.html", "Distortive Industrial Policy Tracker", "GTA × BSV"),
-    ("", "", "Telecommunication War", "TW"),
+    ("", "", "Telecommunication War", "6G Competition"),
     ("02", "ai_coop.html", "Korea–U.S. AI Cooperation Tracker", "AI Cooperation"),
     ("06", "reconnection_semiconductors.html" if READY6 else "", "Fragmentation and Reconnection", "Reconnection Dynamics"),
     ("", "", "Military Industry Complex 2.0", "MIC 2.0"),
