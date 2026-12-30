@@ -24,7 +24,7 @@
 .voyage .bg { animation: none; }
 .voyage canvas.bg { display: block; opacity: 0; transition: opacity .6s; }
 .live .voyage canvas.bg { opacity: 1; }
-.long .voyage { height: 1500vh; }
+.long .voyage { height: 1390vh; }   /* voyage.js 의 SCROLL 마지막 값 + 1 */
 .long .voyage .home { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 0; }
 .long .site-nav { position: fixed; }
 .voyage .home::before { background: linear-gradient(180deg, rgba(28, 38, 176, .5) 0, rgba(28, 38, 176, 0) 20%); }
@@ -42,13 +42,15 @@
 .stop .s { display: block; padding: 5px 20px 20px; font-size: 13pt; line-height: 1.4; }
 .stop:focus-visible { outline: 3px solid #ff7a6b; outline-offset: 4px; }
 .long .stops { display: block; padding: 0; }
-.long .stop { position: fixed; z-index: 3; top: 50%; left: clamp(28px, 5.5vw, 110px); width: clamp(300px, 27vw, 460px); visibility: hidden; opacity: 0; transform: translate(-36px, -50%); transition: opacity .3s, transform .45s cubic-bezier(.2, .7, .2, 1), visibility 0s .3s; }
-.long .stop:nth-child(even) { left: auto; right: clamp(28px, 5.5vw, 110px); transform: translate(36px, -50%); }
-.long .stop.on { visibility: visible; opacity: 1; transform: translate(0, -50%); transition: opacity .3s, transform .45s cubic-bezier(.2, .7, .2, 1); }
+.long .stop { position: fixed; z-index: 3; top: 50%; left: clamp(28px, 5.5vw, 110px); width: clamp(300px, 27vw, 460px); visibility: hidden; opacity: 0; filter: blur(14px); transform: translateY(-50%); }
+/* 움직임은 장면이 그려진 뒤(body.live)에만 건다. 목록에서 장면 위로 자리를 옮기는 순간에는 바로 숨어야 한다 */
+.live .stop { transition: opacity .6s ease-out, filter .6s ease-out, visibility 0s .6s; }
+.long .stop:nth-child(even) { left: auto; right: clamp(28px, 5.5vw, 110px); }
+.long .stop.on { visibility: visible; opacity: 1; filter: none; }
+.live .stop.on { transition: opacity .6s ease-out, filter .6s ease-out; }
 @media (max-aspect-ratio: 8999/10000) {   /* 세로 화면은 장면이 위, 박스가 아래에 놓인다 */
-  .long .stop { top: auto; bottom: max(22px, env(safe-area-inset-bottom)); left: 20px; width: min(76vw, 420px); transform: translate(-28px, 0); }
-  .long .stop:nth-child(even) { left: auto; right: 20px; transform: translate(28px, 0); }
-  .long .stop.on { transform: none; }
+  .long .stop { top: auto; bottom: max(22px, env(safe-area-inset-bottom)); left: 20px; width: min(76vw, 420px); transform: none; }
+  .long .stop:nth-child(even) { left: auto; right: 20px; }
   .stop .n { padding: 13px 16px 0; } .stop b { font-size: 14pt; } .stop .s { padding: 3px 16px 14px; }
 }
 @media (max-height: 520px) and (min-aspect-ratio: 9/10) { .long .stop { width: 250px; top: 56%; } .stop .s { display: none; } .stop .n { padding: 10px 14px 12px; } .stop b { font-size: 13pt; } }
