@@ -14,7 +14,7 @@
 
 - 비밀값(GTA·Anthropic 키)을 읽거나 출력하거나 커밋하지 않는다. 사람이 GitHub Secrets 에 직접 넣는다.
 - `cache/`, `output/`, `site/`, `logs/`, `.venv/`, `data/`(seed·decisions 제외)를 커밋하지 않는다.
-- 로컬 실행 절차·스크립트(.cmd, .ps1)를 만들지 않는다. 실행은 GitHub Actions 가 한다.
+- 매일 수집과 배포는 GitHub Actions 가 한다. 로컬 재현 절차는 `문서/재현절차.md`, 도구는 `tools/` 에만 둔다(2026-12-30). .cmd, .ps1 은 만들지 않는다.
 - 근거 없는 수정을 하지 않는다. 바꾸기 전에 README·코드북·로그로 실제 동작을 확인한다.
 
 ## 판단권
@@ -39,5 +39,6 @@
 ## 실행 환경
 
 - 실행은 GitHub Actions(`.github/workflows/pipeline.yml`). CI 는 Python 3.11 — f-string 표현식에 백슬래시 금지.
-- 로컬 확인은 `.venv/Scripts/python.exe` 로 `pages/publish_site.py` 만. `PYTHONUTF8=1` 필수. Release `state` 의 `master.parquet`·`logs`·`reference` 가 `cache/`·`logs/`·`data/reference/` 에 있어야 한다.
+- 로컬 확인은 `문서/재현절차.md` 를 따른다. `PYTHONUTF8=1` 필수. 보관함 자료는 `tools/fetch_state.py` 가 제자리에 놓는다.
+- 장면 소스(`assets/voyage/*.js`)를 고치면 `tools/scene/build.mjs` 로 묶고 `voyage.min.js` 를 함께 커밋한다.
 - Bash 도구는 파이썬 삼중따옴표가 든 히어독을 못 넘긴다 → 패치 스크립트는 파일로 쓰고 실행한다.

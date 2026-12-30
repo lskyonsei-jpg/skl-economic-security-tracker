@@ -1,0 +1,19 @@
+{
+  "name": "skl-tracker-scene-tools",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "still": "node still.mjs",
+    "start-photo": "node start_photo.mjs",
+    "night": "node night.mjs"
+  },
+  "dependencies": {
+    "all-the-cities": "3.1.0",
+    "esbuild": "0.28.2",
+    "playwright-core": "1.66.1",
+    "three": "0.188.0",
+    "topojson-client": "3.1.0",
+    "world-atlas": "2.0.2"
+  }
+}
