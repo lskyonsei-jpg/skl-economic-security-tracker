@@ -162,8 +162,8 @@ def hero_net() -> tuple[str, str]:
     W, H, X = 760, 760, (215, 560)
     Y = [{n: 20 + (j + .5) * (H - 40) / len(o) for j, n in enumerate(o)} for o in order]
     mid = sum(X) / 2
-    out = [f'<path d="M{X[0]} {Y[0][u]:.1f}C{mid} {Y[0][u]:.1f} {mid} {Y[1][k]:.1f} {X[1]} {Y[1][k]:.1f}" fill="none" stroke="#66738a" stroke-width="{.8 + .9 * c:.1f}" opacity=".5"/>' for (u, k), c in pair.items()]
-    for i, colour, side, anchor in ((0, "#5e9df2", -1, "end"), (1, "#d5dbe4", 1, "start")):
+    out = [f'<path d="M{X[0]} {Y[0][u]:.1f}C{mid} {Y[0][u]:.1f} {mid} {Y[1][k]:.1f} {X[1]} {Y[1][k]:.1f}" fill="none" stroke="#7c85e6" stroke-width="{.8 + .9 * c:.1f}" opacity=".5"/>' for (u, k), c in pair.items()]
+    for i, colour, side, anchor in ((0, "#8fd0ff", -1, "end"), (1, "#fbf3e4", 1, "start")):
         for n, y in Y[i].items():
             r = 2.5 + 2 * deg[i][n] ** .5
             out.append(f'<circle cx="{X[i]}" cy="{y:.1f}" r="{r:.1f}" fill="{colour}"/><text x="{X[i] + side * (r + 8):.1f}" y="{y + 6:.1f}" text-anchor="{anchor}">{html.escape(n)}</text>')

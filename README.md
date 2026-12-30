@@ -26,7 +26,7 @@
 
 | 화면 | 내용 | 코드 |
 |---|---|---|
-| `index.html` | 첫 화면: 사진, 이름, 고정 링크만 둔 한 화면 (2026-12-30 개편, `assets/landing.css`) | `pages/publish_site.py` |
+| `index.html` | 첫 화면: 전폭 사진과 큰 이름만 둔 한 화면. 링크는 휴대폰에서만 보인다 (2026-12-30 개편, `assets/landing.css`) | `pages/publish_site.py` |
 | `projects.html` | 프로젝트 목록(비공개 사이트). `publish_site.PANELS` 에 한 줄을 넣으면 목록에 한 줄이 는다 | `pages/publish_site.py` |
 | `ip_risk.html` 패널 1 | Distortive Industrial Policy Tracker — GTA(매일 API) × BSV ideal point × IMF DOTS·WDI. 산점도·회귀, 블록 구성 (지도·순위·추이·HS 필터는 2026-10-22 삭제) | `pages/ip_risk_site.py`(자료) + `pages/ip_risk_template.html`(패널 CSS·본문·스크립트) |
 | `ai_coop.html` 패널 2 | 한미 AI 협력 트래커 Dashboard — 거래 타임라인(단계별 날짜, 같은 거래는 선으로 연결, 점 클릭 → 거래 목록의 그 행), 단계(lifecycle)별 건수, 이행 사다리(첫 관측 단계 → 현재 단계), 분야×단계, 주체 조합 | `pages/ai_coop_site.py` |

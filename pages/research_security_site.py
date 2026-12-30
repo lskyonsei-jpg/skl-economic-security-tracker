@@ -19,8 +19,8 @@ import figure
 SEED = Path(__file__).resolve().parents[1] / "data" / "seed" / "research_security" / "research_security_20261229.json"
 FONT = "'Pretendard Variable','Malgun Gothic','Noto Sans KR','Apple SD Gothic Neo',sans-serif"
 INK, SUB, MUTE, GRID = "var(--title)", "var(--ink-2)", "var(--muted)", "var(--line)"
-MARK = "#d0d0d0"
-US = "#5e9df2"
+MARK = "#ece4dc"
+US = "#8fd0ff"
 # 기준: (축, 자리, 열 이름, 값 이름(0, 1))
 CRIT = [("t", 0, "경제안보 포함", ("안보 중심", "경제안보 포함")), ("t", 1, "특정국 지목", ("비지목", "특정국 지목")),
         ("s", 0, "지정 분야 한정", ("연구 전반", "지정 분야")), ("s", 1, "제한", ("위험관리", "제한")),
@@ -155,7 +155,7 @@ def _logic(d: dict, m: bool = False) -> str:
         return mix(mix(a, b, p), c, q) * sp, mix(mix(1.1, 1.5, p), 1.75, q) * (.62 if m else 1)
 
     gid, tip = ("rs-fm", 'x2="0" y2="1"') if m else ("rs-f", 'x2="1" y2="0"')
-    shade = f'<linearGradient id="{gid}" x1="0" y1="0" {tip} gradientUnits="objectBoundingBox"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#8a8a8a"/></linearGradient>'
+    shade = f'<linearGradient id="{gid}" x1="0" y1="0" {tip} gradientUnits="objectBoundingBox"><stop offset="0" stop-color="#fbf3e4"/><stop offset="1" stop-color="#949cec"/></linearGradient>'
     out.append(f"<defs>{shade}</defs>")
     steps = [L * k / 70 for k in range(71)]
     for i in range(N):
@@ -166,7 +166,7 @@ def _logic(d: dict, m: bool = False) -> str:
     stage = [("연구", "지식, 인력"), ("기업", "지분, 기술"), ("교역", "물자, 장비")]
     ways = [("흩어진 가닥", 11, 8.5, 1.8), ("묶음", 5, 15, 7), ("덩어리", 1, 0, 46)]
     passes = [lambda j: j % 4 != 1, lambda j: j in (1, 3), lambda j: False]
-    inks = ["#ffffff", "#c6c6c6", "#9e9e9e"]
+    inks = ["#fbf3e4", "#e0dae2", "#aab0ee"]
     for n, u in enumerate(us):
         _, cnt, gap, w = ways[n]
         k = .6 if m else 1
@@ -180,7 +180,7 @@ def _logic(d: dict, m: bool = False) -> str:
                 out.append(f'<path d="M{P(u + du, gate)}L{P(u + du, end)}" fill="none" stroke="{inks[n]}" stroke-width="{w * k * .8:.1f}" opacity=".5"/>')
         half = 62 * k
         dash = ("2 7" if m else "3 11", "15 6" if m else "25 9", "")[n]
-        out.append(f'<path d="M{P(u - half, gate)}L{P(u + half, gate)}" stroke="#ffffff" stroke-width="{4 if m else 6}"' + (f' stroke-dasharray="{dash}"' if dash else "") + ' fill="none"/>')
+        out.append(f'<path d="M{P(u - half, gate)}L{P(u + half, gate)}" stroke="#fbf3e4" stroke-width="{4 if m else 6}"' + (f' stroke-dasharray="{dash}"' if dash else "") + ' fill="none"/>')
         no, g, how = names[n]
         a, b = stage[n]
         if m:
@@ -195,13 +195,13 @@ def _logic(d: dict, m: bool = False) -> str:
         ua, ub = us[a] - 74 * k, us[b] + 74 * k
         if m:
             va, vb, vm = gate - 6, gate - 6, gate - 30
-            out.append(f'<path d="M{P(ua, va)}C{P(ua - 40, vm)} {P(ub + 60, vm)} {P(ub + 4, vb)}" fill="none" stroke="#fff" stroke-width="1.4" stroke-dasharray="5 4"/>')
-            out.append(f'<path d="M{P(ub + 11, vb - 7)}L{P(ub + 3, vb)}L{P(ub + 13, vb + 2)}" fill="none" stroke="#fff" stroke-width="1.4"/>')
+            out.append(f'<path d="M{P(ua, va)}C{P(ua - 40, vm)} {P(ub + 60, vm)} {P(ub + 4, vb)}" fill="none" stroke="#fbf3e4" stroke-width="1.4" stroke-dasharray="5 4"/>')
+            out.append(f'<path d="M{P(ub + 11, vb - 7)}L{P(ub + 3, vb)}L{P(ub + 13, vb + 2)}" fill="none" stroke="#fbf3e4" stroke-width="1.4"/>')
             out.append(_t(186, (ua + ub) / 2 + 12, label.replace(", 초기 기업", ""), 13, INK))
         else:
             va, vm = gate - 22, gate - 122
-            out.append(f'<path d="M{P(ua, va)}C{P(ua - 50, vm)} {P(ub + 90, vm)} {P(ub, va - 6)}" fill="none" stroke="#fff" stroke-width="2" stroke-dasharray="7 6"/>')
-            out.append(f'<path d="M{P(ub + 17, va - 16)}L{P(ub - 1, va - 5)}L{P(ub + 4, va - 25)}" fill="none" stroke="#fff" stroke-width="2"/>')
+            out.append(f'<path d="M{P(ua, va)}C{P(ua - 50, vm)} {P(ub + 90, vm)} {P(ub, va - 6)}" fill="none" stroke="#fbf3e4" stroke-width="2" stroke-dasharray="7 6"/>')
+            out.append(f'<path d="M{P(ub + 17, va - 16)}L{P(ub - 1, va - 5)}L{P(ub + 4, va - 25)}" fill="none" stroke="#fbf3e4" stroke-width="2"/>')
             out.append(_t((ua + ub) / 2, c0 + gate - 112, label, 21, INK, "middle"))
     if m:
         out.append(f'<path d="M{P(30, end)}L{P(L - 30, end)}" stroke="{SUB}" stroke-width="1.2"/>' + _t(W - 2, 18, "상대국", 14, INK, "end"))
@@ -239,7 +239,7 @@ def _net(d: dict, kind: str) -> str:
         L = math.hypot(x1 - x0, y1 - y0)
         ux, uy = (x1 - x0) / L, (y1 - y0) / L
         us = b == "USA"
-        col, w = (US if us else "#b8b8b8"), (5 if kind == "n" else 2.2)
+        col, w = (US if us else "#ccc9ec"), (5 if kind == "n" else 2.2)
         bend = 0 if kind == "n" else 34
         mx, my = (x0 + x1) / 2 - uy * bend, (y0 + y1) / 2 + ux * bend
         dx, dy = x1 - mx, y1 - my
@@ -252,7 +252,7 @@ def _net(d: dict, kind: str) -> str:
         out.append(f'<g data-e="{a} {b}">{g}<title>{html.escape(f"{nm.get(a, a)}, {nm.get(b, b)}: {doc}")}</title></g>')
     for c in ids + (["G7"] if kind == "n" else []):
         (x, y), q = pos[c], rad(c)
-        fill = US if c == "USA" else "#ffffff"
+        fill = US if c == "USA" else "#fbf3e4"
         out.append(f'<g data-c="{c}"><circle cx="{x}" cy="{y}" r="{q + 10}" fill="transparent"/><circle cx="{x}" cy="{y}" r="{q}" fill="{fill}" stroke="var(--bg)" stroke-width="3"/>'
                    + f'<text x="{x}" y="{y - q - 10}" font-size="22" fill="{INK}" text-anchor="middle" stroke="var(--bg)" stroke-width="6" paint-order="stroke">{nm.get(c, c)}</text></g>')
     label = {"n": ("동조화", "합의와 규범에 맞춤"), "r": ("모방", "먼저 만든 제도를 참고")}[kind]

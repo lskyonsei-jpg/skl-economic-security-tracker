@@ -154,9 +154,10 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&m.classList.contain
 
 CUR = 'aria-current="page"'
 M_ONLY = ' class="m-only"'   # 휴대폰 서랍 메뉴에만 보이는 항목
-# 페이지 머리와 첫 화면의 사진(Gemini 생성, 2026-12-29). 자료가 아니라 분위기용이므로 설명 글을 붙이지 않는다.
+# 페이지 머리와 첫 화면의 사진(Gemini 생성, 2026-12-30). 자료가 아니라 분위기용이므로 설명 글을 붙이지 않는다.
 PHOTO = {"ip_risk.html": "industrial.jpg", "subsea.html": "subsea.jpg", "research_security.html": "research.jpg",
          "ai_coop.html": "ai.jpg", "records.html": "ai.jpg", "review.html": "ai.jpg"}
+PHOTO_Y = {"industrial.jpg": 84, "subsea.jpg": 88, "research.jpg": 62, "ai.jpg": 14}   # 페이지 머리에서 보일 세로 위치(%)
 TOC_RE = re.compile(r'id="(fig-[^"]+)"><div class="panel-head"><h2 class="panel-title"><span class="fig">(.*?)</span>(.*?)</h2>')
 
 
@@ -211,7 +212,7 @@ def page(title: str, hero: str, body: str, *, current: str = "", asof: str | Non
         when = f'<p class="asof">Last Updated {html.escape(asof)}</p>' if asof else ""
         photo = PHOTO.get(current, "texture.jpg")
         head = f'\n<link rel="preload" as="image" href="{up}img/{photo}">' + head
-        hero = f'<header class="hero" style="--ph:url({up}img/{photo})"><div class="wrap">{hero}{when}</div></header>\n'
+        hero = f'<header class="hero" style="--ph:url({up}img/{photo});--py:{PHOTO_Y.get(photo, 50)}%"><div class="wrap">{hero}{when}</div></header>\n'
     return f"""<!doctype html>
 <html lang="ko">
 <head>
@@ -358,13 +359,15 @@ def render_projects(asof: dict[str, str]) -> str:
     return page(f"Projects · {SITE_TITLE}", "<h1>Projects</h1>", f'<main class="wrap projs">{rows}</main>', current="projects.html", asof="")
 
 
+# 첫 화면 영상: 사진을 먼저 보이고, 넓은 화면에서만 내려받아 재생할 수 있게 되면 겹쳐 보인다.
+# 움직임 줄이기 설정, 데이터 절약, 휴대폰에서는 받지 않는다.
 def render_index(asof: str) -> str:
-    """첫 화면: 사진과 이름, 고정된 링크만 둔 한 화면(2026-12-30). 프로젝트를 여기에 늘어놓지 않는다."""
+    """첫 화면: 전폭 사진과 이름만 둔 한 화면(2026-12-30). 프로젝트를 여기에 늘어놓지 않는다.
+    링크는 상단 메뉴가 없는 휴대폰에서만 보인다."""
     pending = ai_coop_site.pending_proposals() if in_scope("2") else []
     links = [("ai_coop.html", "AI Cooperation")] if SCOPE == "public" else [("projects.html", "Projects")]
     links += ADMIN_PAGES + ([("review.html", f"Review ({len(pending)})")] if pending else [])
     photo = "ai.jpg" if SCOPE == "public" else "hero.jpg"
-    words = " ".join(HERO_WORDS[SCOPE][:-1]), HERO_WORDS[SCOPE][-1]
     return f"""<!doctype html>
 <html lang="ko">
 <head>
@@ -378,13 +381,13 @@ def render_index(asof: str) -> str:
 <link rel="stylesheet" href="landing.css?v={asset_v('landing.css')}">
 </head>
 <body class="ln">
-{nav("index.html")}
-<main class="home" style="background-image:url(img/{photo})">
-<h1><span>{html.escape(words[0])}</span><span>{words[1]}</span></h1>
-<p class="when">Last Updated {html.escape(asof)}</p>
+{nav("index.html").replace(f">{html.escape(SITE_TITLE)}</a>", ">SKL</a>", 1)}
+<main class="home{" pale" if SCOPE == "public" else ""}">
+<img class="bg" src="img/{photo}" alt="">
+<div class="cap"><h1 style="--n:{max(map(len, HERO_WORDS[SCOPE]))}">{"".join(f"<span>{html.escape(w)}</span>" for w in HERO_WORDS[SCOPE])}</h1>
+<p class="when">Last Updated {html.escape(asof)}</p></div>
 <nav class="go" aria-label="Sections">{"".join(f'<a href="{h}">{t}</a>' for h, t in links)}</nav>
 </main>
-{footer()}
 </body>
 </html>
 """
@@ -488,7 +491,7 @@ def render_codebook() -> str:
     for text in (panels, gta):
         if text.strip():
             parts.append(collapse_h2(md_to_html_plain(text)))
-    body = (f'<section class="section"><div class="wrap"><div class="codebook">{"".join(parts)}</div></div></section>')
+    body = (f'<section class="section"><div class="wrap"><div class="codebook">{"".join(parts)}<p class="small credit">Photos generated with Gemini.</p></div></div></section>')
     return page(f"Codebook · {SITE_TITLE}", '<h1>Codebook</h1>', body, current="codebook.html", asof="")
 
 

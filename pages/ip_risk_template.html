@@ -13,7 +13,7 @@
 .scatter text{font-size:21px;fill:var(--ink)}
 .scatter text.sub{fill:var(--ink-2)}
 .scatter text.title{font-weight:400}
-.scatter text.iso{font-weight:700;letter-spacing:.02em;paint-order:stroke;stroke:#fff;stroke-width:5px;stroke-linejoin:round}
+.scatter text.iso{font-weight:700;letter-spacing:.02em;paint-order:stroke;stroke:#fbf3e4;stroke-width:5px;stroke-linejoin:round}
 .scatter circle.dot{cursor:pointer}
 .scatter .axis{stroke-width:1.4}
 .figure>.table{overflow-x:auto}
@@ -28,7 +28,7 @@
 .composition-wrap svg{display:block;width:100%;height:auto}
 .comp-axis{font-size:21px;fill:var(--ink-2)}
 .comp-title{font-size:23px;font-weight:700;fill:var(--ink)}
-.comp-label{font-size:20px;fill:#fff}
+.comp-label{font-size:20px;fill:#fbf3e4}
 .comp-na-label{font-size:20px;fill:var(--ink)}
 .comp-legend{display:flex;gap:22px;flex-wrap:wrap;padding:14px 0 0;color:var(--ink-2)}
 .comp-legend i{display:inline-block;width:18px;height:18px;margin-right:8px;vertical-align:-2px}
@@ -119,7 +119,7 @@ function isoLabels(items,picks,pl,pr,oy,plotB){const W=42,H=18,put=[],segs=[];le
  return rings+lines+words}
 function pickCountStep(mx){for(const st of [1,2,5,10,20,25,50,100,200,250,500,1000,2000,2500,5000,10000]){if(Math.ceil(mx/st)<=5)return st}return 20000}
 function scatterPanel(svgId,key){const svg=$('#'+svgId),gap=34,subW=(1000-36-gap*2-12)/2,oy=74,plotH=330,plotB=oy+plotH;let out='';const stats=[];
-[['United States of America','미국',0,tok('--mint-deep'),'#ffffff',tok('--mint-deep')],['China','중국',1,tok('--coral'),tok('--ink'),tok('--coral-deep')]].forEach(([imp,label,idx,color,labelColor,lineColor])=>{
+[['United States of America','미국',0,tok('--mint-deep'),'#fbf3e4',tok('--mint-deep')],['China','중국',1,tok('--coral'),tok('--ink'),tok('--coral-deep')]].forEach(([imp,label,idx,color,labelColor,lineColor])=>{
  const ox=36+gap+idx*(subW+gap),pl=ox+86,pr=ox+subW-10,plotW=pr-pl;
  const pooled=poolRows(imp,state.yearFrom,state.yearTo,key);
  const ranked=pooled.slice().sort((a,b)=>(b.trade_share??-1)-(a.trade_share??-1));
@@ -143,7 +143,7 @@ function scatterPanel(svgId,key){const svg=$('#'+svgId),gap=34,subW=(1000-36-gap
   out+=`<line x1="${x(x0).toFixed(1)}" y1="${y(y0).toFixed(1)}" x2="${x(x1v).toFixed(1)}" y2="${y(y1v).toFixed(1)}" stroke="${lineColor}" stroke-width="3.5" stroke-dasharray="10,6" opacity=".95"/>`}
  const items=rows.map(r=>({r,rad:rOf(r[state.sizevar]),cx:x(r[key]),cy:y(r.exposed_count)}));
  const byRad=items.slice().sort((a,b)=>b.rad-a.rad);
- out+=byRad.map(it=>`<circle class="dot" cx="${it.cx.toFixed(1)}" cy="${it.cy.toFixed(1)}" r="${it.rad.toFixed(1)}" fill="${color}" fill-opacity=".9" stroke="#fff" stroke-width="1.4" data-tip="${esc(it.r.affected_country)}|${it.r[key].toFixed(3)}|${it.r.exposed_count.toLocaleString()}|${esc(fmtSize(it.r[sizeKey()],sizeKey()))}"></circle>`).join('');
+ out+=byRad.map(it=>`<circle class="dot" cx="${it.cx.toFixed(1)}" cy="${it.cy.toFixed(1)}" r="${it.rad.toFixed(1)}" fill="${color}" fill-opacity=".9" stroke="#fbf3e4" stroke-width="1.4" data-tip="${esc(it.r.affected_country)}|${it.r[key].toFixed(3)}|${it.r.exposed_count.toLocaleString()}|${esc(fmtSize(it.r[sizeKey()],sizeKey()))}"></circle>`).join('');
  // ISO3 라벨은 10개만: 크기 지표를 골랐으면 가장 큰 원, 동일 크기면 건수 상위.
  out+=isoLabels(items,labelPick(items,byRad),pl,pr,oy,plotB);
  out+=`<text class="sub" x="${ox+subW/2}" y="${plotB+66}" text-anchor="middle">BSV ideal point (친중 ← → 친미)</text>`});
@@ -168,7 +168,7 @@ function welch(a,b){if(!a||!b||a.n<2||b.n<2)return null;
  const t=(a.mean-b.mean)/Math.sqrt(den),df=den*den/((va*va)/(a.n-1)+(vb*vb)/(b.n-1));
  return{t,df,p:pFromT(t,df),diff:a.mean-b.mean}}
 function blocPanel(svgId){const svg=$('#'+svgId),gap=34,subW=(1000-36-gap*2-12)/2,oy=74,plotH=330,plotB=oy+plotH;let out='';const stats=[];
- [['United States of America','미국',0,tok('--mint-deep'),'#ffffff',tok('--mint-deep')],['China','중국',1,tok('--coral'),tok('--ink'),tok('--coral-deep')]].forEach(([imp,label,idx,color,labelColor,lineColor])=>{
+ [['United States of America','미국',0,tok('--mint-deep'),'#fbf3e4',tok('--mint-deep')],['China','중국',1,tok('--coral'),tok('--ink'),tok('--coral-deep')]].forEach(([imp,label,idx,color,labelColor,lineColor])=>{
   const ox=36+gap+idx*(subW+gap),pl=ox+86,pr=ox+subW-10,plotW=pr-pl;
   const pooled=poolRows(imp,state.yearFrom,state.yearTo,'fed_bloc');
   const ranked=pooled.slice().sort((a,b)=>(b.trade_share??-1)-(a.trade_share??-1));
@@ -192,7 +192,7 @@ function blocPanel(svgId){const svg=$('#'+svgId),gap=34,subW=(1000-36-gap*2-12)/
   const jit=iso=>{let h=0;for(let i=0;i<iso.length;i++)h=(h*31+iso.charCodeAt(i))%1000;return (h/1000-.5)*bandW*.72};
   const items=rows.map(r=>{const i=BLOCS.findIndex(([k])=>k===r.fed_bloc);return{r,rad:rOf(r[state.sizevar]),cx:cx0(i<0?1:i)+jit(r.affected_iso3),cy:y(r.exposed_count)}});
   const byRad=items.slice().sort((a,b)=>b.rad-a.rad);
-  out+=byRad.map(it=>`<circle class="dot" cx="${it.cx.toFixed(1)}" cy="${it.cy.toFixed(1)}" r="${it.rad.toFixed(1)}" fill="${color}" fill-opacity=".85" stroke="#fff" stroke-width="1.4" data-tip="${esc(it.r.affected_country)}|${esc(BLOCS.find(([k])=>k===it.r.fed_bloc)?.[1]??'분류없음')}|${it.r.exposed_count.toLocaleString()}|${esc(fmtSize(it.r[sizeKey()],sizeKey()))}"/>`).join('');
+  out+=byRad.map(it=>`<circle class="dot" cx="${it.cx.toFixed(1)}" cy="${it.cy.toFixed(1)}" r="${it.rad.toFixed(1)}" fill="${color}" fill-opacity=".85" stroke="#fbf3e4" stroke-width="1.4" data-tip="${esc(it.r.affected_country)}|${esc(BLOCS.find(([k])=>k===it.r.fed_bloc)?.[1]??'분류없음')}|${it.r.exposed_count.toLocaleString()}|${esc(fmtSize(it.r[sizeKey()],sizeKey()))}"/>`).join('');
   BLOCS.forEach(([k],i)=>{const g=groups[k];if(!g)return;const py=y(Math.min(g.mean,yMax));
    out+=`<line x1="${(cx0(i)-bandW*.42).toFixed(1)}" x2="${(cx0(i)+bandW*.42).toFixed(1)}" y1="${py.toFixed(1)}" y2="${py.toFixed(1)}" stroke="${lineColor}" stroke-width="3.5" opacity=".95"/>`});
   out+=isoLabels(items,labelPick(items,byRad),pl,pr,oy,plotB);
