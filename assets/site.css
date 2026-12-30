@@ -593,3 +593,43 @@ body:not(.ln) :is(.fig-src, .fig-tools > *) { font-size: 13pt !important; }
   .api-table { min-width: 860px; }
   .panel-body td:first-child { min-width: 130px; }
 }
+
+/* Admin (2026-12-30): 비공개 사이트의 SKL 계정만 연다 */
+.credit { margin: 40px 0 60px; color: var(--muted); }
+.adm { padding-top: 12px; padding-bottom: 90px; }
+.adm h2 { margin: 52px 0 18px; font-size: 20px; }
+.adm .muted { color: var(--muted); }
+.adm .msg { margin: 28px 0 0; padding: 12px 16px; border: 1px solid var(--line-strong); }
+.adm .msg.err { border-color: var(--coral); }
+.adm td { vertical-align: middle; }
+.adm td form { display: inline-flex; gap: 8px; align-items: center; margin: 0 8px 0 0; }
+.adm input:not([type=hidden]) { padding: 9px 12px; border: 1px solid var(--line-strong); background: var(--bg); color: var(--ink); font: inherit; }
+.adm input::placeholder { color: var(--muted); opacity: 1; }
+.adm-new { max-width: 460px; }
+.adm-new label { display: block; margin: 0 0 16px; color: var(--ink-2); }
+.adm-new label input { display: block; width: 100%; margin-top: 6px; }
+.adm-colors { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 28px 24px; }
+.adm-colors.main { grid-template-columns: repeat(3, 1fr); }
+.adm-colors div { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.adm-colors i { height: 84px; margin-bottom: 8px; border: 1px solid var(--line-strong); }
+.adm-colors.main i { height: 180px; }
+.adm-colors b { font-weight: 600; color: var(--title); }
+.adm-colors code { padding: 0; border: 0; background: none; color: var(--ink); }
+.adm-refs { display: flex; flex-wrap: wrap; gap: 28px 24px; margin-bottom: 36px; }
+.adm-refs figure { margin: 0; }
+.adm-refs img { display: block; height: 300px; width: auto; max-width: 100%; object-fit: cover; }
+.adm-refs figcaption { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-top: 10px; }
+@media (max-width: 600px) { .adm-colors.main { gap: 14px; } .adm-colors.main i { height: 110px; } .adm-refs img { height: auto; width: 100%; } }
+@media (max-width: 600px) { #accounts :is(th, td):nth-child(2) { display: none; } #accounts td form { display: flex; margin: 6px 0; } #accounts td input[type=password] { min-width: 0; width: 100%; } .adm .btn { white-space: nowrap; } }
+
+/* Projects 펼침 메뉴 (2026-12-30): 768px 이상에서 커서나 키보드 초점으로 연다. 휴대폰 서랍에는 넣지 않는다 */
+.has-sub .sub { display: none; }
+@media (min-width: 768px) {
+  .has-sub { position: relative; display: flex; align-items: center; height: 68px; }
+  .has-sub .sub { display: block; position: absolute; top: 100%; left: 0; margin: -14px 0 0 -22px; padding-top: 14px; visibility: hidden; opacity: 0; transition: opacity .18s, visibility 0s .18s; }
+  .has-sub .sub > div { padding: 12px 0; background: var(--surface-2); }
+  .has-sub:not(.off):is(:hover, :focus-within) .sub { visibility: visible; opacity: 1; transition: opacity .18s; }
+  .menu .sub a { display: block; padding: 9px 40px 9px 22px; border: 0; white-space: nowrap; }
+  .menu .sub a:hover, .menu .sub a:focus-visible { background: var(--line); }
+  .menu .sub a[aria-current="page"] { border: 0; box-shadow: inset 3px 0 var(--accent); }
+}

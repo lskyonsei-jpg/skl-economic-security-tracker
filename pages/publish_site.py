@@ -7,7 +7,7 @@ GitHub Pages 로 올린다(2026-10-22, Cloudflare Pages 에서 이전).
   site/
     index.html              첫 화면(사진, 이름, 고정 링크). landing.css. 프로젝트 목록은 projects.html
     ip_risk.html, ai_coop.html, records.html, review.html, data.html
-    codebook.html           문서/코드북_패널.md + 문서/코드북.md 를 접힌 절로
+    admin.html, admin_design.html, codebook.html   비공개 사이트의 Admin(SKL 계정만). codebook 은 문서/코드북_패널.md + 문서/코드북.md
     r/<stamp>.html          변경 리포트 하나
 
 markdown 변환은 markdown 라이브러리에 맡긴다. 직접 짜지 않는 이유는 리포트
@@ -93,7 +93,8 @@ NAV = [("ip_risk.html", "Industrial Policy"), ("ai_coop.html", "AI Cooperation")
 # 하위 메뉴가 있는 항목(2026-12-24). 단추를 누르면 아래로 펼친다.
 RECONNECTION = [("reconnection_semiconductors.html", "Semiconductors", "반도체"),
                 ("reconnection_rare_earths.html", "Rare Earths", "희토류")]
-ADMIN_PAGES = [("data.html", "Data"), ("codebook.html", "Codebook")]
+# Admin(비공개 사이트, SKL 계정만): 계정, 색과 레퍼런스 사진, 코드북. 접근은 functions/_middleware.js 가 막는다(2026-12-30).
+ADMIN_TABS = [("/admin", "Accounts"), ("/admin_design", "Design"), ("/codebook", "Codebook")]
 PANEL2_PAGES = ("ai_coop.html", "records.html", "review.html")   # AI Cooperation 아래 Dashboard · Records · Review 탭
 HOME_ICON = ('<svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5v8a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1z" '
              'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>')
@@ -149,7 +150,9 @@ const q=matchMedia('(max-width: 767.98px)');
 const set=o=>{b.setAttribute('aria-expanded',o);m.classList.toggle('open',o);m.inert=q.matches&&!o};set(false);q.addEventListener('change',()=>set(false));
 b.addEventListener('click',()=>set(b.getAttribute('aria-expanded')!=='true'));
 document.addEventListener('click',e=>{if(!e.target.closest('.site-nav'))set(false)});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&m.classList.contains('open')){set(false);b.focus()}});})()</script>"""
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&m.classList.contains('open')){set(false);b.focus()}});
+const h=document.querySelector('.has-sub');if(h){const off=v=>h.classList.toggle('off',v);for(const v of ['mouseenter','mouseleave'])h.addEventListener(v,()=>off(false));h.addEventListener('focusout',e=>{if(!h.contains(e.relatedTarget))off(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&h.matches(':hover,:focus-within')){if(h.contains(document.activeElement))h.firstElementChild.focus();off(true)}})}})()</script>"""
 
 
 CUR = 'aria-current="page"'
@@ -168,11 +171,13 @@ def nav(current: str) -> str:
 
     if SCOPE == "public":
         items = "".join(link(h, t) for h, t in NAV if in_scope(PANEL_OF[h]))
-    else:   # 프로젝트가 늘어도 메뉴는 그대로다. 목록은 projects.html 에만 있다(2026-12-30)
-        items = f'<a href="projects.html"{chr(32) + CUR if current == "projects.html" or current in PANEL_OF else ""}>Projects</a>'
-    items += '<hr class="m-only">' + "".join(link(h, t) for h, t in ADMIN_PAGES)
-    if SCOPE == "private":   # 계정(functions/_middleware.js: 비밀번호 변경, 로그아웃, 계정 관리)
-        items += link("/account", "Account")
+    else:   # Projects 에 커서나 초점이 오면 프로젝트 이름이 펼쳐진다. 항목은 projects.html 과 같은 목록에서 읽는다(2026-12-30)
+        sub = "".join(link(p[1], html.escape(project_name(p))) for p in shown_projects())
+        items = (f'<div class="has-sub"><a href="projects.html"{chr(32) + CUR if current == "projects.html" or current in PANEL_OF else ""}>Projects</a>'
+                 f'<div class="sub"><div>{sub}</div></div></div>')
+    items += '<hr class="m-only">' + link("data.html", "Data")
+    if SCOPE == "private":   # 계정(비밀번호 변경, 로그아웃)과 Admin. Admin 링크는 다른 계정에게 보내기 전에 _middleware.js 가 뺀다
+        items += link("/account", "Account") + link("/admin", "Admin")
     lock = f'<span class="internal">{LOCK_ICON}Internal</span>' if SCOPE == "private" else ""
     return (f'<nav class="site-nav"><div class="bar"><a class="brand" href="index.html">{html.escape(SITE_TITLE)}</a>{lock}'
             '<button type="button" class="menu-btn" aria-expanded="false" aria-controls="menu" aria-label="Menu"><i></i><i></i><i></i></button></div>'
@@ -349,25 +354,53 @@ PANELS = [
 ]
 
 
+def shown_projects() -> list[tuple]:
+    """지금 사이트에 싣는 프로젝트. 메뉴와 projects.html 이 함께 쓴다."""
+    return [p for p in PANELS if in_scope(PANEL_OF[p[1]]) and (READY6 or PANEL_OF[p[1]] != "6")]
+
+
+def project_name(p: tuple) -> str:
+    return dict(NAV).get(p[1], p[3])
+
+
 def render_projects(asof: dict[str, str]) -> str:
     """projects.html: 프로젝트 목록. PANELS 에 한 줄을 넣으면 목록에도 한 줄이 는다. 최근에 갱신한 것이 위."""
-    shown = [p for p in PANELS if in_scope(PANEL_OF[p[1]]) and (READY6 or PANEL_OF[p[1]] != "6")]
-    shown.sort(key=lambda p: asof.get(p[1], ""), reverse=True)
+    shown = sorted(shown_projects(), key=lambda p: asof.get(p[1], ""), reverse=True)
     rows = "".join(
-        f'<a class="proj" href="{href}"><img src="img/{PHOTO.get(href, "texture.jpg")}" alt=""><span class="t"><b>{html.escape(dict(NAV).get(href, sub))}</b>{html.escape(name)}</span>'
+        f'<a class="proj" href="{href}"><img src="img/{PHOTO.get(href, "texture.jpg")}" alt=""><span class="t"><b>{html.escape(project_name((_, href, name, sub)))}</b>{html.escape(name)}</span>'
         f'<span class="d">{html.escape(asof.get(href) or "-")}</span></a>' for _, href, name, sub in shown)
     return page(f"Projects · {SITE_TITLE}", "<h1>Projects</h1>", f'<main class="wrap projs">{rows}</main>', current="projects.html", asof="")
 
 
-# 첫 화면 영상: 사진을 먼저 보이고, 넓은 화면에서만 내려받아 재생할 수 있게 되면 겹쳐 보인다.
-# 움직임 줄이기 설정, 데이터 절약, 휴대폰에서는 받지 않는다.
+# 첫 화면 장면(비공개 사이트): 정지 사진을 먼저 보이고 3D 장면(assets/voyage)이 준비되면 같은 구도로 겹쳐 바꾼다.
+# 준비되기 전, WebGL 이 없는 기기, 움직임 줄이기 설정에서는 사진 한 화면으로 끝난다.
+VOYAGE_JS = """<script type="module">
+const root=document.querySelector('.voyage'),cap=document.querySelectorAll('.cap, .go');
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  try{
+    const {start}=await import('./voyage/voyage.min.js?v=__V__');
+    document.body.classList.add('long');
+    start({canvas:root.querySelector('canvas'),stage:root.querySelector('.home'),root,earth:'voyage/earth.jpg',
+      onReady:()=>document.body.classList.add('live'),
+      onTitle:o=>cap.forEach(e=>{e.style.opacity=o;e.style.visibility=o<.02?'hidden':''})});
+  }catch(e){document.body.classList.remove('long','live');console.warn(e)}
+}
+</script>"""
+
+
 def render_index(asof: str) -> str:
     """첫 화면: 전폭 사진과 이름만 둔 한 화면(2026-12-30). 프로젝트를 여기에 늘어놓지 않는다.
     링크는 상단 메뉴가 없는 휴대폰에서만 보인다."""
     pending = ai_coop_site.pending_proposals() if in_scope("2") else []
     links = [("ai_coop.html", "AI Cooperation")] if SCOPE == "public" else [("projects.html", "Projects")]
-    links += ADMIN_PAGES + ([("review.html", f"Review ({len(pending)})")] if pending else [])
-    photo = "ai.jpg" if SCOPE == "public" else "hero.jpg"
+    links += [("data.html", "Data")] + ([("review.html", f"Review ({len(pending)})")] if pending else [])
+    voyage = SCOPE != "public"
+    photo = "img/ai.jpg" if not voyage else "voyage/start.jpg"
+    if voyage:   # 휴대폰은 세로 구도의 사진을 쓴다
+        preload = f'<link rel="preload" as="image" href="{photo}" media="(min-aspect-ratio: 9/10)"><link rel="preload" as="image" href="voyage/start_m.jpg" media="(max-aspect-ratio: 8999/10000)">'
+        bg = f'<picture><source media="(max-aspect-ratio: 8999/10000)" srcset="voyage/start_m.jpg"><img class="bg" src="{photo}" alt=""></picture><canvas class="bg" aria-hidden="true"></canvas>'
+    else:
+        preload, bg = f'<link rel="preload" as="image" href="{photo}">', f'<img class="bg" src="{photo}" alt="">'
     return f"""<!doctype html>
 <html lang="ko">
 <head>
@@ -375,19 +408,19 @@ def render_index(asof: str) -> str:
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(SITE_TITLE)}</title>
 {build_meta()}
-<link rel="preload" as="image" href="img/{photo}">
+{preload}
 {FONTS}
 <link rel="stylesheet" href="site.css?v={asset_v('site.css')}">
 <link rel="stylesheet" href="landing.css?v={asset_v('landing.css')}">
 </head>
 <body class="ln">
 {nav("index.html").replace(f">{html.escape(SITE_TITLE)}</a>", ">SKL</a>", 1)}
-<main class="home{" pale" if SCOPE == "public" else ""}">
-<img class="bg" src="img/{photo}" alt="">
+{'<div class="voyage">' if voyage else ""}<main class="home{"" if voyage else " pale"}">
+{bg}
 <div class="cap"><h1 style="--n:{max(map(len, HERO_WORDS[SCOPE]))}">{"".join(f"<span>{html.escape(w)}</span>" for w in HERO_WORDS[SCOPE])}</h1>
 <p class="when">Last Updated {html.escape(asof)}</p></div>
 <nav class="go" aria-label="Sections">{"".join(f'<a href="{h}">{t}</a>' for h, t in links)}</nav>
-</main>
+</main>{"</div>" + VOYAGE_JS.replace("__V__", asset_v("voyage/voyage.min.js")) if voyage else ""}
 </body>
 </html>
 """
@@ -442,7 +475,7 @@ def render_data(reports: list[Report]) -> str:
             f'<div class="panel"><div class="panel-head">저장소</div><div class="panel-body"><p><a href="{repo}">github.com/lskyonsei-jpg/skl-economic-security-tracker</a></p>'
             f'<p><a href="{repo}/releases/tag/state">Release “state”</a> — master.parquet(GTA 전량 + BERT 라벨), prediction_cache.json, state.json, 변경 리포트, 기준자료, AI 협력 사건 파일</p>'
             f'<p><a href="{repo}/actions">Actions</a> — 매일 06:00 KST 갱신·배포 기록</p>'
-            f'<p><a href="codebook.html" class="btn">Codebook</a></p></div></div></div></section>'
+            f'</div></div></div></section>'
             f'<section class="section"><div class="wrap"><span class="eyebrow" style="text-transform:none">APIs</span><div class="panel"><div class="panel-head" style="text-transform:none">연결된 APIs</div>'
             f'<div class="tablebox" style="border:0;margin:0"><table class="api-table"><thead><tr><th style="width:11%">패널</th><th style="width:34%">API · 코드</th><th>무엇을 하나</th><th style="width:11%">주기</th><th style="width:15%">키</th></tr></thead><tbody>{api_rows}</tbody></table></div>'
             f'<div class="panel-body"><p class="note">키는 GitHub Secrets에만 있습니다. 코드에 담지 않습니다.</p></div></div></div></section>')
@@ -450,6 +483,7 @@ def render_data(reports: list[Report]) -> str:
     if in_scope("1"):   # GTA 변경 리포트는 패널 1 자료
         body += (f'<section class="section"><div class="wrap"><span class="eyebrow">GTA 변경 리포트</span><div class="panel"><div class="panel-body">'
                  f'<ul class="changes">{items or "<li>없음</li>"}</ul></div></div></div></section>')
+    body += '<div class="wrap"><p class="small credit">Photos generated with Gemini.</p></div>'
     return page(f"Data · {SITE_TITLE}", '<h1>Data</h1>', body, current="data.html")
 
 
@@ -485,14 +519,42 @@ def render_codebook() -> str:
     gta = re.sub(r"^# .*$", "", gta, count=1, flags=re.M)
     gta = re.sub(r"^### ", "#### ", gta, flags=re.M)
     gta = re.sub(r"^## ", "### ", gta, flags=re.M)
-    gta = "## {#gta} GTA 자료 코드북 (master.parquet 열 정의)\n\n" + gta.strip() if in_scope("1") else ""
-    # 패널 방법론은 h2 절("## {#id} 패널 N ...") 단위로 범위 밖 패널을 뺀다.
-    panels = "".join(s for s in re.split(r"(?m)^(?=## )", panels) if not s.startswith("## ") or in_scope(s.split("\n", 1)[0]))
+    gta = "## {#gta} GTA 자료 코드북 (master.parquet 열 정의)\n\n" + gta.strip()
+    # Admin 안의 코드북은 두 사이트의 패널을 모두 싣는다. 화면 번호가 없는 AI 협력(내부 번호 2)은 번호를 이름으로 바꾼다.
+    panels = panels.replace("} 패널 2 — ", "} AI 협력: ").replace("패널 2", "AI 협력")
     for text in (panels, gta):
         if text.strip():
             parts.append(collapse_h2(md_to_html_plain(text)))
-    body = (f'<section class="section"><div class="wrap"><div class="codebook">{"".join(parts)}<p class="small credit">Photos generated with Gemini.</p></div></div></section>')
-    return page(f"Codebook · {SITE_TITLE}", '<h1>Codebook</h1>', body, current="codebook.html", asof="")
+    body = (f'<section class="section"><div class="wrap"><div class="codebook">{"".join(parts)}</div></div></section>')
+    return page(f"Codebook · {SITE_TITLE}", admin_hero("/codebook"), body, current="/admin", asof="")
+
+
+def admin_hero(current: str) -> str:
+    tabs = "".join(f'<a href="{h}"{chr(32) + CUR if h == current else ""}>{t}</a>' for h, t in ADMIN_TABS)
+    return f'<div class="hero-row"><h1>Admin</h1><nav class="subnav" aria-label="Admin">{tabs}</nav></div>'
+
+
+# Design 탭에 싣는 색: (이름, 토큰, 쓰는 곳). 값은 assets/site.css 의 :root 에서 읽으므로 거기만 고치면 된다.
+PALETTE = [
+    ("기본 3색", [("울트라마린", "--bg", "모든 페이지의 바탕"), ("코랄", "--accent", "메뉴와 목차의 현재 위치"), ("아이보리", "--title", "제목")]),
+    ("글자, 면, 선", [("본문", "--ink", "본문 글자"), ("보조 글자", "--ink-2", "설명, 축 이름"), ("흐린 글자", "--muted", "날짜, 출처"),
+                 ("밝은 면", "--surface-2", "메뉴 서랍, 도구설명"), ("선", "--line", "표와 구분선"), ("진한 선", "--line-strong", "단추 테두리")]),
+    ("그림", [("미국", "--sky", "미국의 점과 선"), ("중국", "--coral", "중국의 점과 선")]),
+]
+
+
+def render_admin() -> dict[str, str]:
+    """admin.html, admin_design.html 의 틀. 계정 표(#accounts)와 레퍼런스 사진(#refs)은 요청 때 _middleware.js 가 채운다."""
+    css = (HERE / "assets" / "site.css").read_text(encoding="utf-8")
+    token = lambda t: re.search(re.escape(t) + r":\s*(#[0-9a-fA-F]{6});", css).group(1).upper()
+    rgb = lambda v: ", ".join(str(int(v[i:i + 2], 16)) for i in (1, 3, 5))
+    groups = "".join(
+        f"<h2>{name}</h2><div class=\"adm-colors{' main' if i == 0 else ''}\">" + "".join(
+            f'<div><i style="background:{token(t)}"></i><b>{label}</b><code>{token(t)}</code><code>rgb({rgb(token(t))})</code><span class="muted">{use}</span></div>' for label, t, use in rows) + "</div>"
+        for i, (name, rows) in enumerate(PALETTE))
+    wrap = lambda inner: f'<main class="wrap adm">{inner}</main>'
+    return {"admin.html": page(f"Admin · {SITE_TITLE}", admin_hero("/admin"), wrap('<div id="accounts"></div>'), current="/admin", asof=""),
+            "admin_design.html": page(f"Design · {SITE_TITLE}", admin_hero("/admin_design"), wrap(groups + '<h2>레퍼런스 사진</h2><div id="refs"></div>'), current="/admin", asof="")}
 
 
 def collect(logs: Path) -> list[Report]:
@@ -538,11 +600,18 @@ def build(logs: Path = LOGS, out: Path = SITE, quiet: bool = False, scope: str =
     shutil.copy2(HERE / "assets" / "site.css", out / "site.css")
     shutil.copy2(HERE / "assets" / "landing.css", out / "landing.css")   # 랜딩 전용(2026-12-17)
     shutil.copy2(HERE / "assets" / "figure.js", out / "figure.js")
+    if scope != "public":   # 첫 화면 장면
+        (out / "voyage").mkdir()
+        for name in ("voyage.min.js", "earth.jpg", "start.jpg", "start_m.jpg"):
+            shutil.copy2(HERE / "assets" / "voyage" / name, out / "voyage" / name)
     figure.SITE = SITE_TITLE
     shutil.copytree(HERE / "assets" / "img", out / "img")               # 머리 사진(Gemini 생성)
 
     (out / "data.html").write_text(relabel(render_data(reports)), encoding="utf-8")
-    (out / "codebook.html").write_text(relabel(render_codebook()), encoding="utf-8")
+    figure.CODEBOOK = scope == "private"   # 공개 사이트에는 코드북을 싣지 않는다(2026-12-30)
+    if scope == "private":
+        for name, text in {"codebook.html": render_codebook(), **render_admin()}.items():
+            (out / name).write_text(relabel(text), encoding="utf-8")
     for report in reports:
         (out / "r" / f"{report.slug}.html").write_text(relabel(render_report(report)), encoding="utf-8")
 

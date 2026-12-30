@@ -9,6 +9,7 @@ import html
 from datetime import date
 from pathlib import Path
 
+CODEBOOK = False   # 코드북 링크. publish_site.build() 가 비공개 사이트에서만 켠다
 SITE = "SKL Economic Security Tracker"   # publish_site.build() 가 사이트 이름으로 바꾼다
 
 
@@ -22,7 +23,7 @@ def _no(no: str) -> str:
 
 
 def head(no: str, title: str, code: str = "") -> str:
-    link = f'<a class="cb" href="codebook.html#{code}">Codebook ↗\ufe0e</a>' if code else ""
+    link = f'<a class="cb" href="codebook.html#{code}">Codebook ↗\ufe0e</a>' if code and CODEBOOK else ""
     return f'<div class="panel-head"><h2 class="panel-title"><span class="fig">{_e(_no(no))}</span>{_e(title)}</h2>{link}</div>'
 
 

@@ -33,15 +33,10 @@ TEXT = {
     "1": "앞단 이동의 논리",
     "2": "동조화와 모방",
     "3": "위협, 전략, 거버넌스 비교",
-    "주장": {
-        "1": "통제는 그 단계에서 식별할 수 있는 대상만 막는다. 막히지 않은 이전 경로가 앞 단계에 남고, 통제도 그 경로를 따라 앞으로 옮겨 간다.",
-        "2": "연구 단계에는 합의된 식별 기준이 없다. 상대의 요구가 있으면 그 기준에 맞추고, 없으면 먼저 만든 나라의 제도를 참고한다는 가설이다.",
-        "3": "무엇이 위험한지 미리 정하기 어려우므로, 누가 판단하고 어디까지 제한하는지에서 나라가 갈린다.",
-    },
     "기준": [
         "Figure 1. 논리를 그린 도식이며 선의 수와 굵기는 양을 뜻하지 않는다. 번호는 통제가 옮겨 가는 논리적 순서다.",
         "Figure 1. 실제 시작 시점은 이 순서와 대체로 맞지만 모두 맞지는 않는다. 투자 심사가 연구안보보다 앞선 곳은 10곳 중 7곳이고, 기준을 바꾸면 5곳이다.",
-        "Figure 1. 반례: 미국은 1985년 NSDD-189에서 이미 연구의 개방과 기밀 지정을 다뤘다. 앞단 이동은 연구 통제의 첫 등장이 아닌 경제안보 논리의 확장을 가리킨다.",
+        "Figure 1. 미국은 1985년 NSDD-189에서 연구의 개방과 기밀 지정을 이미 규정했다.",
         "Figure 2. 동조화의 선은 문서나 합의로 확인한 연결이고, 점선은 회원이지만 문서에서 언급을 찾지 못한 경우다. 모방의 선은 공식 문서가 다른 나라의 제도를 사례로 든 경우이며 원의 크기는 참조한 곳의 수다. 둘 다 정황이며 압박이나 인과의 증거가 아니다.",
         "Figure 3. 경제안보 포함은 연구안보의 정의나 목적에 경제안보나 경제적 이익이 있는 경우다. 특정국 지목은 법률, 연구안보 문서, 국가전략, 정보기관 가운데 하나라도 국가를 지목한 경우다. 제한은 정해진 조건에 걸리면 자금이나 접근을 거부하는 경우다. 정부 판단은 개별 사안을 정부나 연구비 기관이 판단하는 경우, 의무는 법률이나 연구비 조건인 경우다.",
         "Figure 3. 유형은 전략의 두 기준으로 나눈다. 판정은 예비이며 두 번째 판정자의 검토 전이다. 속 빈 표시는 기준을 바꾸면 판정이 달라지는 경우다.",
@@ -63,7 +58,6 @@ STYLE = """<style>
 .rs-lg i.o { background: none; border: 2.5px solid var(--ink-2); }
 .rs-w td { vertical-align: top; min-width: 200px; }
 .rs-w td:first-child { min-width: 90px; }
-.rs-claim { max-width: 900px; margin: 0 0 34px; line-height: 1.75; color: var(--ink); word-break: keep-all; }
 .rs-net { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 56px; }
 .rs-net g[data-c] { cursor: pointer; }
 .rs-net.pick [data-e] { opacity: .12; }
@@ -255,7 +249,7 @@ def _net(d: dict, kind: str) -> str:
         fill = US if c == "USA" else "#fbf3e4"
         out.append(f'<g data-c="{c}"><circle cx="{x}" cy="{y}" r="{q + 10}" fill="transparent"/><circle cx="{x}" cy="{y}" r="{q}" fill="{fill}" stroke="var(--bg)" stroke-width="3"/>'
                    + f'<text x="{x}" y="{y - q - 10}" font-size="22" fill="{INK}" text-anchor="middle" stroke="var(--bg)" stroke-width="6" paint-order="stroke">{nm.get(c, c)}</text></g>')
-    label = {"n": ("동조화", "합의와 규범에 맞춤"), "r": ("모방", "먼저 만든 제도를 참고")}[kind]
+    label = {"n": ("동조화", "합의, 규범 언급"), "r": ("모방", "다른 나라 제도 참조")}[kind]
     return _svg(W, H, [_t(0, 24, label[0], 27, INK), _t(94 if kind == "n" else 66, 24, label[1], 20, SUB)] + out)
 
 
@@ -356,7 +350,7 @@ def build(out: Path) -> list[dict]:
     }
     draw = {"1": (fig_logic, "DIUx(2018), JASON(2019), NSDD-189(1985)를 바탕으로 작성"), "2": (fig_net, "각국 연구안보 문서, 기술번영합의"), "3": (fig_matrix, "각국 연구안보 문서")}
     body = '<div class="wrap figures">' + "".join(
-        figure.figure(f"fig-{k}", f"그림 {k}", T[k], f'<p class="rs-claim">{html.escape(T["주장"][k])}</p>{fn(d)}', source=src, asof=d["as_of"], code="research_security", csv=csvs[k]) for k, (fn, src) in draw.items())
+        figure.figure(f"fig-{k}", f"그림 {k}", T[k], fn(d), source=src, asof=d["as_of"], code="research_security", csv=csvs[k]) for k, (fn, src) in draw.items())
     crit = "".join("<p>" + html.escape(x) + "</p>" for x in T["기준"])
     st = [(c["ko"], [(f'{r["ym"]}  {STEP[r["k"]]}: {r["n"]}' + (f' ({r["alt"]})' if r["alt"] else ""), r["u"]) for r in d["stages"] if r["c"] == c["id"]]) for c in d["countries"]]
     lit = [("논거", [("DIUx(2018), China's Technology Transfer Strategy, 23~24쪽: 투자 심사는 지배 지분이 없는 합작과 소수 지분을 다루지 못하고, 수출통제는 품목 중심이라 초기 기술과 투자를 다루도록 만든 제도가 아님", "https://www.k-state.edu/research/faculty/fso/documents/diux-study.pdf"),

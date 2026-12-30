@@ -14,7 +14,7 @@
 | `collect/` | 자료 수집과 계산. GTA `collect_gta.py`, 기준자료 `collect_reference.py`, AI 협력 `collect_ai_coop.py`와 `ai_coop_tasks.py`, 해저케이블 계산 `subsea_panel_prep.py` | 자료의 출처, 분류, 산식을 바꿀 때 |
 | `data/` | 사이트가 읽는 고정 자료. `seed/ai_coop`, `seed/subsea`, `seed/research_security`. 연구자가 고치는 표는 `ai_coop_orgs.csv`(기관 표기), `ai_coop_decisions.csv`(판단) | 자료 값을 바꿀 때 |
 | `pages/` | 화면 만들기. 공통 틀 `publish_site.py`와 `figure.py`, 패널별 `ip_risk_site.py`, `ai_coop_site.py`, `subsea_site.py`, `research_security_site.py` | 화면의 구성, 그림, 글을 바꿀 때 |
-| `assets/` | 디자인. `site.css`(공통), `landing.css`(첫 화면), `figure.js`(그림 내려받기), `img/`(사진) | 색, 글꼴, 사진을 바꿀 때 |
+| `assets/` | 디자인. `site.css`(공통), `landing.css`(첫 화면), `voyage/`(첫 화면의 3차원 장면), `figure.js`(그림 내려받기), `img/`(사진) | 색, 글꼴, 사진을 바꿀 때 |
 | `functions/` | 비공개 사이트 로그인. Cloudflare 규칙 때문에 이름과 위치를 바꿀 수 없다 | 로그인을 바꿀 때 |
 | `문서/` | 코드북 2종, 디자인 기준, 패널 2 설계 | 산식 설명과 기준을 바꿀 때 |
 | `archive/` | 지금 사이트가 쓰지 않는 이전 자료와 계산(기록용) | 고치지 않는다 |
@@ -26,7 +26,7 @@
 
 | 화면 | 내용 | 코드 |
 |---|---|---|
-| `index.html` | 첫 화면: 전폭 사진과 큰 이름만 둔 한 화면. 링크는 휴대폰에서만 보인다 (2026-12-30 개편, `assets/landing.css`) | `pages/publish_site.py` |
+| `index.html` | 비공개 사이트의 첫 화면은 스크롤에 따라 배, 별, 인공위성으로 이어지는 3차원 장면이다. 공개 사이트는 전폭 사진 한 화면이다 (2026-12-30, `assets/landing.css`, `assets/voyage/`) | `pages/publish_site.py`, `assets/voyage/voyage.js` |
 | `projects.html` | 프로젝트 목록(비공개 사이트). `publish_site.PANELS` 에 한 줄을 넣으면 목록에 한 줄이 는다 | `pages/publish_site.py` |
 | `ip_risk.html` 패널 1 | Distortive Industrial Policy Tracker — GTA(매일 API) × BSV ideal point × IMF DOTS·WDI. 산점도·회귀, 블록 구성 (지도·순위·추이·HS 필터는 2026-10-22 삭제) | `pages/ip_risk_site.py`(자료) + `pages/ip_risk_template.html`(패널 CSS·본문·스크립트) |
 | `ai_coop.html` 패널 2 | 한미 AI 협력 트래커 Dashboard — 거래 타임라인(단계별 날짜, 같은 거래는 선으로 연결, 점 클릭 → 거래 목록의 그 행), 단계(lifecycle)별 건수, 이행 사다리(첫 관측 단계 → 현재 단계), 분야×단계, 주체 조합 | `pages/ai_coop_site.py` |
@@ -36,7 +36,7 @@
 | `research_security.html` 패널 5 | Research Security(2026-12-21 추가, 2026-12-30 재구성). 앞단 이동의 논리, 동조화와 모방, 국가 비교(위협, 전략, 거버넌스) |
 | `reconnection_semiconductors.html`, `reconnection_rare_earths.html` 패널 6 | Reconnection Dynamics 하위 두 쪽(반도체, 희토류). 2026-12-24 메뉴와 빈 자리만 만들었다. | `pages/publish_site.py` (`render_reconnection`) |
 | `data.html` | 사이트 JSON, 저장소, 연결된 API 목록, GTA 변경 리포트 목록 | `pages/publish_site.py` (`APIS`) |
-| `codebook.html` | 화면 산식·코딩 규칙(`문서/코드북_패널.md`) + GTA 열 정의(`문서/코드북.md`) | `pages/publish_site.py` |
+| `admin.html`, `admin_design.html`, `codebook.html` | Admin(비공개 사이트, SKL 계정만). 계정 관리, 색 코드와 레퍼런스 사진, Codebook(`문서/코드북_패널.md`, `문서/코드북.md`). 공개 사이트에는 만들지 않는다 | `pages/publish_site.py` (`render_admin`), `functions/_middleware.js` (`OWNER_PAGES`) |
 | `r/*.html` | GTA 변경 리포트 | `pages/publish_site.py` |
 
 랜딩을 뺀 모든 페이지의 틀(내비·히어로·Last update·푸터)은 `publish_site.page()` 하나가 만든다. 랜딩은 `render_index()` 가 같은 nav()·footer() 로 직접 쓴다. 패널 모듈은 JSON 과 본문만 만들고 페이지 사양을 돌려준다(2026-10-23, 패널 1 만 손으로 쓴 내비를 들고 있다가 어긋난 일 이후).
@@ -47,7 +47,8 @@
 ## 비공개 사이트 로그인
 
 - 주소 https://skl-tracker-private.pages.dev (Cloudflare Pages `skl-tracker-private`, 패널 1, 3, 5, 6). 로그인은 아이디와 비밀번호(`functions/_middleware.js`, 2026-12-18). 사이트 이름 앞의 머리글자는 로그인한 계정에 따라 바뀐다(`INITIALS`, 없는 계정은 SKL, 2026-12-30).
-- 계정: 관리자가 `/admin` 에서 만들고, 비밀번호를 다시 정하고, 지운다. 각자 `/account`(내비 Admin 아래 Account)에서 비밀번호 변경과 로그아웃. 비밀번호가 바뀌거나 계정이 지워지면 기존 로그인은 끊긴다.
+- Admin: SKL 계정만 열 수 있다(`OWNER`, 아이디의 SHA-256). 다른 계정과 로그인하지 않은 접속은 서버에서 막고 메뉴와 링크도 보내지 않는다. 레퍼런스 사진은 저장소에 두지 않고 KV(`ref:<id>`)에 둔다.
+- 계정: SKL 이 `/admin` 에서 만들고, 비밀번호를 다시 정하고, 지운다. 각자 `/account` 에서 비밀번호 변경과 로그아웃. 비밀번호가 바뀌거나 계정이 지워지면 기존 로그인은 끊긴다.
 - 저장: KV `skl-private-users`(바인딩 `USERS`, PBKDF2 해시), 세션 서명 비밀값 `SESSION_SECRET`(Pages 설정의 Secret). 둘 중 하나가 없으면 사이트가 닫힌다. Functions 무료 한도를 넘으면 열지 않고 닫힌다(Fail closed).
 - 같은 아이디로 15분 안에 8번 틀리면 15분 동안 막는다.
 - 배포별 미리보기 주소(`*.skl-tracker-private.pages.dev`)는 예전 배포가 로그인 없이 열리지 않게 Cloudflare Access(이메일 코드, 연구자 계정만)로 막아 둔다.

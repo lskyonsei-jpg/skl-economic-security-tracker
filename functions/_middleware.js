@@ -1,6 +1,8 @@
 // 비공개 사이트(Cloudflare Pages) 로그인: 아이디와 비밀번호.
 // - 계정은 KV 바인딩 USERS("u:<아이디>")에 PBKDF2 해시로 둔다. 세션은 SESSION_SECRET 으로 서명한 쿠키.
-// - 관리자가 /admin 에서 계정을 만들고, 비밀번호를 다시 정하고, 지운다. 각자 /account 에서 비밀번호를 바꾸고 로그아웃한다.
+// - Admin(/admin 계정, /admin_design 색과 레퍼런스 사진, /codebook)은 OWNER 계정 하나만 연다. 다른 계정은 주소를 직접 넣어도 403 이고 메뉴와 Codebook 링크도 받지 않는다(2026-12-30).
+// - 화면 틀은 publish_site.py 가 만든 admin.html, admin_design.html 이고 여기서 계정 표와 사진만 채운다. 사진은 저장소에 두지 않고 KV("ref:<id>")에 둔다.
+// - 각자 /account 에서 비밀번호를 바꾸고 로그아웃한다.
 // - 첫 관리자는 /setup 에서 만든다. 계정이 하나도 없을 때만 열린다.
 // - USERS 나 SESSION_SECRET 이 없으면 모든 요청을 막는다(열어 두지 않는다).
 const COOKIE = "skl_s";
@@ -13,6 +15,10 @@ const TITLE = "SKL Economic Security Tracker";
 // 로그인한 사람의 머리글자를 사이트 이름 앞에 보인다. 여기에 없는 계정은 SKL.
 // 저장소가 공개이므로 아이디를 적지 않고 아이디 SHA-256 의 앞 4자리로 찾는다.
 const INITIALS = { "29a6": "SJL", "8567": "JMK", "edb2": "AJW" };
+// Admin 을 여는 계정(SKL). 아이디의 SHA-256 전체로 견준다.
+const OWNER = "512fb93a63822eefca47c7365f7a83992524aaab2520d374a3d8b30ce7c3a392";
+const OWNER_PAGES = ["/admin", "/admin_design", "/codebook"];
+const REF_MAX = 8 * 1024 * 1024, REF_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const te = new TextEncoder();
 
 const b64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -22,6 +28,20 @@ const norm = (s) => String(s ?? "").trim().toLowerCase();
 async function initials(id) {
   const d = new Uint8Array(await crypto.subtle.digest("SHA-256", te.encode(id)));
   return INITIALS[[...d.slice(0, 2)].map((b) => b.toString(16).padStart(2, "0")).join("")] || "SKL";
+}
+async function isOwner(id) {
+  const d = new Uint8Array(await crypto.subtle.digest("SHA-256", te.encode(id)));
+  return [...d].map((b) => b.toString(16).padStart(2, "0")).join("") === OWNER;
+}
+// 자료 서버가 같은 파일로 읽을 수 있는 다른 표기(%63odebook, //codebook, codebook.html, 대문자)를 하나로 맞춘다. 풀 수 없는 주소는 null.
+function canon(pathname) {
+  let p = pathname;
+  try {
+    for (let i = 0; i < 4 && p.includes("%"); i++) p = decodeURIComponent(p);
+  } catch { return null; }
+  if (p.includes("%")) return null;
+  p = new URL("http://x/" + p.replace(/\\/g, "/").replace(/^\/+/, "")).pathname.toLowerCase().replace(/\/{2,}/g, "/");
+  return p.replace(/\/+$/, "").replace(/\.html?$/, "").replace(/\/index$/, "") || "/";
 }
 const today = () => new Date().toISOString().slice(0, 10);
 const rid = () => b64u(crypto.getRandomValues(new Uint8Array(12)));
@@ -86,7 +106,7 @@ async function session(req, env) {
   try { p = JSON.parse(new TextDecoder().decode(unb64u(body))); } catch { return null; }
   if (!p.exp || p.exp < Date.now() / 1000) return null;
   const u = await getUser(env, p.u);
-  return u && u.v === p.v ? { ...u, id: p.u, tag: await initials(p.u) } : null;    // 비밀번호가 바뀌거나 계정이 지워지면 기존 세션은 끝난다
+  return u && u.v === p.v ? { ...u, id: p.u, tag: await initials(p.u), owner: await isOwner(p.u) } : null;    // 비밀번호가 바뀌거나 계정이 지워지면 기존 세션은 끝난다
 }
 
 // ---- 화면 ----
@@ -151,8 +171,8 @@ function setupPage(msg = "") {
 const ACCOUNT_MSG = { pw: "비밀번호를 바꿨습니다." };
 function accountPage(me, msg = "", err = false) {
   return html("내 계정", `<div class="narrow">${brand(me)}<h1>내 계정</h1>${note(msg, err)}
-<p>아이디 <b>${esc(me.id)}</b>${me.admin ? ' <span class="tag">관리자</span>' : ""}</p>
-<div class="row" style="margin:18px 0 8px"><a class="btn ghost" href="/">사이트로</a>${me.admin ? '<a class="btn ghost" href="/admin">계정 관리</a>' : ""}
+<p>아이디 <b>${esc(me.id)}</b>${me.owner ? ' <span class="tag">관리자</span>' : ""}</p>
+<div class="row" style="margin:18px 0 8px"><a class="btn ghost" href="/">사이트로</a>${me.owner ? '<a class="btn ghost" href="/admin">Admin</a>' : ""}
 <form method="post" action="/logout" style="margin:0"><button class="ghost" type="submit">로그아웃</button></form></div>
 <h2>비밀번호 변경</h2><form method="post" action="/account" class="box">
 <input type="text" name="id" value="${esc(me.id)}" autocomplete="username" hidden>
@@ -161,26 +181,48 @@ function accountPage(me, msg = "", err = false) {
 <label>새 비밀번호 확인<input type="password" name="pw2" autocomplete="new-password" minlength="${PW_MIN}" required></label>
 <button type="submit">바꾸기</button></form></div>`);
 }
-const ADMIN_MSG = { added: "계정을 만들었습니다.", reset: "비밀번호를 다시 정했습니다.", deleted: "계정을 지웠습니다.", role: "권한을 바꿨습니다." };
-async function adminPage(env, me, msg = "", err = false) {
+const ADMIN_MSG = { added: "계정을 만들었습니다.", reset: "비밀번호를 다시 정했습니다.", deleted: "계정을 지웠습니다.", ref: "사진을 추가했습니다. 목록에 나타나기까지 1분쯤 걸릴 수 있습니다.", refdel: "사진을 지웠습니다. 목록에서 사라지기까지 1분쯤 걸릴 수 있습니다." };
+// 정적 틀(admin.html, admin_design.html)의 빈 자리를 채운다
+async function shell(env, url, page, slot, body, status = 200) {
+  const res = await env.ASSETS.fetch(new Request(new URL(page, url.origin)));
+  if (!res.ok) return new Response("Not found", { status: 404 });
+  const out = new HTMLRewriter().on(slot, { element(e) { e.setInnerContent(body, { html: true }); } }).transform(new Response(res.body, { status, headers: { "Content-Type": "text/html; charset=utf-8" } }));
+  out.headers.set("Cache-Control", "no-store");
+  out.headers.set("X-Robots-Tag", "noindex");
+  out.headers.set("X-Frame-Options", "DENY");
+  out.headers.set("Referrer-Policy", "same-origin");
+  return out;
+}
+async function adminPage(env, url, me, msg = "", err = false) {
   const rows = (await listUsers(env)).map((u) => {
     const self = u.id === me.id;
     const id = esc(u.id);
-    return `<tr><td><b>${id}</b>${self ? ' <span class="muted">(나)</span>' : ""}</td><td>${u.admin ? "관리자" : "사용자"}</td><td class="muted">${esc(u.created)}</td><td>
+    return `<tr><td><b>${id}</b>${self ? ' <span class="muted">(나)</span>' : ""}</td><td class="muted">${esc(u.created)}</td><td>
 <form method="post" action="/admin"><input type="hidden" name="act" value="reset"><input type="hidden" name="id" value="${id}">
-<input type="password" name="pw" placeholder="새 비밀번호" autocomplete="new-password" minlength="${PW_MIN}" required><button class="ghost" type="submit">재설정</button></form>
-${self ? "" : `<form method="post" action="/admin"><input type="hidden" name="act" value="role"><input type="hidden" name="id" value="${id}"><button class="ghost" type="submit">${u.admin ? "관리자 해제" : "관리자 지정"}</button></form>
-<form method="post" action="/admin" onsubmit="return confirm('${id} 계정을 지울까요?')"><input type="hidden" name="act" value="delete"><input type="hidden" name="id" value="${id}"><button class="danger" type="submit">삭제</button></form>`}
+<input type="password" name="pw" placeholder="새 비밀번호" aria-label="${id} 새 비밀번호" autocomplete="new-password" minlength="${PW_MIN}" required><button class="btn small" type="submit">재설정</button></form>
+${self ? "" : `<form method="post" action="/admin" onsubmit="return confirm('${id} 계정을 지울까요?')"><input type="hidden" name="act" value="delete"><input type="hidden" name="id" value="${id}"><button class="btn small" type="submit">삭제</button></form>`}
 </td></tr>`;
   }).join("");
-  return html("계정 관리", `${brand(me)}<h1>계정 관리</h1>${note(msg, err)}
-<div class="row" style="margin-bottom:8px"><a class="btn ghost" href="/">사이트로</a><a class="btn ghost" href="/account">내 계정</a></div>
-<h2>새 계정</h2><form method="post" action="/admin" class="box"><input type="hidden" name="act" value="add">
+  return shell(env, url, "/admin", "#accounts", `${note(msg, err)}
+<h2>계정 목록</h2><div class="tablebox"><table><thead><tr><th>아이디</th><th>만든 날</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+<h2>새 계정</h2><form method="post" action="/admin" class="adm-new"><input type="hidden" name="act" value="add">
 <label>아이디 <span class="muted">(영문 소문자, 숫자, . _ - 로 3~32자)</span><input type="text" name="id" autocomplete="off" autocapitalize="none" spellcheck="false" required></label>
 <label>비밀번호 <span class="muted">(${PW_MIN}자 이상)</span><input type="password" name="pw" autocomplete="new-password" minlength="${PW_MIN}" required></label>
-<label class="check"><input type="checkbox" name="admin" value="1"> 관리자</label>
-<button type="submit">만들기</button></form>
-<h2>계정 목록</h2><table><thead><tr><th>아이디</th><th>권한</th><th>만든 날</th><th></th></tr></thead><tbody>${rows}</tbody></table>`);
+<button class="btn" type="submit">만들기</button></form>`);
+}
+async function designPage(env, url, msg = "", err = false) {
+  const { keys } = await env.USERS.list({ prefix: "ref:" });
+  keys.sort((a, b) => (a.metadata?.at || 0) - (b.metadata?.at || 0));
+  const items = keys.map((k) => {
+    const id = esc(k.name.slice(4)), name = esc(k.metadata?.name || "");
+    return `<figure><a href="/admin/ref/${id}" target="_blank" rel="noopener"><img src="/admin/ref/${id}" alt="${name}" loading="lazy"></a><figcaption><span>${name}<br><span class="muted">${esc(k.metadata?.added || "")}</span></span>
+<form method="post" action="/admin_design" onsubmit="return confirm('이 사진을 지울까요?')"><input type="hidden" name="act" value="refdel"><input type="hidden" name="id" value="${id}"><button class="btn small" type="submit">삭제</button></form></figcaption></figure>`;
+  }).join("");
+  return shell(env, url, "/admin_design", "#refs", `${note(msg, err)}<div class="adm-refs">${items || '<p class="muted">등록된 사진이 없습니다.</p>'}</div>
+<form method="post" action="/admin_design" enctype="multipart/form-data" class="adm-new"><input type="hidden" name="act" value="ref">
+<label>사진 <span class="muted">(JPG, PNG, WebP, 8MB 이하)</span><input type="file" name="file" accept="${REF_TYPES.join(",")}" required></label>
+<label>이름<input type="text" name="name" maxlength="80" required></label>
+<button class="btn" type="submit">추가</button></form>`);
 }
 
 function sameOrigin(req, url) {
@@ -197,8 +239,10 @@ export async function onRequest(ctx) {
   const url = new URL(req.url);
   const path = url.pathname.replace(/\/+$/, "") || "/";
   const post = req.method === "POST";
-  const own = ["/login", "/setup", "/logout", "/account", "/admin"].includes(path);
-  if (own && post && !sameOrigin(req, url)) return new Response("Forbidden", { status: 403 });
+  const at = canon(url.pathname);
+  if (at === null) return new Response("Bad request", { status: 400 });
+  const ownerOnly = OWNER_PAGES.some((p) => at === p || at.startsWith(p + "/"));
+  if (post && !sameOrigin(req, url)) return new Response("Forbidden", { status: 403 });
   const me = await session(req, env);
 
   if (path === "/setup") {
@@ -249,25 +293,26 @@ export async function onRequest(ctx) {
     if (!(await checkPw(me, cur))) return accountPage(me, "현재 비밀번호가 맞지 않습니다.", true);
     const bad = pwProblem(pw, pw2);
     if (bad) return accountPage(me, bad, true);
-    const { id, tag, ...rest } = me;
+    const { id, tag, owner, ...rest } = me;
     const u = { ...rest, ...(await hashPw(pw)) };
     await putUser(env, id, u);
     return redirect("/account?m=pw", { "Set-Cookie": await makeCookie(env, id, u) });
   }
 
+  if (ownerOnly && !me.owner) return html("권한 없음", `${brand(me)}<h1>권한 없음</h1><p><a href="/">사이트로</a></p>`, 403);
+
   if (path === "/admin") {
-    if (!me.admin) return html("권한 없음", `${brand(me)}<h1>권한 없음</h1><p>관리자만 볼 수 있습니다.</p><p><a href="/">사이트로</a></p>`, 403);
-    if (!post) return adminPage(env, me, ADMIN_MSG[url.searchParams.get("m")] || "");
+    if (!post) return adminPage(env, url, me, ADMIN_MSG[url.searchParams.get("m")] || "");
     const f = await form(req);
     const act = String(f.get("act") || ""), id = norm(f.get("id")), pw = String(f.get("pw") || "");
-    const fail = (m) => adminPage(env, me, m, true);
+    const fail = (m) => adminPage(env, url, me, m, true);
     if (!ID_RE.test(id)) return fail("아이디는 영문 소문자, 숫자, . _ - 로 3~32자입니다.");
     const u = await getUser(env, id);
     if (act === "add") {
       if (u) return fail(`${id} 는 이미 있는 아이디입니다.`);
       const bad = pwProblem(pw, pw);
       if (bad) return fail(bad);
-      await putUser(env, id, { ...(await hashPw(pw)), admin: f.get("admin") === "1", created: today(), by: me.id });
+      await putUser(env, id, { ...(await hashPw(pw)), admin: false, created: today(), by: me.id });
       return redirect("/admin?m=added");
     }
     if (!u) return fail(`${id} 계정이 없습니다.`);
@@ -278,20 +323,40 @@ export async function onRequest(ctx) {
       await putUser(env, id, nu);
       return redirect("/admin?m=reset", id === me.id ? { "Set-Cookie": await makeCookie(env, id, nu) } : {});
     }
-    if (id === me.id) return fail("자기 계정은 여기서 지우거나 권한을 바꿀 수 없습니다.");
+    if (id === me.id) return fail("자기 계정은 여기서 지울 수 없습니다.");
     if (act === "delete") {
       await env.USERS.delete("u:" + id);
       return redirect("/admin?m=deleted");
     }
-    if (act === "role") {
-      await putUser(env, id, { ...u, admin: !u.admin, v: rid() });
-      return redirect("/admin?m=role");
-    }
     return fail("알 수 없는 요청입니다.");
   }
 
-  // 머리글자가 다른 계정은 캐시 확인 없이 새로 받는다(같은 브라우저에서 계정을 바꿀 때 앞 사람의 화면이 남지 않게)
-  const swap = me.tag !== "SKL";
+  if (path === "/admin_design") {
+    if (!post) return designPage(env, url, ADMIN_MSG[url.searchParams.get("m")] || "");
+    const f = await form(req);
+    const act = String(f.get("act") || "");
+    if (act === "refdel") {
+      const id = String(f.get("id") || "");
+      if (/^[\w-]{16}$/.test(id)) await env.USERS.delete("ref:" + id);
+      return redirect("/admin_design?m=refdel");
+    }
+    const file = f.get("file"), name = String(f.get("name") || "").trim().slice(0, 80);
+    if (act !== "ref" || !file || typeof file === "string" || !name) return designPage(env, url, "사진과 이름을 모두 넣어 주세요.", true);
+    if (!REF_TYPES.includes(file.type)) return designPage(env, url, "JPG, PNG, WebP 만 올릴 수 있습니다.", true);
+    if (file.size > REF_MAX) return designPage(env, url, "사진은 8MB 이하여야 합니다.", true);
+    await env.USERS.put("ref:" + rid(), await file.arrayBuffer(), { metadata: { name, type: file.type, added: today(), at: Date.now() } });
+    return redirect("/admin_design?m=ref");
+  }
+
+  if (path.startsWith("/admin/ref/")) {
+    const { value, metadata } = await env.USERS.getWithMetadata("ref:" + path.slice(11), "arrayBuffer");
+    if (!value || !REF_TYPES.includes(metadata?.type)) return new Response("Not found", { status: 404 });
+    return new Response(value, { headers: { "Content-Type": metadata.type, "X-Content-Type-Options": "nosniff", "Cache-Control": "private, max-age=3600", "X-Robots-Tag": "noindex" } });
+  }
+
+  // OWNER 가 아닌 계정은 머리글자를 바꾸고 Admin 메뉴와 Codebook 링크를 뺀 화면을 받는다.
+  // 캐시 확인 없이 새로 받는다(같은 브라우저에서 계정을 바꿀 때 앞 사람의 화면이 남지 않게)
+  const swap = !me.owner;
   let ask = req;
   if (swap) {
     ask = new Request(req);
@@ -309,7 +374,7 @@ export async function onRequest(ctx) {
         buf += t.text;
         if (t.lastInTextNode) { t.replace(buf.replace("SKL", me.tag), { html: true }); buf = ""; } else t.remove();
       },
-    }).transform(out);
+    }).on('a[href^="codebook.html"], a[href^="../codebook.html"], a[href="/admin"]', { element(e) { e.remove(); } }).transform(out);
   }
   out.headers.set("Cache-Control", "private, no-cache");
   out.headers.set("X-Robots-Tag", "noindex");

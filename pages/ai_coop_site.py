@@ -194,13 +194,13 @@ def render(agg: dict, meta: dict, csvs: dict) -> dict:
         rows.append(f'<tr><td>{html.escape(s)}</td>{cells}<td class="cell"><b>{total}</b><small>{pct(total)}</small></td></tr>')
     matrix_html = (f'<table class="matrix"><thead><tr><th>분야</th>{head}<th class="num">합계</th></tr></thead>'
                    f'<tbody>{"".join(rows)}</tbody></table>'
-                   f'<p class="note">건수 · 전체 {n}건 대비 비중. 여러 분야에 걸친 거래는 분야마다 집계. 단계는 현재 도달 단계(lifecycle).</p>')
+                   f'<p class="note">건수, 전체 {n}건 대비 비중. 여러 분야에 걸친 거래는 분야마다 집계.</p>')
 
     # 단계별 막대
     bars = "".join(
         f'<div class="row"><span>{html.escape(f)}</span><div><div class="bar" style="width:{agg["stage_total"].get(f, 0) / n * 100:.1f}%"></div></div>'
         f'<span class="n">{agg["stage_total"].get(f, 0)} · {pct(agg["stage_total"].get(f, 0))}</span></div>' for f in agg["stages"])
-    bars += (f'<p class="note">현재 도달 단계 기준. 취소 {agg["canceled"]}건은 단계를 유지한 채 canceled=1. '
+    bars += (f'<p class="note">현재 도달 단계 기준, 취소 {agg["canceled"]}건 포함. '
              f'Contracted 이상의 명시 금액 합계 {agg["amount_contracted_total"]:g}억 달러(추정치 제외).</p>')
 
     # 이행 사다리: 첫 관측 단계(행) → 현재 단계(열)
@@ -211,8 +211,7 @@ def render(agg: dict, meta: dict, csvs: dict) -> dict:
         cells = "".join(f'<td class="cell{" up" if agg["stages"].index(b) > agg["stages"].index(a) and agg["ladder"][a].get(b, 0) else ""}">{agg["ladder"][a].get(b, 0) or ""}</td>' for b in agg["stages"])
         lrows.append(f'<tr><td>{html.escape(a)}</td>{cells}<td class="cell"><b>{row_total}</b></td></tr>')
     ladder_html = (f'<table class="matrix"><thead><tr><th>첫 관측 ↓ · 현재 →</th>{lhead}<th class="num">합계</th></tr></thead><tbody>{"".join(lrows)}</tbody></table>'
-                   f'<p class="note">대각선 위(색칠)가 레코드 안에서 단계가 오른 거래 {agg["progressed"]}건. 거래는 처음 보도된 단계로 들어오므로 '
-                   f'Contracted 에서 시작한 거래는 그 앞 단계가 관측되지 않은 것이지 건너뛴 것이 아니다. 최근 거래는 아직 오를 시간이 없었다(우측 절단).</p>')
+                   f'<p class="note">색칠한 칸: 단계가 오른 거래 {agg["progressed"]}건.</p>')
 
     pairs = "".join(
         f'<li><span>{html.escape(p["us"])}</span><span class="arrow">↔</span><span>{html.escape(p["kr"])}</span><span class="n">{p["n"]}</span></li>'
@@ -316,7 +315,7 @@ def write_xlsx(out: Path, as_of: str) -> int:
     meta = wb.create_sheet("meta")
     for row in (("file", XLSX_FILE), ("source", "data/ai_coop_events.json"), ("as_of", as_of), ("n_events", len(rows)),
                 ("excluded", "status == rejected"), ("lists", "목록 값은 '; ' 로 이어 붙임. sources 는 url (grade). updates 는 JSON 문자열."),
-                ("codebook", "codebook.html#panel2")):
+                ):
         meta.append(row)
     meta.column_dimensions["A"].width = 12
     meta.column_dimensions["B"].width = 80
@@ -344,12 +343,11 @@ def render_records(agg: dict, meta: dict) -> dict:
     <span class="eyebrow">Records</span>
     <div class="panel">
       <div class="panel-head records-tools"><span>거래 목록 {n}건 (최신순)</span>
-        <span class="tools"><input id="q" type="search" placeholder="Search"><a class="btn small" href="{XLSX_FILE}" download>Excel</a><a class="btn small" href="codebook.html#panel2">Codebook ↗︎</a></span></div>
+        <span class="tools"><input id="q" type="search" placeholder="Search"><a class="btn small" href="{XLSX_FILE}" download>Excel</a></span></div>
       <div class="tablebox" style="border:0;margin:0"><div id="org-card"></div>
         <table id="records"><thead><tr>{head}</tr></thead><tbody></tbody></table></div>
     </div>
-    <p class="note">레코드 하나 = 거래 하나. 열 이름은 자료 변수명 그대로. title 을 누르면 나머지 변수(id · 단계별 날짜 date_rumour…date_completed · date_canceled · administration · summary · note · merged_from · updates · sources · coded_by · confidence · source_grade)가 열린다. 기관명을 누르면 그 기관의 거래만 남는다.
-    Excel 은 <code>data/ai_coop_events.json</code> 의 레코드를 변수 전부 그대로 담는다(rejected 제외 · 목록 값은 "; " 로 이어 붙임 · as_of {html.escape(asof)}).</p>
+    <p class="note">제목을 누르면 나머지 변수, 기관명을 누르면 그 기관의 거래만 표시.</p>
   </section>
 </div>
 <script>
