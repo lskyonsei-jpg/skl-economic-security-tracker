@@ -9,6 +9,8 @@ import {
 import { rnd, canvasTex, std, box, rod, NOISE, fuse, lerp, clamp, smoothstep, IVORY } from "./kit.js";
 import { makePad, makeBooster, makeUpper, makeFlame, makeSmoke, makeCloud, BASE, BOOST, SHIP2, CATCH } from "./rocket.js";
 import { makeShip, STAND } from "./ship.js";
+import { makeLay } from "./lay.js";
+import { CUTU, WATER, setInv, setDrop, dress } from "./paint.js";
 import { makeGlobe, facing } from "./globe.js";
 import { makeGround, makeBase, makeLab, makeRoom, LAB } from "./land.js";
 
@@ -22,10 +24,15 @@ const PAD = new Vector3(150, 0, -420);      // 바닷가 발사장
 const CUT = [.572, .710, .934];
 // 이름: [[스크롤 진행 p, 값], ...]
 const KEYS = {
-  dist: [[0, 0], [.05, 26], [.10, 58], [.16, 98], [.22, 178], [.28, 246], [.33, 272], [.36, 276]],       // 배가 경로를 따라 간 거리
-  az: [[0, 2], [.05, 22], [.105, 80], [.155, 74], [.23, 14], [.30, 16], [.36, 12], [.46, 6]],             // 배를 보는 방향(도), 올려본 각, 거리
-  el: [[0, 29], [.05, 27], [.105, 21], [.155, 27], [.225, 30], [.30, 11], [.345, 5], [.39, -8], [.445, -36], [.55, -39]],
-  r: [[0, 132], [.05, 130], [.105, 118], [.155, 142], [.225, 170], [.30, 150], [.36, 146], [.42, 112], [.46, 88]],
+  dist: [[0, -96], [.05, -74], [.10, -34], [.155, 50], [.182, 100], [.22, 176], [.28, 246], [.33, 272], [.36, 276]],       // 배가 경로를 따라 간 거리
+  az: [[0, 2], [.045, 26], [.080, 55], [.108, 40], [.152, 37], [.185, 30], [.23, 14], [.30, 16], [.36, 12], [.46, 6]],             // 배를 보는 방향(도), 올려본 각, 거리
+  el: [[0, 29], [.045, 22], [.075, 9.5], [.096, 4.2], [.152, 4.2], [.166, 9], [.186, 24], [.225, 30], [.30, 11], [.345, 5], [.39, -8], [.445, -36], [.55, -39]],
+  r: [[0, 132], [.045, 112], [.078, 102], [.108, 121], [.152, 126], [.185, 168], [.225, 170], [.30, 150], [.36, 146], [.42, 112], [.46, 88]],
+  aim: [[.03, 0], [.080, 1], [.108, 1], [.152, 1], [.182, 0]],                            // 배의 가운데에서 뱃고물 쪽으로 옮겨 보는 정도
+  dive: [[.074, 0], [.104, 1], [.152, 1], [.174, 0]],                                     // 물속을 함께 보려고 시선을 내린 정도
+  open: [[.076, 0], [.102, 1], [.151, 1], [.170, 0]],                                     // 물의 단면이 카메라 앞에서 배 옆까지 열린 정도
+  plough: [[.040, 0], [.062, .16], [.086, .42], [.114, 1]],                               // 매설기가 해저까지 내려간 정도
+  thin: [[.158, 1], [.178, 0]],
   foam: [[0, 1], [.24, 1], [.32, .35], [.36, .12]],
   gear: [[.180, 0], [.228, 1]],                                                           // 케이블 장비가 갑판 아래로 내려간 정도
   lift: [[.205, 0], [.245, 1]],                                                           // 누운 로켓이 올라온 정도
@@ -86,9 +93,10 @@ const makeSea = (U) => {
   const m = new Mesh(new PlaneGeometry(24000, 24000, 1, 1), new ShaderMaterial({
     uniforms: U,
     vertexShader: "varying vec3 w;void main(){vec4 q=modelMatrix*vec4(position,1.);w=q.xyz;gl_Position=projectionMatrix*viewMatrix*q;}",
-    fragmentShader: `precision highp float;varying vec3 w;uniform float uT;uniform vec3 uSun;uniform vec2 uShip,uHead;uniform vec4 uFire;${NOISE}${SKY}
+    fragmentShader: `precision highp float;varying vec3 w;uniform float uT;uniform vec3 uSun;uniform vec2 uShip,uHead;uniform vec4 uFire;${NOISE}${SKY}${WATER}
 float hgt(vec2 p){float t=uT;return fbm(p*.055+vec2(t*.05,t*.03))*1.5+fbm(p*.19+vec2(-t*.10,t*.07))*.62+vn(p*.75+vec2(t*.35,-t*.2))*.15+vn(p*1.7-t*.4)*.085+vn(p*3.9+t*.7)*.034;}
 void main(){
+  if(uOpen>0.&&dot(w,uCut.xyz)<uCut.w)discard;
   vec3 v=cameraPosition-w;float d=length(v);v/=d;vec2 p=vec2(w.x*.9+w.z*.25,w.z*1.25);
   float e=.16+d*.0022;float h=hgt(p);
   vec3 n=normalize(vec3(-(hgt(p+vec2(e,0))-h)/e,1.,-(hgt(p+vec2(0,e))-h)/e)*vec3(1.,1.,1.)*vec3(mix(.95,.10,smoothstep(80.,1600.,d)),1.,mix(.95,.10,smoothstep(80.,1600.,d))));
@@ -120,8 +128,8 @@ function makeWake(U) {
   const m = new Mesh(g, new ShaderMaterial({
     uniforms: U, transparent: true, depthWrite: false, side: DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4,
     vertexShader: "attribute vec3 q;varying vec3 k;varying vec3 w;void main(){k=q;w=position;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}",
-    fragmentShader: `precision highp float;varying vec3 k;varying vec3 w;uniform float uT,uWake,uNight,uFoam;uniform vec2 uCab;${NOISE}
-void main(){ // k.x = 뱃머리에서의 거리, k.y = 가로 위치(배의 반폭 단위), k.z = 띠의 반폭
+    fragmentShader: `precision highp float;varying vec3 k;varying vec3 w;uniform float uT,uWake,uNight,uFoam;uniform vec2 uCab;${NOISE}${WATER}
+void main(){ if(uOpen>0.&&dot(w,uCut.xyz)<uCut.w)discard; // k.x = 뱃머리에서의 거리, k.y = 가로 위치(배의 반폭 단위), k.z = 띠의 반폭
   float a=k.x,x=abs(k.y);float n=fbm(w.xz*.34+vec2(0.,uT*.05)),m=fbm(w.xz*1.25-uT*.12),L=fbm(w.xz*.09);
   float hull=smoothstep(2.,10.,a)*(1.-smoothstep(96.,112.,a));
   float edge=.98+a*.0052;                                             // 옆구리에 붙은 물보라
@@ -145,8 +153,13 @@ void main(){ // k.x = 뱃머리에서의 거리, k.y = 가로 위치(배의 반�
 function makeSky(U) {
   const m = new Mesh(new SphereGeometry(11000, 32, 24), new ShaderMaterial({ uniforms: U, side: BackSide, depthWrite: false,
     vertexShader: "varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
-    fragmentShader: `precision highp float;varying vec3 d;${NOISE}${SKY}
+    fragmentShader: `precision highp float;varying vec3 d;uniform float uT;${NOISE}${SKY}${WATER}
 void main(){vec3 n=normalize(d);vec3 c=sky(n.y);
+  if(uOpen>0.){float q=dot(n,uCut.xyz),t=(uCut.w-dot(cameraPosition,uCut.xyz))/max(q,1e-3);vec3 p=cameraPosition+n*t;       // 물의 단면. 이 뒤로는 바다 속이다
+    if(q>0.&&p.y<0.){float x=dot(p,vec3(-uCut.z,0.,uCut.x)),y=p.y;c=wat(y+n.y*34.);
+      float s=x+y*.46,ray=fbm(vec2(s*.050+uT*.03,uT*.05))*.65+vn(vec2(s*.19-uT*.05,3.))*.35;c+=vec3(.16,.23,.42)*smoothstep(.46,.88,ray)*exp(y*.045);     // 수면에서 내려온 빛줄기
+      float w=.55+.45*sin(x*.33+uT*.9)*vn(vec2(x*.12,uT*.3))+.25*vn(vec2(x*.9,uT*.8));c+=vec3(.20,.24,.30)*exp(y*1.1/w);c=mix(vec3(.80,.86,1.),c,smoothstep(.0,fwidth(y)*1.2+.10,-y-.03*w));
+      gl_FragColor=vec4(c+(h21(gl_FragCoord.xy)-.5)/255.,1.);return;}}
   float g=n.x*.62-n.y*.55+n.z*.18+.10,b=fbm(vec2(n.x*7.+n.y*5.,n.y*8.-n.x*4.)+4.);c+=vec3(.13,.12,.26)*exp(-g*g*16.)*(.35+b*1.1)*uNight*smoothstep(.0,.3,n.y); // 은하의 밝은 띠
   gl_FragColor=vec4(c+(h21(gl_FragCoord.xy)-.5)/255.,1.);}` }));
   m.renderOrder = -2; m.frustumCulled = false; return m;
@@ -216,9 +229,9 @@ export function start({ canvas, stage, root, earth, night, lab, still = null, on
   const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance", preserveDrawingBuffer: still !== null });
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap;
   const scene = new Scene(), cam = new PerspectiveCamera(36, 1, 1, 14000); scene.add(cam);
-  const U = { uT: { value: 0 }, uNight: { value: 0 }, uPx: { value: 1 }, uSun: { value: new Vector3(.10, .64, .58).normalize() }, uShip: { value: new Vector2() }, uHead: { value: new Vector2(1, 0) }, uWake: { value: 260 }, uFoam: { value: 1 }, uCab: { value: new Vector2(116, 1) }, uFire: { value: new Vector4() } };
+  const U = { uT: { value: 0 }, uNight: { value: 0 }, uPx: { value: 1 }, uSun: { value: new Vector3(.10, .64, .58).normalize() }, uShip: { value: new Vector2() }, uHead: { value: new Vector2(1, 0) }, uWake: { value: 260 }, uFoam: { value: 1 }, uCab: { value: new Vector2(116, 1) }, uFire: { value: new Vector4() }, ...CUTU };
   const wet = () => (dirty = true);
-  const skyM = makeSky(U), stars = makeStars(U), sea = makeSea(U), wake = makeWake(U), ship = makeShip(); scene.add(skyM, stars, sea, wake, ship);
+  const skyM = makeSky(U), stars = makeStars(U), sea = makeSea(U), wake = makeWake(U), ship = makeShip(), lay = makeLay(U); scene.add(skyM, stars, sea, wake, ship, lay);
   const sun = new DirectionalLight(0xfff4e4, 3.1), amb = new HemisphereLight(0xc9d0ff, 0x3038c0, 1.75), fireL = new PointLight(0xff9a70, 0, 260, 1.6);
   const sm = small ? 1024 : 2048; sun.castShadow = true; sun.shadow.mapSize.set(sm, sm); Object.assign(sun.shadow.camera, { left: -62, right: 62, top: 62, bottom: -62, near: 20, far: 420 }); sun.shadow.bias = -.0006; sun.shadow.normalBias = .05;
   scene.add(sun, sun.target, amb, fireL);
@@ -230,6 +243,7 @@ export function start({ canvas, stage, root, earth, night, lab, still = null, on
   fire1.position.y = -.6; fire2.position.y = -.7; fire2.userData.u.uRad.value = 1.15;
   const at0 = new Vector3(), smoke = makeSmoke(U, at0, new Vector3(-.2, 0, .95)), cloud = makeCloud(U); scene.add(pad, base, ground, hall, booster, upper, smoke, cloud);
   for (const g of [booster, upper]) g.traverse((m) => { if (m.isMesh && !m.userData.u) { m.renderOrder = 1; m.material.transparent = true; } });      // 반투명 순서에 넣어야 지구 사진보다 나중에 그려진다
+  ship.userData.bake(renderer); dress([pad, base, hall, booster, upper]);
   const blaze = new Sprite(new SpriteMaterial({ map: canvasTex(128, 128, (x) => { const g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, "rgba(255,244,226,1)"); g.addColorStop(.18, "rgba(255,190,150,.55)"); g.addColorStop(.5, "rgba(255,120,96,.14)"); g.addColorStop(1, "rgba(255,110,100,0)"); x.fillStyle = g; x.fillRect(0, 0, 128, 128); }), transparent: true, depthWrite: false, depthTest: false, blending: AdditiveBlending })); blaze.renderOrder = 4; scene.add(blaze);      // 노즐의 빛 번짐
 
   const curve = new CatmullRomCurve3(PATH.map(([x, z]) => new Vector3(x, 0, z)), false, "centripetal"); curve.arcLengthDivisions = 1500;
@@ -238,6 +252,8 @@ export function start({ canvas, stage, root, earth, night, lab, still = null, on
   const at = (s, out) => (s < 0 ? out.copy(t0).multiplyScalar(s).add(p0) : curve.getPointAt(Math.min(s / LEN, 1), out));
   const tan = (s, out) => (s <= 0 ? out.copy(t0) : curve.getTangentAt(Math.min(s / LEN, 1), out));
 
+  lay.position.copy(p0); lay.rotation.y = Math.atan2(-t0.z, t0.x);
+  const S1 = K.dist(.114), side = new Vector3();        // 매설기가 해저에 닿을 때 배가 간 거리
   let dpr = 1, W = 0, H = 0, dirty = true, tall = false;
   function size() {
     const r = stage.getBoundingClientRect(); W = r.width; H = r.height; tall = phone();
@@ -269,7 +285,7 @@ export function start({ canvas, stage, root, earth, night, lab, still = null, on
     const wide = clamp((W / H - .46) / 1.3, 0, 1), nt = sail ? K.night(p) : orbit ? 1 : 0, hi = sail ? K.high(p) : landed ? K.high2(p) : 0, space = sail ? smoothstep(p, .415, .455) : orbit ? 1 : 0;
     U.uT.value = time; U.uNight.value = nt;
     ship.visible = wake.visible = sail && p < .43; sea.visible = (sail && p < .462) || landed; pad.visible = base.visible = ground.visible = hall.visible = landed;
-    skyM.visible = stars.visible = S < 3; cam.clearViewOffset();
+    skyM.visible = stars.visible = S < 3; lay.visible = sail && p < .178; U.uOpen.value = sail && p > .076 && p < .170 ? 1 : 0; cam.clearViewOffset();
 
     // 배: 앞뒤 두 점이 경로 위에 놓이게 방향을 정한다
     const s = K.dist(p); at(s, a); at(s + 26, b); at(s - 26, n); const dx = b.x - n.x, dz = b.z - n.z, hl = Math.hypot(dx, dz);
@@ -279,10 +295,13 @@ export function start({ canvas, stage, root, earth, night, lab, still = null, on
     if (ship.visible) {
       if (s !== lastS) { layWake(s); lastS = s; }
       const q = ship.userData, k = K.gear(p), up1 = K.lift(p), er = K.erect(p), end = K.dist(.178);
-      q.gear.position.y = -6.6 * smoothstep(k, .15, 1); q.gear.visible = k < 1; q.tail.rotation.z = -1.5 * smoothstep(k, 0, .7); q.tail.position.y = 5 - 2.4 * smoothstep(k, .6, 1);
-      q.line.visible = p < .178; U.uFoam.value = K.foam(p); U.uCab.value.set(114 + Math.max(0, s - end), 1);
+      q.gear.position.y = -6.6 * smoothstep(k, .15, 1); q.gear.visible = k < 1; setDrop(6.6 * smoothstep(k, .15, 1));
+      U.uFoam.value = K.foam(p); U.uCab.value.set(114 + Math.max(0, s - end), smoothstep(p, .150, .172) * (1 - smoothstep(p, .188, .222)));
+      q.drums[0].rotation.y = -s * .16; for (const w of q.wheels) w.rotation.z = s * .42;
       q.table.position.y = -9 * (1 - smoothstep(up1, 0, .8)); q.table.visible = q.frame.visible = up1 > 0; q.frame.position.y = 7.2 - 8.4 * (1 - up1); q.frame.rotation.z = -(1 - er) * Math.PI / 2 - K.lean(p) * .30;
-      ship.updateMatrixWorld();
+      ship.updateMatrixWorld(); setInv(ship.matrixWorld);
+      if (lay.visible) lay.userData.update(ship, K.plough(p), s, S1, K.thin(p), K.open(p), time);
+      q.tail.rotation.z = lerp(p < .165 ? q.tail.rotation.z : .62, -1.5, smoothstep(k, 0, .7)); q.tail.position.y = 5 - 2.4 * smoothstep(k, .6, 1);
     }
 
     // 로켓이 서는 자리. 바다에서는 갑판, 육지에서는 받침이다
@@ -290,10 +309,10 @@ export function start({ canvas, stage, root, earth, night, lab, still = null, on
     const D = landed ? K.drop(p) : 0;
     // 카메라
     if (sail) {
-      const w = smoothstep(p, .27, .37), f = smoothstep(p, .06, .11) * (1 - smoothstep(p, .15, .21)); pp.set(-13 * f, 3, 0); ship.localToWorld(pp); if (p > .3) pp.y = 3;
+      const w = smoothstep(p, .27, .37), dv = K.dive(p); pp.set(lerp(-50 * K.aim(p), -71, dv), lerp(3, -10.5, dv), 0); ship.localToWorld(pp); if (p > .3) pp.y = 3;
       look.copy(pp).lerp(a.set(lerp(stand.x, ship.position.x, .35 * (1 - smoothstep(p, .37, .44))), stand.y + 21 + hi * lerp(.86, 1, smoothstep(hi, 60, 260)), stand.z), w);
       let r = K.r(p); const el = K.el(p) * RAD, az = K.az(p) * RAD;
-      if (tall) { r *= lerp(1.72, lerp(1.30, 1.32, w), smoothstep(p, .02, .3)); if (w > 0) look.x = lerp(look.x, stand.x + 6, w); }
+      if (tall) { r *= lerp(1.72, lerp(1.30, 1.32, w), smoothstep(p, .02, .3)) * lerp(1, 1.16, K.dive(p)); if (w > 0) look.x = lerp(look.x, stand.x + 6, w); }
       eye.set(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)).multiplyScalar(r).add(look);
     } else if (landed) {
       const c = smoothstep(p, .731, .777), e = smoothstep(p, .782, .837), up1 = 34 * (1 - Math.exp(-hi / 40));
@@ -310,7 +329,11 @@ export function start({ canvas, stage, root, earth, night, lab, still = null, on
     } else if (orbit) {
       const el = K.el(p) * RAD, az = K.az(p) * RAD; eye.set(0, 3000, 0); look.set(-Math.sin(az) * Math.cos(el), -Math.sin(el), -Math.cos(az) * Math.cos(el)).add(eye);
     } else { eye.set(0, 3000, 0); look.set(0, 3000 + 700, -1000); }
-    if (sail && p < .445) eye.y = Math.max(eye.y, 5);          // 물 아래로 내려가지 않는다
+    if (sail && p < .445) eye.y = Math.max(eye.y, lerp(5, 3.2, K.dive(p)));          // 물 아래로 내려가지 않는다
+    if (U.uOpen.value) {        // 단면은 카메라 바로 앞에서 배의 옆구리까지 물러난다
+      side.set(-dir.z, 0, dir.x); if (side.dot(pp.copy(look).sub(eye)) < 0) side.negate(); const c = side.dot(ship.position) - 9.5, e = side.dot(eye);
+      U.uCut.value.set(side.x, side.y, side.z, lerp(e + 1, c, K.open(p)));
+    }
     cam.up.set(0, 1, 0); cam.position.copy(eye); cam.lookAt(look); cam.updateMatrixWorld(); skyM.position.copy(eye); stars.position.copy(eye);
     const cq = cam.quaternion, sh = K.shift(p), low = tall ? .13 * clamp(Math.abs(sh) / .13, 0, 1) : .10 * K.title(p);
     if (Math.abs(sh) > .002 || low > .001) cam.setViewOffset(W, H, tall ? 0 : -sh * wide * W, low * H, W, H);         // 휴대폰은 박스가 아래에 놓이므로 장면을 위로 올린다
