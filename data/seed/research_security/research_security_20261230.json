@@ -1,0 +1,1566 @@
+{
+ "as_of": "2026-12-29",
+ "types": {
+  "A": "Broad-scope restriction",
+  "B": "Targeted restriction",
+  "C": "Targeted risk management",
+  "D": "Self-governed risk management"
+ },
+ "countries": [
+  {
+   "id": "USA",
+   "type": "A",
+   "t": [
+    1,
+    1
+   ],
+   "s": [
+    0,
+    1
+   ],
+   "g": [
+    1,
+    1
+   ],
+   "why": {
+    "t": "NSPM-33 defines research security in terms of harm to national and economic security. Statute names China and three other countries",
+    "s": "All federally funded research. Participants in malign foreign talent recruitment programs are barred from funding",
+    "g": "Funding agencies review applications. Statutory and certification requirements"
+   },
+   "alt": {},
+   "altp": {},
+   "name": "United States"
+  },
+  {
+   "id": "AUS",
+   "type": "A",
+   "t": [
+    0,
+    1
+   ],
+   "s": [
+    0,
+    1
+   ],
+   "g": [
+    1,
+    1
+   ],
+   "why": {
+    "t": "The Guidelines define foreign interference as harm to sovereignty, values and national interests. ASIO has publicly attributed interference to China",
+    "s": "All non-medical fields. Unmanageable risks lead to refusal",
+    "g": "The minister exercises a veto. University assessment procedures are also a legal duty"
+   },
+   "alt": {
+    "t": "Counts as including economic security if economic loss mentioned as a consequence is accepted"
+   },
+   "altp": {
+    "t": 0
+   },
+   "name": "Australia"
+  },
+  {
+   "id": "CAN",
+   "type": "B",
+   "t": [
+    1,
+    1
+   ],
+   "s": [
+    1,
+    1
+   ],
+   "g": [
+    1,
+    1
+   ],
+   "why": {
+    "t": "Tri-agency guidance names threats to national and economic security. The intelligence service names China",
+    "s": "Sensitive technologies and private-sector partnerships. Affiliation with a listed organisation makes a project ineligible",
+    "g": "Funding agencies decide. Condition of funding"
+   },
+   "alt": {
+    "t": "Country-agnostic under the coding of Braun et al. (2026)"
+   },
+   "altp": {
+    "t": 1
+   },
+   "name": "Canada"
+  },
+  {
+   "id": "FRA",
+   "type": "B",
+   "t": [
+    1,
+    1
+   ],
+   "s": [
+    1,
+    1
+   ],
+   "g": [
+    1,
+    1
+   ],
+   "why": {
+    "t": "The first risk listed in the PPST instruction is harm to economic interests. The national strategy names China",
+    "s": "Restricted zones (ZRR). No access without authorisation",
+    "g": "Authorisation follows a ministerial opinion. Criminal penalties"
+   },
+   "alt": {
+    "t": "Country-agnostic under the coding of Braun et al. (2026)"
+   },
+   "altp": {
+    "t": 1
+   },
+   "name": "France"
+  },
+  {
+   "id": "KOR",
+   "type": "C",
+   "t": [
+    1,
+    0
+   ],
+   "s": [
+    1,
+    0
+   ],
+   "g": [
+    1,
+    1
+   ],
+   "why": {
+    "t": "The 2023 plan extends the concept of security to the economy and technology. The counterpart country is anonymised as “Country A”",
+    "s": "Security-classified and sensitive projects. Projects proceed once security measures are in place",
+    "g": "Ministries assign project grades. Statute and exclusion from R&D programmes"
+   },
+   "alt": {
+    "s": "Counts as restriction in designated fields if the duty to manage foreign contacts is treated as a restriction"
+   },
+   "altp": {
+    "s": 1
+   },
+   "name": "South Korea"
+  },
+  {
+   "id": "JPN",
+   "type": "C",
+   "t": [
+    1,
+    0
+   ],
+   "s": [
+    1,
+    0
+   ],
+   "g": [
+    1,
+    1
+   ],
+   "why": {
+    "t": "The 2025 procedures define the risk as a threat to the security of the state and the economy. No country is named",
+    "s": "Designated R&D programmes. Projects proceed once risks are mitigated",
+    "g": "Ministries and funding agencies decide. False declarations lead to limits on applications"
+   },
+   "alt": {
+    "g": "The procedures are not legislation, so they count as a recommendation if sanctions are set aside"
+   },
+   "altp": {
+    "g": 1
+   },
+   "name": "Japan"
+  },
+  {
+   "id": "GBR",
+   "type": "D",
+   "t": [
+    0,
+    1
+   ],
+   "s": [
+    0,
+    0
+   ],
+   "g": [
+    0,
+    1
+   ],
+   "why": {
+    "t": "No reference to economic security was found in government guidance. MI5 names China",
+    "s": "Due diligence is expected across universities. Only ATAS is limited to designated fields",
+    "g": "Universities conduct due diligence and decide. Condition of funding"
+   },
+   "alt": {
+    "t": "Counts as including economic security if economic loss mentioned as a consequence is accepted",
+    "s": "Counts as restriction in designated fields if ATAS alone is considered"
+   },
+   "altp": {
+    "t": 0,
+    "s": 0
+   },
+   "name": "United Kingdom"
+  },
+  {
+   "id": "DEU",
+   "type": "D",
+   "t": [
+    1,
+    1
+   ],
+   "s": [
+    0,
+    0
+   ],
+   "g": [
+    0,
+    0
+   ],
+   "why": {
+    "t": "The joint key points state the protection of security and economic interests as an aim. Russia and China are named",
+    "s": "All institutions. Advice and risk management",
+    "g": "Researchers and institutions decide in the first instance. No new obligations"
+   },
+   "alt": {
+    "t": "The original text refers to economic interests, not economic security"
+   },
+   "altp": {
+    "t": 0
+   },
+   "name": "Germany"
+  },
+  {
+   "id": "NLD",
+   "type": "D",
+   "t": [
+    1,
+    1
+   ],
+   "s": [
+    0,
+    0
+   ],
+   "g": [
+    0,
+    0
+   ],
+   "why": {
+    "t": "The 2020 letter refers to strategic dependence and economic security. The intelligence service names China",
+    "s": "Guidelines for all institutions. The proposal for universal screening was withdrawn",
+    "g": "Institutions decide autonomously. Administrative agreement"
+   },
+   "alt": {
+    "t": "Country-agnostic under the 2020 letter, which states that it targets no specific country",
+    "g": "Counts as mandatory if the national guidelines are considered binding"
+   },
+   "altp": {
+    "t": 1,
+    "g": 1
+   },
+   "name": "Netherlands"
+  },
+  {
+   "id": "EU",
+   "type": "D",
+   "t": [
+    1,
+    0
+   ],
+   "s": [
+    0,
+    0
+   ],
+   "g": [
+    0,
+    0
+   ],
+   "why": {
+    "t": "The Council Recommendation refers to protecting economic security and to excessive dependence. It is explicitly country-agnostic",
+    "s": "All research performing organisations. Proportionate risk management",
+    "g": "Primary responsibility rests with research organisations. Non-binding recommendation"
+   },
+   "alt": {
+    "t": "The definition of research security does not mention economic security"
+   },
+   "altp": {
+    "t": 0
+   },
+   "name": "EU"
+  }
+ ],
+ "docs": [
+  {
+   "c": "USA",
+   "ym": "2018.08",
+   "n": "Letter from the NIH Director",
+   "org": "",
+   "kind": "",
+   "note": "Letter from the NIH Director warning of foreign influence on researchers and peer reviewers",
+   "loc": "CRS R48541",
+   "k": "T",
+   "u": "https://www.congress.gov/crs-product/R48541",
+   "sec": true
+  },
+  {
+   "c": "USA",
+   "ym": "2019.11",
+   "n": "Threats to the U.S. Research Enterprise: China's Talent Recruitment Plans",
+   "org": "Senate Permanent Subcommittee on Investigations",
+   "kind": "Legislative inquiry",
+   "note": "Documents dual affiliations of talent plan participants, shadow laboratories in China and the removal of intellectual property",
+   "loc": "p. 12",
+   "k": "T",
+   "u": "https://www.hsgac.senate.gov/wp-content/uploads/imo/media/doc/2019-11-18%20PSI%20Staff%20Report%20-%20China's%20Talent%20Recruitment%20Plans%20Updated2.pdf",
+   "sec": false
+  },
+  {
+   "c": "USA",
+   "ym": "2021.01",
+   "n": "National Security Presidential Memorandum 33 (NSPM-33)",
+   "org": "President",
+   "kind": "Presidential directive",
+   "note": "Names China directly. Standardises disclosure of outside affiliations and support for federally funded researchers and requires security programmes at institutions receiving over USD 50 million a year",
+   "loc": "PDF pp. 3, 13–14",
+   "k": "TSG",
+   "u": "https://trumpwhitehouse.archives.gov/presidential-actions/presidential-memorandum-united-states-government-supported-research-development-national-security-policy/",
+   "sec": false
+  },
+  {
+   "c": "USA",
+   "ym": "2022.01",
+   "n": "Guidance for Implementing NSPM-33",
+   "org": "National Science and Technology Council (NSTC)",
+   "kind": "Implementation guidance",
+   "note": "Names China, Russia and Iran. Specifies the elements of security programmes, institutional certification and consequences of violations",
+   "loc": "PDF pp. 8, 28",
+   "k": "TG",
+   "u": "https://bidenwhitehouse.archives.gov/wp-content/uploads/2022/01/010422-NSPM-33-Implementation-Guidance.pdf",
+   "sec": false
+  },
+  {
+   "c": "USA",
+   "ym": "2022.08",
+   "n": "CHIPS and Science Act",
+   "org": "Congress",
+   "kind": "Statute",
+   "note": "Bars participants in malign foreign talent recruitment programs from federal research funding. Countries of concern are China, North Korea, Russia and Iran. Requires research security training",
+   "loc": "§§ 10631–10634, 10638",
+   "k": "TSG",
+   "u": "https://www.congress.gov/bill/117th-congress/house-bill/4346",
+   "sec": false
+  },
+  {
+   "c": "USA",
+   "ym": "2024.07",
+   "n": "Guidelines for Research Security Programs at Covered Institutions",
+   "org": "Office of Science and Technology Policy (OSTP)",
+   "kind": "Implementation guidance",
+   "note": "Four elements: cybersecurity, foreign travel security, training and export control training. Institutions have up to 18 months to comply",
+   "loc": "Main text",
+   "k": "G",
+   "u": "https://bidenwhitehouse.archives.gov/wp-content/uploads/2024/07/OSTP-RSP-Guidelines-Memo.pdf",
+   "sec": false
+  },
+  {
+   "c": "USA",
+   "ym": "2025.07",
+   "n": "Important Notice No. 149",
+   "org": "National Science Foundation (NSF)",
+   "kind": "Funding condition",
+   "note": "Makes certification of non-participation in talent programs and research security training a condition of application. In force from 2 December 2025",
+   "loc": "Main text",
+   "k": "G",
+   "u": "https://www.nsf.gov/notices/important/important-notice-no-149-updates-nsf-research-security/in149",
+   "sec": false
+  },
+  {
+   "c": "AUS",
+   "ym": "2021",
+   "n": "Guidelines to Counter Foreign Interference in the Australian University Sector",
+   "org": "University Foreign Interference Taskforce (UFIT)",
+   "kind": "Joint guidelines",
+   "note": "Revision of the 2019 guidelines. Governance, training, due diligence and cybersecurity guidance written jointly by universities and government. Recommends application proportionate to risk",
+   "loc": "pp. 8, 9",
+   "k": "SG",
+   "u": "https://www.education.gov.au/download/4798/guidelines-counter-foreign-interference-australian-university-sector/24603/guidelines-counter-foreign-interference-australian-university-sector/pdf",
+   "sec": false
+  },
+  {
+   "c": "AUS",
+   "ym": "2024.04",
+   "n": "Defence Trade Controls Amendment Act 2024 (No. 21)",
+   "org": "Parliament",
+   "kind": "Statute",
+   "note": "Supplying controlled technology to a foreign person within Australia without a permit carries up to 10 years’ imprisonment",
+   "loc": "s 10A",
+   "k": "G",
+   "u": "https://www.legislation.gov.au/C2024A00021/latest/text",
+   "sec": false
+  },
+  {
+   "c": "AUS",
+   "ym": "2026",
+   "n": "Public remarks by the ASIO Director-General",
+   "org": "ASIO (intelligence service)",
+   "kind": "Intelligence disclosure",
+   "note": "Disclosed that ASIO stopped a visiting professor recruited by Chinese intelligence from penetrating a research institution",
+   "loc": "Secondary source (press)",
+   "k": "T",
+   "u": "https://aapnews.aap.com.au/news/asio-chief-reveals-chinese-interference-plot-details",
+   "sec": true
+  },
+  {
+   "c": "AUS",
+   "ym": "2026.04",
+   "n": "ARC Research Security Framework",
+   "org": "Australian Research Council (ARC)",
+   "kind": "Funding condition",
+   "note": "Screens affiliations and support in all grant applications and asks the minister to refuse unmanageable risks. No country is named",
+   "loc": "pp. 4, 5, 10–13",
+   "k": "TSG",
+   "u": "https://www.arc.gov.au/system/files/2026-05/arc-research-security-framework.pdf",
+   "sec": false
+  },
+  {
+   "c": "AUS",
+   "ym": "2026.08",
+   "n": "Australia's Foreign Relations (State and Territory Arrangements) Amendment Act 2026 (No. 80)",
+   "org": "Parliament",
+   "kind": "Statute",
+   "note": "Requires universities to maintain procedures to identify, assess and manage research projects with foreign entities. In force within six months of assent",
+   "loc": "s 55A",
+   "k": "SG",
+   "u": "https://www.legislation.gov.au/C2026A00080/asmade/2026-08-26/text/original/pdf",
+   "sec": false
+  },
+  {
+   "c": "CAN",
+   "ym": "2020.05",
+   "n": "Joint statement by CSE and CSIS",
+   "org": "",
+   "kind": "",
+   "note": "Joint statement by CSE and CSIS warning of foreign interference and espionage against the research sector",
+   "loc": "Original not yet checked",
+   "k": "T",
+   "u": "https://www.publicsafety.gc.ca/cnt/rsrcs/pblctns/2021-rsi-psr-ma/index-en.aspx",
+   "sec": true
+  },
+  {
+   "c": "CAN",
+   "ym": "2021.07",
+   "n": "National Security Guidelines for Research Partnerships",
+   "org": "Innovation, Science and Economic Development Canada",
+   "kind": "Funding condition",
+   "note": "Requires a risk assessment form for private-sector partnerships. High-risk projects are not funded. Not directed at a specific country",
+   "loc": "Secondary source (university guidance)",
+   "k": "SG",
+   "u": "https://uwaterloo.ca/research/national-safeguarding-research-guidelines",
+   "sec": true
+  },
+  {
+   "c": "CAN",
+   "ym": "2024.01",
+   "n": "Policy on Sensitive Technology Research and Affiliations of Concern (STRAC)",
+   "org": "Innovation, Science and Economic Development Canada",
+   "kind": "Funding condition",
+   "note": "Sensitive technology projects are ineligible if a participant is affiliated with a listed organisation. Described as country-agnostic. In force from 1 May 2024",
+   "loc": "Main text",
+   "k": "TSG",
+   "u": "https://ised-isde.canada.ca/site/science/en/node/1078",
+   "sec": false
+  },
+  {
+   "c": "FRA",
+   "ym": "2011.11",
+   "n": "Décret n° 2011-1425 (PPST) [Protection of the Nation’s Scientific and Technical Potential]",
+   "org": "Prime Minister",
+   "kind": "Decree",
+   "note": "Protects national scientific and technical potential. The head of the institution authorises access to restricted zones (ZRR) after a favourable ministerial opinion",
+   "loc": "art. 1",
+   "k": "SG",
+   "u": "https://armement.defense.gouv.fr/sites/default/files/2022-02/4.%20D%C3%A9cret%202011-1425%20du%2002%2011%2011.pdf",
+   "sec": false
+  },
+  {
+   "c": "FRA",
+   "ym": "2024.05",
+   "n": "Décret n° 2024-430 [amending the PPST decree]",
+   "org": "Prime Minister",
+   "kind": "Decree",
+   "note": "Ministerial silence for two months now means refusal instead of approval. Introduces fines for allowing access without authorisation",
+   "loc": "PDF pp. 1–2",
+   "k": "G",
+   "u": "https://armement.defense.gouv.fr/sites/default/files/2025-01/de%CC%81cret%202024-430%20du%2014%2005%2024.pdf",
+   "sec": false
+  },
+  {
+   "c": "FRA",
+   "ym": "2025.04",
+   "n": "Instruction interministérielle PPST [Interministerial Instruction on PPST]",
+   "org": "General Secretariat for Defence and National Security (SGDSN)",
+   "kind": "Interministerial instruction",
+   "note": "Defines what is protected through four risks (R1 to R4). Unauthorised access to restricted zones is a criminal offence. No country is named",
+   "loc": "pp. 7, 20",
+   "k": "TSG",
+   "u": "https://armement.defense.gouv.fr/sites/default/files/2025-05/Instruction%20interminist%C3%A9rielle_20250428_PPST.pdf",
+   "sec": false
+  },
+  {
+   "c": "FRA",
+   "ym": "2025.07",
+   "n": "Revue nationale stratégique 2025 (National Strategic Review 2025)",
+   "org": "General Secretariat for Defence and National Security (SGDSN)",
+   "kind": "National strategy",
+   "note": "Identifies Chinese predation on science and technology and assesses universities and laboratories as targets of foreign interference",
+   "loc": "paras 31, 109 (PDF pp. 16, 27)",
+   "k": "TS",
+   "u": "https://www.vie-publique.fr/files/rapport/pdf/299946.pdf",
+   "sec": false
+  },
+  {
+   "c": "FRA",
+   "ym": "2026.08",
+   "n": "Loi n° 2026-791 [Act No. 2026-791]",
+   "org": "Parliament",
+   "kind": "Statute",
+   "note": "Staff of restricted zones must declare paid work for foreign entities for five years after leaving. Violations carry three years’ imprisonment and a EUR 45,000 fine. Prior review of international agreements extended from one to three months. The declaration duty applies from 1 January 2027",
+   "loc": "arts 33, 34",
+   "k": "G",
+   "u": "https://www.fhf.fr/sites/default/files/2026-08/Loi%20n%C2%B02026-791%20-%20programmation%20militaire_3.pdf",
+   "sec": false
+  },
+  {
+   "c": "KOR",
+   "ym": "2023.07",
+   "n": "[MSIT Research Security Task Force]",
+   "org": "",
+   "kind": "",
+   "note": "The Ministry of Science and ICT formed a research security task force. 93 cases of industrial technology leakage abroad in 2018–2022 (National Intelligence Service)",
+   "loc": "Original not yet checked",
+   "k": "T",
+   "u": "https://www.msit.go.kr/ssm/file/fileDown.do?atchFileNo=42667&fileOrd=3",
+   "sec": true
+  },
+  {
+   "c": "KOR",
+   "ym": "2023.09",
+   "n": "[Plan to Strengthen the Research Security System]",
+   "org": "Ministry of Science and ICT",
+   "kind": "Government plan",
+   "note": "Presents a management strategy based on risk mitigation against the background of US–China technology competition. Anonymises the home country of foreign universities posing a risk of technology theft as “Country A”",
+   "loc": "PDF pp. 13, 31",
+   "k": "TSG",
+   "u": "https://www.pacst.go.kr/jsp/council/councilArchiveView.jsp?archive_id=1115&cpage=10",
+   "sec": false
+  },
+  {
+   "c": "KOR",
+   "ym": "2026.02",
+   "n": "National Research and Development Innovation Act, amendment (Act No. 21347)",
+   "org": "National Assembly",
+   "kind": "Statute",
+   "note": "Creates a sensitive project category between security-classified and general projects. Requires security officers and management of foreign contacts and support. Leakage and non-compliance carry exclusion for up to 10 years and surcharges of up to five times the funding. In force from 20 August 2026",
+   "loc": "arts 21, 31, 32",
+   "k": "SG",
+   "u": "https://research.mju.ac.kr/bbs/research/1783/179735/download.do",
+   "sec": false
+  },
+  {
+   "c": "KOR",
+   "ym": "2026.08",
+   "n": "Enforcement Decree of the National Research and Development Innovation Act, amendment",
+   "org": "Ministry of Science and ICT",
+   "kind": "Enforcement decree",
+   "note": "Extends the duty to adopt security measures to government-funded institutes, national and public research institutes, and universities receiving at least KRW 30 billion a year in government research funding",
+   "loc": "Enforcement Decree arts 44, 45",
+   "k": "G",
+   "u": "https://eiec.kdi.re.kr/policy/materialView.do?num=285290",
+   "sec": false
+  },
+  {
+   "c": "JPN",
+   "ym": "2020.07",
+   "n": "統合イノベーション戦略2020 (Integrated Innovation Strategy 2020)",
+   "org": "Cabinet",
+   "kind": "Government strategy",
+   "note": "Cites cases of technology leakage and raises the need to address research integrity",
+   "loc": "p. 5",
+   "k": "T",
+   "u": "https://www8.cao.go.jp/cstp/togo2020_honbun.pdf",
+   "sec": false
+  },
+  {
+   "c": "JPN",
+   "ym": "2021.04",
+   "n": "研究インテグリティの確保に係る対応方針 [Policy for Ensuring Research Integrity]",
+   "org": "Council for the Promotion of the Integrated Innovation Strategy",
+   "kind": "Government policy",
+   "note": "The government supports voluntary disclosure by researchers and self-management by institutions",
+   "loc": "p. 1",
+   "k": "SG",
+   "u": "https://www.mext.go.jp/content/20211201-mxt_kagkoku-000019002_1.pdf",
+   "sec": false
+  },
+  {
+   "c": "JPN",
+   "ym": "2025.12",
+   "n": "研究セキュリティの確保に関する取組のための手順書 [Procedures for Research Security Measures]",
+   "org": "Cabinet Office",
+   "kind": "Procedures",
+   "note": "Risk checks apply only to designated R&D programmes. Prohibits discrimination by nationality. False declarations lead to limits on applications. No country is named. In operation from April 2026",
+   "loc": "pp. 2, 3, 4, 6, 10",
+   "k": "TSG",
+   "u": "https://www8.cao.go.jp/cstp/kokusaiteki/integrity/yushikisha/guidelines_v1.pdf",
+   "sec": false
+  },
+  {
+   "c": "GBR",
+   "ym": "2007",
+   "n": "Academic Technology Approval Scheme (ATAS)",
+   "org": "Foreign Office",
+   "kind": "Pre-visa clearance",
+   "note": "Prior clearance for foreign students in fields related to weapons of mass destruction and advanced military technology. Extended to researchers in 2021",
+   "loc": "ISC report p. 130",
+   "k": "SG",
+   "u": "https://isc.independent.gov.uk/wp-content/uploads/2023/07/ISC-China.pdf",
+   "sec": false
+  },
+  {
+   "c": "GBR",
+   "ym": "2019.09",
+   "n": "Trusted Research campaign",
+   "org": "",
+   "kind": "",
+   "note": "Launch of the Trusted Research campaign (CPNI, NCSC)",
+   "loc": "NPSA guidance p. 3",
+   "k": "T",
+   "u": "https://www.npsa.gov.uk/system/files/NPSA%20TR%20Guidance%20for%20Academics_2025.pdf",
+   "sec": false
+  },
+  {
+   "c": "GBR",
+   "ym": "2020.10",
+   "n": "Managing Risks in Internationalisation",
+   "org": "Universities UK (UUK)",
+   "kind": "Sector guidelines",
+   "note": "Recommends that governing bodies of universities manage the risks of internationalisation",
+   "loc": "Main text",
+   "k": "SG",
+   "u": "https://www.universitiesuk.ac.uk/sites/default/files/uploads/Reports/managing-risks-in-internationalisation.pdf",
+   "sec": false
+  },
+  {
+   "c": "GBR",
+   "ym": "2021.05",
+   "n": "Written Statement HCWS53 (creation of RCAT)",
+   "org": "Department for Business, Energy and Industrial Strategy",
+   "kind": "Government statement",
+   "note": "Creates the Research Collaboration Advice Team (RCAT) to advise universities on risks in international collaboration. Advisory only, with no enforcement powers",
+   "loc": "Main text",
+   "k": "G",
+   "u": "https://questions-statements.parliament.uk/written-statements/detail/2021-05-25/hcws53",
+   "sec": false
+  },
+  {
+   "c": "GBR",
+   "ym": "2023.07",
+   "n": "China (HC 1605)",
+   "org": "Intelligence and Security Committee of Parliament",
+   "kind": "Legislative inquiry",
+   "note": "Assesses that China views UK academia as an easy target and criticises the government response as insufficient",
+   "loc": "pp. 119, 124",
+   "k": "T",
+   "u": "https://isc.independent.gov.uk/wp-content/uploads/2023/07/ISC-China.pdf",
+   "sec": false
+  },
+  {
+   "c": "GBR",
+   "ym": "2024.04",
+   "n": "fEC Grant Terms and Conditions (Trusted Research)",
+   "org": "UK Research and Innovation (UKRI)",
+   "kind": "Funding condition",
+   "note": "Includes due diligence on international partners and compliance with Trusted Research principles in grant terms",
+   "loc": "PDF p. 3",
+   "k": "SG",
+   "u": "https://www.ukri.org/wp-content/uploads/2024/04/UKRI-020424-FECGrantTermsConditionsApril2024.pdf",
+   "sec": false
+  },
+  {
+   "c": "GBR",
+   "ym": "2026.02",
+   "n": "Protecting UK Higher Education from Foreign Interference",
+   "org": "Department for Education, NPSA",
+   "kind": "Government guidance",
+   "note": "Explains how to recognise and report the risk of foreign interference",
+   "loc": "Main text",
+   "k": "SG",
+   "u": "https://www.gov.uk/guidance/protecting-uk-higher-education-from-foreign-interference",
+   "sec": false
+  },
+  {
+   "c": "GBR",
+   "ym": "2026.09",
+   "n": "MI5 alert: CGTRI",
+   "org": "Security Service (MI5)",
+   "kind": "Intelligence alert",
+   "note": "Disclosed that a body backed by Chinese intelligence had approached more than 100 UK academics and asked them to end contact",
+   "loc": "Secondary source (press)",
+   "k": "T",
+   "u": "https://www.aljazeera.com/news/2026/9/30/mi5-warns-uk-academics-to-cut-ties-with-chinese-group-over-alleged-spying",
+   "sec": true
+  },
+  {
+   "c": "DEU",
+   "ym": "2025.05",
+   "n": "Wissenschaft und Sicherheit in Zeiten weltpolitischer Umbrüche (Drs. 2485-25) (Science and Security in Times of Global Political Upheaval)",
+   "org": "German Science and Humanities Council (Wissenschaftsrat)",
+   "kind": "Advisory recommendation",
+   "note": "Proposes knowledge security as a concept broader than research security. Builds the system on the responsibility of research institutions",
+   "loc": "Main text",
+   "k": "SG",
+   "u": "https://www.wissenschaftsrat.de/download/2025/2485-25_en",
+   "sec": false
+  },
+  {
+   "c": "DEU",
+   "ym": "2025.12",
+   "n": "Eckpunkte zur Stärkung der Forschungssicherheit [Key Points for Strengthening Research Security]",
+   "org": "Federal Government, Länder and science organisations",
+   "kind": "Joint agreement",
+   "note": "Names Russia and China as systemic rivals. Graduated responsibility from researchers to the Federation. Contains no new legal obligation",
+   "loc": "pp. 1–2",
+   "k": "TSG",
+   "u": "https://www.uni-marburg.de/de/international/profil/china-kompetenz-marburg/handreichungen/25-eckpunkte-forschungssicherheit.pdf",
+   "sec": false
+  },
+  {
+   "c": "DEU",
+   "ym": "2026.10",
+   "n": "Nationale Plattform für Forschungssicherheit [National Platform for Research Security]",
+   "org": "Federal Ministry of Research, Technology and Space",
+   "kind": "Government statement",
+   "note": "Work begins on a national platform centred on advice, to be operational in the first quarter of 2027",
+   "loc": "Main text",
+   "k": "G",
+   "u": "https://www.bmftr.bund.de/SharedDocs/Pressemitteilungen/DE/2026/10/161026-NPF.html",
+   "sec": false
+  },
+  {
+   "c": "DEU",
+   "ym": "2026.12",
+   "n": "Drucksache 21/10020 [Bundestag printed paper 21/10020]",
+   "org": "Federal Government",
+   "kind": "Parliamentary answer",
+   "note": "Responds to serious deficiencies found in the special audit of CISPA and concerns over leakage to China. Primary responsibility lies with researchers and institutions, and platform assessments are recommendations",
+   "loc": "pp. 6–7",
+   "k": "TG",
+   "u": "https://dserver.bundestag.de/btd/21/100/2110020.pdf",
+   "sec": false
+  },
+  {
+   "c": "NLD",
+   "ym": "2019.04",
+   "n": "AIVD Jaarverslag 2018 (AIVD Annual Report 2018)",
+   "org": "",
+   "kind": "",
+   "note": "AIVD Annual Report 2018, warning of theft of research results within academic collaboration",
+   "loc": "Original not yet checked",
+   "k": "T",
+   "u": "https://www.aivd.nl/site/binaries/site-content/collections/documents/2019/04/02/jaarverslag-aivd-2018/AIVD+jaarverslag+2018.pdf",
+   "sec": true
+  },
+  {
+   "c": "NLD",
+   "ym": "2020.11",
+   "n": "Kamerbrief Kennisveiligheid (31288-894) [Letter to Parliament on Knowledge Security]",
+   "org": "Ministry of Education, Culture and Science and others",
+   "kind": "Letter to parliament",
+   "note": "States the country-neutral principle. Institutional self-regulation comes first, while binding screening is announced as unavoidable in some areas",
+   "loc": "pp. 2, 6, 7",
+   "k": "TS",
+   "u": "https://zoek.officielebekendmakingen.nl/kst-31288-894.html",
+   "sec": false
+  },
+  {
+   "c": "NLD",
+   "ym": "2022.01",
+   "n": "National Knowledge Security Guidelines",
+   "org": "Government and knowledge institutions",
+   "kind": "Joint guidelines",
+   "note": "Institutional self-regulation is the basis. Open where possible, protected where necessary",
+   "loc": "pp. 4, 10, 26",
+   "k": "SG",
+   "u": "https://european-research-area.ec.europa.eu/sites/default/files/documents/2024-08/National%20Knowledge%20Security%20Guidelines.pdf",
+   "sec": false
+  },
+  {
+   "c": "NLD",
+   "ym": "2022.07",
+   "n": "Bestuurlijke afspraken kennisveiligheid [Administrative Agreements on Knowledge Security]",
+   "org": "Government and university associations",
+   "kind": "Administrative agreement",
+   "note": "Agreement that each institution designates a responsible board member and adviser and carries out a risk audit",
+   "loc": "EU Monitor pp. 23–28 (secondary source)",
+   "k": "G",
+   "u": "https://cienciasegura.fecyt.es/sites/default/files/2026-03/research-security-monitor-2025.pdf",
+   "sec": true
+  },
+  {
+   "c": "NLD",
+   "ym": "2026.04",
+   "n": "AIVD Jaarverslag 2025 (AIVD Annual Report 2025)",
+   "org": "AIVD (intelligence service)",
+   "kind": "Intelligence annual report",
+   "note": "Assesses that China seeks covertly and illegally to obtain knowledge from firms and knowledge institutions and that the threat has become broader and deeper",
+   "loc": "pp. 5, 45",
+   "k": "T",
+   "u": "https://www.eerstekamer.nl/nonav/overig/20260423/openbaar_jaarverslag_aivd_2025/document",
+   "sec": false
+  },
+  {
+   "c": "NLD",
+   "ym": "2026.06",
+   "n": "[Narrowing of the bill on screening foreign researchers]",
+   "org": "Ministry of Education, Culture and Science",
+   "kind": "Policy decision",
+   "note": "Withdraws the proposal for universal screening of foreign researchers and considers a narrower version",
+   "loc": "Secondary source (press)",
+   "k": "SG",
+   "u": "https://nltimes.nl/2026/06/11/minister-scraps-proposal-extensive-screening-foreign-researchers",
+   "sec": true
+  },
+  {
+   "c": "EU",
+   "ym": "2021.05",
+   "n": "Communication on the Global Approach to Research and Innovation",
+   "org": "",
+   "kind": "",
+   "note": "Communication on the Global Approach to Research and Innovation, announcing guidelines on foreign interference",
+   "loc": "Original not yet checked",
+   "k": "T",
+   "u": "https://ec.europa.eu/commission/presscorner/detail/en/ip_21_2465",
+   "sec": true
+  },
+  {
+   "c": "EU",
+   "ym": "2022.01",
+   "n": "Tackling R&I Foreign Interference",
+   "org": "European Commission",
+   "kind": "Staff working document",
+   "note": "Toolkit on foreign interference from which universities and research organisations can choose. States that it is non-binding",
+   "loc": "p. 13",
+   "k": "S",
+   "u": "https://data.consilium.europa.eu/doc/document/ST-5396-2022-INIT/en/pdf",
+   "sec": false
+  },
+  {
+   "c": "EU",
+   "ym": "2023.06",
+   "n": "European Economic Security Strategy",
+   "org": "European Commission",
+   "kind": "Strategy",
+   "note": "Classifies technology security and technology leakage as one of four economic security risks",
+   "loc": "JOIN(2023) 20, pp. 5–6",
+   "k": "TS",
+   "u": "https://ec.europa.eu/commission/presscorner/api/files/document/print/en/ip_23_3358/IP_23_3358_EN.pdf",
+   "sec": false
+  },
+  {
+   "c": "EU",
+   "ym": "2024.05",
+   "n": "Council Recommendation on Enhancing Research Security (C/2024/3510)",
+   "org": "Council of the EU",
+   "kind": "Recommendation",
+   "note": "Country-agnostic and risk-proportionate. Primary responsibility lies with research organisations. Non-binding",
+   "loc": "PDF pp. 2, 6",
+   "k": "TSG",
+   "u": "https://eur-lex.europa.eu/eli/C/2024/3510/oj/eng",
+   "sec": false
+  },
+  {
+   "c": "EU",
+   "ym": "2026.12",
+   "n": "Proposal for an ERA Act (COM(2026) 1166)",
+   "org": "European Commission",
+   "kind": "Legislative proposal",
+   "note": "Recognises research security measures as a legitimate ground for limiting academic freedom, subject to proportionality. Allows restricted access to sensitive results",
+   "loc": "recitals 18, 21, arts 8, 12",
+   "k": "SG",
+   "u": "https://data.consilium.europa.eu/doc/document/ST-16804-2026-INIT/en/pdf",
+   "sec": false
+  }
+ ],
+ "coauth": {
+  "years": [
+   2003,
+   2013,
+   2023
+  ],
+  "src": "https://ncses.nsf.gov/pubs/nsb20257/table/SDISC-70",
+  "rows": {
+   "USA": [
+    [
+     88185,
+     null,
+     5564
+    ],
+    [
+     170185,
+     null,
+     31200
+    ],
+    [
+     225565,
+     null,
+     51219
+    ]
+   ],
+   "AUS": [
+    [
+     11956,
+     3932,
+     1067
+    ],
+    [
+     33865,
+     9985,
+     6004
+    ],
+    [
+     59438,
+     15547,
+     18014
+    ]
+   ],
+   "CAN": [
+    [
+     19587,
+     9884,
+     1030
+    ],
+    [
+     40184,
+     17996,
+     4942
+    ],
+    [
+     62544,
+     26948,
+     12735
+    ]
+   ],
+   "FRA": [
+    [
+     27225,
+     6995,
+     749
+    ],
+    [
+     52190,
+     13276,
+     3160
+    ],
+    [
+     62019,
+     16366,
+     7131
+    ]
+   ],
+   "KOR": [
+    [
+     7019,
+     3937,
+     556
+    ],
+    [
+     17939,
+     9178,
+     2515
+    ],
+    [
+     30321,
+     10905,
+     7207
+    ]
+   ],
+   "JPN": [
+    [
+     20992,
+     8549,
+     2449
+    ],
+    [
+     30122,
+     10130,
+     5893
+    ],
+    [
+     38221,
+     11553,
+     10668
+    ]
+   ],
+   "GBR": [
+    [
+     35706,
+     10916,
+     1391
+    ],
+    [
+     74752,
+     21803,
+     7106
+    ],
+    [
+     121383,
+     33767,
+     24133
+    ]
+   ],
+   "DEU": [
+    [
+     37015,
+     11075,
+     1381
+    ],
+    [
+     69189,
+     20092,
+     4781
+    ],
+    [
+     93351,
+     26247,
+     12661
+    ]
+   ],
+   "NLD": [
+    [
+     12264,
+     3566,
+     312
+    ],
+    [
+     27216,
+     8013,
+     1628
+    ],
+    [
+     39888,
+     11902,
+     5011
+    ]
+   ]
+  }
+ },
+ "refs": [
+  {
+   "a": "NLD",
+   "b": "AUS",
+   "kind": "r",
+   "d": "Letter to Parliament (2020), PDF p. 5",
+   "u": "https://zoek.officielebekendmakingen.nl/kst-31288-894.html"
+  },
+  {
+   "a": "NLD",
+   "b": "GBR",
+   "kind": "r",
+   "d": "Letter to Parliament (2020), PDF p. 5",
+   "u": "https://zoek.officielebekendmakingen.nl/kst-31288-894.html"
+  },
+  {
+   "a": "NLD",
+   "b": "DEU",
+   "kind": "r",
+   "d": "Letter to Parliament (2020), PDF p. 5",
+   "u": "https://zoek.officielebekendmakingen.nl/kst-31288-894.html"
+  },
+  {
+   "a": "NLD",
+   "b": "CAN",
+   "kind": "r",
+   "d": "Letter to Parliament (2020), PDF p. 5",
+   "u": "https://zoek.officielebekendmakingen.nl/kst-31288-894.html"
+  },
+  {
+   "a": "NLD",
+   "b": "AUS",
+   "kind": "r",
+   "d": "National Knowledge Security Guidelines (2022), p. 27",
+   "u": "https://european-research-area.ec.europa.eu/sites/default/files/documents/2024-08/National%20Knowledge%20Security%20Guidelines.pdf"
+  },
+  {
+   "a": "NLD",
+   "b": "GBR",
+   "kind": "r",
+   "d": "National Knowledge Security Guidelines (2022), p. 27",
+   "u": "https://european-research-area.ec.europa.eu/sites/default/files/documents/2024-08/National%20Knowledge%20Security%20Guidelines.pdf"
+  },
+  {
+   "a": "NLD",
+   "b": "DEU",
+   "kind": "r",
+   "d": "National Knowledge Security Guidelines (2022), p. 27",
+   "u": "https://european-research-area.ec.europa.eu/sites/default/files/documents/2024-08/National%20Knowledge%20Security%20Guidelines.pdf"
+  },
+  {
+   "a": "NLD",
+   "b": "CAN",
+   "kind": "r",
+   "d": "National Knowledge Security Guidelines (2022), p. 27",
+   "u": "https://european-research-area.ec.europa.eu/sites/default/files/documents/2024-08/National%20Knowledge%20Security%20Guidelines.pdf"
+  },
+  {
+   "a": "DEU",
+   "b": "CAN",
+   "kind": "r",
+   "d": "German Science and Humanities Council recommendations (2025), p. 33",
+   "u": "https://www.wissenschaftsrat.de/download/2025/2485-25_en"
+  },
+  {
+   "a": "DEU",
+   "b": "NLD",
+   "kind": "r",
+   "d": "German Science and Humanities Council recommendations (2025), p. 33",
+   "u": "https://www.wissenschaftsrat.de/download/2025/2485-25_en"
+  },
+  {
+   "a": "DEU",
+   "b": "USA",
+   "kind": "r",
+   "d": "German Science and Humanities Council recommendations (2025), p. 48",
+   "u": "https://www.wissenschaftsrat.de/download/2025/2485-25_en"
+  },
+  {
+   "a": "DEU",
+   "b": "NLD",
+   "kind": "r",
+   "d": "German Science and Humanities Council recommendations (2025), p. 48",
+   "u": "https://www.wissenschaftsrat.de/download/2025/2485-25_en"
+  },
+  {
+   "a": "EU",
+   "b": "USA",
+   "kind": "r",
+   "d": "Proposal for a Council Recommendation, COM(2024) 26, p. 5",
+   "u": "https://data.consilium.europa.eu/doc/document/ST-5788-2024-INIT/en/pdf"
+  },
+  {
+   "a": "EU",
+   "b": "GBR",
+   "kind": "r",
+   "d": "Proposal for a Council Recommendation, COM(2024) 26, p. 5",
+   "u": "https://data.consilium.europa.eu/doc/document/ST-5788-2024-INIT/en/pdf"
+  },
+  {
+   "a": "EU",
+   "b": "AUS",
+   "kind": "r",
+   "d": "Proposal for a Council Recommendation, COM(2024) 26, p. 5",
+   "u": "https://data.consilium.europa.eu/doc/document/ST-5788-2024-INIT/en/pdf"
+  },
+  {
+   "a": "EU",
+   "b": "CAN",
+   "kind": "r",
+   "d": "Proposal for a Council Recommendation, COM(2024) 26, p. 5",
+   "u": "https://data.consilium.europa.eu/doc/document/ST-5788-2024-INIT/en/pdf"
+  },
+  {
+   "a": "JPN",
+   "b": "USA",
+   "kind": "r",
+   "d": "[Procedures for Research Security Measures] (2025), PDF p. 26",
+   "u": "https://www8.cao.go.jp/cstp/kokusaiteki/integrity/yushikisha/guidelines_v1.pdf"
+  },
+  {
+   "a": "JPN",
+   "b": "CAN",
+   "kind": "r",
+   "d": "[Procedures for Research Security Measures] (2025), PDF p. 26",
+   "u": "https://www8.cao.go.jp/cstp/kokusaiteki/integrity/yushikisha/guidelines_v1.pdf"
+  },
+  {
+   "a": "JPN",
+   "b": "GBR",
+   "kind": "r",
+   "d": "[Procedures for Research Security Measures] (2025), PDF p. 26",
+   "u": "https://www8.cao.go.jp/cstp/kokusaiteki/integrity/yushikisha/guidelines_v1.pdf"
+  },
+  {
+   "a": "JPN",
+   "b": "FRA",
+   "kind": "r",
+   "d": "[Procedures for Research Security Measures] (2025), PDF p. 26",
+   "u": "https://www8.cao.go.jp/cstp/kokusaiteki/integrity/yushikisha/guidelines_v1.pdf"
+  },
+  {
+   "a": "JPN",
+   "b": "DEU",
+   "kind": "r",
+   "d": "[Procedures for Research Security Measures] (2025), PDF p. 26",
+   "u": "https://www8.cao.go.jp/cstp/kokusaiteki/integrity/yushikisha/guidelines_v1.pdf"
+  },
+  {
+   "a": "KOR",
+   "b": "USA",
+   "kind": "r",
+   "d": "[Plan to Strengthen the Research Security System] (2023), PDF p. 15",
+   "u": "https://www.pacst.go.kr/jsp/council/councilArchiveView.jsp?archive_id=1115&cpage=10"
+  },
+  {
+   "a": "KOR",
+   "b": "JPN",
+   "kind": "r",
+   "d": "[Plan to Strengthen the Research Security System] (2023), PDF p. 15",
+   "u": "https://www.pacst.go.kr/jsp/council/councilArchiveView.jsp?archive_id=1115&cpage=10"
+  },
+  {
+   "a": "KOR",
+   "b": "GBR",
+   "kind": "r",
+   "d": "[Plan to Strengthen the Research Security System] (2023), PDF p. 15",
+   "u": "https://www.pacst.go.kr/jsp/council/councilArchiveView.jsp?archive_id=1115&cpage=10"
+  },
+  {
+   "a": "KOR",
+   "b": "AUS",
+   "kind": "r",
+   "d": "[Plan to Strengthen the Research Security System] (2023), PDF p. 15",
+   "u": "https://www.pacst.go.kr/jsp/council/councilArchiveView.jsp?archive_id=1115&cpage=10"
+  },
+  {
+   "a": "CAN",
+   "b": "USA",
+   "kind": "r",
+   "d": "Parliamentary committee notes (2024), PDF p. 3",
+   "u": "https://www.publicsafety.gc.ca/cnt/trnsprnc/brfng-mtrls/prlmntry-bndrs/20240813/09-en.aspx"
+  },
+  {
+   "a": "GBR",
+   "b": "AUS",
+   "kind": "r",
+   "d": "Universities UK guidelines (2020), PDF p. 23",
+   "u": "https://www.universitiesuk.ac.uk/sites/default/files/uploads/Reports/managing-risks-in-internationalisation.pdf"
+  },
+  {
+   "a": "KOR",
+   "b": "G7",
+   "kind": "n",
+   "d": "[Plan to Strengthen the Research Security System] (2023), PDF p. 14",
+   "u": "https://www.pacst.go.kr/jsp/council/councilArchiveView.jsp?archive_id=1115&cpage=10"
+  },
+  {
+   "a": "JPN",
+   "b": "G7",
+   "kind": "n",
+   "d": "[Procedures for Research Security Measures] (2025), PDF pp. 3, 12",
+   "u": "https://www8.cao.go.jp/cstp/kokusaiteki/integrity/yushikisha/guidelines_v1.pdf"
+  },
+  {
+   "a": "CAN",
+   "b": "G7",
+   "kind": "n",
+   "d": "Tri-agency guidance, PDF p. 2",
+   "u": "https://nserc-crsng.canada.ca/en/funding/research-partnerships-and-collaborations/inter-agency/tri-agency-guidance-research-security"
+  },
+  {
+   "a": "GBR",
+   "b": "G7",
+   "kind": "n",
+   "d": "Written Statement HCWS53 (2021), PDF p. 2",
+   "u": "https://questions-statements.parliament.uk/written-statements/detail/2021-05-25/hcws53"
+  },
+  {
+   "a": "DEU",
+   "b": "G7",
+   "kind": "n",
+   "d": "Federal Ministry of Education and Research position paper (2024), p. 1",
+   "u": ""
+  },
+  {
+   "a": "EU",
+   "b": "G7",
+   "kind": "n",
+   "d": "Council Recommendation (2024), PDF p. 4",
+   "u": "https://eur-lex.europa.eu/eli/C/2024/3510/oj/eng"
+  },
+  {
+   "a": "NLD",
+   "b": "EUN",
+   "kind": "n",
+   "d": "National Knowledge Security Guidelines (2022), p. 27",
+   "u": "https://european-research-area.ec.europa.eu/sites/default/files/documents/2024-08/National%20Knowledge%20Security%20Guidelines.pdf"
+  },
+  {
+   "a": "DEU",
+   "b": "EUN",
+   "kind": "n",
+   "d": "German Science and Humanities Council recommendations (2025), p. 48",
+   "u": "https://www.wissenschaftsrat.de/download/2025/2485-25_en"
+  },
+  {
+   "a": "GBR",
+   "b": "MOU",
+   "kind": "n",
+   "d": "Technology Prosperity Deal, Memorandum of Understanding (September 2025)",
+   "u": "https://www.gov.uk/government/news/memorandum-of-understanding-between-the-government-of-the-united-states-of-america-and-the-government-of-the-united-kingdom-of-great-britain-and-north"
+  },
+  {
+   "a": "JPN",
+   "b": "MOU",
+   "kind": "n",
+   "d": "Technology Prosperity Deal, Memorandum of Cooperation (October 2025)",
+   "u": "https://www.whitehouse.gov/releases/2025/10/u-s-japan-technology-prosperity-deal"
+  },
+  {
+   "a": "KOR",
+   "b": "MOU",
+   "kind": "n",
+   "d": "Technology Prosperity Deal, Memorandum of Understanding (October 2025)",
+   "u": "https://www.whitehouse.gov/releases/2025/10/u-s-korea-technology-prosperity-deal"
+  }
+ ],
+ "stages": [
+  {
+   "c": "USA",
+   "k": "inv",
+   "ym": "2018.11",
+   "n": "CFIUS critical technologies pilot program takes effect",
+   "u": "https://home.treasury.gov/system/files/206/Fact-Sheet-FIRRMA-Pilot-Program.pdf",
+   "alt": ""
+  },
+  {
+   "c": "USA",
+   "k": "exp",
+   "ym": "2020.01",
+   "n": "Unilateral control on geospatial imagery analysis AI software",
+   "u": "https://www.federalregister.gov/documents/2020/01/06/2019-27649/addition-of-software-specially-designed-to-automate-the-analysis-of-geospatial-imagery-to-the-export",
+   "alt": ""
+  },
+  {
+   "c": "USA",
+   "k": "res",
+   "ym": "2021.01",
+   "n": "National Security Presidential Memorandum NSPM-33",
+   "u": "https://trumpwhitehouse.archives.gov/presidential-actions/presidential-memorandum-united-states-government-supported-research-development-national-security-policy/",
+   "alt": ""
+  },
+  {
+   "c": "AUS",
+   "k": "inv",
+   "ym": "2021.01",
+   "n": "Foreign investment reform takes effect, mandatory review of national security businesses",
+   "u": "https://www.jonesday.com/en/insights/2021/01/significant-changes-to-australias-foreign-investment-framework-commenced-on-1-january-2021",
+   "alt": "only defence and intelligence technology is named"
+  },
+  {
+   "c": "AUS",
+   "k": "exp",
+   "ym": "2024.09",
+   "n": "Quantum computers and semiconductor items added to the Defence and Strategic Goods List (DSGL 2024)",
+   "u": "https://www.legislation.gov.au/F2024L01024/asmade/2024-08-16/es/original/pdf",
+   "alt": ""
+  },
+  {
+   "c": "AUS",
+   "k": "res",
+   "ym": "2019.11",
+   "n": "First edition of the UFIT guidelines on foreign interference in universities",
+   "u": "https://www.rmit.edu.au/news/media-releases-and-expert-comments/2019/nov/taskforce-announcement",
+   "alt": ""
+  },
+  {
+   "c": "CAN",
+   "k": "inv",
+   "ym": "2021.03",
+   "n": "Revised Guidelines on the National Security Review of Investments name sensitive technologies",
+   "u": "https://www.canada.ca/en/innovation-science-economic-development/news/2021/03/minister-champagne-highlights-updated-guidelines-on-national-security-review-of-foreign-investments.html",
+   "alt": ""
+  },
+  {
+   "c": "CAN",
+   "k": "exp",
+   "ym": "2024.07",
+   "n": "Quantum computers and advanced semiconductors added to the Export Control List (SOR/2024-112)",
+   "u": "https://gazette.gc.ca/rp-pr/p2/2024/2024-06-19/html/sor-dors112-eng.html",
+   "alt": ""
+  },
+  {
+   "c": "CAN",
+   "k": "res",
+   "ym": "2021.07",
+   "n": "National Security Guidelines for Research Partnerships",
+   "u": "https://uwaterloo.ca/research/national-safeguarding-research-guidelines",
+   "alt": ""
+  },
+  {
+   "c": "FRA",
+   "k": "inv",
+   "ym": "2019.01",
+   "n": "Decree 2018-1057 adds AI and semiconductor R&D to prior authorisation",
+   "u": "https://www.tresor.economie.gouv.fr/Articles/2019/01/04/renforcement-du-dispositif-de-controle-des-investissements-etrangers-dans-les-entreprises-sensibles",
+   "alt": ""
+  },
+  {
+   "c": "FRA",
+   "k": "exp",
+   "ym": "2024.03",
+   "n": "Order of 2 February 2024 controls quantum and semiconductor technology",
+   "u": "https://akingump.com/en/insights/alerts/international-unilateral-export-controls-an-increased-focus-on-advanced-technologies",
+   "alt": ""
+  },
+  {
+   "c": "FRA",
+   "k": "res",
+   "ym": "2011.11",
+   "n": "Decree on the protection of the nation’s scientific and technical potential (PPST)",
+   "u": "https://armement.defense.gouv.fr/sites/default/files/2022-02/4.%20D%C3%A9cret%202011-1425%20du%2002%2011%2011.pdf",
+   "alt": ""
+  },
+  {
+   "c": "KOR",
+   "k": "inv",
+   "ym": "2011.07",
+   "n": "Amendment to the Act on Prevention of Divulgence and Protection of Industrial Technology requires notification of foreign acquisitions of holders of national core technology",
+   "u": "https://koreascience.kr/article/JAKO201113663902101.pdf",
+   "alt": "limited to national core technology developed with government R&D funding. August 2024 under the Foreign Investment Promotion Act"
+  },
+  {
+   "c": "KOR",
+   "k": "exp",
+   "ym": "2025.02",
+   "n": "Amended Public Notice on Trade of Strategic Items adds 21 items including quantum computers",
+   "u": "https://www.motir.go.kr/kor/article/ATCL3f49a5a8c/170186/view",
+   "alt": ""
+  },
+  {
+   "c": "KOR",
+   "k": "res",
+   "ym": "2023.09",
+   "n": "[Plan to Strengthen the Research Security System]",
+   "u": "https://www.pacst.go.kr/jsp/council/councilArchiveView.jsp?archive_id=1115&cpage=10",
+   "alt": ""
+  },
+  {
+   "c": "JPN",
+   "k": "inv",
+   "ym": "2019.08",
+   "n": "Integrated circuit manufacturing and other sectors added to prior notification for inward direct investment",
+   "u": "https://www.soumu.go.jp/menu_news/s-news/01tsushin08_02000105.html",
+   "alt": ""
+  },
+  {
+   "c": "JPN",
+   "k": "exp",
+   "ym": "2023.07",
+   "n": "Export licensing for advanced semiconductor manufacturing equipment takes effect",
+   "u": "https://akingump.com/en/insights/alerts/international-unilateral-export-controls-an-increased-focus-on-advanced-technologies",
+   "alt": ""
+  },
+  {
+   "c": "JPN",
+   "k": "res",
+   "ym": "2021.04",
+   "n": "[Policy for Ensuring Research Integrity]",
+   "u": "https://www.mext.go.jp/content/20211201-mxt_kagkoku-000019002_1.pdf",
+   "alt": ""
+  },
+  {
+   "c": "GBR",
+   "k": "inv",
+   "ym": "2018.06",
+   "n": "Enterprise Act amendment lowers merger review thresholds for military, computing hardware and quantum sectors",
+   "u": "https://www.gov.uk/government/news/new-merger-and-takeover-rules-come-into-force",
+   "alt": ""
+  },
+  {
+   "c": "GBR",
+   "k": "exp",
+   "ym": "2024.04",
+   "n": "Export Control (Amendment) Regulations 2024 add semiconductor and quantum items",
+   "u": "https://www.gov.uk/government/publications/notice-to-exporters-202404-the-export-control-amendment-regulations-2024/nte-202404-the-export-control-amendment-regulations-2024",
+   "alt": ""
+  },
+  {
+   "c": "GBR",
+   "k": "res",
+   "ym": "2019.09",
+   "n": "Trusted Research guidance",
+   "u": "https://www.npsa.gov.uk/system/files/NPSA%20TR%20Guidance%20for%20Academics_2025.pdf",
+   "alt": "2007 if prior clearance of foreign students (ATAS) is included"
+  },
+  {
+   "c": "DEU",
+   "k": "inv",
+   "ym": "2021.05",
+   "n": "17th amendment to the Foreign Trade and Payments Ordinance requires notification in 16 sectors including AI, semiconductors and quantum",
+   "u": "https://www.nortonrosefulbright.com/en-de/knowledge/publications/e123c3f6/foreign-investment-control-in-germany-new-challenges-for-companies",
+   "alt": ""
+  },
+  {
+   "c": "DEU",
+   "k": "exp",
+   "ym": "2024.07",
+   "n": "21st amendment to the Foreign Trade and Payments Ordinance controls quantum computers and semiconductor equipment",
+   "u": "https://www.noerr.com/en/insights/germany-expands-export-controls-on-emerging-technologies",
+   "alt": ""
+  },
+  {
+   "c": "DEU",
+   "k": "res",
+   "ym": "2025.12",
+   "n": "[Key Points for Strengthening Research Security]",
+   "u": "https://www.uni-marburg.de/de/international/profil/china-kompetenz-marburg/handreichungen/25-eckpunkte-forschungssicherheit.pdf",
+   "alt": ""
+  },
+  {
+   "c": "NLD",
+   "k": "inv",
+   "ym": "2023.06",
+   "n": "Investment screening act (Wet Vifo) and sensitive technology decree take effect",
+   "u": "https://zoek.officielebekendmakingen.nl/stb-2023-174.pdf",
+   "alt": ""
+  },
+  {
+   "c": "NLD",
+   "k": "exp",
+   "ym": "2023.09",
+   "n": "Export licensing for advanced semiconductor manufacturing equipment takes effect",
+   "u": "https://www.rijksoverheid.nl/actueel/nieuws/2023/06/30/aanvullende-exportmaatregelen-kabinet-voor-geavanceerde-productieapparatuur-halfgeleiders",
+   "alt": ""
+  },
+  {
+   "c": "NLD",
+   "k": "res",
+   "ym": "2022.01",
+   "n": "National Knowledge Security Guidelines",
+   "u": "https://european-research-area.ec.europa.eu/sites/default/files/documents/2024-08/National%20Knowledge%20Security%20Guidelines.pdf",
+   "alt": ""
+  },
+  {
+   "c": "EU",
+   "k": "inv",
+   "ym": "2020.10",
+   "n": "FDI Screening Regulation (2019/452) applies and names AI and semiconductors",
+   "u": "https://cms.law/en/gbr/legal-updates/the-new-eu-framework-for-screening-foreign-investment-is-now-in-force",
+   "alt": ""
+  },
+  {
+   "c": "EU",
+   "k": "exp",
+   "ym": "2025.11",
+   "n": "Dual-use control list update adds quantum and semiconductor equipment",
+   "u": "https://www.cooley.com/news/insight/2025/2025-12-05-eu--issues-2025-update-to-dual-use-control-list",
+   "alt": ""
+  },
+  {
+   "c": "EU",
+   "k": "res",
+   "ym": "2022.01",
+   "n": "Tackling R&I Foreign Interference (staff working document)",
+   "u": "https://data.consilium.europa.eu/doc/document/ST-5396-2022-INIT/en/pdf",
+   "alt": ""
+  }
+ ]
+}

@@ -22,6 +22,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "collect"))
 import collect_ai_coop as cc   # noqa: E402  기관 표기와 사건 스키마를 수집 코드와 같이 쓴다
 import figure
+from ai_coop_en import en, usd
 
 HERE = Path(__file__).resolve().parents[1]   # 저장소 루트
 EVENTS = HERE / "data" / "ai_coop_events.json"
@@ -29,16 +30,12 @@ REPO = "lskyonsei-jpg/skl-economic-security-tracker"
 STAGES = cc.LIFECYCLES                     # 낮은 단계부터
 STAGE_DATE = cc.STAGE_DATE
 # 미국 행정부 경계(타임라인 세로선). 취임일 기준.
-ADMINISTRATIONS = [("오바마", "2009-01-20"), ("트럼프 1기", "2017-01-20"), ("바이든", "2021-01-20"), ("트럼프 2기", "2025-01-20")]
-
-
-GOV_RE = re.compile(r"^정부\((.+)\)$")
+ADMINISTRATIONS = [("Obama", "2009-01-20"), ("Trump (1st)", "2017-01-20"), ("Biden", "2021-01-20"), ("Trump (2nd)", "2025-01-20")]
 
 
 def disp(name: str) -> str:
-    """화면 표기. 자료의 표준 표기 '정부(미국)' 은 그대로 두고(모델 프롬프트·중복 판정이 이 표기를 쓴다) 화면에서만 '미국(정부)' 로 보인다."""
-    m = GOV_RE.match(name or "")
-    return f"{m.group(1)}(정부)" if m else name
+    """화면 표기. 자료의 표준 표기 '정부(미국)' 은 그대로 두고(모델 프롬프트·중복 판정이 이 표기를 쓴다) 화면에서만 영문으로 보인다."""
+    return en(name or "")
 
 
 def load_orgs() -> dict:
@@ -48,7 +45,7 @@ def load_orgs() -> dict:
     if not path.is_file():
         return {}
     with path.open(encoding="utf-8", newline="") as f:
-        return {disp(r["canonical"]): {"country": r.get("country", ""), "type": r.get("type", "")} for r in csv.DictReader(f)}
+        return {disp(r["canonical"]): {"country": en(r.get("country", "")), "type": en(r.get("type", ""))} for r in csv.DictReader(f)}
 
 
 def load_events() -> tuple[list[dict], dict]:
@@ -70,19 +67,19 @@ def load_events() -> tuple[list[dict], dict]:
         events.append({
             "id": e["id"], "date": e["date"][:10],
             "us": [disp(x) for x in e.get("us_parties", [])], "kr": [disp(x) for x in e.get("kr_parties", [])],
-            "actor_type": e.get("track") or "미분류",
+            "actor_type": en(e.get("track") or "미분류"),
             "lifecycle": e.get("lifecycle") or "Rumour", "first_stage": first_stage, "canceled": int(e.get("canceled") or 0),
             **stage_dates, "date_canceled": e.get("date_canceled"),
-            "sector": e.get("sectors") or ["미분류"],
-            "content": e.get("title", ""), "summary": e.get("summary", ""),
-            "amount": (f"{amt:g}억 달러" + (" (추정)" if e.get("amount_is_estimate") else "")) if amt is not None else "",
+            "sector": en(e.get("sectors") or ["미분류"]),
+            "content": en(e.get("title", "")), "summary": en(e.get("summary", "")),
+            "amount": (usd(amt) + (" (estimate)" if e.get("amount_is_estimate") else "")) if amt is not None else "",
             "amount_usd_bn": amt, "amount_is_estimate": bool(e.get("amount_is_estimate")),
             "url": (e.get("sources") or [{}])[0].get("url", ""), "sources": [x.get("url", "") for x in (e.get("sources") or []) if x.get("url")],
-            "updates": e.get("updates", []), "coded_by": e.get("coded_by", ""),
+            "updates": en(e.get("updates", [])), "coded_by": e.get("coded_by", ""),
             "source_grade": (e.get("sources") or [{}])[0].get("grade"),
             "status": e.get("status", "auto"),
-            "confidence": e.get("confidence"), "administration": e.get("administration", ""),
-            "merged_from": e.get("merged_from") or [], "note": e.get("note", ""),
+            "confidence": e.get("confidence"), "administration": en(e.get("administration", "")),
+            "merged_from": e.get("merged_from") or [], "note": en(e.get("note", "")),
         })
     events.sort(key=lambda x: (x["date"], x["content"]))
     return events, {"as_of": raw.get("as_of", "")}
@@ -103,8 +100,8 @@ def aggregate(events: list[dict]) -> dict:
             matrix[s][e["lifecycle"]] += 1
     pairs = Counter()
     for e in events:
-        for u in e["us"] or ["(미국 측 미기재)"]:
-            for k in e["kr"] or ["(한국 측 미기재)"]:
+        for u in e["us"] or ["(U.S. party not stated)"]:
+            for k in e["kr"] or ["(Korean party not stated)"]:
                 pairs[(u, k)] += 1
     actor_type = Counter(e["actor_type"] for e in events)
     # 이행 사다리: 첫 관측 단계 → 현재 단계. 대각선 위가 레코드 안에서 단계가 오른 거래.
@@ -167,7 +164,7 @@ def hero_net() -> tuple[str, str]:
         for n, y in Y[i].items():
             r = 2.5 + 2 * deg[i][n] ** .5
             out.append(f'<circle cx="{X[i]}" cy="{y:.1f}" r="{r:.1f}" fill="{colour}"/><text x="{X[i] + side * (r + 8):.1f}" y="{y + 6:.1f}" text-anchor="{anchor}">{html.escape(n)}</text>')
-    label = f"한미 AI 협력 거래 {len(events)}건의 미국 주체(왼쪽)와 한국 주체(오른쪽)"
+    label = f"U.S. parties (left) and Korean parties (right) in {len(events)} Korea–U.S. AI cooperation deals"
     return f'<svg class="net deals" viewBox="0 0 {W} {H}" role="img" aria-label="{label}">{"".join(out)}</svg>', label
 
 
@@ -178,7 +175,7 @@ def render(agg: dict, meta: dict, csvs: dict) -> dict:
     spec = {"file": "ai_coop.html", "title": f"{TITLE} · SKL", "hero": hero("ai_coop.html"),
             "current": "ai_coop.html", "asof": asof}
     if n == 0:
-        return spec | {"body": '<div class="wrap section"><div class="empty">아직 사건 자료가 없습니다.</div></div>'}
+        return spec | {"body": '<div class="wrap section"><div class="empty">No event data available.</div></div>'}
 
     def pct(c: int) -> str:
         return f"{c / n * 100:.1f}%"
@@ -192,16 +189,16 @@ def render(agg: dict, meta: dict, csvs: dict) -> dict:
             for f in agg["stages"])
         total = sum(agg["matrix"][s].values())
         rows.append(f'<tr><td>{html.escape(s)}</td>{cells}<td class="cell"><b>{total}</b><small>{pct(total)}</small></td></tr>')
-    matrix_html = (f'<table class="matrix"><thead><tr><th>분야</th>{head}<th class="num">합계</th></tr></thead>'
+    matrix_html = (f'<table class="matrix"><thead><tr><th>Sector</th>{head}<th class="num">Total</th></tr></thead>'
                    f'<tbody>{"".join(rows)}</tbody></table>'
-                   f'<p class="note">건수, 전체 {n}건 대비 비중. 여러 분야에 걸친 거래는 분야마다 집계.</p>')
+                   f'<p class="note">Count and share of all {n} deals. Deals covering several sectors are counted in each sector.</p>')
 
     # 단계별 막대
     bars = "".join(
         f'<div class="row"><span>{html.escape(f)}</span><div><div class="bar" style="width:{agg["stage_total"].get(f, 0) / n * 100:.1f}%"></div></div>'
-        f'<span class="n">{agg["stage_total"].get(f, 0)} · {pct(agg["stage_total"].get(f, 0))}</span></div>' for f in agg["stages"])
-    bars += (f'<p class="note">현재 도달 단계 기준, 취소 {agg["canceled"]}건 포함. '
-             f'Contracted 이상의 명시 금액 합계 {agg["amount_contracted_total"]:g}억 달러(추정치 제외).</p>')
+        f'<span class="n">{agg["stage_total"].get(f, 0)}, {pct(agg["stage_total"].get(f, 0))}</span></div>' for f in agg["stages"])
+    bars += (f'<p class="note">By current stage, including {agg["canceled"]} canceled. '
+             f'Total stated amount at Contracted or above: {usd(agg["amount_contracted_total"])} (estimates excluded).</p>')
 
     # 이행 사다리: 첫 관측 단계(행) → 현재 단계(열)
     lhead = "".join(f'<th class="num">{html.escape(f)}</th>' for f in agg["stages"])
@@ -210,21 +207,21 @@ def render(agg: dict, meta: dict, csvs: dict) -> dict:
         row_total = sum(agg["ladder"][a].values())
         cells = "".join(f'<td class="cell{" up" if agg["stages"].index(b) > agg["stages"].index(a) and agg["ladder"][a].get(b, 0) else ""}">{agg["ladder"][a].get(b, 0) or ""}</td>' for b in agg["stages"])
         lrows.append(f'<tr><td>{html.escape(a)}</td>{cells}<td class="cell"><b>{row_total}</b></td></tr>')
-    ladder_html = (f'<table class="matrix"><thead><tr><th>첫 관측 ↓ · 현재 →</th>{lhead}<th class="num">합계</th></tr></thead><tbody>{"".join(lrows)}</tbody></table>'
-                   f'<p class="note">색칠한 칸: 단계가 오른 거래 {agg["progressed"]}건.</p>')
+    ladder_html = (f'<table class="matrix"><thead><tr><th>First observed ↓, current →</th>{lhead}<th class="num">Total</th></tr></thead><tbody>{"".join(lrows)}</tbody></table>'
+                   f'<p class="note">Shaded cells: {agg["progressed"]} deals that moved to a higher stage.</p>')
 
     pairs = "".join(
         f'<li><span>{html.escape(p["us"])}</span><span class="arrow">↔</span><span>{html.escape(p["kr"])}</span><span class="n">{p["n"]}</span></li>'
         for p in agg["pairs"][:15])
 
-    src = "언론 보도와 기업 발표"
+    src = "Press reports and company announcements"
     fig = lambda i, no, title, inner, **k: figure.figure(f"fig-{i}", no, title, inner, source=src, asof=asof, code="panel2", **k)
     figs = (
-        fig(1, "그림 1", "거래 타임라인", '<div id="tl-legend" class="legend"></div><div class="timeline-wrap"><svg id="timeline" viewBox="0 0 1000 440" aria-label="한미 AI 협력 거래 타임라인"></svg><div id="tl-tip" class="tooltip"></div></div>', csv=csvs["timeline"])
-        + fig(2, "표 1", f"단계별 건수와 비중(전체 {n}건)", f'<div class="bars">{bars}</div>', png=False, csv=csvs["stage"])
-        + fig(3, "표 2", "미국 주체와 한국 주체의 조합(상위 15개)", f'<ul class="pairs">{pairs}</ul>', png=False, csv=csvs["pairs"])
-        + fig(4, "표 3", "분야별 단계", f'<div class="table">{matrix_html}</div>', png=False, csv=csvs["matrix"])
-        + fig(5, "표 4", "첫 관측 단계에서 현재 단계로의 이행", f'<div class="table">{ladder_html}</div>', png=False, csv=csvs["ladder"]))
+        fig(1, "Figure 1", "Deal Timeline", '<div id="tl-legend" class="legend"></div><div class="timeline-wrap"><svg id="timeline" viewBox="0 0 1000 440" aria-label="Timeline of Korea–U.S. AI cooperation deals"></svg><div id="tl-tip" class="tooltip"></div></div>', csv=csvs["timeline"])
+        + fig(2, "Table 1", f"Deals by Stage (n={n})", f'<div class="bars">{bars}</div>', png=False, csv=csvs["stage"])
+        + fig(3, "Table 2", "Pairs of U.S. and Korean Parties (Top 15)", f'<ul class="pairs">{pairs}</ul>', png=False, csv=csvs["pairs"])
+        + fig(4, "Table 3", "Stage by Sector", f'<div class="table">{matrix_html}</div>', png=False, csv=csvs["matrix"])
+        + fig(5, "Table 4", "Transition from First Observed to Current Stage", f'<div class="table">{ladder_html}</div>', png=False, csv=csvs["ladder"]))
     body = f'''
 <div class="wrap figures">{figs}</div>
 <script>
@@ -257,7 +254,7 @@ fetch('ai_coop.json',{{cache:'no-store'}}).then(r=>r.json()).then(D=>{{
   pts.forEach(p=>{{const cur=p.st===p.e.lifecycle; const fill=STAGE_COLOR[p.st]||css('--muted');
     s+=`<circle data-i="${{p.i}}" data-st="${{p.st}}" data-d="${{p.d}}" cx="${{p.cx}}" cy="${{p.cy}}" r="${{cur?7:5}}" fill="${{p.e.canceled?'transparent':fill}}" stroke="${{p.e.canceled?css('--ink'):fill}}" stroke-width="2" fill-opacity="${{cur?'.95':'.55'}}" style="cursor:pointer"/>`;}});
   svg.innerHTML=s;
-  svg.addEventListener('mousemove',ev=>{{const c=ev.target.closest('circle'); if(!c){{tip.style.display='none';return;}} const e=E[+c.dataset.i]; tip.innerHTML=`<b>${{c.dataset.d}}</b> ${{c.dataset.st}}${{e.canceled?' · canceled':''}}<br>${{e.content}}<br>${{e.us.join(', ')}} ↔ ${{e.kr.join(', ')}}`; const r=svg.parentElement.getBoundingClientRect(); tip.style.left=(ev.clientX-r.left+12)+'px'; tip.style.top=(ev.clientY-r.top+12)+'px'; tip.style.display='block';}});
+  svg.addEventListener('mousemove',ev=>{{const c=ev.target.closest('circle'); if(!c){{tip.style.display='none';return;}} const e=E[+c.dataset.i]; tip.innerHTML=`<b>${{c.dataset.d}}</b> ${{c.dataset.st}}${{e.canceled?', canceled':''}}<br>${{e.content}}<br>${{e.us.join(', ')}} ↔ ${{e.kr.join(', ')}}`; const r=svg.parentElement.getBoundingClientRect(); tip.style.left=(ev.clientX-r.left+12)+'px'; tip.style.top=(ev.clientY-r.top+12)+'px'; tip.style.display='block';}});
   svg.addEventListener('mouseleave',()=>tip.style.display='none');
   svg.addEventListener('click',ev=>{{const c=ev.target.closest('circle'); if(c) location.href='records.html#'+encodeURIComponent(E[+c.dataset.i].id);}});
 }});
@@ -281,13 +278,13 @@ def _xlsx_cell(v):
         return v
     if isinstance(v, list):
         if all(isinstance(x, str) for x in v):
-            return "; ".join(v)
+            return "; ".join(en(v))
         if all(isinstance(x, dict) and "url" in x for x in v):
             return "; ".join(f'{x.get("url", "")}' + (f' ({x["grade"]})' if x.get("grade") is not None else "") for x in v)
-        return json.dumps(v, ensure_ascii=False)
+        return json.dumps(en(v), ensure_ascii=False)
     if isinstance(v, dict):
-        return json.dumps(v, ensure_ascii=False)
-    return _ILLEGAL.sub("", str(v))
+        return json.dumps(en(v), ensure_ascii=False)
+    return _ILLEGAL.sub("", str(en(v)))
 
 
 def write_xlsx(out: Path, as_of: str) -> int:
@@ -314,7 +311,8 @@ def write_xlsx(out: Path, as_of: str) -> int:
         ws.column_dimensions[get_column_letter(j)].width = max(8, min(width + 2, 62))
     meta = wb.create_sheet("meta")
     for row in (("file", XLSX_FILE), ("source", "data/ai_coop_events.json"), ("as_of", as_of), ("n_events", len(rows)),
-                ("excluded", "status == rejected"), ("lists", "목록 값은 '; ' 로 이어 붙임. sources 는 url (grade). updates 는 JSON 문자열."),
+                ("excluded", "status == rejected"), ("lists", "List values are joined with '; '. sources: url (grade). updates: JSON string."),
+                ("amount_usd_bn", "Unit: USD 100 million"), ("amount_krw_bn", "Unit: KRW 100 million"),
                 ):
         meta.append(row)
     meta.column_dimensions["A"].width = 12
@@ -323,7 +321,7 @@ def write_xlsx(out: Path, as_of: str) -> int:
     return len(rows)
 
 
-# 표 열. (변수명, 셀 class). 값도 자료 그대로 보인다(한국어 라벨로 바꾸지 않는다 — 연구자 지시 2026-10-26).
+# 표 열. (변수명, 셀 class). 변수명은 자료 그대로 보인다(연구자 지시 2026-10-26). 값은 영문 표기로 보인다(2026-12-30).
 RECORD_COLS = [("date", "d"), ("title", ""), ("lifecycle", ""), ("canceled", "num"), ("sectors", ""), ("track", ""), ("us_parties", ""), ("kr_parties", ""),
                ("amount_usd_bn", "num"), ("status", "")]
 
@@ -335,19 +333,19 @@ def render_records(agg: dict, meta: dict) -> dict:
     spec = {"file": "records.html", "title": f"Records · {TITLE} · SKL", "hero": hero("records.html"),
             "current": "records.html", "asof": asof}
     if n == 0:
-        return spec | {"body": '<div class="wrap section"><div class="empty">아직 사건 자료가 없습니다.</div></div>'}
-    head = "".join(f'<th{(" class=" + chr(34) + c + chr(34)) if c else ""}>{html.escape(k)}</th>' for k, c in RECORD_COLS)
+        return spec | {"body": '<div class="wrap section"><div class="empty">No event data available.</div></div>'}
+    head = "".join(f'<th{(" class=" + chr(34) + c + chr(34)) if c else ""}>{html.escape(k)}{"<br><small>USD 100 million</small>" if k == "amount_usd_bn" else ""}</th>' for k, c in RECORD_COLS)
     body = f'''
 <div class="wrap">
   <section class="section">
     <span class="eyebrow">Records</span>
     <div class="panel">
-      <div class="panel-head records-tools"><span>거래 목록 {n}건 (최신순)</span>
+      <div class="panel-head records-tools"><span>{n} deals (newest first)</span>
         <span class="tools"><input id="q" type="search" placeholder="Search"><a class="btn small" href="{XLSX_FILE}" download>Excel</a></span></div>
       <div class="tablebox" style="border:0;margin:0"><div id="org-card"></div>
         <table id="records"><thead><tr>{head}</tr></thead><tbody></tbody></table></div>
     </div>
-    <p class="note">제목을 누르면 나머지 변수, 기관명을 누르면 그 기관의 거래만 표시.</p>
+    <p class="note">Select a title for the remaining variables, or an organisation for its deals only.</p>
   </section>
 </div>
 <script>
@@ -357,7 +355,7 @@ fetch('ai_coop.json',{{cache:'no-store'}}).then(r=>r.json()).then(D=>{{
   const E=D.events; const tb=document.querySelector('#records tbody'); const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}})[c]);
   const ORGS=D.orgs||{{}}; let orgSel=null;
   const orgLink=n=>`<a href="#" class="org" data-org="${{esc(n)}}">${{esc(n)}}</a>`;
-  const amt=e=>e.amount_usd_bn==null?'':esc(e.amount_usd_bn)+(e.amount&&e.amount.includes('추정')?' <span class="small">(estimate)</span>':'');
+  const amt=e=>e.amount_usd_bn==null?'':esc(e.amount_usd_bn)+(e.amount_is_estimate?' <span class="small">(estimate)</span>':'');
   const detail=e=>{{const ups=(e.updates||[]).map(u=>`<li>${{esc(u.date||'')}} ${{esc(u.field||u.kind||'')}}${{u.old!==undefined?` ${{esc(u.old)}} → ${{esc(u.new)}}`:''}}${{u.evidence?` <span class="small">${{esc(u.evidence)}}</span>`:''}}</li>`).join('');
     const srcs=(e.sources||[]).map((u,i)=>`<a href="${{esc(u)}}" target="_blank" rel="noopener">${{esc(u)}}</a>`).join('<br>');
     const row=(k,v)=>v?`<span>${{k}}</span><span>${{v}}</span>`:'';
@@ -371,7 +369,7 @@ fetch('ai_coop.json',{{cache:'no-store'}}).then(r=>r.json()).then(D=>{{
     tb.innerHTML=rows.map((e,i)=>`<tr class="ev-row" data-i="${{i}}" data-id="${{esc(e.id)}}"><td class="d">${{e.date}}</td><td><a href="#" class="ev-title">${{esc(e.content)}}</a></td><td>${{esc(e.lifecycle)}}</td><td class="num">${{e.canceled?1:0}}</td><td>${{esc(e.sector.join(', '))}}</td><td>${{esc(e.actor_type)}}</td><td>${{e.us.map(orgLink).join(', ')}}</td><td>${{e.kr.map(orgLink).join(', ')}}</td><td class="num">${{amt(e)}}</td><td>${{esc(e.status)}}</td></tr><tr class="ev-more" hidden><td colspan="${{{len(RECORD_COLS)}}}">${{detail(e)}}</td></tr>`).join('');
     const card=document.getElementById('org-card');
     if(orgSel){{const o=ORGS[orgSel]||{{}}; const st={{}}; rows.forEach(e=>st[e.lifecycle]=(st[e.lifecycle]||0)+1); const partners={{}}; rows.forEach(e=>(e.us.includes(orgSel)?e.kr:e.us).forEach(p=>partners[p]=(partners[p]||0)+1));
-      card.innerHTML=`<div class="org-box"><b>${{esc(orgSel)}}</b> <span class="small">${{o.type?esc(o.type)+' · ':''}}${{o.country?esc(o.country)+' · ':''}}거래 ${{rows.length}}건 · ${{STAGES.filter(f=>st[f]).map(f=>f+' '+st[f]).join(' · ')}}</span><br><span class="small">상대: ${{Object.entries(partners).sort((a,b)=>b[1]-a[1]).map(([p,n])=>orgLink(p)+' '+n).join(', ')||'-'}}</span> <button class="btn small" id="org-clear" type="button">전체 보기</button></div>`;
+      card.innerHTML=`<div class="org-box"><b>${{esc(orgSel)}}</b> <span class="small">${{o.type?esc(o.type)+', ':''}}${{o.country?esc(o.country)+', ':''}}${{rows.length}} deals: ${{STAGES.filter(f=>st[f]).map(f=>f+' '+st[f]).join(', ')}}</span><br><span class="small">Counterparts: ${{Object.entries(partners).sort((a,b)=>b[1]-a[1]).map(([p,n])=>orgLink(p)+' '+n).join(', ')||'-'}}</span> <button class="btn small" id="org-clear" type="button">Show all</button></div>`;
       document.getElementById('org-clear').onclick=()=>{{orgSel=null;draw(q);}};}} else card.innerHTML='';}};
   tb.addEventListener('click',ev=>{{const t=ev.target.closest('a.ev-title'); if(t){{ev.preventDefault(); const more=t.closest('tr').nextElementSibling; more.hidden=!more.hidden; return;}}
     const o=ev.target.closest('a.org'); if(o){{ev.preventDefault(); orgSel=o.dataset.org; draw(document.getElementById('q').value); document.getElementById('org-card').scrollIntoView({{block:'nearest'}});}}}});
@@ -404,107 +402,107 @@ def _esc(v) -> str:
 def render_review(props: list[dict], events_by_id: dict) -> dict:
     """review.html 의 페이지 사양(publish_site.page 인자 + file)."""
     by_task = {k: [p for p in props if p["task"] == k] for k in ("A", "B", "C")}
-    hero_meta = (f'<div class="meta"><div>판단 대기<b>{len(props)}건</b></div><div>A 새 사건<b>{len(by_task["A"])}</b></div>'
-            f'<div>B 갱신<b>{len(by_task["B"])}</b></div><div>C 재검토<b>{len(by_task["C"])}</b></div></div>')
+    hero_meta = (f'<div class="meta"><div>Pending<b>{len(props)}</b></div><div>A New events<b>{len(by_task["A"])}</b></div>'
+            f'<div>B Updates<b>{len(by_task["B"])}</b></div><div>C Re-examination<b>{len(by_task["C"])}</b></div></div>')
     def ev_line(ev: dict) -> str:
-        return (f'{_esc(ev.get("date"))} · {_esc(ev.get("lifecycle"))}{" · canceled" if ev.get("canceled") in (1, True) else ""} · {_esc(ev.get("track"))} · '
-                f'{_esc(", ".join(ev.get("sectors", [])))} · 금액 {_esc(ev.get("amount_usd_bn"))} · conf {_esc(ev.get("confidence"))}')
-    FIELD_KO = {"amount_usd_bn": "금액(억 달러)", "amount_krw_bn": "금액(억 원)", "lifecycle": "단계(lifecycle)", "canceled": "취소(canceled)", "track": "track",
-                "sectors": "분야", "date": "날짜", "title": "제목", "us_parties": "미국 측", "kr_parties": "한국 측", "summary": "요약",
+        return (f'{_esc(ev.get("date") or "date unknown")}, {_esc(ev.get("lifecycle"))}{", canceled" if ev.get("canceled") in (1, True) else ""}, {_esc(en(ev.get("track")))}, '
+                f'{_esc("; ".join(en(ev.get("sectors", []))))}, amount {_esc(usd(ev.get("amount_usd_bn")) or "not stated")}, confidence {_esc(ev.get("confidence"))}')
+    FIELD_EN = {"amount_usd_bn": "Amount (USD 100 million)", "amount_krw_bn": "Amount (KRW 100 million)", "lifecycle": "Stage (lifecycle)", "canceled": "Canceled", "track": "track",
+                "sectors": "Sector", "date": "Date", "title": "Title", "us_parties": "U.S. parties", "kr_parties": "Korean parties", "summary": "Summary",
                 "date_rumour": "date_rumour", "date_signed": "date_signed", "date_contracted": "date_contracted", "date_operating": "date_operating",
                 "date_completed": "date_completed", "date_canceled": "date_canceled"}
     def _lab(field) -> str:
-        return FIELD_KO.get(field, _esc(field))
-    def _old(v) -> str:   # 기존 판단 값. 비어 있으면 '없음'
-        return "없음" if v in (None, "", [], "null") else _esc(", ".join(v) if isinstance(v, list) else v)
-    def _new(v, field=None) -> str:   # 모델 판단 값. 그 항목을 비우자는 제안은 '값 삭제 권장'
-        return "값 삭제 권장" if v in (None, "", [], "null") else _esc(", ".join(v) if isinstance(v, list) else v)
+        return FIELD_EN.get(field, _esc(field))
+    def _old(v) -> str:   # 기존 판단 값. 비어 있으면 None
+        return "None" if v in (None, "", [], "null") else _esc("; ".join(en(v)) if isinstance(v, list) else en(v))
+    def _new(v, field=None) -> str:   # 모델 판단 값. 그 항목을 비우자는 제안은 Delete value
+        return "Delete value" if v in (None, "", [], "null") else _esc("; ".join(en(v)) if isinstance(v, list) else en(v))
     def ev_link(tgt: dict) -> str:   # 기존 사건 → 사건 목록(records.html)의 그 행으로 (a 태그라 Ctrl-클릭·가운데 클릭으로 새 탭)
         if not tgt:
-            return "기존: -"
-        return f'기존: <a class="ev-link" href="records.html#{_esc(tgt.get("id"))}" title="사건 목록에서 이 사건 보기">{ev_line(tgt)}</a>'
+            return "Existing: -"
+        return f'Existing: <a class="ev-link" href="records.html#{_esc(tgt.get("id"))}" title="View this event in Records">{ev_line(tgt)}</a>'
     def card(p: dict, title: str, meta: str, body: str) -> str:
         """한 줄 요약(제목·요지) + 결정 라디오를 항상 보이고, 상세는 '열기' 뒤에 둔다."""
         e = p.get("evidence", {})
-        link = f'<a href="{_esc(e.get("url"))}" target="_blank" rel="noopener">원문</a>' if e.get("url") else ""
+        link = f'<a href="{_esc(e.get("url"))}" target="_blank" rel="noopener">Source</a>' if e.get("url") else ""
         pid = _esc(p["id"])
-        return (f'<div class="panel rcard" data-id="{pid}"><div class="rhead"><span class="small">{pid}{" · " + link if link else ""}</span>'
+        return (f'<div class="panel rcard" data-id="{pid}"><div class="rhead"><span class="small">{pid}{", " + link if link else ""}</span>'
                 f'<b class="rtitle">{title}</b><span class="small rmeta">{meta}</span></div>'
                 f'<div class="decide" data-id="{pid}">'
-                f'<label><input type="radio" name="d-{pid}" value="approve"> 승인</label>'
-                f'<label><input type="radio" name="d-{pid}" value="reject"> 기각</label>'
-                f'<label><input type="radio" name="d-{pid}" value="hold"> 보류</label>'
-                f'<label><input type="radio" name="d-{pid}" value="other"> 기타</label>'
-                f'<input type="text" class="other-note" data-note="{pid}" placeholder="의견·수정 지시 (예: 금액은 20으로, 형태는 집행, 주체에 기아 추가)" hidden>'
-                + (f'<span class="small hold-note">어제 의견: {_esc(p.get("hold_note"))}</span>' if p.get("hold_note") else "")
-                + (f'<span class="small hold-note">반영 실패: {_esc(p.get("apply_error"))}</span>' if p.get("apply_error") else "") +
+                f'<label><input type="radio" name="d-{pid}" value="approve"> Approve</label>'
+                f'<label><input type="radio" name="d-{pid}" value="reject"> Reject</label>'
+                f'<label><input type="radio" name="d-{pid}" value="hold"> Defer</label>'
+                f'<label><input type="radio" name="d-{pid}" value="other"> Other</label>'
+                f'<input type="text" class="other-note" data-note="{pid}" placeholder="Comment or correction (e.g. amount 20, lifecycle Operating, add Kia as a party)" hidden>'
+                + (f'<span class="small hold-note">Previous comment: {_esc(p.get("hold_note"))}</span>' if p.get("hold_note") else "")
+                + (f'<span class="small hold-note">Not applied: {_esc(en(p.get("apply_error")))}</span>' if p.get("apply_error") else "") +
                 f'<details class="rmore"><summary><span class="btn small"></span></summary>{body}'
-                f'<p class="note">원문 발췌({_esc(e.get("via", ""))} · {_esc(e.get("chars", ""))}자): {_esc(str(e.get("excerpt", ""))[:300])}…</p>'
+                f'<p class="note">Source excerpt in original language ({_esc(e.get("via", ""))}, {_esc(e.get("chars", ""))} characters): {_esc(str(e.get("excerpt", ""))[:300])}…</p>'
                 f'</details></div></div>')
     sections = []
-    titles = {"A": "새 사건 후보", "B": "기존 사건 갱신 후보", "C": "기존 판단 재검토"}
+    titles = {"A": "New event candidates", "B": "Updates to existing events", "C": "Re-examination of existing coding"}
     for k in ("A", "B", "C"):
         items = by_task[k]
         cards = []
         for p in items:
             if k == "A":
                 ev = p["payload"]
-                extra = (f'<p class="small">기존 사건과 중복 가능: {_esc(p.get("possible_duplicate_of"))}</p>' if p.get("possible_duplicate_of") else "") + \
-                        (f'<p class="small">기관 목록(data/ai_coop_orgs.csv)에 없는 표기: {_esc(", ".join(p.get("unknown_orgs", [])))}</p>' if p.get("unknown_orgs") else "")
+                extra = (f'<p class="small">Possible duplicate of existing event: {_esc(p.get("possible_duplicate_of"))}</p>' if p.get("possible_duplicate_of") else "") + \
+                        (f'<p class="small">Names not in the organisation list (data/ai_coop_orgs.csv): {_esc("; ".join(en(p.get("unknown_orgs", []))))}</p>' if p.get("unknown_orgs") else "")
                 more = p.get("extra_sources") or []
                 if more:
-                    extra += '<p class="small">같은 거래를 다룬 다른 기사 ' + str(len(more)) + '건: ' + " · ".join(
+                    extra += '<p class="small">Other articles on the same deal (' + str(len(more)) + ', titles in original language): ' + "; ".join(
                         f'<a href="{_esc(m.get("url"))}" target="_blank" rel="noopener">{_esc((m.get("title") or "")[:30])}</a>' + (f' ({_esc(m.get("lifecycle"))}, {_esc(m.get("confidence"))})' if m.get("lifecycle") else '') for m in more) + '</p>'
                 if p.get("lifecycle_variants"):
-                    extra += f'<p class="small">다른 기사의 단계 판정: {_esc(", ".join(sorted(set(str(v) for v in p["lifecycle_variants"]))))}</p>'
-                title, meta = _esc(ev.get("title")), ev_line(ev)
-                body = (f'<p>미국 측 {_esc(", ".join(disp(x) for x in ev.get("us_parties", [])))} / 한국 측 {_esc(", ".join(disp(x) for x in ev.get("kr_parties", [])))}</p>'
-                        f'<p>{_esc(ev.get("summary"))}</p><p class="note">모델 메모: {_esc(ev.get("note"))}</p>{extra}')
+                    extra += f'<p class="small">Stage coded from other articles: {_esc(", ".join(sorted(set(str(v) for v in p["lifecycle_variants"]))))}</p>'
+                title, meta = _esc(en(ev.get("title"))), ev_line(ev)
+                body = (f'<p>U.S. parties: {_esc("; ".join(disp(x) for x in ev.get("us_parties", [])))}. Korean parties: {_esc("; ".join(disp(x) for x in ev.get("kr_parties", [])))}</p>'
+                        f'<p>{_esc(en(ev.get("summary")))}</p><p class="note">Model note: {_esc(en(ev.get("note")))}</p>{extra}')
             else:  # B 갱신 · C 재검토 — 설명 세 부분(왜 다시 보나 / 기존 ↔ 검색 결과 / 권장 수정안). 2026-10-23
                 pl = p["payload"]; tgt = events_by_id.get(p.get("target_id"), {}); ex = p.get("explain") or {}
                 if k == "B":
-                    title = f'갱신: {_esc(p.get("target_title"))}'
-                    what = ("새 거래 추가" if pl.get("new_event") else
-                            (f'단계 → {_esc(pl.get("lifecycle"))}' + (f' ({_esc(pl.get("stage_date"))})' if pl.get("stage_date") else "") if pl.get("lifecycle") else
-                             ("취소(canceled=1)" if pl.get("canceled") else "필드 갱신")))
-                    meta = f'{what} · conf {_esc(p.get("confidence"))}'
+                    title = f'Update: {_esc(en(p.get("target_title")))}'
+                    what = ("Add new deal" if pl.get("new_event") else
+                            (f'Stage → {_esc(pl.get("lifecycle"))}' + (f' ({_esc(pl.get("stage_date"))})' if pl.get("stage_date") else "") if pl.get("lifecycle") else
+                             ("Canceled (canceled=1)" if pl.get("canceled") else "Field update")))
+                    meta = f'{what}, confidence {_esc(p.get("confidence"))}'
                 else:
-                    title = f'재검토: {_esc(p.get("target_title"))}'
+                    title = f'Re-examination: {_esc(en(p.get("target_title")))}'
                     meta = ""   # 표와 중복이라 비움 (연구자 지시 2026-10-23)
                 rec = []
                 if pl.get("new_event"):
-                    rec.append(f'<p>새 거래 추가(같은 당사자의 별개 거래): <b>{_esc(pl["new_event"].get("title"))}</b> — {ev_line(pl["new_event"])}</p>')
+                    rec.append(f'<p>Add new deal (separate deal between the same parties): <b>{_esc(en(pl["new_event"].get("title")))}</b>, {ev_line(pl["new_event"])}</p>')
                 for u in pl.get("updates", []):
-                    rec.append(f'<p><b>{_lab(u.get("field"))}</b> 기존 판단 {_old(u.get("old"))} → 모델 판단 {_new(u.get("new"), u.get("field"))}<br><span class="small">{_esc(u.get("evidence"))}</span></p>')
+                    rec.append(f'<p><b>{_lab(u.get("field"))}</b> existing coding {_old(u.get("old"))} → model coding {_new(u.get("new"), u.get("field"))}<br><span class="small">{_esc(en(u.get("evidence")))}</span></p>')
                 if pl.get("lifecycle"):
-                    rec.append(f'<p>단계: {_esc(tgt.get("lifecycle") or "Rumour")} → <b>{_esc(pl["lifecycle"])}</b>' + (f' · 도달일 {_esc(pl.get("stage_date"))}' if pl.get("stage_date") else "") + '</p>')
+                    rec.append(f'<p>Stage: {_esc(tgt.get("lifecycle") or "Rumour")} → <b>{_esc(pl["lifecycle"])}</b>' + (f', reached {_esc(pl.get("stage_date"))}' if pl.get("stage_date") else "") + '</p>')
                 if pl.get("canceled"):
-                    rec.append(f'<p>취소: canceled 0 → <b>1</b>' + (f' · 보도일 {_esc(pl.get("stage_date"))}' if pl.get("stage_date") else "") + f' (단계 {_esc(tgt.get("lifecycle"))} 유지)</p>')
+                    rec.append(f'<p>Canceled: canceled 0 → <b>1</b>' + (f', reported {_esc(pl.get("stage_date"))}' if pl.get("stage_date") else "") + f' (stage {_esc(tgt.get("lifecycle"))} unchanged)</p>')
                 if pl.get("note_v1_lifecycle"):
-                    rec.append(f'<p class="small">변환 전(v1) 제안 값: 진행 상태 {_esc(pl["note_v1_lifecycle"])}</p>')
+                    rec.append(f'<p class="small">Proposed value before conversion (v1), status: {_esc(pl["note_v1_lifecycle"])}</p>')
                 if pl.get("diffs"):
-                    rows = "".join(f'<tr><td>{_lab(d.get("field"))}</td><td>{_old(d.get("old"))}</td><td>{_new(d.get("new"), d.get("field"))}</td><td class="small">{_esc(d.get("reason"))}</td></tr>' for d in pl["diffs"])
-                    rec.append(f'<table><thead><tr><th>항목</th><th>기존 판단</th><th>모델 판단</th><th>기사 근거</th></tr></thead><tbody>{rows}</tbody></table>')
+                    rows = "".join(f'<tr><td>{_lab(d.get("field"))}</td><td>{_old(d.get("old"))}</td><td>{_new(d.get("new"), d.get("field"))}</td><td class="small">{_esc(en(d.get("reason")))}</td></tr>' for d in pl["diffs"])
+                    rec.append(f'<table><thead><tr><th>Field</th><th>Existing coding</th><th>Model coding</th><th>Evidence in article</th></tr></thead><tbody>{rows}</tbody></table>')
                 if ex:
-                    body = (f'<div class="explain"><p><b>1. 왜 다시 보나</b><br>{_esc(ex.get("reason")) or "—"}</p>'
-                            f'<p><b>2. 기존 코딩 ↔ 검색 결과</b><br>{ev_link(tgt)}<br>검색: {_esc(ex.get("found")) or "—"}</p>'
-                            f'<p><b>3. 권장 수정안</b><br>{_esc(ex.get("recommendation")) or "—"}</p>{"".join(rec)}</div>')
+                    body = (f'<div class="explain"><p><b>1. Reason for review</b><br>{_esc(en(ex.get("reason"))) or "-"}</p>'
+                            f'<p><b>2. Existing coding and search result</b><br>{ev_link(tgt)}<br>Search result: {_esc(en(ex.get("found"))) or "-"}</p>'
+                            f'<p><b>3. Recommended change</b><br>{_esc(en(ex.get("recommendation"))) or "-"}</p>{"".join(rec)}</div>')
                 else:  # 2026-10-23 이전 방식으로 만들어진 제안(설명 세 부분 없음)
                     if pl.get("diffs"):
                         rows = "".join(f'<tr><td>{_lab(d.get("field"))}</td><td>{_old(d.get("old"))}</td><td>{_new(d.get("new"), d.get("field"))}</td></tr>' for d in pl["diffs"])
-                        rec = [f'<table><thead><tr><th>항목</th><th>기존 판단</th><th>모델 판단</th></tr></thead><tbody>{rows}</tbody></table>']
-                    body = f'<p>{ev_link(tgt)}</p>{"".join(rec)}<p class="note">모델 메모: {_esc(p.get("note"))}</p>'
+                        rec = [f'<table><thead><tr><th>Field</th><th>Existing coding</th><th>Model coding</th></tr></thead><tbody>{rows}</tbody></table>']
+                    body = f'<p>{ev_link(tgt)}</p>{"".join(rec)}<p class="note">Model note: {_esc(en(p.get("note")))}</p>'
             cards.append(card(p, title, meta, body))
-        toggle = '<button class="btn small open-all" type="button">모두 열기</button>' if cards else ''
-        sections.append(f'<section class="section rsec"><div class="wrap"><div class="rsec-head"><span class="eyebrow">{k}. {titles[k]} ({len(items)}건)</span>{toggle}</div>'
-                        + ("".join(cards) if cards else '<div class="empty">없음</div>') + '</div></section>')
-    howto = ('<div class="wrap howto"><details><summary>제출 방법</summary><p class="note">'
-             '카드마다 승인·기각·보류를 고르고, 고칠 내용이 있으면 의견란에 적습니다. "GitHub으로 제출"을 누르면 내용이 채워진 GitHub Issue 화면이 열리고, 거기서 등록 버튼만 누르면 됩니다(GitHub 로그인 필요). '
-             '다음 날 06:00 자동 실행이 반영합니다. 승인은 그대로, 의견에 수정 지시가 있으면 고쳐서 반영하고, 기각은 기록만 남깁니다. 선택하지 않은 항목은 이월 및 축적됩니다. '
-             '선택은 이 브라우저에 임시 저장됩니다.</p></details></div>')
-    submit_bar = ('<div class="submit-bar"><span id="decided-count">선택 0건</span><span class="hint">제출하면 선택이 초기화됩니다</span>'
-                  '<span><button class="btn" id="clear-decisions" type="button">초기화</button> '
-                  '<button class="btn solid" id="submit-decisions" type="button">GitHub으로 제출</button></span></div>')
+        toggle = '<button class="btn small open-all" type="button">Open all</button>' if cards else ''
+        sections.append(f'<section class="section rsec"><div class="wrap"><div class="rsec-head"><span class="eyebrow">{k}. {titles[k]} ({len(items)})</span>{toggle}</div>'
+                        + ("".join(cards) if cards else '<div class="empty">None</div>') + '</div></section>')
+    howto = ('<div class="wrap howto"><details><summary>How to submit</summary><p class="note">'
+             'Select Approve, Reject or Defer on each card and enter any correction in the comment field. “Submit to GitHub” opens a completed GitHub Issue form, which is registered with the submit button there (GitHub login required). '
+             'The automatic run at 06:00 KST the next day applies the decisions. Approved items are applied as proposed or with the corrections in the comment. Rejected items are only recorded. Items without a selection are carried over. '
+             'Selections are stored temporarily in this browser.</p></details></div>')
+    submit_bar = ('<div class="submit-bar"><span id="decided-count">0 selected</span><span class="hint">Selections are cleared on submission</span>'
+                  '<span><button class="btn" id="clear-decisions" type="button">Clear</button> '
+                  '<button class="btn solid" id="submit-decisions" type="button">Submit to GitHub</button></span></div>')
     script = """
 <script>
 (function(){
@@ -513,7 +511,7 @@ def render_review(props: list[dict], events_by_id: dict) -> dict:
   const save=d=>{try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}};
   let D=load();
   const cards=[...document.querySelectorAll('.decide')];
-  const count=()=>{const n=Object.values(D).filter(x=>x.decision).length;document.getElementById('decided-count').textContent='선택 '+n+'건';};
+  const count=()=>{const n=Object.values(D).filter(x=>x.decision).length;document.getElementById('decided-count').textContent=n+' selected';};
   cards.forEach(c=>{const id=c.dataset.id; const d=D[id]||{};
     const ta=c.querySelector('input.other-note'); const showNote=on=>{ta.hidden=!on; if(on)ta.focus();};
     // 의견란: 기타(보류+의견)와 승인(수정 지시가 있으면 고쳐서 반영 — 코드북 0단계)에서 연다
@@ -521,12 +519,12 @@ def render_review(props: list[dict], events_by_id: dict) -> dict:
     if(d.note)ta.value=d.note; if(d.decision==='other'||d.decision==='approve'||d.note)ta.hidden=false; ta.addEventListener('input',()=>{D[id]=Object.assign(D[id]||{},{note:ta.value});save(D);});
   });
   count();
-  document.querySelectorAll('.open-all').forEach(b=>b.addEventListener('click',()=>{const ds=[...b.closest('.rsec').querySelectorAll('details.rmore')];const open=ds.some(d=>!d.open);ds.forEach(d=>d.open=open);b.textContent=open?'모두 닫기':'모두 열기';}));
+  document.querySelectorAll('.open-all').forEach(b=>b.addEventListener('click',()=>{const ds=[...b.closest('.rsec').querySelectorAll('details.rmore')];const open=ds.some(d=>!d.open);ds.forEach(d=>d.open=open);b.textContent=open?'Close all':'Open all';}));
   const word=x=>x==='other'?'hold':(x||'hold');   // 기타 = 보류 + 의견 (자동 반영 없음, 다음 날 카드에 의견이 남는다)
-  const lines=()=>Object.entries(D).filter(([id,d])=>d.decision||(d.note&&d.note.trim())).map(([id,d])=>'- '+id+': '+word(d.decision)+(d.note&&d.note.trim()?' | 의견: '+d.note.trim().replace(/\\s*\\n+\\s*/g,' / '):''));
-  document.getElementById('submit-decisions').addEventListener('click',()=>{const L=lines(); if(!L.length){alert('선택된 결정이 없습니다.');return;}
-    const today=new Date().toISOString().slice(0,10); const body='## 결정 '+today+'\\n\\n'+L.join('\\n')+'\\n\\n(판단 대기 페이지에서 제출. 다음 자동 실행 때 반영됩니다.)';
-    const url='https://github.com/'+REPO+'/issues/new?labels=ai-coop-decision&title='+encodeURIComponent('[결정] '+today)+'&body='+encodeURIComponent(body);
+  const lines=()=>Object.entries(D).filter(([id,d])=>d.decision||(d.note&&d.note.trim())).map(([id,d])=>'- '+id+': '+word(d.decision)+(d.note&&d.note.trim()?' | Comment: '+d.note.trim().replace(/\\s*\\n+\\s*/g,' / '):''));
+  document.getElementById('submit-decisions').addEventListener('click',()=>{const L=lines(); if(!L.length){alert('No decision selected.');return;}
+    const today=new Date().toISOString().slice(0,10); const body='## Decisions '+today+'\\n\\n'+L.join('\\n')+'\\n\\n(Submitted from the Review page. Applied at the next automatic run.)';
+    const url='https://github.com/'+REPO+'/issues/new?labels=ai-coop-decision&title='+encodeURIComponent('[Decision] '+today)+'&body='+encodeURIComponent(body);
     window.open(url,'_blank'); D={}; save(D); cards.forEach(c=>{c.querySelectorAll('input[type=radio]').forEach(r=>r.checked=false); const t=c.querySelector('input.other-note'); t.value=''; t.hidden=true;}); count();});
   document.getElementById('clear-decisions').addEventListener('click',()=>{D={};save(D);cards.forEach(c=>{c.querySelectorAll('input[type=radio]').forEach(r=>r.checked=false);const t=c.querySelector('input.other-note'); t.value=''; t.hidden=true;});count();});
 })();

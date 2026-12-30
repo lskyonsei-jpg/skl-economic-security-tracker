@@ -343,8 +343,8 @@ a.org { border-bottom: 1px dotted var(--muted); }
 .rcard details.rmore { border: 0; flex-basis: 100%; }
 .rcard details.rmore > summary { padding: 0; display: inline-block; }
 .rcard details.rmore > summary::before { content: none; }
-.rcard details.rmore > summary .btn::before { content: "열기"; }
-.rcard details.rmore[open] > summary .btn::before { content: "닫기"; }
+.rcard details.rmore > summary .btn::before { content: "Open"; }
+.rcard details.rmore[open] > summary .btn::before { content: "Close"; }
 .rcard details.rmore > p { margin: 10px 0 0; }
 .rcard details.rmore textarea { width: 100%; margin-top: 10px; min-height: 70px; }
 .submit-bar { position: sticky; bottom: 0; background: var(--navy); color: var(--ink); border-top: 1px solid var(--coral); padding: 12px var(--gutter); display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; justify-content: space-between; z-index: 20; margin-top: 18px; }
@@ -653,3 +653,4 @@ body:not(.ln) :is(.fig-src, .fig-tools > *) { font-size: 13pt !important; }
   .menu .sub a:hover, .menu .sub a:focus-visible { background: var(--line); }
   .menu .sub a[aria-current="page"] { border: 0; box-shadow: inset 3px 0 var(--accent); }
 }
+#records td:nth-child(2) { min-width: 240px; }

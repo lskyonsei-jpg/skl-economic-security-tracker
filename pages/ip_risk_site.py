@@ -231,19 +231,19 @@ def build(out: Path, asof: str) -> list[dict]:
                              "trade_share": round(tshare, 10) if tshare is not None else None,
                              "gdp_usd": round(gdp_usd, 2) if gdp_usd is not None else None})
     result = {"built_at": date.today().isoformat(), "gta_asof": asof,
-              "ideal_point_note": ("bsv_ideal_point = 해당국 자신의 BSV ideal point(2010~2025 평균). 산점도 x축. "
-                                   "미국이 분포 최댓값이라 '미국 기준 거리'는 이 값의 부호만 뒤집은 아핀변환이었다(실측 상관 -0.999996)."),
-              "fed_bloc_note": (f"fed_bloc = Fed(2025) seg 순위 블록 3분류, BSV {FIXED_BLOC_YEAR} IPD 단일 기준연도로 고정 "
-                                "(2026-08-28부터). 상위 25%=US, 하위 25%=CN, 중간 50%=NA. "
-                                f"연도 선택 민감성(2021 블록 vs 2023 블록 변동률) 실측 {bloc_switch*100:.1f}%."),
-              "trade_share_note": "trade_share = 시행국 총 상품무역 대비 해당국 비중(IMF DOTS). 산점도 원 크기 선택지 중 하나.",
-              "gdp_note": "gdp_usd = 피영향국 자체 GDP, 경상 USD(World Bank WDI). 산점도 원 크기 선택지 중 하나.",
-              "red_filter_note": (f"GTA 평가 Red+Amber만 포함(Green 제외). 필터 전 {total_measures:,}건 → Red+Amber {red_count:,}건 "
+              "ideal_point_note": ("bsv_ideal_point = the country's own BSV ideal point (2010–2025 mean). Horizontal axis of the scatter plot. "
+                                   "The United States is the maximum of the distribution, so distance from the United States is an affine transformation of this value with the sign reversed (measured correlation -0.999996)."),
+              "fed_bloc_note": (f"fed_bloc = three blocs by rank of the Fed (2025) seg measure, fixed to BSV {FIXED_BLOC_YEAR} IPD as the single base year "
+                                "(since 2026-08-28). Top 25% = US, bottom 25% = CN, middle 50% = NA. "
+                                f"Sensitivity to the base year (share of countries changing bloc between 2021 and 2023): {bloc_switch*100:.1f}%."),
+              "trade_share_note": "trade_share = the country's share of the implementing country's total merchandise trade (IMF DOTS). One option for circle size in the scatter plot.",
+              "gdp_note": "gdp_usd = GDP of the affected country, current USD (World Bank WDI). One option for circle size in the scatter plot.",
+              "red_filter_note": (f"Includes GTA evaluations Red and Amber only (Green excluded). {total_measures:,} interventions before the filter, {red_count:,} Red or Amber "
                                   f"({red_count/total_measures*100:.1f}%)."),
               "targeted_only": TARGETED_ONLY,
-              "targeted_note": (f"aj_type=='Targeted'만 남기는 빌드타임 스위치, 현재 {'켜짐' if TARGETED_ONLY else '꺼짐'} "
-                                f"(Red+Amber {red_count:,}건 → {targeted_count:,}건). 화면의 'Targeted만 보기'는 이와 별개로 브라우저에서 거른다."),
-              "note_2026": "2026 policy data are partial-year; 2025 trade share·GDP carried forward",
+              "targeted_note": (f"Build-time switch that keeps only aj_type=='Targeted', currently {'on' if TARGETED_ONLY else 'off'} "
+                                f"({red_count:,} Red or Amber interventions, {targeted_count:,} after the switch). The on-screen option 'Targeted only' filters separately in the browser."),
+              "note_2026": "2026 policy data are partial-year; 2025 trade share and GDP carried forward",
               "years": list(range(2010, 2027)), "implementers": list(IMPLEMENTERS), "rows": rows}
 
     # 연도별 AJ 구성. 분석 단위는 intervention-AJ 등장 1회이며 한 intervention에
@@ -332,9 +332,9 @@ def build(out: Path, asof: str) -> list[dict]:
     # (전에는 고정된 ?v=20260824 에 cache:'no-store' 라 방문마다 5MB 를 다시 받았다).
     style, body = TEMPLATE.read_text(encoding="utf-8").split("</style>", 1)
     body = body.replace("__BUILD__", datetime.now().strftime("%Y%m%d%H%M"))
-    for i, (title, code, source) in enumerate((("피영향 건수와 지정학적 위치", "scatter", "Global Trade Alert, BSV, IMF DOTS, World Bank WDI"),
-                                               ("피영향국 블록 구성", "composition", "Global Trade Alert, BSV")), start=1):
-        body = body.replace(f"__HEAD{i}__", figure.head(f"그림 {i}", title, code)).replace(f"__FOOT{i}__", figure.foot(f"그림 {i}", title, source, asof, csv="js"))
+    for i, (title, code, source) in enumerate((("Exposure to Interventions and Geopolitical Position", "scatter", "Global Trade Alert, BSV, IMF DOTS, World Bank WDI"),
+                                               ("Bloc Composition of Affected Countries", "composition", "Global Trade Alert, BSV")), start=1):
+        body = body.replace(f"__HEAD{i}__", figure.head(f"Figure {i}", title, code)).replace(f"__FOOT{i}__", figure.foot(f"Figure {i}", title, source, asof, csv="js"))
     return [{"file": "ip_risk.html", "title": "New Industrial Policy · SKL",
              "hero": '<h1>New Industrial Policy</h1>',
              "head": "\n" + style + "</style>", "body": body.strip(), "current": "ip_risk.html", "asof": asof}]

@@ -509,7 +509,7 @@ def task_followup(client, state: dict, events: list[dict], budget: Budget, today
 
 DECISION_WORDS = {"approve": "approved", "승인": "approved", "reject": "rejected", "기각": "rejected", "hold": "hold", "보류": "hold",
                   "other": "hold", "기타": "hold"}   # 기타 = 의견만 남기고 보류
-DECISION_LINE = re.compile(r"^[-*]?\s*([ABC]-\d{4}-\d{2}-\d{2}-\d{2}|[ABC]-\d{8}-\d{2})\s*[:：]\s*(approve|reject|hold|other|승인|기각|보류|기타)\s*(?:\|\s*의견\s*[:：]\s*(.*))?\s*$", re.I | re.M)
+DECISION_LINE = re.compile(r"^[-*]?\s*([ABC]-\d{4}-\d{2}-\d{2}-\d{2}|[ABC]-\d{8}-\d{2})\s*[:：]\s*(approve|reject|hold|other|승인|기각|보류|기타)\s*(?:\|\s*(?:의견|Comment)\s*[:：]\s*(.*))?\s*$", re.I | re.M)
 
 
 def read_decisions() -> dict[str, dict]:
@@ -727,7 +727,7 @@ def cmd_apply(today: str) -> int:
             try:
                 lines.append(apply_proposal(p, doc, today, note=d["note"])); p["status"] = "applied"
             except ReviseError as exc:   # 의견을 반영하지 못함 — 원안을 확정하지 않고 미결로 남긴다. 카드에 사유가 보인다
-                p["apply_error"] = f"{today} 의견을 반영하지 못해 미결로 남김 ({exc}). 다시 제출하거나 의견 없이 승인"
+                p["apply_error"] = f"{today} The comment could not be applied and the item remains pending ({exc}). Submit again or approve without a comment"
                 lines.append(f"{pid}: 반영 실패 — 의견 반영 오류 ({str(exc)[:60]}), 미결로 남김"); continue
         else:
             lines.append(f"{pid}: 기각" + (f" ({d['note'][:60]})" if d["note"] else "")); p["status"] = "rejected"
@@ -747,6 +747,81 @@ def cmd_apply(today: str) -> int:
     return 0
 
 
+# ------------------------------------------------------------------ 화면용 영문 표기 (2026-12-30)
+
+T_SYSTEM = """You translate Korean database entries on Korea-U.S. AI cooperation deals into English for an academic research website.
+Rules: keep every number, date, name, stage value (Rumour, Signed, Contracted, Operating, Completed) and degree of certainty exactly as in the source. Do not add, omit or strengthen claims. Use plain academic English, no slogans, no em dashes. Amounts: 1억 달러 = USD 100 million, 10억 달러 = USD 1 billion, 1조 원 = KRW 1 trillion.
+Deal titles follow the pattern "Party A–Party B, noun phrase (amount)". Use official English names of organisations. Mark a quotation translated from a Korean article with (translated).
+Return one item for each input item with the same i."""
+
+T_SCHEMA = {
+    "type": "object",
+    "properties": {"items": {"type": "array", "items": {"type": "object", "properties": {"i": {"type": "integer"}, "en": {"type": "string"}},
+                                                        "required": ["i", "en"], "additionalProperties": False}}},
+    "required": ["items"],
+    "additionalProperties": False,
+}
+SEED_EN = DATA / "seed" / "ai_coop" / "ai_coop_en_20261230.json"
+MAX_T_CALLS = 4          # 하루 번역 호출 상한. 남은 글은 다음 날 옮기고 그때까지 화면에 원문이 보인다
+T_CHARS = 6000           # 한 번에 보내는 원문 글자 수
+HANGUL = re.compile("[가-힣]")
+
+
+def screen_strings(state: dict, events: list[dict]) -> list[str]:
+    """화면에 보이는 한국어 문자열. 원문 발췌와 다른 기사 제목은 원어로 보이므로 뺀다."""
+    out: dict[str, None] = {}
+
+    def walk(o):
+        if isinstance(o, str):
+            if HANGUL.search(o):
+                out[o] = None
+        elif isinstance(o, list):
+            for x in o:
+                walk(x)
+        elif isinstance(o, dict):
+            for k, x in o.items():
+                if k not in ("excerpt", "extra_sources", "evidence_text", "sources"):
+                    walk(x)
+
+    for e in events:
+        if e.get("status") != "rejected":
+            walk({k: e.get(k) for k in ("title", "summary", "note", "us_parties", "kr_parties", "sectors", "track", "administration")})
+            for u in e.get("updates") or []:
+                walk({k: u.get(k) for k in ("old", "new", "evidence")})
+    for p in state["proposals"]:
+        if p["status"] == "proposed":
+            walk({k: v for k, v in p.items() if k != "evidence"})
+    return list(out)
+
+
+def translate_new(client, state: dict, events: list[dict]) -> int:
+    """영문 표기가 없는 글을 옮겨 state["en"] 에 쌓는다. 실패해도 일일 실행은 계속한다. 코딩과 제안에는 쓰지 않는다."""
+    done = state.setdefault("en", {})
+    seed = json.loads(SEED_EN.read_text(encoding="utf-8")) if SEED_EN.is_file() else {}
+    todo = [s for s in screen_strings(state, events) if s not in seed and s not in done and not re.match(r"^정부\(.+\)$", s)]
+    n = 0
+    for _ in range(MAX_T_CALLS):
+        batch: list[str] = []
+        while todo and (not batch or sum(map(len, batch)) + len(todo[0]) <= T_CHARS):
+            batch.append(todo.pop(0))
+        if not batch:
+            break
+        try:
+            r = client.messages.create(model=cc.MODEL, max_tokens=16000, system=T_SYSTEM,
+                                       messages=[{"role": "user", "content": json.dumps([{"i": i, "ko": s} for i, s in enumerate(batch)], ensure_ascii=False)}],
+                                       output_config={"effort": "low", "format": {"type": "json_schema", "schema": T_SCHEMA}})
+            if r.stop_reason in ("refusal", "max_tokens"):
+                raise RuntimeError(f"응답 중단: {r.stop_reason}")
+            items = json.loads(next(b.text for b in r.content if b.type == "text"))["items"]
+        except Exception as exc:  # noqa: BLE001  번역 실패는 화면에 원문을 보이는 것으로 끝난다
+            print(f"[translate] 실패: {str(exc)[:120]}"); break
+        for it in items:
+            if 0 <= it["i"] < len(batch) and it["en"].strip():
+                done[batch[it["i"]]] = it["en"].strip(); n += 1
+    print(f"[translate] {n}건 옮김, 남은 {len(todo)}건")
+    return n
+
+
 # ------------------------------------------------------------------ daily
 
 
@@ -763,6 +838,8 @@ def cmd_daily(today: str) -> int:
     props += task_followup(client, state, events, budget, today)
     state["proposals"] += props
     save_state(state)
+    if translate_new(client, state, events):
+        save_state(state)
     pending_total = sum(1 for p in state["proposals"] if p["status"] == "proposed")
     n = {k: sum(p["task"] == k for p in props) for k in "ABC"}
     line = f"제안 A {n['A']} · B {n['B']} · C {n['C']} · 호출 {budget.used}회 · 누적 미결 {pending_total}건"

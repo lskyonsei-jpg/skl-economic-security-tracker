@@ -1,10 +1,10 @@
 """패널 5 Research Security (research_security.html): 연구안보의 논리와 국가 비교(2026-12-30 재구성).
 
-그림 1. 앞단 이동의 논리. 한 단계의 통제가 남긴 경로를 앞 단계의 통제가 막는다. 자료 값을 그린 그림이 아니다.
-그림 2. 동조화와 모방. 같은 국가 배치에서 두 작용의 연결 모양을 견준다.
-그림 3. 국가 비교(위협, 전략, 거버넌스). 국가 10개 x 기준 6개.
+그림 1. Upstream Extension of Economic Security. 한 단계의 통제가 남긴 경로를 앞 단계의 통제가 막는다. 자료 값을 그린 그림이 아니다.
+그림 2. Alignment and Emulation. 같은 국가 배치에서 두 작용의 연결 모양을 견준다.
+그림 3. Threat, Strategy, and Governance. 국가 10개 x 기준 6개.
 색은 회색의 밝기와 미국의 파랑만 쓴다(값은 site.css 의 .paper). 움직이는 효과는 쓰지 않는다.
-자료: data/seed/research_security/research_security_20261229.json. 논거, 판정 규칙, 한계는 문서/코드북_패널.md.
+자료: data/seed/research_security/research_security_20261230.json. 논거, 판정 규칙, 한계는 문서/코드북_패널.md.
 """
 from __future__ import annotations
 
@@ -16,32 +16,34 @@ from pathlib import Path
 
 import figure
 
-SEED = Path(__file__).resolve().parents[1] / "data" / "seed" / "research_security" / "research_security_20261229.json"
+SEED = Path(__file__).resolve().parents[1] / "data" / "seed" / "research_security" / "research_security_20261230.json"
 FONT = "'Pretendard Variable','Malgun Gothic','Noto Sans KR','Apple SD Gothic Neo',sans-serif"
 INK, SUB, MUTE, GRID = "var(--title)", "var(--ink-2)", "var(--muted)", "var(--line)"
 MARK = "var(--bloc-self)"
 US = "var(--fig-us)"
 # 기준: (축, 자리, 열 이름, 값 이름(0, 1))
-CRIT = [("t", 0, "경제안보 포함", ("안보 중심", "경제안보 포함")), ("t", 1, "특정국 지목", ("비지목", "특정국 지목")),
-        ("s", 0, "지정 분야 한정", ("연구 전반", "지정 분야")), ("s", 1, "제한", ("위험관리", "제한")),
-        ("g", 0, "정부 판단", ("연구기관 판단", "정부 판단")), ("g", 1, "의무", ("권고", "의무"))]
-AXIS = {"t": "위협", "s": "전략", "g": "거버넌스"}
-STEP = {"trd": "전략물자 수출통제", "inv": "투자 심사", "res": "연구안보", "exp": "신흥기술 수출통제"}
+CRIT = [("t", 0, "Economic security", ("Security-centred", "Economic security included")), ("t", 1, "Country-specific", ("Country-agnostic", "Country-specific")),
+        ("s", 0, "Designated fields", ("All research", "Designated fields")), ("s", 1, "Restriction", ("Risk management", "Restriction")),
+        ("g", 0, "Government decision", ("Institutional decision", "Government decision")), ("g", 1, "Mandatory", ("Non-binding", "Mandatory"))]
+AXIS = {"t": "Threat", "s": "Strategy", "g": "Governance"}
+SHORT = {"USA": "US", "GBR": "UK", "KOR": "S. Korea"}   # 휴대폰 그림의 좁은 자리에 쓰는 이름
+STEP = {"trd": "Strategic goods export controls", "inv": "Investment screening", "res": "Research security", "exp": "Emerging technology export controls"}
 
 TEXT = {
     "제목": "Research Security",
-    "1": "앞단 이동의 논리",
-    "2": "동조화와 모방",
-    "3": "위협, 전략, 거버넌스 비교",
+    "1": "Upstream Extension of Economic Security",
+    "2": "Alignment and Emulation",
+    "3": "Threat, Strategy, and Governance",
     "기준": [
-        "Figure 1. 논리를 그린 도식이며 선의 수와 굵기는 양을 뜻하지 않는다. 번호는 통제가 옮겨 가는 논리적 순서다.",
-        "Figure 1. 실제 시작 시점은 이 순서와 대체로 맞지만 모두 맞지는 않는다. 투자 심사가 연구안보보다 앞선 곳은 10곳 중 7곳이고, 기준을 바꾸면 5곳이다.",
-        "Figure 1. 미국은 1985년 NSDD-189에서 연구의 개방과 기밀 지정을 이미 규정했다.",
-        "Figure 2. 동조화의 선은 문서나 합의로 확인한 연결이고, 점선은 회원이지만 문서에서 언급을 찾지 못한 경우다. 모방의 선은 공식 문서가 다른 나라의 제도를 사례로 든 경우이며 원의 크기는 참조한 곳의 수다. 둘 다 정황이며 압박이나 인과의 증거가 아니다.",
-        "Figure 3. 경제안보 포함은 연구안보의 정의나 목적에 경제안보나 경제적 이익이 있는 경우다. 특정국 지목은 법률, 연구안보 문서, 국가전략, 정보기관 가운데 하나라도 국가를 지목한 경우다. 제한은 정해진 조건에 걸리면 자금이나 접근을 거부하는 경우다. 정부 판단은 개별 사안을 정부나 연구비 기관이 판단하는 경우, 의무는 법률이나 연구비 조건인 경우다.",
-        "Figure 3. 유형은 전략의 두 기준으로 나눈다. 판정은 예비이며 두 번째 판정자의 검토 전이다. 속 빈 표시는 기준을 바꾸면 판정이 달라지는 경우다.",
-        "그림 2-1. 대미는 미국과의 기술번영합의에 연구안보 협력 조항이 있는 경우, 유럽 역내는 EU 회원국의 EU 규범 언급, G7은 G7 규범 언급이다. 채운 표시는 자국 문서나 합의에서 확인한 경우, 속 빈 표시는 회원이지만 확인한 문서에서 언급을 찾지 못한 경우다. 합의와 언급은 동조화의 정황이며 미국의 압박을 직접 재지 않는다.",
-        "그림 2-2. 공식 문서가 다른 나라의 제도를 사례로 명시한 경우다. 모방의 정황이며 인과의 증거가 아니다. 확인한 문서에 한하므로 빈칸은 참조가 없다는 뜻이 아니다.",
+        "Figure 1. The diagram sets out a logic. The number and width of lines do not represent quantities. The numbers give the logical order in which controls extend.",
+        "Figure 1. “Upstream extension” is a term coined for this project. The established concept closest to it is the securitisation of science, technology and innovation (OECD STI Outlook 2025).",
+        "Figure 1. Actual starting dates broadly follow this order, with exceptions. Investment screening precedes research security in 7 of 10 cases, and in 5 under the alternative criteria.",
+        "Figure 1. The United States had already set out the openness of research and the use of classification in NSDD-189 (1985).",
+        "Figure 2. Alignment lines are links confirmed in a document or agreement. Dotted lines mark membership without a reference found in the documents. Emulation lines mark official documents that cite another country’s system as an example, and circle size is the number of entities citing it. Both are circumstantial and are not evidence of pressure or causation.",
+        "Figure 2, Alignment. United States: the Technology Prosperity Deal contains a provision on research security cooperation. EU: an EU member state refers to EU norms. G7: a document refers to G7 norms. Agreements and references indicate alignment and do not directly measure pressure from the United States.",
+        "Figure 2, Emulation. Only the documents examined are covered, so a missing line does not mean that no reference exists.",
+        "Figure 3. Economic security: the definition or aim of research security includes economic security or economic interests. Country-specific: at least one of legislation, research security documents, national strategy or the intelligence services names a country. Restriction: funding or access is refused when set conditions are met. Government decision: the government or a funding agency decides individual cases. Mandatory: the measure is a statute or a condition of research funding.",
+        "Figure 3. Types are assigned from the two strategy criteria. The coding is preliminary and has not yet been reviewed by a second coder. A hollow mark means that the coding changes under an alternative criterion.",
     ],
 }
 
@@ -73,9 +75,9 @@ body:not(.ln) :is(.rs-lg, .rs-lg *) { font-size: 13pt !important; }
   .rs-w tr { padding: 14px 0; border-bottom: 1px solid var(--line); }
   .rs-w td { padding: 4px 0 !important; border: 0 !important; white-space: normal; }
   .rs-w td:first-child { color: var(--title); font-weight: 600; }
-  .rs-w td:nth-child(2)::before { content: "위협: "; color: var(--muted); }
-  .rs-w td:nth-child(3)::before { content: "전략: "; color: var(--muted); }
-  .rs-w td:nth-child(4)::before { content: "거버넌스: "; color: var(--muted); }
+  .rs-w td:nth-child(2)::before { content: "Threat: "; color: var(--muted); }
+  .rs-w td:nth-child(3)::before { content: "Strategy: "; color: var(--muted); }
+  .rs-w td:nth-child(4)::before { content: "Governance: "; color: var(--muted); }
 }
 </style>"""
 
@@ -107,7 +109,7 @@ def _svg(W: int, H: int, body: list[str]) -> str:
 
 
 def _name(d: dict) -> dict:
-    return {c["id"]: c["ko"] for c in d["countries"]}
+    return {c["id"]: c["name"] for c in d["countries"]}
 
 
 def _row(cid: str, y: float, h: float, inner: str, W: int = 1500, x0: int = 0) -> str:
@@ -132,8 +134,8 @@ def _logic(d: dict, m: bool = False) -> str:
     휴대폰용은 흐름을 세로로 세운다. u = 흐름 방향, v = 가로지르는 방향(+ 쪽이 상대국).
     """
     W, H = (342, 700) if m else (1400, 780)
-    c0, L, us = (52, 700, (120, 350, 580)) if m else (235, 1400, (210, 690, 1170))   # 흐름의 중심, 길이, 단계의 위치
-    gate, end, sp = (118, 268, .36) if m else (258, 440, 1)   # 관문과 상대국까지의 거리, 흐름의 폭 배율
+    c0, L, us = (52, 700, (120, 350, 580)) if m else (235, 1400, (200, 680, 1110))   # 흐름의 중심, 길이, 단계의 위치
+    gate, end, sp = (118, 284, .36) if m else (258, 440, 1)   # 관문과 상대국까지의 거리, 흐름의 폭 배율
     P = (lambda u, v: f"{c0 + v:.1f} {u:.1f}") if m else (lambda u, v: f"{u:.1f} {c0 + v:.1f}")
     N, out = 24, []
     mix = lambda a, b, t: a + (b - a) * t
@@ -145,7 +147,7 @@ def _logic(d: dict, m: bool = False) -> str:
         a = 118 * t + 9 * math.sin(u / L * 17 + i * 2.1)
         b = ((k + .5) / 5 * 2 - 1) * 58 + (i - (k + .5) * N / 5) * 2.6
         c = 30 * t
-        p, q = ease((u / L - .16) / .3), ease((u / L - .55) / .24)
+        p, q = ease((u / L - .14) / .3), ease((u / L - .51) / .24)
         return mix(mix(a, b, p), c, q) * sp, mix(mix(1.1, 1.5, p), 1.75, q) * (.62 if m else 1)
 
     gid, tip = ("rs-fm", 'x2="0" y2="1"') if m else ("rs-f", 'x2="1" y2="0"')
@@ -156,9 +158,9 @@ def _logic(d: dict, m: bool = False) -> str:
         pts = [(u, *side(i, u)) for u in steps]
         out.append("<path d=\"M" + "L".join(P(u, v - w) for u, v, w in pts) + "L" + "L".join(P(u, v + w) for u, v, w in reversed(pts)) + f'Z" fill="url(#{gid})"/>')
     # 상대국으로 빠지는 경로와 관문
-    names = [("3", "연구안보", "공개 의무, 위험 평가"), ("2", "투자 심사", "거래별 심사"), ("1", "수출통제", "품목 목록")]
-    stage = [("연구", "지식, 인력"), ("기업", "지분, 기술"), ("교역", "물자, 장비")]
-    ways = [("흩어진 가닥", 11, 8.5, 1.8), ("묶음", 5, 15, 7), ("덩어리", 1, 0, 46)]
+    names = [("3", "Research security", "Disclosure, risk assessment"), ("2", "Investment screening", "Case-by-case review"), ("1", "Export controls", "Control lists")]
+    stage = [("Research", "Knowledge, talent"), ("Firms", "Equity, technology"), ("Trade", "Goods, equipment")]
+    ways = [("strands", 11, 8.5, 1.8), ("bundles", 5, 15, 7), ("mass", 1, 0, 46)]
     passes = [lambda j: j % 4 != 1, lambda j: j in (1, 3), lambda j: False]
     inks = ["#a0a5af", "#808590", "#5f6470"]   # 갈라지는 자리의 띠 색과 같다
     for n, u in enumerate(us):
@@ -178,30 +180,30 @@ def _logic(d: dict, m: bool = False) -> str:
         no, g, how = names[n]
         a, b = stage[n]
         if m:
-            out.append(_t(186, u - 50, a, 20, INK) + _t(230, u - 50, b, 13, SUB))
-            out.append(_t(186, u + 58, f"{no}  {g}", 16, INK) + _t(186, u + 77, how, 13, SUB))
+            out.append(_t(178, u - 62, a, 19, INK) + _t(178, u - 44, b, 13, SUB))
+            out.append(_t(178, u + 58, f"{no}  {g}", 14, INK) + _t(178, u + 76, how, 12, SUB))
         else:
             out.append(_t(u, 42, a, 34, INK, "middle") + _t(u, 76, b, 24, SUB, "middle"))
             out.append(_t(u + 82, c0 + gate - 2, f"{no}  {g}", 25, INK) + _t(u + 82, c0 + gate + 32, how, 24, SUB))
     # 막힌 뒤 앞 단계에 남는 경로
-    for a, b, label in ((2, 1, "소수 지분, 합작, 초기 기업"), (1, 0, "공동연구, 인력, 자금")):
+    for a, b, label in ((2, 1, ("Minority stakes, joint", "ventures, early-stage firms")), (1, 0, ("Joint research, talent, funding",))):
         k = .6 if m else 1
         ua, ub = us[a] - 74 * k, us[b] + 74 * k
         if m:
             va, vb, vm = gate - 6, gate - 6, gate - 30
             out.append(f'<path d="M{P(ua, va)}C{P(ua - 40, vm)} {P(ub + 60, vm)} {P(ub + 4, vb)}" fill="none" stroke="{INK}" stroke-width="1.4" stroke-dasharray="5 4"/>')
             out.append(f'<path d="M{P(ub + 11, vb - 7)}L{P(ub + 3, vb)}L{P(ub + 13, vb + 2)}" fill="none" stroke="{INK}" stroke-width="1.4"/>')
-            out.append(_t(186, (ua + ub) / 2 + 12, label.replace(", 초기 기업", ""), 13, INK))
+            out += [_t(178, (ua + ub) / 2 + 6 + 15 * i, s, 12, INK) for i, s in enumerate(label)]
         else:
             va, vm = gate - 22, gate - 122
             out.append(f'<path d="M{P(ua, va)}C{P(ua - 50, vm)} {P(ub + 90, vm)} {P(ub, va - 6)}" fill="none" stroke="{INK}" stroke-width="2" stroke-dasharray="7 6"/>')
             out.append(f'<path d="M{P(ub + 17, va - 16)}L{P(ub - 1, va - 5)}L{P(ub + 4, va - 25)}" fill="none" stroke="{INK}" stroke-width="2"/>')
-            out.append(_t((ua + ub) / 2, c0 + gate - 112, label, 24, INK, "middle"))
+            out += [_t((ua + ub) / 2, c0 + gate - 112 - 28 * (len(label) - 1 - i), s, 23, INK, "middle") for i, s in enumerate(label)]
     if m:
-        out.append(f'<path d="M{P(30, end)}L{P(L - 30, end)}" stroke="{SUB}" stroke-width="1.2"/>' + _t(W - 2, 18, "상대국", 14, INK, "end"))
+        out.append(f'<path d="M{P(30, end)}L{P(L - 30, end)}" stroke="{SUB}" stroke-width="1.2"/>' + _t(W - 2, 18, "Foreign counterpart", 13, INK, "end"))
     else:
-        out.append(f'<path d="M{P(60, end)}L{P(L - 60, end)}" stroke="{SUB}" stroke-width="1.5"/>' + _t(L / 2, c0 + end + 42, "상대국", 25, INK, "middle"))
-    return _svg(W, H, out).replace("<svg ", '<svg role="img" aria-label="수출통제, 투자 심사, 연구안보로 통제가 앞 단계로 옮겨 가는 논리" ', 1)
+        out.append(f'<path d="M{P(60, end)}L{P(L - 60, end)}" stroke="{SUB}" stroke-width="1.5"/>' + _t(L / 2, c0 + end + 42, "Foreign counterpart", 25, INK, "middle"))
+    return _svg(W, H, out).replace("<svg ", '<svg role="img" aria-label="Controls extend upstream from export controls to investment screening and research security" ', 1)
 
 
 def fig_logic(d: dict) -> str:
@@ -218,7 +220,7 @@ def _net(d: dict, kind: str) -> str:
     ids, out = [c["id"] for c in d["countries"]], []
     if kind == "n":
         hub = {"MOU": "USA", "EUN": "EU", "G7": "G7"}
-        links = [(r["a"], hub[r["b"]], r["d"], True) for r in d["refs"] if r["kind"] == "n"] + [("FRA", "EU", "회원, 문서 언급 미확인", False), ("FRA", "G7", "회원, 문서 언급 미확인", False), ("USA", "G7", "회원, 문서 언급 미확인", False)]
+        links = [(r["a"], hub[r["b"]], r["d"], True) for r in d["refs"] if r["kind"] == "n"] + [("FRA", "EU", "member, no reference found in documents", False), ("FRA", "G7", "member, no reference found in documents", False), ("USA", "G7", "member, no reference found in documents", False)]
         size = {"USA": 24, "EU": 24, "G7": 24}
     else:
         docs: dict = {}
@@ -250,8 +252,8 @@ def _net(d: dict, kind: str) -> str:
         fill = US if c == "USA" else "var(--bloc-self)"
         out.append(f'<g data-c="{c}"><circle cx="{x}" cy="{y}" r="{q + 10}" fill="transparent"/><circle cx="{x}" cy="{y}" r="{q}" fill="{fill}" stroke="var(--bg)" stroke-width="3"/>'
                    + f'<text x="{x}" y="{ty}" font-size="22" fill="{INK}" text-anchor="middle" stroke="var(--bg)" stroke-width="6" paint-order="stroke">{nm.get(c, c)}</text></g>')
-    label = {"n": ("동조화", "합의, 규범 언급"), "r": ("모방", "다른 나라 제도 참조")}[kind]
-    return _svg(W, H, [_t(0, 24, label[0], 27, INK), _t(94 if kind == "n" else 66, 24, label[1], 22, SUB)] + out)
+    label = {"n": ("Alignment", "agreements and references to norms"), "r": ("Emulation", "references to other countries’ systems")}[kind]
+    return _svg(W, H, [_t(2, 24, label[0], 27, INK), _t(136, 24, label[1], 21, SUB)] + out)
 
 
 def fig_net(d: dict) -> str:
@@ -262,7 +264,7 @@ def fig_net(d: dict) -> str:
 
 def _matrix(d: dict, m: bool = False) -> str:
     """행 = 국가(유형별), 열 = 기준 6개. 맨 아래 = 해당 국가 수. 휴대폰은 유형 이름을 묶음 위에 둔다."""
-    W, X0, CW, Y0, RH, GAP = (342, 62, 45, 74, 38, 14) if m else (1500, 420, 168, 104, 54, 16)
+    W, X0, CW, Y0, RH, GAP = (342, 74, 43, 142, 38, 14) if m else (1500, 420, 168, 132, 54, 16)
     BW, BH, SW = (15, 9, 1.6) if m else (48, 14, 2.5)
     cs = d["countries"]
     xc = lambda j: X0 + CW * (j + .5) + (j // 2) * (5 if m else 18)
@@ -272,9 +274,10 @@ def _matrix(d: dict, m: bool = False) -> str:
         out.append(_t((a + b) / 2, 14 if m else 28, AXIS[k], 14 if m else 25, INK, "middle", "600") + f'<line x1="{a}" y1="{24 if m else 44}" x2="{b}" y2="{24 if m else 44}" stroke="var(--line-strong)" stroke-width="1.5"/>')
     for j, (_, _, n, _) in enumerate(CRIT):
         if m:
-            out += [_t(xc(j), 42 + 15 * i, w, 12, SUB, "middle") for i, w in enumerate(n.rsplit(" ", 1))]
+            out.append(f'<g transform="translate({xc(j) + 4:.1f} 133) rotate(-90)">' + _t(0, 0, n, 11.5, SUB) + "</g>")
         else:
-            out.append(_t(xc(j), 80, n, 24, SUB, "middle"))
+            w = n.split(" ")
+            out += [_t(xc(j), (92 if len(w) == 1 else 78) + 27 * i, x, 22, SUB, "middle") for i, x in enumerate(w)]
     y = Y0
     for k, tn in d["types"].items():
         grp = [c for c in cs if c["type"] == k]
@@ -284,22 +287,22 @@ def _matrix(d: dict, m: bool = False) -> str:
             out.append(_t(0, y + 16, tn, 13, SUB))
             y += 24
         else:
-            out.append(f'<rect x="4" y="{y + 6}" width="6" height="{h - 12}" rx="3" fill="var(--line-strong)"/>' + _t(26, y + 35, tn, 24, SUB))
+            out.append(f'<rect x="4" y="{y + 6}" width="6" height="{h - 12}" rx="3" fill="var(--line-strong)"/>' + "".join(_t(24, y + 24 + 25 * i, x, 21, SUB) for i, x in enumerate(tn.split(" ", 1))))
         for c in grp:
             cy = y + RH / 2
             mark = len(out)
-            out.append(_rowname(cy, c["ko"], m=True) if m else _t(215, cy + 7, c["ko"], 24, INK, "start", "600"))
+            out.append(_rowname(cy, SHORT.get(c["id"], c["name"]), m=True) if m else _t(215, cy + 7, c["name"], 23, INK, "start", "600"))
             for j, (ax, p, _, vals) in enumerate(CRIT):
                 v, alt = c[ax][p], c["altp"].get(ax) == p
                 col = MARK
                 mk = (f'<rect x="{xc(j) - BW}" y="{cy - BH}" width="{BW * 2}" height="{BH * 2}" rx="{4 if m else 6}" fill="{col if v and not alt else "none"}" stroke="{col}" stroke-width="{SW if v or alt else 0}"'
                      + (' stroke-dasharray="' + ("3 3" if m else "5 5") + '"' if alt and not v else "") + '/>') if v or alt else f'<line x1="{xc(j) - (5 if m else 9)}" y1="{cy}" x2="{xc(j) + (5 if m else 9)}" y2="{cy}" stroke="{MUTE}" stroke-width="2"/>'
-                tip = html.escape(f'{c["ko"]}, {vals[v]}: {c["why"][ax]}' + (f' ({c["alt"][ax]})' if alt else ""))
+                tip = html.escape(f'{c["name"]}, {vals[v]}: {c["why"][ax]}' + (f' ({c["alt"][ax]})' if alt else ""))
                 out.append(f'<g><rect x="{xc(j) - CW / 2}" y="{y}" width="{CW}" height="{RH}" fill="transparent"/>{mk}<title>{tip}</title></g>')
             out[mark:] = [_row(c["id"], y + 2, RH - 4, "".join(out[mark:]), W, 0 if m else 190)]
             y += RH
         y += GAP
-    out.append(f'<line x1="0" y1="{y - GAP / 2}" x2="{W}" y2="{y - GAP / 2}" stroke="var(--line-strong)" stroke-width="1.5"/>' + (_t(6, y + 22, "해당 국가", 12, SUB) if m else _t(26, y + 35, "해당 국가", 24, SUB)))
+    out.append(f'<line x1="0" y1="{y - GAP / 2}" x2="{W}" y2="{y - GAP / 2}" stroke="var(--line-strong)" stroke-width="1.5"/>' + (_t(6, y + 22, "Total", 12, SUB) if m else _t(24, y + 35, "Number of cases", 21, SUB)))
     for j, (ax, p, _, _) in enumerate(CRIT):
         out.append(_t(xc(j), y + (22 if m else 36), f"{sum(c[ax][p] for c in cs)}/{len(cs)}", 13 if m else 25, INK, "middle", "600"))
     return _svg(W, int(y + (34 if m else 60)), out)
@@ -307,11 +310,11 @@ def _matrix(d: dict, m: bool = False) -> str:
 
 def fig_matrix(d: dict) -> str:
     cs = d["countries"]
-    lg = ('<div class="rs-lg"><span><i class="sq" style="background:var(--ink-2)"></i>해당</span><span><i class="sq o"></i>해당, 기준에 따라 달라짐</span>'
-          '<span><i class="sq o" style="border-style:dashed"></i>비해당, 기준에 따라 달라짐</span></div>')
-    rows = "".join("<tr><td>" + c["ko"] + "</td>" + "".join("<td>" + html.escape(c["why"][a]) + (". 다른 기준: " + html.escape(c["alt"][a]) if a in c["alt"] else "") + "</td>" for a in "tsg") + "</tr>" for c in cs)
+    lg = ('<div class="rs-lg"><span><i class="sq" style="background:var(--ink-2)"></i>Yes</span><span><i class="sq o"></i>Yes, depends on criterion</span>'
+          '<span><i class="sq o" style="border-style:dashed"></i>No, depends on criterion</span></div>')
+    rows = "".join("<tr><td>" + c["name"] + "</td>" + "".join("<td>" + html.escape(c["why"][a]) + (". Alternative criterion: " + html.escape(c["alt"][a]) if a in c["alt"] else "") + "</td>" for a in "tsg") + "</tr>" for c in cs)
     return (f'<div class="rs-fig">{lg}{_both(_matrix, d)}</div>'
-            f'<details style="margin-top:14px"><summary>판정 근거</summary><div class="tablebox"><table class="rs-w"><tr><th>국가</th><th>위협</th><th>전략</th><th>거버넌스</th></tr>{rows}</table></div></details>')
+            f'<details style="margin-top:14px"><summary>Basis for coding</summary><div class="tablebox"><table class="rs-w"><tr><th>Case</th><th>Threat</th><th>Strategy</th><th>Governance</th></tr>{rows}</table></div></details>')
 
 
 def _srcs(groups) -> str:
@@ -321,7 +324,7 @@ def _srcs(groups) -> str:
 
 
 def _doc_sources(d: dict) -> list:
-    return [(c["ko"], [(f'{r["ym"]}  {r["n"]}' + (f', {r["org"]}' if r["org"] else "") + (f' ({r["loc"]})' if r["loc"] else ""), r["u"])
+    return [(c["name"], [(f'{r["ym"]}  {r["n"]}' + (f', {r["org"]}' if r["org"] else "") + (f' ({r["loc"]})' if r["loc"] else ""), r["u"])
                        for r in d["docs"] if r["c"] == c["id"]]) for c in d["countries"]]
 
 
@@ -330,7 +333,7 @@ def _ref_sources(d: dict) -> list:
     for c in d["countries"]:
         seen = {(r["d"], r["u"]): None for r in d["refs"] if r["a"] == c["id"]}
         if seen:
-            out.append((c["ko"], list(seen)))
+            out.append((c["name"], list(seen)))
     return out
 
 
@@ -342,24 +345,24 @@ def build(out: Path) -> list[dict]:
     T = TEXT
     put = figure.write_csv
     nm = _name(d)
-    kinds = {"MOU": "동조화: 대미 기술번영합의", "EUN": "동조화: EU 규범", "G7": "동조화: G7 규범"}
+    kinds = {"MOU": "Alignment: Technology Prosperity Deal with the United States", "EUN": "Alignment: EU norms", "G7": "Alignment: G7 norms"}
     csvs = {
         "1": "",
         "2": put(out, "research_security_network", ["entity", "relation", "target", "document", "source"],
-                 [[nm[r["a"]], kinds[r["b"]] if r["kind"] == "n" else "모방: 제도 참조", {"MOU": "미국", "EUN": "EU", "G7": "G7"}[r["b"]] if r["kind"] == "n" else nm[r["b"]], r["d"], r["u"]] for r in d["refs"]]),
-        "3": put(out, "research_security_compare", ["entity", "type", *[n for _, _, n, _ in CRIT]], [[c["ko"], d["types"][c["type"]], *[c[a][p] for a, p, _, _ in CRIT]] for c in d["countries"]]),
+                 [[nm[r["a"]], kinds[r["b"]] if r["kind"] == "n" else "Emulation: reference to another system", {"MOU": "United States", "EUN": "EU", "G7": "G7"}[r["b"]] if r["kind"] == "n" else nm[r["b"]], r["d"], r["u"]] for r in d["refs"]]),
+        "3": put(out, "research_security_compare", ["entity", "type", *[n for _, _, n, _ in CRIT]], [[c["name"], d["types"][c["type"]], *[c[a][p] for a, p, _, _ in CRIT]] for c in d["countries"]]),
     }
-    draw = {"1": (fig_logic, "DIUx(2018), JASON(2019), NSDD-189(1985)를 바탕으로 작성"), "2": (fig_net, "각국 연구안보 문서, 기술번영합의"), "3": (fig_matrix, "각국 연구안보 문서")}
+    draw = {"1": (fig_logic, "Author’s diagram based on DIUx (2018), JASON (2019) and NSDD-189 (1985)"), "2": (fig_net, "National and EU research security documents, Technology Prosperity Deals"), "3": (fig_matrix, "National and EU research security documents")}
     body = '<div class="wrap figures">' + "".join(
-        figure.figure(f"fig-{k}", f"그림 {k}", T[k], fn(d), source=src, asof=d["as_of"], code="research_security", csv=csvs[k], paper=True) for k, (fn, src) in draw.items())
+        figure.figure(f"fig-{k}", f"Figure {k}", T[k], fn(d), source=src, asof=d["as_of"], code="research_security", csv=csvs[k], paper=True) for k, (fn, src) in draw.items())
     crit = "".join("<p>" + html.escape(x) + "</p>" for x in T["기준"])
-    st = [(c["ko"], [(f'{r["ym"]}  {STEP[r["k"]]}: {r["n"]}' + (f' ({r["alt"]})' if r["alt"] else ""), r["u"]) for r in d["stages"] if r["c"] == c["id"]]) for c in d["countries"]]
-    lit = [("논거", [("DIUx(2018), China's Technology Transfer Strategy, 23~24쪽: 투자 심사는 지배 지분이 없는 합작과 소수 지분을 다루지 못하고, 수출통제는 품목 중심이라 초기 기술과 투자를 다루도록 만든 제도가 아님", "https://www.k-state.edu/research/faculty/fso/documents/diux-study.pdf"),
-                    ("JASON(2019), Fundamental Research Security, 31~36쪽: 기초연구는 분야를 나누어 통제하기 어려우므로 공개와 위험 평가로 대응", "https://mitre.org/sites/default/files/2021-11/JASON-Fundamental-Research-Security-Dec-2019.pdf"),
-                    ("NSDD-189(1985): 기초연구는 개방하고 통제가 필요하면 기밀로 지정", "https://irp.fas.org/offdocs/nsdd/nsdd-189.htm"),
-                    ("Dobbin, Simmons and Garrett(2007), The Global Diffusion of Public Policies, Annual Review of Sociology 33: 449-472: 정책 확산의 네 경로(사회적 구성, 강압, 경쟁, 학습)", "https://www.annualreviews.org/doi/10.1146/annurev.soc.33.090106.142507")])]
+    st = [(c["name"], [(f'{r["ym"]}  {STEP[r["k"]]}: {r["n"]}' + (f' ({r["alt"]})' if r["alt"] else ""), r["u"]) for r in d["stages"] if r["c"] == c["id"]]) for c in d["countries"]]
+    lit = [("Literature", [("DIUx (2018), China's Technology Transfer Strategy, pp. 23–24: investment screening does not cover joint ventures and minority stakes without control, and export controls focus on items and were not designed for early-stage technology or investment", "https://www.k-state.edu/research/faculty/fso/documents/diux-study.pdf"),
+                    ("JASON (2019), Fundamental Research Security, pp. 31–36: fundamental research is difficult to control by field, so the response is disclosure and risk assessment", "https://mitre.org/sites/default/files/2021-11/JASON-Fundamental-Research-Security-Dec-2019.pdf"),
+                    ("NSDD-189 (1985): fundamental research remains open, and classification applies where control is necessary", "https://irp.fas.org/offdocs/nsdd/nsdd-189.htm"),
+                    ("Dobbin, Simmons and Garrett (2007), The Global Diffusion of Public Policies, Annual Review of Sociology 33: 449–472: four mechanisms of policy diffusion (social construction, coercion, competition, learning)", "https://www.annualreviews.org/doi/10.1146/annurev.soc.33.090106.142507")])]
     box = lambda name, inner: f'<details style="margin-top:10px"><summary>{name}</summary><div class="rs-src" style="margin-top:8px">{inner}</div></details>'
-    body += ('<section class="rs-notes">' + box("기준", crit) + box("Figure 1 논거", _srcs(lit)) + box("Figure 1 참고: 제도 시작 시점", _srcs(st)) + box("Figure 2 출처", _srcs(_ref_sources(d))) + box("Figure 3 출처", _srcs(_doc_sources(d))) + "</section></div>"
+    body += ('<section class="rs-notes">' + box("Coding criteria", crit) + box("Figure 1 literature", _srcs(lit)) + box("Figure 1 reference: starting dates", _srcs(st)) + box("Figure 2 sources", _srcs(_ref_sources(d))) + box("Figure 3 sources", _srcs(_doc_sources(d))) + "</section></div>"
              + '<script>document.querySelectorAll(".rs-r").forEach(function(e){e.addEventListener("click",function(v){if(!v.target.closest("a"))document.querySelectorAll(".rs-r").forEach(function(o){o.classList.toggle("on",o.dataset.c===e.dataset.c)})})});</script>')
     hero = f'<h1>{html.escape(T["제목"])}</h1>'
     print(f"[research_security_site] 국가 {len(d['countries'])}개, 정책 문서 {len(d['docs'])}건, 참조 {len(d['refs'])}건, 제도 시점 {len(d['stages'])}건")

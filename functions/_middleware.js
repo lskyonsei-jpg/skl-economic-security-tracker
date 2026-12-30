@@ -66,7 +66,7 @@ async function hashPw(pw) {
 }
 const checkPw = async (u, pw) => eq(await pbkdf2(pw, unb64u(u.salt), u.iter), u.hash);
 const pwProblem = (pw, pw2) =>
-  pw.length < PW_MIN ? `비밀번호는 ${PW_MIN}자 이상이어야 합니다.` : pw.length > PW_MAX ? "비밀번호가 너무 깁니다." : pw !== pw2 ? "두 비밀번호가 다릅니다." : "";
+  pw.length < PW_MIN ? `The password must have at least ${PW_MIN} characters.` : pw.length > PW_MAX ? "The password is too long." : pw !== pw2 ? "The two passwords do not match." : "";
 
 // ---- 계정 저장소 ----
 const getUser = async (env, id) => JSON.parse((await env.USERS.get("u:" + id)) || "null");
@@ -143,7 +143,7 @@ a{color:#f1e9dd}
 `;
 function html(title, body, status = 200, headers = {}) {
   return new Response(
-    `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">` +
+    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">` +
       `<meta name="robots" content="noindex"><title>${esc(title)} · SKL</title><style>${CSS}</style></head><body><main>${body}</main></body></html>`,
     { status, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Frame-Options": "DENY", "Referrer-Policy": "same-origin", ...headers } },
   );
@@ -154,34 +154,34 @@ const redirect = (loc, headers = {}) => new Response(null, { status: 303, header
 const safeNext = (s) => (/^\/(?!\/)[^\s\\]*$/.test(String(s || "")) ? String(s) : "/");
 
 function loginPage(next, msg = "", status = 200) {
-  return html("로그인", `<div class="narrow">${brand()}<h1>로그인</h1>${note(msg, true)}
+  return html("Log in", `<div class="narrow">${brand()}<h1>Log in</h1>${note(msg, true)}
 <form method="post" action="/login" class="box"><input type="hidden" name="next" value="${esc(next)}">
-<label>아이디<input type="text" name="id" autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus></label>
-<label>비밀번호<input type="password" name="pw" autocomplete="current-password" required></label>
-<button type="submit">로그인</button></form></div>`, status);
+<label>User ID<input type="text" name="id" autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus></label>
+<label>Password<input type="password" name="pw" autocomplete="current-password" required></label>
+<button type="submit">Log in</button></form></div>`, status);
 }
 function setupPage(msg = "") {
-  return html("첫 관리자 계정", `<div class="narrow">${brand()}<h1>첫 관리자 계정</h1>${note(msg, true)}
+  return html("First administrator account", `<div class="narrow">${brand()}<h1>First administrator account</h1>${note(msg, true)}
 <form method="post" action="/setup" class="box">
-<label>아이디<input type="text" name="id" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
-<label>비밀번호<input type="password" name="pw" autocomplete="new-password" minlength="${PW_MIN}" required></label>
-<label>비밀번호 확인<input type="password" name="pw2" autocomplete="new-password" minlength="${PW_MIN}" required></label>
-<button type="submit">만들기</button></form></div>`);
+<label>User ID<input type="text" name="id" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+<label>Password<input type="password" name="pw" autocomplete="new-password" minlength="${PW_MIN}" required></label>
+<label>Confirm password<input type="password" name="pw2" autocomplete="new-password" minlength="${PW_MIN}" required></label>
+<button type="submit">Create</button></form></div>`);
 }
-const ACCOUNT_MSG = { pw: "비밀번호를 바꿨습니다." };
+const ACCOUNT_MSG = { pw: "The password has been changed." };
 function accountPage(me, msg = "", err = false) {
-  return html("내 계정", `<div class="narrow">${brand(me)}<h1>내 계정</h1>${note(msg, err)}
-<p>아이디 <b>${esc(me.id)}</b>${me.owner ? ' <span class="tag">관리자</span>' : ""}</p>
-<div class="row" style="margin:18px 0 8px"><a class="btn ghost" href="/">사이트로</a>${me.owner ? '<a class="btn ghost" href="/admin">Admin</a>' : ""}
-<form method="post" action="/logout" style="margin:0"><button class="ghost" type="submit">로그아웃</button></form></div>
-<h2>비밀번호 변경</h2><form method="post" action="/account" class="box">
+  return html("My account", `<div class="narrow">${brand(me)}<h1>My account</h1>${note(msg, err)}
+<p>User ID <b>${esc(me.id)}</b>${me.owner ? ' <span class="tag">Administrator</span>' : ""}</p>
+<div class="row" style="margin:18px 0 8px"><a class="btn ghost" href="/">Back to site</a>${me.owner ? '<a class="btn ghost" href="/admin">Admin</a>' : ""}
+<form method="post" action="/logout" style="margin:0"><button class="ghost" type="submit">Log out</button></form></div>
+<h2>Change password</h2><form method="post" action="/account" class="box">
 <input type="text" name="id" value="${esc(me.id)}" autocomplete="username" hidden>
-<label>현재 비밀번호<input type="password" name="cur" autocomplete="current-password" required></label>
-<label>새 비밀번호<input type="password" name="pw" autocomplete="new-password" minlength="${PW_MIN}" required></label>
-<label>새 비밀번호 확인<input type="password" name="pw2" autocomplete="new-password" minlength="${PW_MIN}" required></label>
-<button type="submit">바꾸기</button></form></div>`);
+<label>Current password<input type="password" name="cur" autocomplete="current-password" required></label>
+<label>New password<input type="password" name="pw" autocomplete="new-password" minlength="${PW_MIN}" required></label>
+<label>Confirm new password<input type="password" name="pw2" autocomplete="new-password" minlength="${PW_MIN}" required></label>
+<button type="submit">Change</button></form></div>`);
 }
-const ADMIN_MSG = { added: "계정을 만들었습니다.", reset: "비밀번호를 다시 정했습니다.", deleted: "계정을 지웠습니다.", ref: "사진을 추가했습니다. 목록에 나타나기까지 1분쯤 걸릴 수 있습니다.", refdel: "사진을 지웠습니다. 목록에서 사라지기까지 1분쯤 걸릴 수 있습니다." };
+const ADMIN_MSG = { added: "The account has been created.", reset: "The password has been reset.", deleted: "The account has been deleted.", ref: "The photo has been added. It may take about a minute to appear in the list.", refdel: "The photo has been deleted. It may take about a minute to disappear from the list." };
 // 정적 틀(admin.html, admin_design.html)의 빈 자리를 채운다
 async function shell(env, url, page, slot, body, status = 200) {
   const res = await env.ASSETS.fetch(new Request(new URL(page, url.origin)));
@@ -197,18 +197,18 @@ async function adminPage(env, url, me, msg = "", err = false) {
   const rows = (await listUsers(env)).map((u) => {
     const self = u.id === me.id;
     const id = esc(u.id);
-    return `<tr><td><b>${id}</b>${self ? ' <span class="muted">(나)</span>' : ""}</td><td class="muted">${esc(u.created)}</td><td>
+    return `<tr><td><b>${id}</b>${self ? ' <span class="muted">(you)</span>' : ""}</td><td class="muted">${esc(u.created)}</td><td>
 <form method="post" action="/admin"><input type="hidden" name="act" value="reset"><input type="hidden" name="id" value="${id}">
-<input type="password" name="pw" placeholder="새 비밀번호" aria-label="${id} 새 비밀번호" autocomplete="new-password" minlength="${PW_MIN}" required><button class="btn small" type="submit">재설정</button></form>
-${self ? "" : `<form method="post" action="/admin" onsubmit="return confirm('${id} 계정을 지울까요?')"><input type="hidden" name="act" value="delete"><input type="hidden" name="id" value="${id}"><button class="btn small" type="submit">삭제</button></form>`}
+<input type="password" name="pw" placeholder="New password" aria-label="New password for ${id}" autocomplete="new-password" minlength="${PW_MIN}" required><button class="btn small" type="submit">Reset</button></form>
+${self ? "" : `<form method="post" action="/admin" onsubmit="return confirm('Delete the account ${id}?')"><input type="hidden" name="act" value="delete"><input type="hidden" name="id" value="${id}"><button class="btn small" type="submit">Delete</button></form>`}
 </td></tr>`;
   }).join("");
   return shell(env, url, "/admin", "#accounts", `${note(msg, err)}
-<h2>계정 목록</h2><div class="tablebox"><table><thead><tr><th>아이디</th><th>만든 날</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
-<h2>새 계정</h2><form method="post" action="/admin" class="adm-new"><input type="hidden" name="act" value="add">
-<label>아이디 <span class="muted">(영문 소문자, 숫자, . _ - 로 3~32자)</span><input type="text" name="id" autocomplete="off" autocapitalize="none" spellcheck="false" required></label>
-<label>비밀번호 <span class="muted">(${PW_MIN}자 이상)</span><input type="password" name="pw" autocomplete="new-password" minlength="${PW_MIN}" required></label>
-<button class="btn" type="submit">만들기</button></form>`);
+<h2>Accounts</h2><div class="tablebox"><table><thead><tr><th>User ID</th><th>Created</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+<h2>New account</h2><form method="post" action="/admin" class="adm-new"><input type="hidden" name="act" value="add">
+<label>User ID <span class="muted">(3–32 characters: lower-case letters, digits, . _ -)</span><input type="text" name="id" autocomplete="off" autocapitalize="none" spellcheck="false" required></label>
+<label>Password <span class="muted">(at least ${PW_MIN} characters)</span><input type="password" name="pw" autocomplete="new-password" minlength="${PW_MIN}" required></label>
+<button class="btn" type="submit">Create</button></form>`);
 }
 async function designPage(env, url, msg = "", err = false) {
   const { keys } = await env.USERS.list({ prefix: "ref:" });
@@ -216,13 +216,13 @@ async function designPage(env, url, msg = "", err = false) {
   const items = keys.map((k) => {
     const id = esc(k.name.slice(4)), name = esc(k.metadata?.name || "");
     return `<figure><a href="/admin/ref/${id}" target="_blank" rel="noopener"><img src="/admin/ref/${id}" alt="${name}" loading="lazy"></a><figcaption><span>${name}<br><span class="muted">${esc(k.metadata?.added || "")}</span></span>
-<form method="post" action="/admin_design" onsubmit="return confirm('이 사진을 지울까요?')"><input type="hidden" name="act" value="refdel"><input type="hidden" name="id" value="${id}"><button class="btn small" type="submit">삭제</button></form></figcaption></figure>`;
+<form method="post" action="/admin_design" onsubmit="return confirm('Delete this photo?')"><input type="hidden" name="act" value="refdel"><input type="hidden" name="id" value="${id}"><button class="btn small" type="submit">Delete</button></form></figcaption></figure>`;
   }).join("");
-  return shell(env, url, "/admin_design", "#refs", `${note(msg, err)}<div class="adm-refs">${items || '<p class="muted">등록된 사진이 없습니다.</p>'}</div>
+  return shell(env, url, "/admin_design", "#refs", `${note(msg, err)}<div class="adm-refs">${items || '<p class="muted">No photos registered.</p>'}</div>
 <form method="post" action="/admin_design" enctype="multipart/form-data" class="adm-new"><input type="hidden" name="act" value="ref">
-<label>사진 <span class="muted">(JPG, PNG, WebP, 8MB 이하)</span><input type="file" name="file" accept="${REF_TYPES.join(",")}" required></label>
-<label>이름<input type="text" name="name" maxlength="80" required></label>
-<button class="btn" type="submit">추가</button></form>`);
+<label>Photo <span class="muted">(JPG, PNG or WebP, up to 8 MB)</span><input type="file" name="file" accept="${REF_TYPES.join(",")}" required></label>
+<label>Name<input type="text" name="name" maxlength="80" required></label>
+<button class="btn" type="submit">Add</button></form>`);
 }
 
 function sameOrigin(req, url) {
@@ -235,7 +235,7 @@ const form = async (req) => { try { return await req.formData(); } catch { retur
 
 export async function onRequest(ctx) {
   const { request: req, env, next } = ctx;
-  if (!env.USERS || !env.SESSION_SECRET) return html("설정 오류", "<h1>설정 오류</h1><p>로그인 설정이 없어 사이트를 열 수 없습니다.</p>", 503);
+  if (!env.USERS || !env.SESSION_SECRET) return html("Configuration error", "<h1>Configuration error</h1><p>The site cannot be opened because login is not configured.</p>", 503);
   const url = new URL(req.url);
   const path = url.pathname.replace(/\/+$/, "") || "/";
   const post = req.method === "POST";
@@ -250,7 +250,7 @@ export async function onRequest(ctx) {
     if (!post) return setupPage();
     const f = await form(req);
     const id = norm(f.get("id")), pw = String(f.get("pw") || ""), pw2 = String(f.get("pw2") || "");
-    if (!ID_RE.test(id)) return setupPage("아이디는 영문 소문자, 숫자, . _ - 로 3~32자입니다.");
+    if (!ID_RE.test(id)) return setupPage("The user ID must have 3–32 characters: lower-case letters, digits, . _ -");
     const bad = pwProblem(pw, pw2);
     if (bad) return setupPage(bad);
     const u = { ...(await hashPw(pw)), admin: true, created: today(), by: "setup" };
@@ -267,13 +267,13 @@ export async function onRequest(ctx) {
     const id = norm(f.get("id")), pw = String(f.get("pw") || ""), nx = safeNext(f.get("next"));
     const ip = req.headers.get("CF-Connecting-IP") || "unknown";
     if ((await fails(env, "id:" + id)) >= MAX_FAIL_ID || (await fails(env, "ip:" + ip)) >= MAX_FAIL_IP)
-      return loginPage(nx, "로그인 시도가 너무 많습니다. 15분 뒤에 다시 해 주세요.", 429);
+      return loginPage(nx, "Too many login attempts. Try again in 15 minutes.", 429);
     const u = ID_RE.test(id) ? await getUser(env, id) : null;
     const ok = u ? await checkPw(u, pw) : (await pbkdf2(pw, new Uint8Array(16), ITER), false);   // 없는 아이디도 같은 시간이 걸리게
     if (!ok) {
       await addFail(env, "id:" + id);
       await addFail(env, "ip:" + ip);
-      return loginPage(nx, "아이디 또는 비밀번호가 맞지 않습니다.", 401);
+      return loginPage(nx, "The user ID or password is incorrect.", 401);
     }
     await env.USERS.delete("f:id:" + id);
     return redirect(nx, { "Set-Cookie": await makeCookie(env, id, u) });
@@ -290,7 +290,7 @@ export async function onRequest(ctx) {
     if (!post) return accountPage(me, ACCOUNT_MSG[url.searchParams.get("m")] || "");
     const f = await form(req);
     const cur = String(f.get("cur") || ""), pw = String(f.get("pw") || ""), pw2 = String(f.get("pw2") || "");
-    if (!(await checkPw(me, cur))) return accountPage(me, "현재 비밀번호가 맞지 않습니다.", true);
+    if (!(await checkPw(me, cur))) return accountPage(me, "The current password is incorrect.", true);
     const bad = pwProblem(pw, pw2);
     if (bad) return accountPage(me, bad, true);
     const { id, tag, owner, ...rest } = me;
@@ -299,23 +299,23 @@ export async function onRequest(ctx) {
     return redirect("/account?m=pw", { "Set-Cookie": await makeCookie(env, id, u) });
   }
 
-  if (ownerOnly && !me.owner) return html("권한 없음", `${brand(me)}<h1>권한 없음</h1><p><a href="/">사이트로</a></p>`, 403);
+  if (ownerOnly && !me.owner) return html("Access denied", `${brand(me)}<h1>Access denied</h1><p><a href="/">Back to site</a></p>`, 403);
 
   if (path === "/admin") {
     if (!post) return adminPage(env, url, me, ADMIN_MSG[url.searchParams.get("m")] || "");
     const f = await form(req);
     const act = String(f.get("act") || ""), id = norm(f.get("id")), pw = String(f.get("pw") || "");
     const fail = (m) => adminPage(env, url, me, m, true);
-    if (!ID_RE.test(id)) return fail("아이디는 영문 소문자, 숫자, . _ - 로 3~32자입니다.");
+    if (!ID_RE.test(id)) return fail("The user ID must have 3–32 characters: lower-case letters, digits, . _ -");
     const u = await getUser(env, id);
     if (act === "add") {
-      if (u) return fail(`${id} 는 이미 있는 아이디입니다.`);
+      if (u) return fail(`The user ID ${id} already exists.`);
       const bad = pwProblem(pw, pw);
       if (bad) return fail(bad);
       await putUser(env, id, { ...(await hashPw(pw)), admin: false, created: today(), by: me.id });
       return redirect("/admin?m=added");
     }
-    if (!u) return fail(`${id} 계정이 없습니다.`);
+    if (!u) return fail(`The account ${id} does not exist.`);
     if (act === "reset") {
       const bad = pwProblem(pw, pw);
       if (bad) return fail(bad);
@@ -323,12 +323,12 @@ export async function onRequest(ctx) {
       await putUser(env, id, nu);
       return redirect("/admin?m=reset", id === me.id ? { "Set-Cookie": await makeCookie(env, id, nu) } : {});
     }
-    if (id === me.id) return fail("자기 계정은 여기서 지울 수 없습니다.");
+    if (id === me.id) return fail("Your own account cannot be deleted here.");
     if (act === "delete") {
       await env.USERS.delete("u:" + id);
       return redirect("/admin?m=deleted");
     }
-    return fail("알 수 없는 요청입니다.");
+    return fail("Unknown request.");
   }
 
   if (path === "/admin_design") {
@@ -341,9 +341,9 @@ export async function onRequest(ctx) {
       return redirect("/admin_design?m=refdel");
     }
     const file = f.get("file"), name = String(f.get("name") || "").trim().slice(0, 80);
-    if (act !== "ref" || !file || typeof file === "string" || !name) return designPage(env, url, "사진과 이름을 모두 넣어 주세요.", true);
-    if (!REF_TYPES.includes(file.type)) return designPage(env, url, "JPG, PNG, WebP 만 올릴 수 있습니다.", true);
-    if (file.size > REF_MAX) return designPage(env, url, "사진은 8MB 이하여야 합니다.", true);
+    if (act !== "ref" || !file || typeof file === "string" || !name) return designPage(env, url, "Enter both a photo and a name.", true);
+    if (!REF_TYPES.includes(file.type)) return designPage(env, url, "Only JPG, PNG and WebP files can be uploaded.", true);
+    if (file.size > REF_MAX) return designPage(env, url, "The photo must not exceed 8 MB.", true);
     await env.USERS.put("ref:" + rid(), await file.arrayBuffer(), { metadata: { name, type: file.type, added: today(), at: Date.now() } });
     return redirect("/admin_design?m=ref");
   }

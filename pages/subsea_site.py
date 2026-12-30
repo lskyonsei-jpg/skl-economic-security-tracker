@@ -24,18 +24,18 @@ EVENTS = HERE / "data" / "seed" / "subsea" / "subsea_figs_20261221.json"
 TITLE = "Subsea Cables"
 BLUE, RED, BOTH = "var(--fig-us)", "var(--fig-cn)", "var(--ink)"   # 미국, 중국, 직접 연결(무채색)
 INK, INK2, MARK, LINE, DIM = "var(--ink)", "var(--ink-2)", "var(--mark)", "var(--line)", "var(--line-strong)"   # 값은 site.css 의 .paper
-KO = {"USA": "미국", "CHN": "중국", "JPN": "일본", "KOR": "한국", "TWN": "대만", "PHL": "필리핀", "SGP": "싱가포르", "IDN": "인도네시아",
-      "MYS": "말레이시아", "VNM": "베트남", "THA": "태국", "AUS": "호주", "BRN": "브루나이", "GBR": "영국", "FRA": "프랑스", "DEU": "독일",
-      "IND": "인도", "BRA": "브라질", "ITA": "이탈리아", "EGY": "이집트", "COL": "콜롬비아", "CAN": "캐나다", "MEX": "멕시코", "ESP": "스페인",
-      "NZL": "뉴질랜드", "ZAF": "남아공", "ARE": "UAE", "PAN": "파나마", "SAU": "사우디"}
+EN = {"USA": "United States", "CHN": "China", "JPN": "Japan", "KOR": "South Korea", "TWN": "Taiwan", "PHL": "Philippines", "SGP": "Singapore", "IDN": "Indonesia",
+      "MYS": "Malaysia", "VNM": "Vietnam", "THA": "Thailand", "AUS": "Australia", "BRN": "Brunei", "GBR": "UK", "FRA": "France", "DEU": "Germany",
+      "IND": "India", "BRA": "Brazil", "ITA": "Italy", "EGY": "Egypt", "COL": "Colombia", "CAN": "Canada", "MEX": "Mexico", "ESP": "Spain",
+      "NZL": "New Zealand", "ZAF": "South Africa", "ARE": "UAE", "PAN": "Panama", "SAU": "Saudi Arabia"}
 
-# 산점도에서만 더 적는 나라(1번 구조도의 이름은 KO 만 쓴다)
-KO2 = KO | {"RUS": "러시아", "TUR": "튀르키예", "NLD": "네덜란드", "POL": "폴란드", "BEL": "벨기에", "ARG": "아르헨티나", "IRL": "아일랜드", "SWE": "스웨덴", "ISR": "이스라엘",
-            "NOR": "노르웨이", "DNK": "덴마크", "CHL": "칠레", "PER": "페루", "PAK": "파키스탄", "HKG": "홍콩"}
+# 산점도에서만 더 적는 나라(1번 구조도의 이름은 EN 만 쓴다)
+EN2 = EN | {"RUS": "Russia", "TUR": "Türkiye", "NLD": "Netherlands", "POL": "Poland", "BEL": "Belgium", "ARG": "Argentina", "IRL": "Ireland", "SWE": "Sweden", "ISR": "Israel",
+            "NOR": "Norway", "DNK": "Denmark", "CHL": "Chile", "PER": "Peru", "PAK": "Pakistan", "HKG": "Hong Kong"}
 
-KO3 = KO2 | {"GRC": "그리스", "QAT": "카타르", "OMN": "오만", "YEM": "예멘", "DJI": "지부티", "KHM": "캄보디아", "MMR": "미얀마"}   # 1-2번에서 중국의 연결국에 적는 이름
+EN3 = EN2 | {"GRC": "Greece", "QAT": "Qatar", "OMN": "Oman", "YEM": "Yemen", "DJI": "Djibouti", "KHM": "Cambodia", "MMR": "Myanmar"}   # 1-2번에서 중국의 연결국에 적는 이름
 
-NAMES: dict = {}   # 도구설명용 나라 이름(한국어가 없으면 영어)
+NAMES: dict = {}   # 도구설명용 나라 이름
 
 STYLE = """<style>
 .fig-body svg { display: block; width: 100%; height: auto; }
@@ -78,7 +78,7 @@ def legend(*items) -> str:
     return '<div class="sx-lg">' + "".join(f"<span>{mark(c)}{esc(t)}</span>" for c, t in items) + "</div>"
 
 
-SRC = {"map": "TeleGeography(CC BY-NC-SA 3.0)", "cap": "각 케이블의 설계 용량 공표 자료", "gdp": "IMF", "trade": "BaTIS", "wb": "World Bank"}
+SRC = {"map": "TeleGeography (CC BY-NC-SA 3.0)", "cap": "published design capacity of each cable", "gdp": "IMF", "trade": "BaTIS", "wb": "World Bank"}
 
 
 def write_csvs(out: Path, R: dict) -> dict:
@@ -86,8 +86,8 @@ def write_csvs(out: Path, R: dict) -> dict:
     nm, put, cables = lambda n: NAMES.get(n, n), figure.write_csv, R["world"]["cables"]
     rel = lambda keys: [[me, axis, n, nm(n), *R["rel"][k]["pts"][n]] for me, axis, k in keys for n in sorted(R["rel"][k]["pts"])]
     head = ["country", "x_variable", "partner_iso3", "partner", "x_2018", "tbps_2018", "x_2025", "tbps_2025"]
-    timing = [["케이블", y, name, {"us": "미국", "cn": "중국", "both": "미중 직접 연결"}[k], "계획" if plan else ""] for name, y, k, plan in R["timing"] if y >= 2017]
-    timing += [["취소", d, name, "미중 직접 연결", ""] for name, d in CANCELLED] + [["정책", d, lab, {"us": "미국", "cn": "중국"}[lane], url] for lane, d, lab, url in events()]
+    timing = [["cable", y, name, {"us": "United States", "cn": "China", "both": "Direct U.S.–China link"}[k], "planned" if plan else ""] for name, y, k, plan in R["timing"] if y >= 2017]
+    timing += [["cancelled", d, name, "Direct U.S.–China link", ""] for name, d in CANCELLED] + [["policy", d, lab, {"us": "United States", "cn": "China"}[lane], url] for lane, d, lab, url in events()]
     return {"world": put(out, "subsea_1-1_world", ["year", "countries"], [[y, "; ".join(map(nm, c))] for y, c in cables if 2001 <= y <= 2030]),
             "china": put(out, "subsea_1-2_china", ["year", "countries"], [[y, "; ".join(map(nm, c))] for y, c in cables if 2010 <= y <= 2017 and "CHN" in c]),
             "demand": put(out, "subsea_2_demand", head, rel([("USA", "gdp_bn_usd", "gdp_us"), ("CHN", "gdp_bn_usd", "gdp_cn"), ("USA", "digital_trade_mn_usd", "trade_us"), ("CHN", "digital_trade_mn_usd", "trade_cn")])),
@@ -117,9 +117,9 @@ def fig_world(R: dict, periods: tuple, focus: str = "") -> str:
         order = sorted(deg, key=lambda n: (n not in colour, n not in mate, -deg[n], n))
         rad = {n: 2 + math.sqrt(deg[n]) * 1.9 for n in deg}
         for n in reversed(order):
-            dots.append(f'<circle cx="{P[n][0]:.1f}" cy="{P[n][1]:.1f}" r="{rad[n]:.1f}" fill="{colour.get(n, MARK)}" stroke="var(--bg)" stroke-width="1.2"><title>{esc(NAMES.get(n, n))} {deg[n]}건</title></circle>')
-        for n in [n for n in order if n in (KO3 if focus else KO) and (not focus or n in mate or n == focus)][:40 if focus else 16]:   # 케이블이 많은 나라부터, 이름끼리 겹치지 않고 점을 가장 적게 가리는 자리에 적는다. 떨어지면 가는 선으로 잇는다
-            half, (px, py), best = len(NAMES[n]) * 11 + 2, P[n], None
+            dots.append(f'<circle cx="{P[n][0]:.1f}" cy="{P[n][1]:.1f}" r="{rad[n]:.1f}" fill="{colour.get(n, MARK)}" stroke="var(--bg)" stroke-width="1.2"><title>{esc(NAMES.get(n, n))} {deg[n]} cables</title></circle>')
+        for n in [n for n in order if n in (EN3 if focus else EN) and (not focus or n in mate or n == focus)][:40 if focus else 16]:   # 케이블이 많은 나라부터, 이름끼리 겹치지 않고 점을 가장 적게 가리는 자리에 적는다. 떨어지면 가는 선으로 잇는다
+            half, (px, py), best = len(NAMES[n]) * 6.2 + 2, P[n], None
             for gap in (3, 16, 32, 50, 70):
                 for k in range(24):
                     ux, uy = math.cos(k * math.pi / 12), math.sin(k * math.pi / 12)
@@ -139,19 +139,19 @@ def fig_world(R: dict, periods: tuple, focus: str = "") -> str:
                 words.append(text(x, y + 8, NAMES[n], "k", "middle", halo))
                 if gap > 3:
                     lead.append(f'<path d="M{px:.1f} {py:.1f}L{ex:.1f} {ey:.1f}" stroke="{INK}" stroke-width="1"/>')
-        out.append(f'<div><p class="sx-p">{a}~{b}년 {f"새 케이블로 {KO[focus]}과 이어진 나라 {len(mate)}개국" if focus else f"신설 {len(cs)}건"}</p><svg viewBox="0 {top} {W} {H - top}" role="img" aria-label="{a}~{b}년에 새로 개통한 해저케이블의 국가망">{"".join(edges + dots + lead + words)}</svg></div>')
+        out.append(f'<div><p class="sx-p">{a}–{b}, {f"{len(mate)} countries linked to {EN[focus]} by new cables" if focus else f"{len(cs)} new cables"}</p><svg viewBox="0 {top} {W} {H - top}" role="img" aria-label="Country network of subsea cables entering service in {a}–{b}">{"".join(edges + dots + lead + words)}</svg></div>')
     return f'<div class="sx-2">{"".join(out)}</div>'
 
 
 def hero_net() -> tuple[str, str]:
     """첫 화면의 국가망: 그림 1-1 왼쪽에서 나라 이름만 뺀 것. (svg, 설명)"""
     R = json.loads(SEED.read_text(encoding="utf-8"))
-    NAMES.update(R["world"]["names"] | KO3)
+    NAMES.update(R["world"]["names"] | EN3)
     a, b = 2001, 2018
     body = fig_world(R, ((a, b),))
     net = re.sub(r"<text.*?</text>", "", body[body.index("<svg"):body.index("</svg>") + 6], flags=re.S)
     n = sum(a <= y <= b for y, _ in R["world"]["cables"])
-    return net.replace("<svg ", '<svg class="net" ', 1), f"{a}~{b}년에 개통한 해저케이블 {n}건의 국가망, TeleGeography"
+    return net.replace("<svg ", '<svg class="net" ', 1), f"Country network of {n} subsea cables entering service in {a}–{b}, TeleGeography"
 
 
 # ---------------- 2 수요 ----------------
@@ -168,7 +168,7 @@ def scatter(rows: list, label: str, size: dict) -> str:
         X = lambda v: L + 20 + (fx(v) - fx(lo)) / (fx(hi) - fx(lo)) * (R - L - 40)
         Y = lambda v: t + 400 - (math.log10(v) - ylo) / (yhi - ylo) * 370 if v else t + 432
         Z = Y(0)
-        out.append(text(0, t - 12, row["title"], "y") + text(L, t + 16, "개통 시 설계 용량(Tbps)", "m"))
+        out.append(text(0, t - 12, row["title"], "y") + text(L, t + 16, "Design capacity at ready-for-service (Tbps)", "m"))
         for v, lab in ((.1, "0.1"), (1, "1"), (10, "10"), (100, "100"), (1000, "1,000")):
             out.append(f'<line x1="{L}" x2="{R}" y1="{Y(v):.1f}" y2="{Y(v):.1f}" stroke="{LINE}"/>' + text(L - 14, Y(v) + 7, lab, "m", "end"))
         out.append(f'<line x1="{L}" x2="{R}" y1="{Z}" y2="{Z}" stroke="{DIM}"/>' + text(L - 14, Z + 7, "0", "m", "end"))
@@ -189,9 +189,9 @@ def scatter(rows: list, label: str, size: dict) -> str:
             dots.append(f'<circle cx="{X(x1):.1f}" cy="{Y(b):.1f}" r="{r}" fill="{c}" opacity="{1 if b or big else .45}"><title>{esc(NAMES.get(n, n))} {b:,.1f} Tbps</title></circle>')
             boxes.append((X(x1) - r, Y(b) - r, X(x1) + r, Y(b) + r))
         near = [(1, 0, 0), (-1, 0, 0), (0, -1, 0), (0, 1, 0)] + [(a, b, g) for g in (22, 40, 58) for a, b in ((0, -1), (1, -1), (-1, -1), (1, 1), (-1, 1), (0, 1))]
-        rank = sorted((n for n in pts if n in KO2), key=lambda n: (n not in hot, -size.get(n, 0)))
+        rank = sorted((n for n in pts if n in EN2), key=lambda n: (n not in hot, -size.get(n, 0)))
         for n in [n for n in rank if pts[n][3]] + [n for n in rank if not pts[n][3]][:9]:
-            x, y, w, r = X(pts[n][2]), Y(pts[n][3]), len(KO2[n]) * 23, 10 if n in hot else 7
+            x, y, w, r = X(pts[n][2]), Y(pts[n][3]), len(EN2[n]) * 12.4, 10 if n in hot else 7
             for a, b, g in near:   # 바로 옆 네 자리가 막히면 조금 떨어진 자리에 적고 가는 선으로 잇는다
                 bx, by = x + a * (r + 5 + g * .6), y + (7 if not b else -r - 6 - g if b < 0 else r + 23 + g)
                 l = bx if a > 0 else bx - w if a < 0 else bx - w / 2
@@ -200,7 +200,7 @@ def scatter(rows: list, label: str, size: dict) -> str:
                     boxes.append(box)
                     if g:
                         lines.append(f'<line x1="{x:.1f}" y1="{y:.1f}" x2="{bx:.1f}" y2="{by + 3 if b < 0 else by - 20:.1f}" stroke="{INK2}" stroke-width="1" opacity=".7"/>')
-                    words.append(text(bx, by, KO2[n], "k", "start" if a > 0 else "end" if a < 0 else "middle", halo))
+                    words.append(text(bx, by, EN2[n], "k", "start" if a > 0 else "end" if a < 0 else "middle", halo))
                     break
         out += lines + dots + words
     return svg(1400, len(rows) * H - 10, label, "".join(out))
@@ -208,14 +208,14 @@ def scatter(rows: list, label: str, size: dict) -> str:
 
 def fig_demand(d: dict, key: str) -> str:
     """위 미국, 아래 중국. 단추로 가로축(GDP, 디지털 교역)을 두 그림에 함께 바꾼다."""
-    axis = {"gdp": ("GDP", "상대국 GDP(달러)", (.2, 40000), [(1, "10억"), (10, "100억"), (100, "1천억"), (1000, "1조"), (10000, "10조")]),
-            "trade": ("디지털 교역", "상대국과의 디지털 서비스 수출입(달러)", (1, 300000), [(1, "1백만"), (10, "1천만"), (100, "1억"), (1000, "10억"), (10000, "100억"), (100000, "1천억")])}
+    axis = {"gdp": ("GDP", "Partner GDP (USD)", (.2, 40000), [(1, "1 bn"), (10, "10 bn"), (100, "100 bn"), (1000, "1 tn"), (10000, "10 tn")]),
+            "trade": ("Digital trade", "Digital services trade with partner, exports plus imports (USD)", (1, 300000), [(1, "1 mn"), (10, "10 mn"), (100, "100 mn"), (1000, "1 bn"), (10000, "10 bn"), (100000, "100 bn")])}
     btn, fig = "", ""
     for i, (k, (name, unit, rng, ticks)) in enumerate(axis.items()):
-        rows = [{"title": f"{who}과 상대국", "unit": unit, "pts": d[f"{k}_{me}"]["pts"], "log": True, "range": rng, "ticks": ticks} for who, me in (("미국", "us"), ("중국", "cn")) if d[f"{k}_{me}"]["pts"]]
+        rows = [{"title": f"{who} and partners", "unit": unit, "pts": d[f"{k}_{me}"]["pts"], "log": True, "range": rng, "ticks": ticks} for who, me in (("United States", "us"), ("China", "cn")) if d[f"{k}_{me}"]["pts"]]
         btn += f'<button type="button" data-k="{k}" aria-pressed="{"false" if i else "true"}">{name}</button>'
-        fig += f'<div data-k="{k}"{" hidden" if i else ""}>' + scatter(rows, f"상대국의 {name}와 해저케이블 용량", d["size"]) + "</div>"
-    return (f'<div id="demand"><div class="sx-b" role="group" aria-label="가로축">{btn}</div>{key}{fig}</div>'
+        fig += f'<div data-k="{k}"{" hidden" if i else ""}>' + scatter(rows, f"{name} and subsea cable capacity by partner", d["size"]) + "</div>"
+    return (f'<div id="demand"><div class="sx-b" role="group" aria-label="Horizontal axis">{btn}</div>{key}{fig}</div>'
             '<script>(function(r){var b=r.querySelectorAll("button");b.forEach(function(e){e.addEventListener("click",function(){'
             'b.forEach(function(o){o.setAttribute("aria-pressed",o===e)});r.querySelectorAll("div[data-k]").forEach(function(g){g.hidden=g.dataset.k!==e.dataset.k})})})})(document.getElementById("demand"));</script>')
 
@@ -223,19 +223,19 @@ def fig_demand(d: dict, key: str) -> str:
 # ---------------- 3 거리 ----------------
 def fig_distance(d: dict) -> str:
     ticks = [(v, f"{v:,}") for v in range(0, 20001, 4000)]
-    return scatter([{"title": f"{who}과 상대국", "unit": "수도 간 거리(km)", "pts": d[key]["pts"], "log": False, "range": (0, 20000), "ticks": ticks} for who, key in (("미국", "dist_us"), ("중국", "dist_cn"))],
-                   "미국과 중국에서 상대국까지의 거리와 해저케이블 용량", d["size"])
+    return scatter([{"title": f"{who} and partners", "unit": "Distance between capitals (km)", "pts": d[key]["pts"], "log": False, "range": (0, 20000), "ticks": ticks} for who, key in (("United States", "dist_us"), ("China", "dist_cn"))],
+                   "Distance from the United States and China to partners and subsea cable capacity", d["size"])
 
 
 # ---------------- 4 시점 ----------------
-PICK = {("us", "2017-01-12"): "마지막 직결 허가 NCP", ("us", "2020-06-17"): "홍콩 구간 불허 권고", ("us", "2020-08-05"): "Clean Cable", ("us", "2025-08-07"): "적대국 사전 결격",
-        ("cn", "2017-10-17"): "PEACE 양해각서", ("cn", "2021-12-12"): "14차 디지털경제 규획"}
-EXTRA = [("cn", "2026-11-17", "신세대 통신망 방안", "https://www.cac.gov.cn/2026-11/26/c_1797453575920530.htm")]
+PICK = {("us", "2017-01-12"): "Last direct link approved (NCP)", ("us", "2020-06-17"): "Denial recommended for Hong Kong segment", ("us", "2020-08-05"): "Clean Cable", ("us", "2025-08-07"): "Presumptive disqualification rule",
+        ("cn", "2017-10-17"): "PEACE memorandum of understanding", ("cn", "2021-12-12"): "14th Five-Year Digital Economy Plan"}
+EXTRA = [("cn", "2026-11-17", "Next-gen network plan", "https://www.cac.gov.cn/2026-11/26/c_1797453575920530.htm")]
 TARIFF = ("2018-07-06", "https://www.govinfo.gov/content/pkg/FR-2018-06-20/html/2018-13248.htm")
 
 
 # 미국 신청이 철회된 미중 노선과 철회일(FCC 24-119 13쪽 각주 61, 14쪽)
-CANCELLED = [("PLCN 홍콩 구간", "2020-08-27"), ("Bay to Bay Express", "2020-09-10"), ("HK-G", "2020-11-06"), ("HKA", "2021-03-09")]
+CANCELLED = [("PLCN Hong Kong segment", "2020-08-27"), ("Bay to Bay Express", "2020-09-10"), ("HK-G", "2020-11-06"), ("HKA", "2021-03-09")]
 
 
 def events() -> list:
@@ -259,7 +259,7 @@ def fig_time(cables: list) -> str:
         words.append(text(X(y + .5), bottom + 56, y, "m", "middle"))
     xt = X(tt(TARIFF[0]))
     line.append(f'<line x1="{xt:.1f}" x2="{xt:.1f}" y1="42" y2="{bottom + 20}" stroke="{INK}" stroke-dasharray="3 6"/>')
-    words.append(f'<a href="{TARIFF[1]}" target="_blank" rel="noopener">' + text(xt, 28, "2018.07 관세전쟁", "k", "middle") + "</a>")
+    words.append(f'<a href="{TARIFF[1]}" target="_blank" rel="noopener">' + text(xt, 28, "2018.07 U.S.–China tariff war", "k", "middle") + "</a>")
     cnt: dict = {}
     for name, y, kind, plan in cables:
         if y < 2017:
@@ -279,8 +279,8 @@ def fig_time(cables: list) -> str:
             x, y = X(tt(d)), base + dr * t * 36
             line.append(f'<line x1="{x:.1f}" x2="{x:.1f}" y1="{y + (4 if dr < 0 else 4)}" y2="{ax}" stroke="{c}" opacity=".6"/>')
             words.append(f'<a href="{esc(url)}" target="_blank" rel="noopener">' + text(x + 8, y + 7, f"{d[:4]}.{d[5:7]} {lab}", "", "start", halo) + "</a>")
-    words.append(text(0, ax - 18, "미국", "k") + text(0, ax + 32, "중국", "k"))
-    return svg(1400, bottom + 70, "케이블 개통과 정책 시점", "".join(line + words + dots))
+    words.append(text(0, ax - 18, "U.S.", "k") + text(0, ax + 32, "China", "k"))
+    return svg(1400, bottom + 70, "Dates of cable service and policy events", "".join(line + words + dots))
 
 
 def build(out: Path) -> list[dict]:
@@ -289,15 +289,15 @@ def build(out: Path) -> list[dict]:
     R = json.loads(SEED.read_text(encoding="utf-8"))
     (out / "subsea_panel.json").write_text(json.dumps(R, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     y0, y1 = 2018, 2025
-    NAMES.update(R["world"]["names"] | KO3)
+    NAMES.update(R["world"]["names"] | EN3)
     c = write_csvs(out, R)
-    fig = lambda no, title, inner, src, key: figure.figure(f"fig-{no}", f"그림 {no}", title, inner, source=", ".join(SRC[k] for k in src), asof=R["as_of"], code="subsea", csv=c[key], paper=True)
+    fig = lambda no, title, inner, src, key: figure.figure(f"fig-{no}", f"Figure {no}", title, inner, source=", ".join(SRC[k] for k in src), asof=R["as_of"], code="subsea", csv=c[key], paper=True)
     body = '<div class="wrap figures">' + (
-        fig("1-1", "전 세계 해저케이블 구조도", fig_world(R, ((2001, 2018), (2019, 2030))), ["map"], "world")
-        + fig("1-2", "중국의 해저케이블 연결 변화", fig_world(R, ((2010, 2013), (2014, 2017)), "CHN"), ["map"], "china")
-        + fig("2", "통신 수요와 해저케이블 용량", fig_demand(R["rel"], legend(("h", y0), (MARK, y1))), ["map", "cap", "gdp", "trade"], "demand")
-        + fig("3", "지리적 거리와 해저케이블 용량", legend(("h", y0), (MARK, y1)) + fig_distance(R["rel"]), ["map", "cap", "wb"], "distance")
-        + fig("4", "미중 해저케이블의 주요 시점", legend((BOTH, "미중 직접 연결"), (None, "계획"), ("x", "취소")) + fig_time(R["timing"]), ["map"], "timing")) + "</div>"
+        fig("1-1", "Global Subsea Cable Network", fig_world(R, ((2001, 2018), (2019, 2030))), ["map"], "world")
+        + fig("1-2", "Changes in China’s Subsea Cable Connections", fig_world(R, ((2010, 2013), (2014, 2017)), "CHN"), ["map"], "china")
+        + fig("2", "Communication Demand and Subsea Cable Capacity", fig_demand(R["rel"], legend(("h", y0), (MARK, y1))), ["map", "cap", "gdp", "trade"], "demand")
+        + fig("3", "Geographic Distance and Subsea Cable Capacity", legend(("h", y0), (MARK, y1)) + fig_distance(R["rel"]), ["map", "cap", "wb"], "distance")
+        + fig("4", "Timeline of U.S.–China Subsea Cables", legend((BOTH, "Direct U.S.–China link"), (None, "Planned"), ("x", "Cancelled")) + fig_time(R["timing"]), ["map"], "timing")) + "</div>"
     print(f"[subsea_site] 전 세계 {R['net']['nets']['all']['n']}건")
     return [{"file": "subsea.html", "panel": "3", "title": f"{TITLE} · SKL", "hero": f'<h1>{TITLE}</h1>',
              "head": "\n" + STYLE, "body": body, "current": "subsea.html", "asof": R["as_of"]}]

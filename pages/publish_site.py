@@ -7,7 +7,7 @@ GitHub Pages 로 올린다(2026-10-22, Cloudflare Pages 에서 이전).
   site/
     index.html              첫 화면(사진, 이름, 고정 링크). landing.css. 프로젝트 목록은 projects.html
     ip_risk.html, ai_coop.html, records.html, review.html, data.html
-    admin.html, admin_design.html, codebook.html   비공개 사이트의 Admin(SKL 계정만). codebook 은 문서/코드북_패널.md + 문서/코드북.md
+    admin.html, admin_design.html, codebook.html   비공개 사이트의 Admin(SKL 계정만). codebook 은 문서/코드북_패널_en.md + 문서/코드북_en.md
     r/<stamp>.html          변경 리포트 하나
 
 markdown 변환은 markdown 라이브러리에 맡긴다. 직접 짜지 않는 이유는 리포트
@@ -33,6 +33,7 @@ from pathlib import Path
 import ai_coop_site
 import figure
 import ip_risk_site
+import report_en
 import research_security_site
 import subsea_site
 
@@ -40,8 +41,8 @@ HERE = Path(__file__).resolve().parents[1]   # 저장소 루트
 LOGS = HERE / "logs"
 SITE = HERE / "site"
 DOCS = HERE / "문서"
-CODEBOOK_PANELS = DOCS / "코드북_패널.md"   # 화면 방법론(패널 1·2) — codebook.html 앞부분
-CODEBOOK_GTA = DOCS / "코드북.md"           # GTA 자료 코드북 — codebook.html 뒷부분
+CODEBOOK_PANELS = DOCS / "코드북_패널_en.md"   # 화면 방법론(패널 1·2) — codebook.html 앞부분
+CODEBOOK_GTA = DOCS / "코드북_en.md"           # GTA 자료 코드북 — codebook.html 뒷부분
 REPO_URL = "https://github.com/lskyonsei-jpg/skl-economic-security-tracker"
 STATE_PATH = HERE / "cache" / "state.json"
 STATE: dict = json.loads(STATE_PATH.read_text(encoding="utf-8")) if STATE_PATH.is_file() else {}
@@ -91,8 +92,8 @@ class Report:
 NAV = [("subsea.html", "Subsea Cables"), ("ip_risk.html", "New Industrial Policy"), ("ai_coop.html", "AI Cooperation"),
        ("research_security.html", "Research Security")]
 # 하위 메뉴가 있는 항목(2026-12-24). 단추를 누르면 아래로 펼친다.
-RECONNECTION = [("reconnection_semiconductors.html", "Semiconductors", "반도체"),
-                ("reconnection_rare_earths.html", "Rare Earths", "희토류")]
+RECONNECTION = [("reconnection_semiconductors.html", "Semiconductors", "Semiconductors"),
+                ("reconnection_rare_earths.html", "Rare Earths", "Rare Earths")]
 # Admin(비공개 사이트, SKL 계정만): 계정, 색과 레퍼런스 사진, 코드북. 접근은 functions/_middleware.js 가 막는다(2026-12-30).
 ADMIN_TABS = [("/admin", "Accounts"), ("/admin_design", "Design"), ("/codebook", "Codebook")]
 PANEL2_PAGES = ("ai_coop.html", "records.html", "review.html")   # AI Cooperation 아래 Dashboard · Records · Review 탭
@@ -123,9 +124,8 @@ SCOPE = "all"
 SITE_TITLES = {"public": "SKL Korea–U.S. AI Cooperation Tracker", "private": "SKL Economic Security Tracker", "all": "SKL Economic Security Tracker"}
 HERO_WORDS = {"public": ("Korea–U.S.", "AI Cooperation", "Tracker"), "private": ("Economic", "Security", "Tracker"), "all": ("Economic", "Security", "Tracker")}
 RELABEL = {   # 화면 글자만 바꾼다(파일·앵커·JSON 은 내부 번호 그대로)
-    "public": (("Panel 2 · AI Cooperation", "AI Cooperation"), ("패널 2 — ", ""), ("<td>패널 2</td>", "<td>AI 협력</td>"),
-               ("패널 1과는 별개의 작업으로 돌아 서로 영향을 주지 않는다. ", "")),
-    "private": (("Panel 3", "Panel 2"), ("Panel 5", "Panel 3"), ("Panel 6", "Panel 4"), ("패널 1·3·5", "패널 1·2·3"), ("패널 3", "패널 2"), ("패널 5", "패널 3"), ("패널 6", "패널 4")),
+    "public": (("Panel 2 · AI Cooperation", "AI Cooperation"), ("Panel 2: ", ""), ("<td>Panel 2</td>", "<td>AI Cooperation</td>")),
+    "private": (("Panels 1, 3 and 5", "Panels 1, 2 and 3"), ("Panel 3", "Panel 2"), ("Panel 5", "Panel 3"), ("Panel 6", "Panel 4")),
     "all": (),
 }
 LOCK_ICON = ('<svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/>'
@@ -139,7 +139,7 @@ def relabel(text: str) -> str:
 
 
 def in_scope(panel: str) -> bool:
-    """panel = "1"~"6" 또는 "패널 1" 같은 표기. 공통 항목("공통", "")은 늘 싣는다."""
+    """panel = "1"~"6" 또는 "Panel 1" 같은 표기. 공통 항목("Common", "")은 늘 싣는다."""
     m = re.search(r"[1-6]", panel or "")
     return (m.group(0) in SCOPE_PANELS) if m else True
 
@@ -219,7 +219,7 @@ def page(title: str, hero: str, body: str, *, current: str = "", asof: str | Non
         head = f'\n<link rel="preload" as="image" href="{up}img/{photo}">' + head
         hero = f'<header class="hero" style="--ph:url({up}img/{photo});--py:{PHOTO_Y.get(photo, 50)}%"><div class="wrap">{hero}{when}</div></header>\n'
     return f"""<!doctype html>
-<html lang="ko">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -338,9 +338,9 @@ def to_html(md_text: str) -> str:
 
 
 def render_report(report: Report) -> str:
-    body = to_html(report.text)
-    head = '<main class="wrap" style="padding-top:32px"><a class="back" href="../index.html">← 전체 목록</a>\n<article>\n'
-    return page(f"{report.data_date} 변경 내역 · {SITE_TITLE}", "",
+    body = report_en.html(to_html(report.text))   # 리포트 원본(logs)은 한국어, 화면은 영어
+    head = '<main class="wrap" style="padding-top:32px"><a class="back" href="../index.html">← All reports</a>\n<article>\n'
+    return page(f"Change report {report.data_date} · {SITE_TITLE}", "",
                 head + body + "\n</article></main>", depth=1, current="index.html")
 
 
@@ -427,7 +427,7 @@ def render_index(asof: str) -> str:
     else:
         preload, bg = f'<link rel="preload" as="image" href="{photo}">', f'<img class="bg" src="{photo}" alt="">'
     return f"""<!doctype html>
-<html lang="ko">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -455,21 +455,21 @@ def render_index(asof: str) -> str:
 #   (이름, 끝점, 용도, 주기, 키, 코드 위치)
 #   (패널, 이름, 끝점, 무엇을 하나, 주기, 키, 코드 위치)
 APIS = [
-    ("패널 1", "Global Trade Alert API v2", "api.globaltradealert.org/api/v2/gta/data/", "각국 정부의 무역·산업 개입 조치(intervention) 전량을 매일 받아 온다. 패널 1의 원자료.", "매일", "GTA_API_KEY", "collect_gta.py"),
-    ("패널 1", "Hugging Face Hub", "industrialpolicygroup/industrialpolicy-classifier", "GTA 조치 설명문을 읽고 산업정책인지 가려내는 BERT 모델을 내려받는다(버전 고정). 새로 들어온 조치만 분류한다.", "매일", "없음", "collect_gta.py"),
-    ("패널 1", "Harvard Dataverse", "dataverse.harvard.edu · doi:10.7910/DVN/LEJUQZ", "UN 총회 표결로 추정한 각국의 외교적 위치(BSV ideal point). 지정학적 거리와 블록 분류의 기준.", "매월 4일", "없음", "collect_reference.py"),
-    ("패널 1", "IMF Data SDMX 2.1", "api.imf.org/external/sdmx/2.1 · IMF.STA,IMTS", "미국·중국과 각국 사이의 상품무역액(DOTS). 산점도의 원 크기와 표본 절단에 쓴다.", "매월 4일", "없음", "collect_reference.py"),
-    ("패널 1", "World Bank API v2", "api.worldbank.org/v2 · NY.GDP.MKTP.CD", "각국 명목 GDP(WDI). 산점도 원 크기의 대안 지표.", "매월 4일", "없음", "collect_reference.py"),
-    ("패널 2", "Google News RSS · Bing News", "news.google.com/rss/search · bing.com/news/search", "한미 AI 협력 관련 최근 2일 기사를 찾는다. 새 사건 후보의 출발점.", "매일", "없음", "ai_coop_tasks.py"),
-    ("패널 2", "Internet Archive Wayback", "archive.org/wayback/available", "유료벽에 막힌 기사의 보관본을 대신 가져온다.", "필요 시", "없음", "collect_ai_coop.py"),
-    ("패널 2", "Anthropic API", "claude-opus-5-5 (effort medium)", "기사를 읽고 사건을 코딩(형태·주체·분야·금액)하고, 기존 사건의 후속·재검토를 제안한다. 반영은 연구자 승인 뒤에만.", "매일", "ANTHROPIC_API_KEY", "collect_ai_coop.py · ai_coop_tasks.py"),
-    ("패널 2", "GitHub REST API", "api.github.com/repos/…/issues", "판단 대기 페이지에서 제출한 승인·기각·보류(Issue)를 읽어 반영하고 Issue를 닫는다.", "매일", "GITHUB_TOKEN (Actions 기본)", "ai_coop_tasks.py"),
-    ("패널 3", "TeleGeography Submarine Cable Map API v3 (cable/all, cable/{id})", "data/seed/subsea/subsea_global_20261221.json · archive/subsea/subsea_uscn_20261219.json (정적 시드)", "전 세계 케이블(국가 간 380건)과 태평양 79건의 개통 연도와 착지국. 2026-12 수집.", "고정(수동 갱신)", "없음", "subsea_panel_prep.py"),
-    ("패널 3", "IMF DataMapper API v1 (NGDPD), World Bank API v2 (수도 좌표)", "data/seed/subsea/subsea_macro_20261221.json (정적 시드)", "146개국의 명목 GDP(추정과 전망 포함)와 수도 좌표. 2026-12-21 수집.", "고정(수동 갱신)", "없음", "subsea_panel_prep.py"),
-    ("패널 3", "중국·미국 정책 문서와 보도자료", "data/seed/subsea/subsea_figs_20261221.json (정적 시드)", "정책 사건의 날짜와 원문 링크. 2026-12-21 수집.", "고정(수동 갱신)", "없음", "subsea_site.py"),
-    ("패널 5", "각국 정부와 국제기구의 공식 문서, 바세나르 체제와 EU 이중용도 규정", "data/seed/research_security/research_security_20261229.json (정적 시드)", "10개국의 위협, 전략, 거버넌스 판정과 정책 문서 50건, 문서 간 참조, 제도 시점 30건. 2026-12-29 수집.", "고정(수동 갱신)", "없음", "research_security_site.py"),
-    ("공통", "GitHub Release “state”", "gh release download/upload", "GTA 스냅숏·BERT 예측 캐시·기준자료·사건 파일을 보관한다. 매 실행의 시작점이자 결과 저장소.", "매 실행", "GITHUB_TOKEN (Actions 기본)", "pipeline.yml"),
-    ("공통", "Gmail SMTP", "smtp.gmail.com:465", "매일 실행 결과와 실패를 메일로 보낸다.", "매일", "MAIL_USER · MAIL_PASS", "pipeline.yml"),
+    ("Panel 1", "Global Trade Alert API v2", "api.globaltradealert.org/api/v2/gta/data/", "Retrieves all government trade and industrial policy interventions daily. Source data for Panel 1.", "Daily", "GTA_API_KEY", "collect_gta.py"),
+    ("Panel 1", "Hugging Face Hub", "industrialpolicygroup/industrialpolicy-classifier", "Downloads the BERT model (pinned version) that reads GTA intervention descriptions and classifies them as industrial policy or not. Only new interventions are classified.", "Daily", "None", "collect_gta.py"),
+    ("Panel 1", "Harvard Dataverse", "dataverse.harvard.edu, doi:10.7910/DVN/LEJUQZ", "Foreign policy positions estimated from UN General Assembly votes (BSV ideal points). Basis for geopolitical distance and bloc classification.", "Monthly, 4th", "None", "collect_reference.py"),
+    ("Panel 1", "IMF Data SDMX 2.1", "api.imf.org/external/sdmx/2.1, IMF.STA,IMTS", "Merchandise trade of each country with the United States and China (DOTS). Used for circle size in the scatter plot and for sample truncation.", "Monthly, 4th", "None", "collect_reference.py"),
+    ("Panel 1", "World Bank API v2", "api.worldbank.org/v2, NY.GDP.MKTP.CD", "Nominal GDP by country (WDI). Alternative measure for circle size in the scatter plot.", "Monthly, 4th", "None", "collect_reference.py"),
+    ("Panel 2", "Google News RSS, Bing News", "news.google.com/rss/search, bing.com/news/search", "Finds articles from the previous two days on Korea–U.S. AI cooperation. Starting point for new event candidates.", "Daily", "None", "ai_coop_tasks.py"),
+    ("Panel 2", "Internet Archive Wayback", "archive.org/wayback/available", "Retrieves archived copies of paywalled articles.", "As needed", "None", "collect_ai_coop.py"),
+    ("Panel 2", "Anthropic API", "claude-opus-5-5 (effort medium)", "Reads articles, codes events (form, actors, sector, amount) and proposes follow-ups and re-examination of existing events. Changes apply only after approval by the researcher.", "Daily", "ANTHROPIC_API_KEY", "collect_ai_coop.py, ai_coop_tasks.py"),
+    ("Panel 2", "GitHub REST API", "api.github.com/repos/…/issues", "Reads approvals, rejections and deferrals submitted from the review page (Issues), applies them and closes the Issue.", "Daily", "GITHUB_TOKEN (Actions default)", "ai_coop_tasks.py"),
+    ("Panel 3", "TeleGeography Submarine Cable Map API v3 (cable/all, cable/{id})", "data/seed/subsea/subsea_global_20261221.json, archive/subsea/subsea_uscn_20261219.json (static seed)", "Ready-for-service years and landing countries of cables worldwide (380 international cables) and 79 Pacific cables. Collected December 2026.", "Fixed (manual update)", "None", "subsea_panel_prep.py"),
+    ("Panel 3", "IMF DataMapper API v1 (NGDPD), World Bank API v2 (capital coordinates)", "data/seed/subsea/subsea_macro_20261221.json (static seed)", "Nominal GDP (including estimates and projections) and capital coordinates of 146 countries. Collected 2026-12-21.", "Fixed (manual update)", "None", "subsea_panel_prep.py"),
+    ("Panel 3", "Chinese and U.S. policy documents and press releases", "data/seed/subsea/subsea_figs_20261221.json (static seed)", "Dates and source links of policy events. Collected 2026-12-21.", "Fixed (manual update)", "None", "subsea_site.py"),
+    ("Panel 5", "Official documents of governments and international organisations, Wassenaar Arrangement and EU dual-use regulation", "data/seed/research_security/research_security_20261230.json (static seed)", "Threat, strategy and governance coding for 10 cases, 50 policy documents, cross-references between documents and 30 starting dates. Collected 2026-12-29.", "Fixed (manual update)", "None", "research_security_site.py"),
+    ("Common", "GitHub Release “state”", "gh release download/upload", "Stores GTA snapshots, the BERT prediction cache, reference data and event files. Starting point and result store of every run.", "Every run", "GITHUB_TOKEN (Actions default)", "pipeline.yml"),
+    ("Common", "Gmail SMTP", "smtp.gmail.com:465", "Sends daily run results and failures by email.", "Daily", "MAIL_USER, MAIL_PASS", "pipeline.yml"),
 ]
 
 
@@ -480,34 +480,34 @@ def render_reconnection() -> list[dict]:
         tabs = "".join(f'<a href="{h}"{chr(32) + CUR if h == href else ""}>{t}</a>' for h, t, _ in RECONNECTION)
         specs.append({"file": href, "title": f"{title} · Reconnection Dynamics · SKL", "current": href, "asof": "",
                       "hero": f'<div class="hero-row"><h1>{title}</h1><nav class="subnav">{tabs}</nav></div>',
-                      "body": '<section class="section"><div class="wrap"><div class="panel"><div class="panel-body"><p class="note">준비 중</p></div></div></div></section>'})
+                      "body": '<section class="section"><div class="wrap"><div class="panel"><div class="panel-body"><p class="note">In preparation</p></div></div></div></section>'})
     return specs
 
 
 def render_data(reports: list[Report]) -> str:
     repo = REPO_URL
-    files = [("ip_risk.json", "패널 1 — 국가·연도별 BSV ideal point·블록·무역비중·GDP, 블록 구성"), ("ip_sectors.json", "패널 1 — 조치 단위 원자료(산점도·회귀)"),
-             ("ai_coop.json", "패널 2 — 사건 목록·집계·기관 목록"), ("ai_coop_events.xlsx", "패널 2 — 사건 레코드 전체(변수 그대로, Excel)"),
-             ("subsea_panel.json", "패널 3 — 해저케이블 그림 4개의 계산 결과: 국가망과 군집, 기대와의 격차, 직결과 경유, 개통 시점"),
-             ("research_security.json", "패널 5 — 10개국의 위협, 전략, 거버넌스 판정, 정책 문서 50건, 문서 간 참조, 제도 시점 30건(근거 문서 링크 포함)")]
-    rows = "".join(f'<tr><td><a href="{f}" download>{f}</a></td><td>{html.escape(d)}</td></tr>' for f, d in files if in_scope(d.split("—")[0]))
+    files = [("ip_risk.json", "Panel 1: BSV ideal points, blocs, trade shares and GDP by country and year; bloc composition"), ("ip_sectors.json", "Panel 1: intervention-level data (scatter plot, regression)"),
+             ("ai_coop.json", "Panel 2: events, aggregates and organisations"), ("ai_coop_events.xlsx", "Panel 2: full event records (all variables, Excel)"),
+             ("subsea_panel.json", "Panel 3: computed results for the four subsea cable figures (national network and clusters, gap from expected capacity, direct and transit routes, ready-for-service dates)"),
+             ("research_security.json", "Panel 5: threat, strategy and governance coding for 10 cases, 50 policy documents, cross-references and 30 starting dates (with source links)")]
+    rows = "".join(f'<tr><td><a href="{f}" download>{f}</a></td><td>{html.escape(d)}</td></tr>' for f, d in files if in_scope(d.split(":")[0]))
     api_rows = "".join(
         f'<tr><td>{html.escape(panel)}</td><td>{html.escape(n)}<span class="small">{html.escape(ep)}</span><span class="small">{html.escape(where)}</span></td>'
         f'<td>{html.escape(use)}</td><td>{html.escape(when)}</td><td>{html.escape(key)}</td></tr>'
         for panel, n, ep, use, when, key, where in APIS if in_scope(panel))
-    body = (f'<section class="section"><div class="wrap grid grid-2"><div class="panel"><div class="panel-head">사이트 자료 파일</div>'
+    body = (f'<section class="section"><div class="wrap grid grid-2"><div class="panel"><div class="panel-head">Site data files</div>'
             f'<div class="panel-body"><table><tbody>{rows}</tbody></table></div></div>'
-            f'<div class="panel"><div class="panel-head">저장소</div><div class="panel-body"><p><a href="{repo}">github.com/lskyonsei-jpg/skl-economic-security-tracker</a></p>'
-            f'<p><a href="{repo}/releases/tag/state">Release “state”</a> — master.parquet(GTA 전량 + BERT 라벨), prediction_cache.json, state.json, 변경 리포트, 기준자료, AI 협력 사건 파일</p>'
-            f'<p><a href="{repo}/actions">Actions</a> — 매일 06:00 KST 갱신·배포 기록</p>'
+            f'<div class="panel"><div class="panel-head">Repository</div><div class="panel-body"><p><a href="{repo}">github.com/lskyonsei-jpg/skl-economic-security-tracker</a></p>'
+            f'<p><a href="{repo}/releases/tag/state">Release “state”</a>: master.parquet (all GTA interventions with BERT labels), prediction_cache.json, state.json, change reports, reference data and AI cooperation event files</p>'
+            f'<p><a href="{repo}/actions">Actions</a>: record of daily updates and deployments at 06:00 KST</p>'
             f'</div></div></div></section>'
-            f'<section class="section"><div class="wrap"><span class="eyebrow" style="text-transform:none">APIs</span><div class="panel"><div class="panel-head" style="text-transform:none">연결된 APIs</div>'
-            f'<div class="tablebox" style="border:0;margin:0"><table class="api-table"><thead><tr><th style="width:11%">패널</th><th style="width:34%">API · 코드</th><th>무엇을 하나</th><th style="width:11%">주기</th><th style="width:15%">키</th></tr></thead><tbody>{api_rows}</tbody></table></div>'
-            f'<div class="panel-body"><p class="note">키는 GitHub Secrets에만 있습니다. 코드에 담지 않습니다.</p></div></div></div></section>')
-    items = "".join(f'<li><span class="d">{html.escape(r.data_date)}</span><a href="r/{r.slug}.html">{html.escape(r.meta.get("실행 모드") or "변경 내역")} →</a></li>' for r in reports)
+            f'<section class="section"><div class="wrap"><span class="eyebrow" style="text-transform:none">APIs</span><div class="panel"><div class="panel-head" style="text-transform:none">Connected APIs</div>'
+            f'<div class="tablebox" style="border:0;margin:0"><table class="api-table"><thead><tr><th style="width:11%">Panel</th><th style="width:34%">API and code</th><th>Use</th><th style="width:11%">Frequency</th><th style="width:15%">Key</th></tr></thead><tbody>{api_rows}</tbody></table></div>'
+            f'<div class="panel-body"><p class="note">Keys are stored only in GitHub Secrets and are not included in the code.</p></div></div></div></section>')
+    items = "".join(f'<li><span class="d">{html.escape(r.data_date)}</span><a href="r/{r.slug}.html">{html.escape(report_en.text(r.meta.get("실행 모드") or "") or "Change report")} →</a></li>' for r in reports)
     if in_scope("1"):   # GTA 변경 리포트는 패널 1 자료
-        body += (f'<section class="section"><div class="wrap"><span class="eyebrow">GTA 변경 리포트</span><div class="panel"><div class="panel-body">'
-                 f'<ul class="changes">{items or "<li>없음</li>"}</ul></div></div></div></section>')
+        body += (f'<section class="section"><div class="wrap"><span class="eyebrow">GTA change reports</span><div class="panel"><div class="panel-body">'
+                 f'<ul class="changes">{items or "<li>None</li>"}</ul></div></div></div></section>')
     body += '<div class="wrap"><p class="small credit">Photos generated with Gemini.' + (" City lights on the home page: GeoNames." if SCOPE != "public" else "") + '</p></div>'
     return page(f"Data · {SITE_TITLE}", '<h1>Data</h1>', body, current="data.html")
 
@@ -535,7 +535,7 @@ def md_to_html_plain(md_text: str) -> str:
 
 
 def render_codebook() -> str:
-    """codebook.html — 패널 방법론(문서/코드북_패널.md) + GTA 자료 코드북(문서/코드북.md)."""
+    """codebook.html — 패널 방법론(문서/코드북_패널_en.md) + GTA 자료 코드북(문서/코드북_en.md). 한국어 원본(코드북_패널.md, 코드북.md)과 함께 고친다."""
     parts = []
     panels = CODEBOOK_PANELS.read_text(encoding="utf-8") if CODEBOOK_PANELS.is_file() else ""
     gta = CODEBOOK_GTA.read_text(encoding="utf-8") if CODEBOOK_GTA.is_file() else ""
@@ -544,9 +544,9 @@ def render_codebook() -> str:
     gta = re.sub(r"^# .*$", "", gta, count=1, flags=re.M)
     gta = re.sub(r"^### ", "#### ", gta, flags=re.M)
     gta = re.sub(r"^## ", "### ", gta, flags=re.M)
-    gta = "## {#gta} GTA 자료 코드북 (master.parquet 열 정의)\n\n" + gta.strip()
+    gta = "## {#gta} GTA Data Codebook (master.parquet column definitions)\n\n" + gta.strip()
     # Admin 안의 코드북은 두 사이트의 패널을 모두 싣는다. 화면 번호가 없는 AI 협력(내부 번호 2)은 번호를 이름으로 바꾼다.
-    panels = panels.replace("} 패널 2 — ", "} AI 협력: ").replace("패널 2", "AI 협력")
+    panels = panels.replace("} Panel 2: ", "} AI Cooperation: ").replace("Panel 2", "AI Cooperation")
     for text in (panels, gta):
         if text.strip():
             parts.append(collapse_h2(md_to_html_plain(text)))
@@ -561,10 +561,10 @@ def admin_hero(current: str) -> str:
 
 # Design 탭에 싣는 색: (이름, 토큰, 쓰는 곳). 값은 assets/site.css 의 :root 에서 읽으므로 거기만 고치면 된다.
 PALETTE = [
-    ("기본 3색", [("울트라마린", "--bg", "모든 페이지의 바탕"), ("코랄", "--accent", "메뉴와 목차의 현재 위치"), ("아이보리", "--title", "제목")]),
-    ("글자, 면, 선", [("본문", "--ink", "본문 글자"), ("보조 글자", "--ink-2", "설명, 축 이름"), ("흐린 글자", "--muted", "날짜, 출처"),
-                 ("밝은 면", "--surface-2", "메뉴 서랍, 도구설명"), ("선", "--line", "표와 구분선"), ("진한 선", "--line-strong", "단추 테두리")]),
-    ("그림", [("미국", "--fig-us", "미국의 점과 선"), ("중국", "--fig-cn", "중국의 점과 선")]),
+    ("Core colours", [("Ultramarine", "--bg", "Background of all pages"), ("Coral", "--accent", "Current position in menus and contents"), ("Ivory", "--title", "Headings")]),
+    ("Text, surfaces, lines", [("Body text", "--ink", "Body text"), ("Secondary text", "--ink-2", "Descriptions, axis titles"), ("Muted text", "--muted", "Dates, sources"),
+                 ("Light surface", "--surface-2", "Menu drawer, tooltips"), ("Line", "--line", "Tables and dividers"), ("Strong line", "--line-strong", "Button borders")]),
+    ("Figures", [("United States", "--fig-us", "Points and lines for the United States"), ("China", "--fig-cn", "Points and lines for China")]),
 ]
 
 
@@ -579,7 +579,7 @@ def render_admin() -> dict[str, str]:
         for i, (name, rows) in enumerate(PALETTE))
     wrap = lambda inner: f'<main class="wrap adm">{inner}</main>'
     return {"admin.html": page(f"Admin · {SITE_TITLE}", admin_hero("/admin"), wrap('<div id="accounts"></div>'), current="/admin", asof=""),
-            "admin_design.html": page(f"Design · {SITE_TITLE}", admin_hero("/admin_design"), wrap(groups + '<h2>레퍼런스 사진</h2><div id="refs"></div>'), current="/admin", asof="")}
+            "admin_design.html": page(f"Design · {SITE_TITLE}", admin_hero("/admin_design"), wrap(groups + '<h2>Reference photos</h2><div id="refs"></div>'), current="/admin", asof="")}
 
 
 def collect(logs: Path) -> list[Report]:
