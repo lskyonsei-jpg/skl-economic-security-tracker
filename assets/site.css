@@ -659,3 +659,22 @@ body:not(.ln) :is(.fig-src, .fig-tools > *) { font-size: 13pt !important; }
   .menu .sub a[aria-current="page"] { border: 0; box-shadow: inset 3px 0 var(--accent); }
 }
 #records td:nth-child(2) { min-width: 240px; }
+
+/* 그림과 사진 가장자리의 확대, 이미지 복사 단추와 확대 화면 (figure.js, 2026-12-31) */
+.img-tools { position: absolute; top: 10px; right: 10px; z-index: 3; display: flex; gap: 4px; }
+.img-tools button { width: 36px; height: 36px; padding: 8px; border: 0; background: none; color: var(--muted); cursor: pointer; transition: color .2s, background .2s; }
+.img-tools button:hover, .img-tools button:focus-visible { color: var(--title); background: color-mix(in srgb, var(--title) 9%, transparent); }
+.img-tools button svg, .fig-body .img-tools button svg { display: block; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.fig-body.has-tools, .fig-body.paper.has-tools { padding-top: 52px; }
+.hero .img-tools { top: auto; bottom: 14px; right: 18px; }
+.hero .img-tools button { color: var(--title); background: rgba(16,22,110,.55); }
+.hero .img-tools button:hover { background: rgba(16,22,110,.9); }
+dialog.zoom { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: rgba(10,13,58,.94); overflow: hidden; }
+dialog.zoom::backdrop { background: none; }
+dialog.zoom .img-tools { top: 12px; right: 18px; }
+dialog.zoom .img-tools button { color: #fff; background: rgba(10,13,58,.7); }
+dialog.zoom .img-tools button:hover { background: rgba(70,78,190,.9); }
+dialog.zoom .view { display: grid; box-sizing: border-box; width: 100%; height: 100%; padding: 60px 24px 24px; overflow: auto; }
+dialog.zoom img { display: block; margin: auto; max-width: 100%; max-height: calc(100dvh - 84px); cursor: zoom-in; }
+dialog.zoom .big img { max-width: none; max-height: none; cursor: zoom-out; }
+@media (max-width: 700px) { dialog.zoom .view { padding: 60px 8px 8px; } dialog.zoom img { max-height: none; } }

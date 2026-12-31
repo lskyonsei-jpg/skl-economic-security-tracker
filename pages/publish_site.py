@@ -216,7 +216,8 @@ def page(title: str, hero: str, body: str, *, current: str = "", asof: str | Non
         when = f'<p class="asof">Last Updated {html.escape(asof)}</p>' if asof else ""
         photo = PHOTO.get(current, "texture.jpg")
         head = f'\n<link rel="preload" as="image" href="{up}img/{photo}">' + head
-        hero = f'<header class="hero" style="--ph:url({up}img/{photo});--py:{PHOTO_Y.get(photo, 50)}%"><div class="wrap">{hero}{when}</div></header>\n'
+        shot = f' data-photo="{up}img/{photo}"' if current in PHOTO else ""   # 프로젝트 사진에는 확대와 복사 단추를 둔다(figure.js)
+        hero = f'<header class="hero"{shot} style="--ph:url({up}img/{photo});--py:{PHOTO_Y.get(photo, 50)}%"><div class="wrap">{hero}{when}</div></header>\n'
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -230,7 +231,7 @@ def page(title: str, hero: str, body: str, *, current: str = "", asof: str | Non
 <body>
 {chrome_nav}
 {hero}{body}
-{foot}{f'<script src="{up}figure.js?v={asset_v("figure.js")}"></script>' if 'data-fig=' in body else ""}
+{foot}{f'<script src="{up}figure.js?v={asset_v("figure.js")}"></script>' if 'data-fig=' in body or 'data-photo=' in hero else ""}
 </body>
 </html>
 """

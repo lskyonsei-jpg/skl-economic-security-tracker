@@ -148,7 +148,7 @@ def fig_link(D: dict) -> str:
         v = [r[0] for r in rows.values()]
         lo, hi = 5 * math.floor(min(v) / 5), 5 * math.ceil(max(v) / 5)
         y = scale(lo, hi, B, T)
-        for i, key, title in ((1, "vote", "UN Voting Distance (BSV)"), (3, "political", "Non-economic Score (Fan)")):
+        for i, key, title in ((1, "vote", "UN Voting Distance (BSV)"), (3, "political", "Diplomatic and Security Score")):
             q = [r[i] for r in rows.values()]
             if i == 1:
                 a, b, st = .5 * math.ceil(max(q) * 2), 0, .5   # 오른쪽이 가까움
@@ -164,9 +164,9 @@ def fig_link(D: dict) -> str:
             pts = sorted(((x(r_[i]), y(r_[0]), k) for k, r_ in rows.items()), key=lambda t: -abs(t[1] - y(0)))
             g += "".join(dot(px, py, c, f"{NAME[k]} {num(rows[k][0])}, {num(rows[k][i], 2)}") for px, py, k in pts) + names(pts, 16)
             stat = lambda r, p: f"ρ = {num(r, 2)} ({'p < 0.001' if p < .001 else f'p = {p:.3f}'})"
-            g += text(L, T - 16, stat(r, p) + (f", all events {stat(*D['link'][w]['fan'])}" if i == 3 else ""), "k", "start", ' style="font-size:19px"')
+            g += text(L, T - 16, stat(r, p) + (f", all events {stat(*D['link'][w]['fan'])}" + (", Preliminary" if w == "US" else "") if i == 3 else ""), "k", "start", ' style="font-size:19px"')
             out.append(panel(f"{name}, {title}", f"Difference in the share of interventions of {name} that affect each country, by {title}", g))
-    return '<div class="sx-lg"><span>Vertical axis: difference in Figure 3, percentage points</span></div>' + pair(*out)
+    return '<div class="sx-lg"><span>Vertical axis: difference in Figure 3, percentage points</span><span>Diplomatic and Security Score: authors’ calculation based on Fan (2025)</span></div>' + pair(*out)
 
 
 # ---------------- 5, 6 두 지표의 추이 ----------------
@@ -220,7 +220,7 @@ def write_csvs(out: Path, D: dict) -> dict:
     return {"motive": put(out, "newindustrialpolicy_1_motives", ["series", "year", "security_pct", "supply_chain_pct", "interventions"], [["world_mentions", y, *v] for y, v in D["world"]["years"].items()] + [[f"stated_motive: {n}", 2023, v, "", ""] for n, v, _ in MOTIVE_2023]),
             "share": put(out, "newindustrialpolicy_2_share", ["implementer", "period", "geopolitical_purpose", "industrial_policy", "share_pct"], [[w, p, k, n, round(k / n * 100, 2)] for w, v in D["share"].items() for p, k, n in v]),
             "affected": put(out, "newindustrialpolicy_3_affected", ["implementer", "iso3", "country", "difference_pp", "ci90_low", "ci90_high"], [[w, i, NAME[i], *v] for w in A for i, v in A[w]["rows"].items() if i != {"US": "USA", "CN": "CHN"}[w]]),
-            "link": put(out, "newindustrialpolicy_4_distance", ["implementer", "iso3", "country", "difference_pp", "voting_distance", "relationship_score_all", "relationship_score_non_economic"], [[w, i, NAME[i], *v] for w in K for i, v in K[w]["rows"].items()]),
+            "link": put(out, "newindustrialpolicy_4_distance", ["implementer", "iso3", "country", "difference_pp", "voting_distance", "relationship_score_all", "diplomatic_security_score"], [[w, i, NAME[i], *v] for w in K for i, v in K[w]["rows"].items()]),
             "pairs": put(out, "newindustrialpolicy_5_measures", ["pair", "year", "voting_distance", "relationship_score"], lines(D["pairs"])),
             "advanced": put(out, "newindustrialpolicy_6_advanced", ["partner", "year", "voting_distance", "relationship_score"], lines(D["advanced"])),
             "path": put(out, "newindustrialpolicy_7_china_motive", ["year", "voting_distance_china", "relationship_score_china", "security_or_supply_chain_pct"], [[y, D["advanced"]["vote"]["CHN"][y], D["advanced"]["fan"]["CHN"][y], v] for y, v in D["advanced_motive"].items()]),

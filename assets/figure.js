@@ -1,4 +1,4 @@
-/* 그림 바닥의 PNG, CSV, 인용 복사 (2026-12-29). 틀은 figure.py 가 만든다. */
+/* 그림 바닥의 PNG, CSV, 인용 복사 (2026-12-29). 그림과 페이지 머리 사진의 확대, 이미지 복사 (2026-12-31). 틀은 figure.py 가 만든다. */
 (() => {
   const FONT = 'https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/variable/woff2/PretendardVariable.woff2';
   const PROPS = ['fill', 'stroke', 'stroke-width', 'stroke-dasharray', 'stroke-linecap', 'stroke-linejoin', 'opacity', 'fill-opacity', 'stroke-opacity',
@@ -23,7 +23,7 @@
   }
 
   async function png(fig) {
-    const svgs = [...fig.querySelectorAll('.fig-body svg')].filter(shown), marks = [...fig.querySelectorAll(LEGEND)].filter(shown);
+    const svgs = [...fig.querySelectorAll('.fig-body svg')].filter(s => shown(s) && !s.closest('.img-tools')), marks = [...fig.querySelectorAll(LEGEND)].filter(shown);
     const css = await loadFont(), ims = await Promise.all(svgs.map(s => image(s, css)));
     const rs = [...svgs, ...marks].map(e => e.getBoundingClientRect());
     const x0 = Math.min(...rs.map(r => r.left)), x1 = Math.max(...rs.map(r => r.right)), y0 = Math.min(...rs.map(r => r.top)), y1 = Math.max(...rs.map(r => r.bottom));
@@ -51,11 +51,72 @@
           else { g.fillStyle = c.backgroundColor; g.fill(); }
         }
       }
-      g.font = `${s.fontWeight} ${s.fontSize} ${fam}`; g.fillStyle = s.color; g.fillText([...m.childNodes].filter(n => n.nodeType === 3).map(n => n.data).join('').trim(), tx, y + h / 2);
+      g.font = `${s.fontWeight} ${s.fontSize} ${fam}`; g.fillStyle = s.color; g.letterSpacing = s.letterSpacing === 'normal' ? '0px' : s.letterSpacing;
+      const t = [...m.childNodes].filter(n => n.nodeType === 3).map(n => n.data).join('').trim(), lh = parseFloat(s.lineHeight) || parseFloat(s.fontSize) * 1.5, max = m.getBoundingClientRect().width - (tx - x) + 2, lines = [];
+      if (h < lh * 1.6) lines.push(t);
+      else for (const w of t.split(/\s+/)) { const l = lines.length - 1; if (l >= 0 && g.measureText(lines[l] + ' ' + w).width <= max) lines[l] += ' ' + w; else lines.push(w); }   // 좁은 화면에서 줄이 바뀐 글
+      lines.forEach((l, k) => g.fillText(l, tx, y + (lines.length > 1 ? lh * (k + .5) : h / 2))); g.letterSpacing = '0px';
     });
     if (!paper) { g.font = `400 14px ${fam}`; g.fillStyle = tok('--muted'); g.fillText(fig.querySelector('.fig-src').textContent, P, H - 26, W - P * 2); }
     return new Promise(ok => cv.toBlob(ok, 'image/png'));
   }
+
+  // 확대와 이미지 복사. 연구 그림은 PNG 저장과 같은 이미지, 페이지 머리 사진은 원본 파일을 쓴다
+  const ICON = {
+    zoom: '<path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/>', copy: '<path d="M8 8h12v12H8zM16 8V4H4v12h4"/>',
+    done: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', fail: '<path d="M12 5v9M12 18v1"/>', wait: '<path d="M6 12h.01M12 12h.01M18 12h.01"/>', close: '<path d="M6 6l12 12M18 6L6 18"/>',
+  };
+  const icon = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
+  const button = (act, label) => `<button type="button" data-img="${act}" aria-label="${label}" title="${label}">${icon(act)}</button>`;
+  const TOOLS = button('zoom', 'Enlarge') + button('copy', 'Copy image');
+  const tell = (b, n, label) => {   // 단추의 그림과 이름을 잠깐 바꿔 결과를 알린다
+    const act = b.dataset.img, old = b.dataset.name ??= b.getAttribute('aria-label'); clearTimeout(b._t);
+    const set = (i, t) => { b.innerHTML = icon(i); b.title = t; b.setAttribute('aria-label', t); };
+    set(n, label); if (n !== 'wait') b._t = setTimeout(() => set(act, old), 1800);
+  };
+  const photo = async url => {   // 클립보드는 PNG 만 받으므로 사진을 바꿔 담는다
+    const im = new Image(); im.src = url; await im.decode();
+    const cv = document.createElement('canvas'); cv.width = im.naturalWidth; cv.height = im.naturalHeight; cv.getContext('2d').drawImage(im, 0, 0);
+    return new Promise(ok => cv.toBlob(ok, 'image/png'));
+  };
+  const copy = async (b, blob) => {   // blob 은 Promise. Safari 는 누른 순간에 ClipboardItem 을 만들어야 허용한다
+    tell(b, 'wait', 'Copying');
+    try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]); tell(b, 'done', 'Copied'); }
+    catch (err) { console.error(err); tell(b, 'fail', 'Copy failed'); }
+  };
+  let box, now;
+  function open(src, alt, blob) {
+    if (!box) {
+      box = document.createElement('dialog'); box.className = 'zoom';
+      box.innerHTML = `<div class="img-tools">${button('copy', 'Copy image')}${button('close', 'Close')}</div><div class="view"><img alt=""></div>`;
+      document.body.append(box);
+      const v = box.querySelector('.view'), im = v.firstChild;
+      box.addEventListener('close', () => { im.removeAttribute('src'); if (now.src.startsWith('blob:')) URL.revokeObjectURL(now.src); document.documentElement.style.overflow = ''; });
+      v.addEventListener('click', e => {   // 이미지를 누르면 누른 자리를 가운데 두고 크게, 다시 누르면 화면에 맞춘다. 바깥을 누르면 닫는다
+        if (e.target !== im) return box.close();
+        const r = im.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height, big = v.classList.toggle('big');
+        im.style.width = big ? Math.max(r.width * 2.2, innerWidth * 1.4) + 'px' : '';
+        if (big) { v.scrollLeft = x * im.offsetWidth - v.clientWidth / 2; v.scrollTop = y * im.offsetHeight - v.clientHeight / 2; }
+      });
+    }
+    const v = box.querySelector('.view'), im = v.firstChild; now = { src, blob };
+    v.classList.remove('big'); im.style.width = ''; im.src = src; im.alt = alt; document.documentElement.style.overflow = 'hidden'; box.showModal();
+  }
+  for (const f of document.querySelectorAll('.figure')) if (f.querySelector('[data-fig="png"]')) {
+    const d = f.querySelector('.fig-body'); d.classList.add('has-tools'); d.insertAdjacentHTML('afterbegin', `<div class="img-tools">${TOOLS}</div>`);
+  }
+  document.querySelector('.hero[data-photo]')?.insertAdjacentHTML('beforeend', `<div class="img-tools">${TOOLS}</div>`);
+  document.addEventListener('click', async e => {
+    const b = e.target.closest('[data-img]'); if (!b) return;
+    const act = b.dataset.img, fig = b.closest('.figure'), hero = b.closest('.hero');
+    if (act === 'close') return box.close();
+    if (box?.contains(b)) return copy(b, now.blob());
+    if (act === 'copy') return copy(b, fig ? png(fig) : photo(hero.dataset.photo));
+    if (hero) return open(hero.dataset.photo, hero.querySelector('h1').textContent, () => photo(hero.dataset.photo));
+    tell(b, 'wait', 'Loading');
+    try { const blob = await png(fig); open(URL.createObjectURL(blob), fig.querySelector('.panel-title').textContent, () => Promise.resolve(blob)); tell(b, 'zoom', 'Enlarge'); }
+    catch (err) { console.error(err); tell(b, 'fail', 'Failed'); }
+  });
 
   // 옛 그림 주소(#fig-1)로 들어오면 새 주소(#figure1)로 옮긴다
   const old = /^#fig-([\d-]+)$/.exec(location.hash); if (old) location.replace('#figure' + old[1].replace('-', '.'));

@@ -123,7 +123,7 @@ def spearman(x, y) -> tuple[float, float]:
 
 
 def distances() -> tuple[dict, dict, dict]:
-    """(표결 거리, 관계 점수, 경제 사건을 뺀 관계 점수의 2022~2024년 평균). [상대 극][나라][연도]. 표결 거리는 두 나라 ideal point 차이의 절댓값."""
+    """(표결 거리, 관계 점수, 외교 및 정치, 안보 및 영토 유형만 쓴 관계 점수의 2022~2024년 평균). [상대 극][나라][연도]. 표결 거리는 두 나라 ideal point 차이의 절댓값."""
     ideal: dict = {}
     with BSV.open(encoding="utf-8-sig", newline="") as f:
         for r in csv.DictReader(f, delimiter="\t"):
