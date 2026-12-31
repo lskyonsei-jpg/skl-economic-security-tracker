@@ -67,7 +67,7 @@ def legend(*items) -> str:
     return '<div class="sx-lg">' + "".join(f"<span>{mark(c)}{esc(t)}</span>" for c, t in items) + "</div>"
 
 
-SRC = {"map": "TeleGeography (CC BY-NC-SA 3.0)", "kmcd": "map.kmcd.dev", "itu": "ITU BBMaps", "cn": "operator and government announcements"}
+SRC = {"map": "TeleGeography (CC BY-NC-SA 3.0)", "kmcd": "map.kmcd.dev", "itu": "ITU BBMaps", "cn": "operator and government announcements, press and research reports"}
 
 
 def write_csvs(out: Path, R: dict, N: dict) -> dict:
