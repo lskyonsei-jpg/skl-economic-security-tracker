@@ -347,7 +347,7 @@ def render_report(report: Report) -> str:
 # 파일 이름이 곧 주소다. 프로젝트 이름을 소문자로 붙여 쓰고 하이픈과 밑줄을 쓰지 않는다(2026-12-31 연구자 지시). 바꾸면 functions/_middleware.js 의 MOVED 에 옛 주소를 적는다.
 PANELS = [
     ("03", "subseacables.html", "Securitization of Subsea Infrastructure", "Subsea Cables"),
-    ("01", "newindustrialpolicy.html", "Distortive Industrial Policy Tracker", "GTA × BSV"),
+    ("01", "newindustrialpolicy.html", "Distortive Industrial Policy Tracker", "GTA × BSV × Fan"),
     ("07", "satellites.html", "Earth Observation & Telecommunication", "Satellites"),
     ("02", "aicooperation.html", "Korea–U.S. AI Cooperation Tracker", "AI Cooperation"),
     ("06", "reconnectiondynamics.html", "Fragmentation and Reconnection", "Reconnection Dynamics"),
@@ -454,9 +454,11 @@ def render_index(asof: str) -> str:
 APIS = [
     ("Panel 1", "Global Trade Alert API v2", "api.globaltradealert.org/api/v2/gta/data/", "Retrieves all government trade and industrial policy interventions daily. Source data for Panel 1.", "Daily", "GTA_API_KEY", "collect_gta.py"),
     ("Panel 1", "Hugging Face Hub", "industrialpolicygroup/industrialpolicy-classifier", "Downloads the BERT model (pinned version) that reads GTA intervention descriptions and classifies them as industrial policy or not. Only new interventions are classified.", "Daily", "None", "collect_gta.py"),
-    ("Panel 1", "Harvard Dataverse", "dataverse.harvard.edu, doi:10.7910/DVN/LEJUQZ", "Foreign policy positions estimated from UN General Assembly votes (BSV ideal points). Basis for geopolitical distance and bloc classification.", "Monthly, 4th", "None", "collect_reference.py"),
-    ("Panel 1", "IMF Data SDMX 2.1", "api.imf.org/external/sdmx/2.1, IMF.STA,IMTS", "Merchandise trade of each country with the United States and China (DOTS). Used for circle size in the scatter plot and for sample truncation.", "Monthly, 4th", "None", "collect_reference.py"),
-    ("Panel 1", "World Bank API v2", "api.worldbank.org/v2, NY.GDP.MKTP.CD", "Nominal GDP by country (WDI). Alternative measure for circle size in the scatter plot.", "Monthly, 4th", "None", "collect_reference.py"),
+    ("Panel 1", "Harvard Dataverse", "dataverse.harvard.edu, doi:10.7910/DVN/LEJUQZ", "Foreign policy positions estimated from UN General Assembly votes (BSV ideal points). Basis for UN voting distance (Figures 4 to 8).", "Monthly, 4th", "None", "collect_reference.py"),
+    ("Panel 1", "IMF Data SDMX 2.1", "api.imf.org/external/sdmx/2.1, IMF.STA,IMTS", "Merchandise trade of each country with the United States and China (DOTS). Collected for reference, not used in the current figures.", "Monthly, 4th", "None", "collect_reference.py"),
+    ("Panel 1", "World Bank API v2", "api.worldbank.org/v2, NY.GDP.MKTP.CD", "Nominal GDP by country (WDI). Collected for reference, not used in the current figures.", "Monthly, 4th", "None", "collect_reference.py"),
+    ("Panel 1", "Dyad Geopolitical Scores, version 1.1 (Fan 2025, MIT License)", "data/seed/industrial_policy/fan_us_cn_2010_2024.json (static seed)", "Relationship scores of the United States and China with 192 countries, 2010 to 2024 (Figures 4 to 8).", "Fixed (manual update)", "None", "ip_geo.py"),
+    ("Panel 1", "Evenett et al. (2024)", "ip_risk_site.py (fixed values)", "Shares of stated motives of industrial policy in 2023 (Figure 1).", "Fixed (manual update)", "None", "ip_risk_site.py"),
     ("Panel 2", "Google News RSS, Bing News", "news.google.com/rss/search, bing.com/news/search", "Finds articles from the previous two days on Korea–U.S. AI cooperation. Starting point for new event candidates.", "Daily", "None", "ai_coop_tasks.py"),
     ("Panel 2", "Internet Archive Wayback", "archive.org/wayback/available", "Retrieves archived copies of paywalled articles.", "As needed", "None", "collect_ai_coop.py"),
     ("Panel 2", "Anthropic API", "claude-opus-5-5 (effort medium)", "Reads articles, codes events (form, actors, sector, amount) and proposes follow-ups and re-examination of existing events. Changes apply only after approval by the researcher.", "Daily", "ANTHROPIC_API_KEY", "collect_ai_coop.py, ai_coop_tasks.py"),
@@ -485,7 +487,7 @@ def render_tbd() -> list[dict]:
 
 def render_data(reports: list[Report]) -> str:
     repo = REPO_URL
-    files = [("newindustrialpolicy.json", "Panel 1: BSV ideal points, blocs, trade shares and GDP by country and year; bloc composition"), ("newindustrialpolicy_interventions.json", "Panel 1: intervention-level data (scatter plot, regression)"),
+    files = [("newindustrialpolicy.json", "Panel 1: motives, share of interventions with geopolitical purposes, differences by affected country, voting distance and relationship scores"),
              ("aicooperation.json", "Panel 2: events, aggregates and organisations"), ("aicooperation_events.xlsx", "Panel 2: full event records (all variables, Excel)"),
              ("subseacables.json", "Panel 3: country network of subsea and terrestrial cables in 2001, 2012, 2019 and 2026, access and brokerage by country, China’s terrestrial cables, ready-for-service dates"),
              ("researchsecurity.json", "Panel 5: threat, strategy and governance coding for 10 cases, 50 policy documents, cross-references and 30 starting dates (with source links)")]

@@ -13,7 +13,7 @@
 |---|---|---|
 | `collect/` | 자료 수집과 계산. GTA `collect_gta.py`, 기준자료 `collect_reference.py`, AI 협력 `collect_ai_coop.py`와 `ai_coop_tasks.py`, 해저케이블 계산 `subsea_network_prep.py`와 `subsea_panel_prep.py` | 자료의 출처, 분류, 산식을 바꿀 때 |
 | `data/` | 사이트가 읽는 고정 자료. `seed/ai_coop`, `seed/subsea`, `seed/research_security`. 연구자가 고치는 표는 `ai_coop_orgs.csv`(기관 표기), `ai_coop_decisions.csv`(판단) | 자료 값을 바꿀 때 |
-| `pages/` | 화면 만들기. 공통 틀 `publish_site.py`와 `figure.py`, 패널별 `ip_risk_site.py`, `ai_coop_site.py`, `subsea_site.py`, `research_security_site.py`. 영문 표기 `ai_coop_en.py`, `report_en.py` | 화면의 구성, 그림, 글을 바꿀 때 |
+| `pages/` | 화면 만들기. 공통 틀 `publish_site.py`와 `figure.py`, 패널별 `ip_risk_site.py`(계산 `ip_geo.py`), `ai_coop_site.py`, `subsea_site.py`, `research_security_site.py`. 영문 표기 `ai_coop_en.py`, `report_en.py` | 화면의 구성, 그림, 글을 바꿀 때 |
 | `assets/` | 디자인. `site.css`(공통), `landing.css`(첫 화면), `voyage/`(첫 화면의 3차원 장면), `figure.js`(그림 내려받기), `img/`(사진) | 색, 글꼴, 사진을 바꿀 때 |
 | `tools/` | 재현 도구. 보관함 내려받기 `fetch_state.py`, 첫 화면 장면의 묶음, 정지 사진, 속도 측정 `scene/` | 장면을 고치거나 다른 컴퓨터에서 빌드할 때 |
 | `functions/` | 비공개 사이트 로그인. Cloudflare 규칙 때문에 이름과 위치를 바꿀 수 없다 | 로그인을 바꿀 때 |
@@ -29,7 +29,7 @@
 |---|---|---|
 | `index.html` | 비공개 사이트의 첫 화면은 스크롤에 따라 해저케이블선, 로켓 발사, 위성군, 밤의 지구, 태평양 하강과 로켓 회수, 연구실로 이어지는 3차원 장면이고, 구간마다 프로젝트 박스가 뜬다. 공개 사이트는 전폭 사진 한 화면이다 (2026-12-30, `assets/landing.css`, `assets/voyage/`) | `pages/publish_site.py`, `assets/voyage/voyage.js` |
 | `projects.html` | 프로젝트 목록(비공개 사이트). `publish_site.PANELS` 에 한 줄을 넣으면 목록에 한 줄이 는다 | `pages/publish_site.py` |
-| `newindustrialpolicy.html` 패널 1 | Distortive Industrial Policy Tracker — GTA(매일 API) × BSV ideal point × IMF DOTS·WDI. 산점도·회귀, 블록 구성 (지도·순위·추이·HS 필터는 2026-10-22 삭제) | `pages/ip_risk_site.py`(자료) + `pages/ip_risk_template.html`(패널 CSS·본문·스크립트) |
+| `newindustrialpolicy.html` 패널 1 | New Industrial Policy. GTA(매일 API) × BSV ideal point × Fan 관계 점수(고정 자료). 동기, 지정학적 목적 비중, 피영향국, 지정학적 거리 여덟 그림 (산점도·회귀와 블록 구성은 2026-12-31 교체) | `pages/ip_geo.py`(계산) + `pages/ip_risk_site.py`(그림) |
 | `aicooperation.html` 패널 2 | 한미 AI 협력 트래커 Dashboard — 거래 타임라인(단계별 날짜, 같은 거래는 선으로 연결, 점 클릭 → 거래 목록의 그 행), 단계(lifecycle)별 건수, 이행 사다리(첫 관측 단계 → 현재 단계), 분야×단계, 주체 조합 | `pages/ai_coop_site.py` |
 | `records.html` | 거래 목록(레코드 1개 = 거래 1건, 스키마 v2 2026-10-26) — 열 이름은 변수명 그대로(lifecycle·canceled 포함). title 클릭 → 나머지 변수(단계별 날짜·summary·note·merged_from·updates·sources 등), 기관명 클릭 → 그 기관의 현황. `aicooperation_events.xlsx`(레코드 전체, rejected 제외) 다운로드 | `pages/ai_coop_site.py` |
 | `review.html` | 판단 대기 — 자동 제안(A 새 사건·B 갱신·C 재검토)에 승인·기각·보류를 적어 GitHub Issue 로 제출 | `pages/ai_coop_site.py` |
