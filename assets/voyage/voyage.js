@@ -12,8 +12,7 @@ import { makeBooster, makeUpper, makeFlame, makeSmoke, makeCloud, BASE, BOOST, S
 import { makeShip, STAND } from "./ship.js";
 import { makeLay } from "./lay.js";
 import { CUTU, WATER, setInv, setDrop, dress, bakeLand } from "./paint.js";
-import { makeGlobe, facing, place } from "./globe.js";
-import { makeBoxes } from "./boxes.js";
+import { makeGlobe, facing } from "./globe.js";
 import { makeFleet } from "./fleet.js";
 import { makeGround, makeBase, makeLab, makeRoom, makeGrass, LAB } from "./land.js";
 
@@ -68,11 +67,14 @@ const KEYS = {
   door: [[.884, 0], [.915, 1]],                                                           // 연구동 문이 열린 정도
                    // 연구동 안으로 들어간 정도
   room: [[.934, 0], [1, 1]],
-  shift: [[0, .17], [.06, .13], [.165, .13], [.225, -.17], [.415, -.17], [.470, .15], [.53, .15], [.60, -.19], [.646, -.19], [.688, -.02], [.712, .05], [.74, .12], [.850, .12], [.885, 0], [1, 0]],     // 박스 반대쪽으로 비켜 두는 정도(화면 너비 기준)
+  shift: [[0, .17], [.06, .13], [.205, .13], [.255, -.17], [.474, -.17], [.512, .15], [.580, .13], [.628, -.19], [.650, -.19], [.688, -.02], [.712, .05], [.74, .12], [.850, .12], [.896, 0], [1, 0]],     // 박스 반대쪽으로 비켜 두는 정도(화면 너비 기준)
   low: [[0, 1], [.905, 1], [.930, 0], [1, 0]],                                           // 휴대폰에서 장면을 박스 위로 올려 두는 정도
   title: [[0, 1], [.022, .9], [.046, 0]],                                                  // 첫 화면의 이름과 날짜, 휴대폰 링크
 };
-// 스크롤 길이(화면 높이의 배수)와 장면 진행 p. 마지막 값에 1 을 더한 것이 landing.css 의 .long .voyage 높이다. 박스 하나가 떠 있는 길이가 서로 비슷하게(화면 높이의 1.8~2.4배) 나눈다. 박스가 나오고 떠나는 자리는 boxes.js 의 BOXES 에서 정한다
+// 프로젝트 박스가 뜨는 순간. 구간의 핵심 장면이 시작되는 때에 맞춘다: 배가 케이블을 놓으러 나아감, 로켓이 서기 시작함, 첫 위성이 2단에서 나옴, 우회하는 선이 그려짐, 1단이 구름에서 나옴, 연구동 문이 열림.
+// 앞 박스가 흐려지는 동안 다음 박스가 제자리에서 뜬다. 박스는 날거나 돌거나 커지지 않는다(2026-12-31 연구자 지시). 순서는 화면의 박스 순서와 같다
+const STOPS = [.040, .240, .490, .606, .724, .892];
+// 스크롤 길이(화면 높이의 배수)와 장면 진행 p. 마지막 값에 1 을 더한 것이 landing.css 의 .long .voyage 높이다. 박스 하나가 떠 있는 길이가 서로 비슷하게(화면 높이의 1.8~2.4배) 나눈다.
 const SCROLL = [[0, 0], [1.96, .140], [2.55, .178], [3.90, .315], [4.75, .440], [5.35, .500], [6.55, .556], [7.50, .612], [8.10, .646], [9.30, .706], [10.15, .748], [11.60, .880], [13.70, 1]];
 // 단조 3차 보간(Fritsch-Carlson): 값이 구간 사이에서 튀지 않고 속도가 이어진다
 function monotone(xs, ys) {
@@ -217,7 +219,7 @@ function makeEarth(src, ready) {
 }
 
 // ---------------------------------------------------------------- 실행
-export function start({ canvas, stage, root, earth, night, lab, still = null, onReady, onTitle, boxes = [] }) {
+export function start({ canvas, stage, root, earth, night, lab, still = null, onReady, onTitle, onStop }) {
   const phone = () => innerWidth / innerHeight < .9, small = Math.min(innerWidth, innerHeight) < 600;
   const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance", preserveDrawingBuffer: still !== null });
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap;
@@ -254,7 +256,7 @@ export function start({ canvas, stage, root, earth, night, lab, still = null, on
     // 16:9(휴대폰 9:19.5) 정지 사진을 cover 로 채운 것과 같은 화면이 되게 한다
     const base = tall ? 9 / 19.5 : 16 / 9, f = tall ? 44 : 36;
     cam.fov = cam.aspect > base ? 2 * Math.atan(Math.tan((f * Math.PI) / 360) * (base / cam.aspect)) * (180 / Math.PI) : f;
-    cam.updateProjectionMatrix(); cloud.userData.u.uA.value = room.userData.u.uA.value = cam.aspect; cards.measure(W, H, tall); dirty = true;
+    cam.updateProjectionMatrix(); cloud.userData.u.uA.value = room.userData.u.uA.value = cam.aspect; dirty = true;
   }
   dpr = still !== null ? 2 : Math.min(devicePixelRatio || 1, small ? 1.5 : 1.75);
 
@@ -271,13 +273,7 @@ export function start({ canvas, stage, root, earth, night, lab, still = null, on
   }
   const sc = sun.shadow.camera, bounds = (v) => { if (sc.right !== v) { Object.assign(sc, { left: -v, right: v, top: v, bottom: -v }); sc.updateProjectionMatrix(); } };
   let way = 0, last = 0;       // 스크롤하지 않아도 배가 나아간 거리. 물살, 항적, 케이블이 모두 이 값을 따른다
-  let castP = -1, lastS = null, warm = false;
-  // 박스가 나오는 자리: 장면 안의 사물을 화면 좌표로 옮긴다
-  const cards = makeBoxes(boxes), hot = new Vector3(), MEX = place(21, -101), spot = (i, end) => {
-    if (i === 0) ship.localToWorld(hot.set(-54, 7, 0)); else if (i === 1) hot.copy(booster.position).addScaledVector(nose.set(0, 1, 0).applyQuaternion(booster.quaternion), 20);
-    else if (i === 2 && !end) hot.copy(upper.position).addScaledVector(nose.set(0, 1, 0).applyQuaternion(upper.quaternion), 13); else if (i === 2) globe.getWorldPosition(hot); else if (i === 3) globe.localToWorld(hot.copy(MEX)); else hot.set(PAD.x + LAB.x, LAB.y, PAD.z + LAB.z);
-    hot.project(cam); return { x: clamp((hot.x + 1) / 2, -.1, 1.1) * W, y: clamp((1 - hot.y) / 2, -.1, 1.1) * H };
-  };
+  let castP = -1, lastS = null, lastStop = -2, warm = false;
   function draw(p, time) {
     const part = CUT.findIndex((c) => p < c), S = part < 0 ? 3 : part;          // 0 바다와 상승, 1 밤의 지구, 2 발사장과 연구동, 3 연구실
     const sail = S === 0, orbit = S === 1, landed = S === 2;
@@ -403,8 +399,7 @@ export function start({ canvas, stage, root, earth, night, lab, still = null, on
     const ur = room.userData.u; room.visible = S === 3; ur.uZ.value = lerp(1, 1.07, K.room(p)); ur.uX.value = .5;
     renderer.render(scene, cam); if (!warm) return;      // 뒤 구간을 미리 그리는 동안에는 이름과 박스를 바꾸지 않는다
     onTitle?.(K.title(p));
-    nose.set(0, 1, 0).applyQuaternion(upper.quaternion).applyQuaternion(qb.copy(cam.quaternion).invert());
-    cards.update(p, spot, { erect: K.erect(p), drop: landed ? K.drop(p) : 430, high: landed ? K.high2(p) : 0, nose: Math.atan2(nose.x, nose.y) / RAD });
+    let stop = -1; while (p >= STOPS[stop + 1]) stop++; if (stop !== lastStop) { lastStop = stop; onStop?.(stop); }
   }
 
   draw.setup = () => { size(); scene.traverse((o) => (o.visible = true)); };
@@ -415,7 +410,7 @@ export function start({ canvas, stage, root, earth, night, lab, still = null, on
   // 스크롤 위치를 부드럽게 따라간다. 멈춰 있을 때는 초당 30장만 그리고, 느린 기기에서는 해상도를 낮춘다.
   const goal = () => clamp(scrollY / Math.max(1, root.offsetHeight - innerHeight), 0, 1);
   let cur = goal(), prev = 0, slow = 0, count = 0, shown = false, run = !document.hidden, odd = 0;
-  addEventListener("resize", size); size(); document.fonts?.ready.then(size);
+  addEventListener("resize", size); size();
   document.addEventListener("visibilitychange", () => { run = !document.hidden; prev = 0; if (run && warm) requestAnimationFrame(tick); });
   canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); run = false; document.body.classList.remove("live"); });
   function tick(ms) {

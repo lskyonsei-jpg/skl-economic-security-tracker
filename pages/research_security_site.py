@@ -1,4 +1,4 @@
-"""패널 5 Research Security (research_security.html): 연구안보의 논리와 국가 비교(2026-12-30 재구성).
+"""패널 5 Research Security (researchsecurity.html): 연구안보의 논리와 국가 비교(2026-12-30 재구성).
 
 그림 1. Upstream Extension of Economic Security. 한 단계의 통제가 남긴 경로를 앞 단계의 통제가 막는다. 자료 값을 그린 그림이 아니다.
 그림 2. Alignment and Emulation. 같은 국가 배치에서 두 작용의 연결 모양을 견준다.
@@ -341,23 +341,23 @@ def build(out: Path) -> list[dict]:
     if not SEED.is_file():
         return []
     d = load()
-    (out / "research_security.json").write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    (out / "researchsecurity.json").write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     T = TEXT
     put = figure.write_csv
     nm = _name(d)
     kinds = {"MOU": "Alignment: Technology Prosperity Deal with the United States", "EUN": "Alignment: EU norms", "G7": "Alignment: G7 norms"}
     csvs = {
         "1": "",
-        "2": put(out, "research_security_network", ["entity", "relation", "target", "document", "source"],
+        "2": put(out, "researchsecurity_network", ["entity", "relation", "target", "document", "source"],
                  [[nm[r["a"]], kinds[r["b"]] if r["kind"] == "n" else "Emulation: reference to another system", {"MOU": "United States", "EUN": "EU", "G7": "G7"}[r["b"]] if r["kind"] == "n" else nm[r["b"]], r["d"], r["u"]] for r in d["refs"]]),
-        "3": put(out, "research_security_compare", ["entity", "type", *[n for _, _, n, _ in CRIT]], [[c["name"], d["types"][c["type"]], *[c[a][p] for a, p, _, _ in CRIT]] for c in d["countries"]]),
+        "3": put(out, "researchsecurity_compare", ["entity", "type", *[n for _, _, n, _ in CRIT]], [[c["name"], d["types"][c["type"]], *[c[a][p] for a, p, _, _ in CRIT]] for c in d["countries"]]),
     }
     draw = {"1": (fig_logic, "Author’s diagram based on DIUx (2018), JASON (2019) and NSDD-189 (1985)"), "2": (fig_net, "National and EU research security documents, Technology Prosperity Deals"), "3": (fig_matrix, "National and EU research security documents")}
     body = '<div class="wrap figures">' + "".join(
-        figure.figure(f"fig-{k}", f"Figure {k}", T[k], fn(d), source=src, asof=d["as_of"], code="research_security", csv=csvs[k], paper=True) for k, (fn, src) in draw.items())
+        figure.figure(f"figure{k}", f"Figure {k}", T[k], fn(d), source=src, asof=d["as_of"], code="researchsecurity", csv=csvs[k], paper=True) for k, (fn, src) in draw.items())
     crit = "".join("<p>" + html.escape(x) + "</p>" for x in T["기준"])
     st = [(c["name"], [(f'{r["ym"]}  {STEP[r["k"]]}: {r["n"]}' + (f' ({r["alt"]})' if r["alt"] else ""), r["u"]) for r in d["stages"] if r["c"] == c["id"]]) for c in d["countries"]]
-    lit = [("Literature", [("DIUx (2018), China's Technology Transfer Strategy, pp. 23–24: investment screening does not cover joint ventures and minority stakes without control, and export controls focus on items and were not designed for early-stage technology or investment", "https://www.k-state.edu/research/faculty/fso/documents/diux-study.pdf"),
+    lit = [("Literature", [("DIUx (2018), China's Technology Transfer Strategy, pp. 23–24: investment screening does not cover joint ventures and minority stakes without control, and export controls focus on items and were not designed for early-stage technology or investment", "https://web.archive.org/web/20191121130407/https://www.k-state.edu/research/faculty/fso/documents/diux-study.pdf"),
                     ("JASON (2019), Fundamental Research Security, pp. 31–36: fundamental research is difficult to control by field, so the response is disclosure and risk assessment", "https://mitre.org/sites/default/files/2021-11/JASON-Fundamental-Research-Security-Dec-2019.pdf"),
                     ("NSDD-189 (1985): fundamental research remains open, and classification applies where control is necessary", "https://irp.fas.org/offdocs/nsdd/nsdd-189.htm"),
                     ("Dobbin, Simmons and Garrett (2007), The Global Diffusion of Public Policies, Annual Review of Sociology 33: 449–472: four mechanisms of policy diffusion (social construction, coercion, competition, learning)", "https://www.annualreviews.org/doi/10.1146/annurev.soc.33.090106.142507")])]
@@ -366,5 +366,5 @@ def build(out: Path) -> list[dict]:
              + '<script>document.querySelectorAll(".rs-r").forEach(function(e){e.addEventListener("click",function(v){if(!v.target.closest("a"))document.querySelectorAll(".rs-r").forEach(function(o){o.classList.toggle("on",o.dataset.c===e.dataset.c)})})});</script>')
     hero = f'<h1>{html.escape(T["제목"])}</h1>'
     print(f"[research_security_site] 국가 {len(d['countries'])}개, 정책 문서 {len(d['docs'])}건, 참조 {len(d['refs'])}건, 제도 시점 {len(d['stages'])}건")
-    return [{"file": "research_security.html", "panel": "5", "title": "Research Security · SKL", "hero": hero, "head": "\n" + STYLE,
-             "body": body, "current": "research_security.html", "asof": d["as_of"]}]
+    return [{"file": "researchsecurity.html", "panel": "5", "title": "Research Security · SKL", "hero": hero, "head": "\n" + STYLE,
+             "body": body, "current": "researchsecurity.html", "asof": d["as_of"]}]

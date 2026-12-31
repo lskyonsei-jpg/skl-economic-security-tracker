@@ -1,7 +1,7 @@
 // 비공개 사이트(Cloudflare Pages) 로그인: 아이디와 비밀번호.
 // - 계정은 KV 바인딩 USERS("u:<아이디>")에 PBKDF2 해시로 둔다. 세션은 SESSION_SECRET 으로 서명한 쿠키.
-// - Admin(/admin 계정, /admin_design 색과 레퍼런스 사진, /codebook)은 OWNER 계정 하나만 연다. 다른 계정은 주소를 직접 넣어도 403 이고 메뉴와 Codebook 링크도 받지 않는다(2026-12-30).
-// - 화면 틀은 publish_site.py 가 만든 admin.html, admin_design.html 이고 여기서 계정 표와 사진만 채운다. 사진은 저장소에 두지 않고 KV("ref:<id>")에 둔다.
+// - Admin(/admin 계정, /admindesign 색과 레퍼런스 사진, /codebook)은 OWNER 계정 하나만 연다. 다른 계정은 주소를 직접 넣어도 403 이고 메뉴와 Codebook 링크도 받지 않는다(2026-12-30).
+// - 화면 틀은 publish_site.py 가 만든 admin.html, admindesign.html 이고 여기서 계정 표와 사진만 채운다. 사진은 저장소에 두지 않고 KV("ref:<id>")에 둔다.
 // - 각자 /account 에서 비밀번호를 바꾸고 로그아웃한다.
 // - 첫 관리자는 /setup 에서 만든다. 계정이 하나도 없을 때만 열린다.
 // - USERS 나 SESSION_SECRET 이 없으면 모든 요청을 막는다(열어 두지 않는다).
@@ -17,7 +17,9 @@ const TITLE = "SKL Economic Security Tracker";
 const INITIALS = { "29a6": "SJL", "8567": "JMK", "edb2": "AJW" };
 // Admin 을 여는 계정(SKL). 아이디의 SHA-256 전체로 견준다.
 const OWNER = "512fb93a63822eefca47c7365f7a83992524aaab2520d374a3d8b30ce7c3a392";
-const OWNER_PAGES = ["/admin", "/admin_design", "/codebook"];
+const OWNER_PAGES = ["/admin", "/admindesign", "/codebook"];
+// 옛 주소 → 새 주소(2026-12-31). 새 주소는 프로젝트 이름을 붙여 쓰고 하이픈과 밑줄을 쓰지 않는다
+const MOVED = { "/subsea": "/subseacables", "/ip_risk": "/newindustrialpolicy", "/research_security": "/researchsecurity", "/reconnection_semiconductors": "/reconnectiondynamics", "/reconnection_rare_earths": "/reconnectiondynamics", "/admin_design": "/admindesign" };
 const REF_MAX = 8 * 1024 * 1024, REF_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const te = new TextEncoder();
 
@@ -182,7 +184,7 @@ function accountPage(me, msg = "", err = false) {
 <button type="submit">Change</button></form></div>`);
 }
 const ADMIN_MSG = { added: "The account has been created.", reset: "The password has been reset.", deleted: "The account has been deleted.", ref: "The photo has been added. It may take about a minute to appear in the list.", refdel: "The photo has been deleted. It may take about a minute to disappear from the list." };
-// 정적 틀(admin.html, admin_design.html)의 빈 자리를 채운다
+// 정적 틀(admin.html, admindesign.html)의 빈 자리를 채운다
 async function shell(env, url, page, slot, body, status = 200) {
   const res = await env.ASSETS.fetch(new Request(new URL(page, url.origin)));
   if (!res.ok) return new Response("Not found", { status: 404 });
@@ -216,10 +218,10 @@ async function designPage(env, url, msg = "", err = false) {
   const items = keys.map((k) => {
     const id = esc(k.name.slice(4)), name = esc(k.metadata?.name || "");
     return `<figure><a href="/admin/ref/${id}" target="_blank" rel="noopener"><img src="/admin/ref/${id}" alt="${name}" loading="lazy"></a><figcaption><span>${name}<br><span class="muted">${esc(k.metadata?.added || "")}</span></span>
-<form method="post" action="/admin_design" onsubmit="return confirm('Delete this photo?')"><input type="hidden" name="act" value="refdel"><input type="hidden" name="id" value="${id}"><button class="btn small" type="submit">Delete</button></form></figcaption></figure>`;
+<form method="post" action="/admindesign" onsubmit="return confirm('Delete this photo?')"><input type="hidden" name="act" value="refdel"><input type="hidden" name="id" value="${id}"><button class="btn small" type="submit">Delete</button></form></figcaption></figure>`;
   }).join("");
-  return shell(env, url, "/admin_design", "#refs", `${note(msg, err)}<div class="adm-refs">${items || '<p class="muted">No photos registered.</p>'}</div>
-<form method="post" action="/admin_design" enctype="multipart/form-data" class="adm-new"><input type="hidden" name="act" value="ref">
+  return shell(env, url, "/admindesign", "#refs", `${note(msg, err)}<div class="adm-refs">${items || '<p class="muted">No photos registered.</p>'}</div>
+<form method="post" action="/admindesign" enctype="multipart/form-data" class="adm-new"><input type="hidden" name="act" value="ref">
 <label>Photo <span class="muted">(JPG, PNG or WebP, up to 8 MB)</span><input type="file" name="file" accept="${REF_TYPES.join(",")}" required></label>
 <label>Name<input type="text" name="name" maxlength="80" required></label>
 <button class="btn" type="submit">Add</button></form>`);
@@ -284,6 +286,9 @@ export async function onRequest(ctx) {
     return redirect("/login?next=" + encodeURIComponent(url.pathname + url.search), { "Set-Cookie": CLEAR });
   }
 
+  const moved = MOVED[at] || (/^\/r\/\d{8}_\d{6}$/.test(at) ? at.replace("_", "") : "");
+  if (moved && !post) return redirect(moved + url.search);
+
   if (path === "/logout") return post ? redirect("/login", { "Set-Cookie": CLEAR }) : redirect("/account");
 
   if (path === "/account") {
@@ -331,21 +336,21 @@ export async function onRequest(ctx) {
     return fail("Unknown request.");
   }
 
-  if (path === "/admin_design") {
+  if (path === "/admindesign") {
     if (!post) return designPage(env, url, ADMIN_MSG[url.searchParams.get("m")] || "");
     const f = await form(req);
     const act = String(f.get("act") || "");
     if (act === "refdel") {
       const id = String(f.get("id") || "");
       if (/^[\w-]{16}$/.test(id)) await env.USERS.delete("ref:" + id);
-      return redirect("/admin_design?m=refdel");
+      return redirect("/admindesign?m=refdel");
     }
     const file = f.get("file"), name = String(f.get("name") || "").trim().slice(0, 80);
     if (act !== "ref" || !file || typeof file === "string" || !name) return designPage(env, url, "Enter both a photo and a name.", true);
     if (!REF_TYPES.includes(file.type)) return designPage(env, url, "Only JPG, PNG and WebP files can be uploaded.", true);
     if (file.size > REF_MAX) return designPage(env, url, "The photo must not exceed 8 MB.", true);
     await env.USERS.put("ref:" + rid(), await file.arrayBuffer(), { metadata: { name, type: file.type, added: today(), at: Date.now() } });
-    return redirect("/admin_design?m=ref");
+    return redirect("/admindesign?m=ref");
   }
 
   if (path.startsWith("/admin/ref/")) {

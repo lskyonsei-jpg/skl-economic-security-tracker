@@ -56,6 +56,9 @@
     return new Promise(ok => cv.toBlob(ok, 'image/png'));
   }
 
+  // 옛 그림 주소(#fig-1)로 들어오면 새 주소(#figure1)로 옮긴다
+  const old = /^#fig-([\d-]+)$/.exec(location.hash); if (old) location.replace('#figure' + old[1].replace('-', '.'));
+
   // 왼쪽 그림 목차: 화면 위쪽에 걸린 그림을 표시한다
   const toc = new Map([...document.querySelectorAll('.toc a')].map(a => [a.hash.slice(1), a]));
   if (toc.size) {

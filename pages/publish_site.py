@@ -6,8 +6,8 @@ GitHub Pages 로 올린다(2026-10-22, Cloudflare Pages 에서 이전).
 
   site/
     index.html              첫 화면(사진, 이름, 고정 링크). landing.css. 프로젝트 목록은 projects.html
-    ip_risk.html, ai_coop.html, records.html, review.html, data.html
-    admin.html, admin_design.html, codebook.html   비공개 사이트의 Admin(SKL 계정만). codebook 은 문서/코드북_패널_en.md + 문서/코드북_en.md
+    newindustrialpolicy.html, aicooperation.html, records.html, review.html, data.html
+    admin.html, admindesign.html, codebook.html   비공개 사이트의 Admin(SKL 계정만). codebook 은 문서/코드북_패널_en.md + 문서/코드북_en.md
     r/<stamp>.html          변경 리포트 하나
 
 markdown 변환은 markdown 라이브러리에 맡긴다. 직접 짜지 않는 이유는 리포트
@@ -79,7 +79,7 @@ class Report:
 
     @property
     def slug(self) -> str:
-        return self.when.strftime("%Y%m%d_%H%M%S")
+        return self.when.strftime("%Y%m%d%H%M%S")
 
     @property
     def data_date(self) -> str:
@@ -89,14 +89,14 @@ class Report:
 # ---- 모든 페이지의 틀(내비·히어로·Last update·푸터)은 여기 page() 하나만 만든다 (2026-10-23).
 # 패널 모듈(ip_risk_site, ai_coop_site)은 히어로 안쪽과 본문만 돌려주고 틀은 쓰지 않는다. 전에는 Industrial Policy
 # 페이지가 손으로 쓴 템플릿에 내비·푸터를 따로 들고 있어서, 다른 페이지에서 지운 Review 메뉴가 그 페이지에만 남았다.
-NAV = [("subsea.html", "Subsea Cables"), ("ip_risk.html", "New Industrial Policy"), ("ai_coop.html", "AI Cooperation"),
-       ("research_security.html", "Research Security")]
-# 하위 메뉴가 있는 항목(2026-12-24). 단추를 누르면 아래로 펼친다.
-RECONNECTION = [("reconnection_semiconductors.html", "Semiconductors", "Semiconductors"),
-                ("reconnection_rare_earths.html", "Rare Earths", "Rare Earths")]
+NAV = [("subseacables.html", "Subsea Cables"), ("newindustrialpolicy.html", "New Industrial Policy"), ("aicooperation.html", "AI Cooperation"),
+       ("researchsecurity.html", "Research Security")]
+# 내용이 아직 없는 프로젝트(2026-12-31). 페이지는 만들고 목록과 메뉴에 TBD 로 적는다. 내용이 들어가면 여기서 빼고 패널 모듈을 만든다.
+# 파일: 하위 항목. 하위 항목이 정해진 프로젝트는 그 제목을 싣는다
+TBD = {"6gcompetition.html": (), "reconnectiondynamics.html": ("Semiconductors", "Rare Earths"), "mic20.html": ()}
 # Admin(비공개 사이트, SKL 계정만): 계정, 색과 레퍼런스 사진, 코드북. 접근은 functions/_middleware.js 가 막는다(2026-12-30).
-ADMIN_TABS = [("/admin", "Accounts"), ("/admin_design", "Design"), ("/codebook", "Codebook")]
-PANEL2_PAGES = ("ai_coop.html", "records.html", "review.html")   # AI Cooperation 아래 Dashboard · Records · Review 탭
+ADMIN_TABS = [("/admin", "Accounts"), ("/admindesign", "Design"), ("/codebook", "Codebook")]
+PANEL2_PAGES = ("aicooperation.html", "records.html", "review.html")   # AI Cooperation 아래 Dashboard · Records · Review 탭
 HOME_ICON = ('<svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5v8a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1z" '
              'fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>')
 
@@ -108,14 +108,13 @@ def asset_v(name: str) -> str:
 
 
 # 사이트 범위(2026-12-17): 공개(GitHub Pages) = 패널 2(한미 AI 협력)만, 비공개(Cloudflare Pages + 로그인) = 패널 1·3·5·6.
-# 2026-12-19: 해저케이블을 미-중(패널 3, subsea.html)과 영-미(패널 4, subsea_ukus.html) 두 패널로 나눴다.
+# 2026-12-19: 해저케이블을 미-중(패널 3, subseacables.html)과 영-미(패널 4, subsea_ukus.html) 두 패널로 나눴다.
 # 2026-12-21: 다시 한 패널(3, Subsea Cables)로 묶고 미-중, 영-미, 그림(subsea_figs.html) 세 쪽을 하위 탭으로 둔다. 패널 4 번호는 비운다.
-# 2026-12-23: 네 쪽을 subsea.html 한 쪽으로 합쳤다.
+# 2026-12-23: 네 쪽을 subseacables.html 한 쪽으로 합쳤다.
 # build(scope=...) 가 이 값을 바꾸고, 내비·랜딩·자료·코드북이 모두 이 값을 보고 그 범위의 패널만 싣는다.
-READY6 = False   # 패널 6(Reconnection Dynamics)은 내용이 들어갈 때까지 링크 없이 TBD 로 싣는다(2026-12-30). 쪽이 완성되면 True 로 바꾼다
-SCOPES = {"public": ("2",), "private": ("1", "3", "5", "6"), "all": ("1", "2", "3", "5", "6")}
-PANEL_OF = {"ip_risk.html": "1", "ai_coop.html": "2", "subsea.html": "3", "research_security.html": "5",
-            "reconnection_semiconductors.html": "6", "reconnection_rare_earths.html": "6"}
+SCOPES = {"public": ("2",), "private": ("1", "3", "5", "6", "7", "8"), "all": ("1", "2", "3", "5", "6", "7", "8")}
+PANEL_OF = {"newindustrialpolicy.html": "1", "aicooperation.html": "2", "subseacables.html": "3", "researchsecurity.html": "5",
+            "reconnectiondynamics.html": "6", "6gcompetition.html": "7", "mic20.html": "8"}
 SCOPE_PANELS: tuple[str, ...] = SCOPES["all"]
 SCOPE = "all"
 
@@ -139,8 +138,8 @@ def relabel(text: str) -> str:
 
 
 def in_scope(panel: str) -> bool:
-    """panel = "1"~"6" 또는 "Panel 1" 같은 표기. 공통 항목("Common", "")은 늘 싣는다."""
-    m = re.search(r"[1-6]", panel or "")
+    """panel = "1"~"8" 또는 "Panel 1" 같은 표기. 공통 항목("Common", "")은 늘 싣는다."""
+    m = re.search(r"[1-8]", panel or "")
     return (m.group(0) in SCOPE_PANELS) if m else True
 
 
@@ -158,21 +157,21 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&h.matches(':hover,:
 CUR = 'aria-current="page"'
 M_ONLY = ' class="m-only"'   # 휴대폰 서랍 메뉴에만 보이는 항목
 # 페이지 머리와 첫 화면의 사진(Gemini 생성, 2026-12-30). 자료가 아니라 분위기용이므로 설명 글을 붙이지 않는다.
-PHOTO = {"MIC 2.0": "mic.jpg", "6G Competition": "telecom.jpg", "Reconnection Dynamics": "reconnection.jpg", "ip_risk.html": "industrial.jpg", "subsea.html": "subsea.jpg", "research_security.html": "research.jpg",
-         "ai_coop.html": "ai.jpg", "records.html": "ai.jpg", "review.html": "ai.jpg"}
+PHOTO = {"mic20.html": "mic.jpg", "6gcompetition.html": "telecom.jpg", "reconnectiondynamics.html": "reconnection.jpg", "newindustrialpolicy.html": "industrial.jpg", "subseacables.html": "subsea.jpg", "researchsecurity.html": "research.jpg",
+         "aicooperation.html": "ai.jpg", "records.html": "ai.jpg", "review.html": "ai.jpg"}
 PHOTO_Y = {"industrial.jpg": 84, "subsea.jpg": 88, "research.jpg": 66, "ai.jpg": 14}   # 페이지 머리에서 보일 세로 위치(%)
-TOC_RE = re.compile(r'id="(fig-[^"]+)"><div class="panel-head"><h2 class="panel-title"><span class="fig">(.*?)</span>(.*?)</h2>')
+TOC_RE = re.compile(r'id="(figure[^"]+)"><div class="panel-head"><h2 class="panel-title"><span class="fig">(.*?)</span>(.*?)</h2>')
 
 
 def nav(current: str) -> str:
-    current = "ai_coop.html" if current in PANEL2_PAGES else current
+    current = "aicooperation.html" if current in PANEL2_PAGES else current
     def link(h: str, t: str, cls: str = "") -> str:
         return f'<a{cls} href="{h}"{chr(32) + CUR if h == current else ""}>{t}</a>'
 
     if SCOPE == "public":
         items = "".join(link(h, t) for h, t in NAV if in_scope(PANEL_OF[h]))
     else:   # Projects 에 커서나 초점이 오면 프로젝트 이름이 펼쳐진다. 항목은 projects.html 과 같은 목록에서 읽는다(2026-12-30)
-        sub = "".join(link(p[1], html.escape(project_name(p))) if p[1] else f'<span>{html.escape(project_name(p))}<i>TBD</i></span>' for p in shown_projects())
+        sub = "".join(link(p[1], html.escape(project_name(p)) + ("<i>TBD</i>" if p[1] in TBD else "")) for p in shown_projects())
         items = (f'<div class="has-sub"><a href="projects.html"{chr(32) + CUR if current == "projects.html" or current in PANEL_OF else ""}>Projects</a>'
                  f'<div class="sub"><div>{sub}</div></div></div>')
     items += '<hr class="m-only">' + link("data.html", "Data")
@@ -345,21 +344,21 @@ def render_report(report: Report) -> str:
 
 
 # 패널 카드: (번호, 파일, 제목, 보조 라벨). 적은 순서가 메뉴, projects.html, 첫 화면 장면의 순서다(2026-12-30 연구자 지정).
-# 파일이 빈 항목은 아직 페이지가 없는 프로젝트다. TBD 로 적고 링크를 걸지 않는다.
+# 파일 이름이 곧 주소다. 프로젝트 이름을 소문자로 붙여 쓰고 하이픈과 밑줄을 쓰지 않는다(2026-12-31 연구자 지시). 바꾸면 functions/_middleware.js 의 MOVED 에 옛 주소를 적는다.
 PANELS = [
-    ("03", "subsea.html", "Securitization of Subsea Infrastructure", "Subsea Cables"),
-    ("01", "ip_risk.html", "Distortive Industrial Policy Tracker", "GTA × BSV"),
-    ("", "", "Telecommunication War", "6G Competition"),
-    ("02", "ai_coop.html", "Korea–U.S. AI Cooperation Tracker", "AI Cooperation"),
-    ("06", "reconnection_semiconductors.html" if READY6 else "", "Fragmentation and Reconnection", "Reconnection Dynamics"),
-    ("", "", "Military Industry Complex 2.0", "MIC 2.0"),
-    ("05", "research_security.html", "Cross-National Policy Comparison", "Research Security"),
+    ("03", "subseacables.html", "Securitization of Subsea Infrastructure", "Subsea Cables"),
+    ("01", "newindustrialpolicy.html", "Distortive Industrial Policy Tracker", "GTA × BSV"),
+    ("07", "6gcompetition.html", "Telecommunication War", "6G Competition"),
+    ("02", "aicooperation.html", "Korea–U.S. AI Cooperation Tracker", "AI Cooperation"),
+    ("06", "reconnectiondynamics.html", "Fragmentation and Reconnection", "Reconnection Dynamics"),
+    ("08", "mic20.html", "Military Industry Complex 2.0", "MIC 2.0"),
+    ("05", "researchsecurity.html", "Cross-National Policy Comparison", "Research Security"),
 ]
 
 
 def shown_projects() -> list[tuple]:
     """지금 사이트에 싣는 프로젝트. 메뉴와 projects.html 이 함께 쓴다."""
-    return [p for p in PANELS if (in_scope(PANEL_OF[p[1]]) if p[1] else SCOPE != "public")]
+    return [p for p in PANELS if in_scope(PANEL_OF[p[1]])]
 
 
 def project_name(p: tuple) -> str:
@@ -368,7 +367,7 @@ def project_name(p: tuple) -> str:
 
 def card_photo(p: tuple) -> str:
     """목록과 첫 화면 박스에 쓰는 작은 대표사진(assets/img/s, 가로 720px). 큰 사진을 바꾸면 함께 다시 만든다."""
-    return "img/s/" + PHOTO.get(p[1] or p[3], "texture.jpg").replace(".jpg", ".webp")
+    return "img/s/" + PHOTO.get(p[1], "texture.jpg").replace(".jpg", ".webp")
 
 
 def render_projects(asof: dict[str, str]) -> str:
@@ -376,9 +375,8 @@ def render_projects(asof: dict[str, str]) -> str:
     rows = ""
     for p in shown_projects():
         _, href, name, _ = p
-        tag, end = (f'a class="proj" href="{href}"', "a") if href else ('div class="proj"', "div")
-        rows += (f'<{tag}><img src="{card_photo(p)}" alt=""><span class="t"><b>{html.escape(project_name(p))}</b>{html.escape(name)}</span>'
-                 f'<span class="d">{html.escape(asof.get(href) or "-") if href else "TBD"}</span></{end}>')
+        rows += (f'<a class="proj" href="{href}"><img src="{card_photo(p)}" alt=""><span class="t"><b>{html.escape(project_name(p))}</b>{html.escape(name)}</span>'
+                 f'<span class="d">{"TBD" if href in TBD else html.escape(asof.get(href) or "")}</span></a>')
     return page(f"Projects · {SITE_TITLE}", "<h1>Projects</h1>", f'<main class="wrap projs">{rows}</main>', current="projects.html", asof="")
 
 
@@ -386,13 +384,12 @@ ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-
 
 
 def render_stops() -> str:
-    """첫 화면 장면 위에 뜨는 프로젝트 박스. 순서는 boxes.js 의 BOXES 와 같다. 제자리는 landing.css 가, 나오고 떠나는 움직임은 boxes.js 가 정한다."""
+    """첫 화면 장면 위에 뜨는 프로젝트 박스. 순서는 voyage.js 의 STOPS 와 같다. 좌우 배치는 landing.css 가 번갈아 정한다."""
     cards = ""
     for p in shown_projects():
         _, href, name, _ = p
-        tag, end = (f'a class="stop" href="{href}"', "a") if href else ('div class="stop"', "div")
-        cards += (f'<{tag}><img src="{card_photo(p)}" width="720" height="405" alt=""><span class="n"><b>{html.escape(project_name(p))}</b>'
-                  f'{ARROW if href else "<i>TBD</i>"}</span><span class="s">{html.escape(name)}</span></{end}>')
+        cards += (f'<a class="stop" href="{href}"><img src="{card_photo(p)}" width="720" height="405" alt=""><span class="n"><b>{html.escape(project_name(p))}</b>'
+                  f'{"<i>TBD</i>" if href in TBD else ARROW}</span><span class="s">{html.escape(name)}</span></a>')
     return f'<section class="stops" aria-label="Projects">{cards}</section>'
 
 
@@ -404,10 +401,11 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
   try{
     const {start}=await import('./voyage/voyage.min.js?v=__V__');
     document.body.classList.add('long');   // 여기서부터 박스가 목록에서 장면 위로 옮겨 간다
-    start({canvas:root.querySelector('canvas'),stage:root.querySelector('.home'),root,earth:'voyage/earth.webp',night:`voyage/night${m}.webp`,lab:`voyage/lab${m}.webp`,boxes:stops,
+    start({canvas:root.querySelector('canvas'),stage:root.querySelector('.home'),root,earth:'voyage/earth.webp',night:`voyage/night${m}.webp`,lab:`voyage/lab${m}.webp`,
       onReady:()=>document.body.classList.add('live'),
-      onTitle:o=>cap.forEach(e=>{e.style.opacity=o;e.style.visibility=o<.02?'hidden':''})});
-  }catch(e){document.body.classList.remove('long','live');stops.forEach(e=>e.removeAttribute('style'));console.warn(e)}
+      onTitle:o=>cap.forEach(e=>{e.style.opacity=o;e.style.visibility=o<.02?'hidden':''}),
+      onStop:i=>stops.forEach((e,k)=>e.classList.toggle('on',k===i))});
+  }catch(e){document.body.classList.remove('long','live');console.warn(e)}
 }
 </script>"""
 
@@ -416,7 +414,7 @@ def render_index(asof: str) -> str:
     """첫 화면: 전폭 사진과 이름(2026-12-30). 비공개 사이트는 스크롤 장면의 구간마다 프로젝트 박스가 뜬다(render_stops).
     링크는 상단 메뉴가 없는 휴대폰에서만 보인다."""
     pending = ai_coop_site.pending_proposals() if in_scope("2") else []
-    links = [("ai_coop.html", "AI Cooperation")] if SCOPE == "public" else [("projects.html", "Projects")]
+    links = [("aicooperation.html", "AI Cooperation")] if SCOPE == "public" else [("projects.html", "Projects")]
     links += [("data.html", "Data")] + ([("review.html", f"Review ({len(pending)})")] if pending else [])
     voyage = SCOPE != "public"
     photo = "img/ai.jpg" if not voyage else "voyage/start.webp"
@@ -472,23 +470,24 @@ APIS = [
 ]
 
 
-def render_reconnection() -> list[dict]:
-    """Reconnection Dynamics(패널 6) 두 쪽. 연구 결과가 나오기 전의 빈 자리(2026-12-24)."""
+def render_tbd() -> list[dict]:
+    """내용이 아직 없는 프로젝트의 페이지: 이름, 부제, 정해진 하위 항목만 싣는다."""
     specs = []
-    for href, _, title in RECONNECTION:
-        tabs = "".join(f'<a href="{h}"{chr(32) + CUR if h == href else ""}>{t}</a>' for h, t, _ in RECONNECTION)
-        specs.append({"file": href, "title": f"{title} · Reconnection Dynamics · SKL", "current": href, "asof": "",
-                      "hero": f'<div class="hero-row"><h1>{title}</h1><nav class="subnav">{tabs}</nav></div>',
-                      "body": '<section class="section"><div class="wrap"><div class="panel"><div class="panel-body"><p class="note">In preparation</p></div></div></div></section>'})
+    for p in shown_projects():
+        _, href, name, _ = p
+        if href in TBD:
+            rows = "".join(f'<div class="tbd"><h2>{html.escape(t)}</h2><span>TBD</span></div>' for t in TBD[href] or (name,))
+            specs.append({"file": href, "title": f"{project_name(p)} · SKL", "current": href, "asof": "",
+                          "hero": f"<h1>{html.escape(project_name(p))}</h1>" + (f"<p>{html.escape(name)}</p>" if TBD[href] else ""), "body": f'<main class="wrap tbds">{rows}</main>'})
     return specs
 
 
 def render_data(reports: list[Report]) -> str:
     repo = REPO_URL
-    files = [("ip_risk.json", "Panel 1: BSV ideal points, blocs, trade shares and GDP by country and year; bloc composition"), ("ip_sectors.json", "Panel 1: intervention-level data (scatter plot, regression)"),
-             ("ai_coop.json", "Panel 2: events, aggregates and organisations"), ("ai_coop_events.xlsx", "Panel 2: full event records (all variables, Excel)"),
-             ("subsea_panel.json", "Panel 3: computed results for the four subsea cable figures (national network and clusters, gap from expected capacity, direct and transit routes, ready-for-service dates)"),
-             ("research_security.json", "Panel 5: threat, strategy and governance coding for 10 cases, 50 policy documents, cross-references and 30 starting dates (with source links)")]
+    files = [("newindustrialpolicy.json", "Panel 1: BSV ideal points, blocs, trade shares and GDP by country and year; bloc composition"), ("newindustrialpolicy_interventions.json", "Panel 1: intervention-level data (scatter plot, regression)"),
+             ("aicooperation.json", "Panel 2: events, aggregates and organisations"), ("aicooperation_events.xlsx", "Panel 2: full event records (all variables, Excel)"),
+             ("subseacables.json", "Panel 3: computed results for the four subsea cable figures (national network and clusters, gap from expected capacity, direct and transit routes, ready-for-service dates)"),
+             ("researchsecurity.json", "Panel 5: threat, strategy and governance coding for 10 cases, 50 policy documents, cross-references and 30 starting dates (with source links)")]
     rows = "".join(f'<tr><td><a href="{f}" download>{f}</a></td><td>{html.escape(d)}</td></tr>' for f, d in files if in_scope(d.split(":")[0]))
     api_rows = "".join(
         f'<tr><td>{html.escape(panel)}</td><td>{html.escape(n)}<span class="small">{html.escape(ep)}</span><span class="small">{html.escape(where)}</span></td>'
@@ -568,7 +567,7 @@ PALETTE = [
 
 
 def render_admin() -> dict[str, str]:
-    """admin.html, admin_design.html 의 틀. 계정 표(#accounts)와 레퍼런스 사진(#refs)은 요청 때 _middleware.js 가 채운다."""
+    """admin.html, admindesign.html 의 틀. 계정 표(#accounts)와 레퍼런스 사진(#refs)은 요청 때 _middleware.js 가 채운다."""
     css = (HERE / "assets" / "site.css").read_text(encoding="utf-8")
     token = lambda t: re.search(re.escape(t) + r":\s*(#[0-9a-fA-F]{6});", css).group(1).upper()
     rgb = lambda v: ", ".join(str(int(v[i:i + 2], 16)) for i in (1, 3, 5))
@@ -578,7 +577,7 @@ def render_admin() -> dict[str, str]:
         for i, (name, rows) in enumerate(PALETTE))
     wrap = lambda inner: f'<main class="wrap adm">{inner}</main>'
     return {"admin.html": page(f"Admin · {SITE_TITLE}", admin_hero("/admin"), wrap('<div id="accounts"></div>'), current="/admin", asof=""),
-            "admin_design.html": page(f"Design · {SITE_TITLE}", admin_hero("/admin_design"), wrap(groups + '<h2>Reference photos</h2><div id="refs"></div>'), current="/admin", asof="")}
+            "admindesign.html": page(f"Design · {SITE_TITLE}", admin_hero("/admindesign"), wrap(groups + '<h2>Reference photos</h2><div id="refs"></div>'), current="/admin", asof="")}
 
 
 def collect(logs: Path) -> list[Report]:
@@ -645,10 +644,13 @@ def build(logs: Path = LOGS, out: Path = SITE, quiet: bool = False, scope: str =
     panel3 = subsea_site.build(out) if in_scope("3") else []   # 해저케이블 한 쪽(2026-12-23)
     panel3 = [s for s in panel3 if in_scope(s.get("panel", "3"))]
     panel5 = research_security_site.build(out) if in_scope("5") else []   # Research Security(패널 5)
-    panel6 = render_reconnection() if in_scope("6") else []   # Reconnection Dynamics(패널 6)
-    specs = panel1 + panel2 + panel3 + panel5 + panel6
+    tbd = render_tbd()
+    specs = panel1 + panel2 + panel3 + panel5 + tbd
     if scope != "public":
         (out / "projects.html").write_text(relabel(render_projects({x["file"]: x.get("asof") or "" for x in specs})), encoding="utf-8")
+    if scope == "public":   # 옛 주소를 새 주소로 보낸다. 비공개 사이트는 _middleware.js 의 MOVED 가 한다
+        (out / "ai_coop.html").write_text('<!doctype html><meta charset="utf-8"><title>AI Cooperation</title><link rel="canonical" href="aicooperation.html">'
+                                          '<script>location.replace("aicooperation.html"+location.search+location.hash)</script><meta http-equiv="refresh" content="0;url=aicooperation.html">', encoding="utf-8")
     for spec in specs:
         spec = dict(spec)
         spec.pop("panel", None)

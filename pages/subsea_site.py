@@ -1,4 +1,4 @@
-"""해저케이블 패널(subsea.html) 한 쪽. 틀은 publish_site.page().
+"""해저케이블 패널(subseacables.html) 한 쪽. 틀은 publish_site.page().
 
 다섯 그림: 전 세계 구조도 → 중국의 연결 변화 → 통신 수요와 용량 → 지리적 거리와 용량 → 주요 시점. 계산은 subsea_panel_prep.py 가 만든 JSON 이고 여기서는 그리기만 한다.
 화면 글은 번호와 제목, 그림 안의 이름뿐이다(부제목과 설명을 두지 않는다). 산식과 한계는 코드북 {#subsea}.
@@ -88,11 +88,11 @@ def write_csvs(out: Path, R: dict) -> dict:
     head = ["country", "x_variable", "partner_iso3", "partner", "x_2018", "tbps_2018", "x_2025", "tbps_2025"]
     timing = [["cable", y, name, {"us": "United States", "cn": "China", "both": "Direct U.S.–China link"}[k], "planned" if plan else ""] for name, y, k, plan in R["timing"] if y >= 2017]
     timing += [["cancelled", d, name, "Direct U.S.–China link", ""] for name, d in CANCELLED] + [["policy", d, lab, {"us": "United States", "cn": "China"}[lane], url] for lane, d, lab, url in events()]
-    return {"world": put(out, "subsea_1-1_world", ["year", "countries"], [[y, "; ".join(map(nm, c))] for y, c in cables if 2001 <= y <= 2030]),
-            "china": put(out, "subsea_1-2_china", ["year", "countries"], [[y, "; ".join(map(nm, c))] for y, c in cables if 2010 <= y <= 2017 and "CHN" in c]),
-            "demand": put(out, "subsea_2_demand", head, rel([("USA", "gdp_bn_usd", "gdp_us"), ("CHN", "gdp_bn_usd", "gdp_cn"), ("USA", "digital_trade_mn_usd", "trade_us"), ("CHN", "digital_trade_mn_usd", "trade_cn")])),
-            "distance": put(out, "subsea_3_distance", head, rel([("USA", "km", "dist_us"), ("CHN", "km", "dist_cn")])),
-            "timing": put(out, "subsea_4_timing", ["type", "date", "name", "side", "note"], timing)}
+    return {"world": put(out, "subseacables_1.1_world", ["year", "countries"], [[y, "; ".join(map(nm, c))] for y, c in cables if 2001 <= y <= 2030]),
+            "china": put(out, "subseacables_1.2_china", ["year", "countries"], [[y, "; ".join(map(nm, c))] for y, c in cables if 2010 <= y <= 2017 and "CHN" in c]),
+            "demand": put(out, "subseacables_2_demand", head, rel([("USA", "gdp_bn_usd", "gdp_us"), ("CHN", "gdp_bn_usd", "gdp_cn"), ("USA", "digital_trade_mn_usd", "trade_us"), ("CHN", "digital_trade_mn_usd", "trade_cn")])),
+            "distance": put(out, "subseacables_3_distance", head, rel([("USA", "km", "dist_us"), ("CHN", "km", "dist_cn")])),
+            "timing": put(out, "subseacables_4_timing", ["type", "date", "name", "side", "note"], timing)}
 
 
 # ---------------- 1 전체 망 ----------------
@@ -287,11 +287,11 @@ def build(out: Path) -> list[dict]:
     if not SEED.is_file():
         return []
     R = json.loads(SEED.read_text(encoding="utf-8"))
-    (out / "subsea_panel.json").write_text(json.dumps(R, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    (out / "subseacables.json").write_text(json.dumps(R, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     y0, y1 = 2018, 2025
     NAMES.update(R["world"]["names"] | EN3)
     c = write_csvs(out, R)
-    fig = lambda no, title, inner, src, key: figure.figure(f"fig-{no}", f"Figure {no}", title, inner, source=", ".join(SRC[k] for k in src), asof=R["as_of"], code="subsea", csv=c[key], paper=True)
+    fig = lambda no, title, inner, src, key: figure.figure("figure" + no.replace("-", "."), f"Figure {no}", title, inner, source=", ".join(SRC[k] for k in src), asof=R["as_of"], code="subseacables", csv=c[key], paper=True)
     body = '<div class="wrap figures">' + (
         fig("1-1", "Global Subsea Cable Network", fig_world(R, ((2001, 2018), (2019, 2030))), ["map"], "world")
         + fig("1-2", "Changes in China’s Subsea Cable Connections", fig_world(R, ((2010, 2013), (2014, 2017)), "CHN"), ["map"], "china")
@@ -299,5 +299,5 @@ def build(out: Path) -> list[dict]:
         + fig("3", "Geographic Distance and Subsea Cable Capacity", legend(("h", y0), (MARK, y1)) + fig_distance(R["rel"]), ["map", "cap", "wb"], "distance")
         + fig("4", "Timeline of U.S.–China Subsea Cables", legend((BOTH, "Direct U.S.–China link"), (None, "Planned"), ("x", "Cancelled")) + fig_time(R["timing"]), ["map"], "timing")) + "</div>"
     print(f"[subsea_site] 전 세계 {R['net']['nets']['all']['n']}건")
-    return [{"file": "subsea.html", "panel": "3", "title": f"{TITLE} · SKL", "hero": f'<h1>{TITLE}</h1>',
-             "head": "\n" + STYLE, "body": body, "current": "subsea.html", "asof": R["as_of"]}]
+    return [{"file": "subseacables.html", "panel": "3", "title": f"{TITLE} · SKL", "hero": f'<h1>{TITLE}</h1>',
+             "head": "\n" + STYLE, "body": body, "current": "subseacables.html", "asof": R["as_of"]}]

@@ -1,7 +1,7 @@
 """패널 1 — Distortive Industrial Policy Tracker.
 
 cache/master.parquet(GTA + BERT 라벨)에서 미·중 산업정책 조치를 뽑고, BSV ideal point·IMF DOTS·WDI 와 엮어
-site/ip_risk.json(국가·연도 행: ideal point·블록·무역비중·GDP, 블록 구성)과 site/ip_sectors.json(조치 단위 — 산점도는 브라우저에서 다시 집계)을 쓴다.
+site/newindustrialpolicy.json(국가·연도 행: ideal point·블록·무역비중·GDP, 블록 구성)과 site/newindustrialpolicy_interventions.json(조치 단위 — 산점도는 브라우저에서 다시 집계)을 쓴다.
 화면 본문은 ip_risk_template.html(패널 전용 CSS·본문·스크립트), 페이지 틀은 publish_site.page() 가 씌운다.
 
 2026-10-23 industrial_policy_site.py 를 합쳤다. 그 모듈은 조치 목록을 site/ip_us_cn.json(5.8MB, 공개 폴더)으로
@@ -154,10 +154,10 @@ def _load_trade() -> dict:
 
 
 def build(out: Path, asof: str) -> list[dict]:
-    """ip_risk.json·ip_sectors.json 을 쓰고 ip_risk.html 의 페이지 사양을 돌려준다. 입력이 없으면 []. asof = GTA 자료 기준일.
+    """newindustrialpolicy.json·newindustrialpolicy_interventions.json 을 쓰고 newindustrialpolicy.html 의 페이지 사양을 돌려준다. 입력이 없으면 []. asof = GTA 자료 기준일.
 
     2026-10-23(연구자 결정): 화면이 읽는 필드만 쓴다. 지도·순위·추이(2026-10-22 삭제)용 risk_index·거리·노출 비중,
-    재현용 fed_seg·ipd, 산업(HS2) 필터용 필드를 뺐다(ip_risk.json 3.9MB → 1.3MB). 정의는 git 이력과 코드북에 있다."""
+    재현용 fed_seg·ipd, 산업(HS2) 필터용 필드를 뺐다(newindustrialpolicy.json 3.9MB → 1.3MB). 정의는 git 이력과 코드북에 있다."""
     if not all(p.is_file() for p in (MASTER, BSV, DOTS, GDP, TEMPLATE)):
         return []
     measures = load_measures()
@@ -306,7 +306,7 @@ def build(out: Path, asof: str) -> list[dict]:
 
     result["composition"] = _composition(lambda m, year: _alive_on(m, f"{min(year, 2026)}-12-31"))
     result["composition_annual"] = _composition(_announced_in)
-    (out / "ip_risk.json").write_text(json.dumps(result, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    (out / "newindustrialpolicy.json").write_text(json.dumps(result, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
     # ---- 조치 단위 원자료 — 산점도가 브라우저에서 기간·Targeted 조건으로 다시 집계한다 ----
     # i=id, m=시행국(0 미국·1 중국), y=발표연도, x=중복 제거 대상(#DUP_RULE_20260824), t=Targeted, a=피영향국 ISO3
@@ -325,7 +325,7 @@ def build(out: Path, asof: str) -> list[dict]:
         sector_measures.append({"i": m["id"], "m": IMP_CODE[m["implementing"]], "y": year,
                                 "x": 1 if m.get("dup") is True else 0,
                                 "t": 1 if m.get("aj_type") == "Targeted" else 0, "a": aj})
-    (out / "ip_sectors.json").write_text(
+    (out / "newindustrialpolicy_interventions.json").write_text(
         json.dumps({"measures": sector_measures}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
     # 템플릿 = 패널 전용 <style> + 본문·스크립트. JSON 주소에 빌드 시각을 붙여, 배포마다 새로 받고 그 사이엔 브라우저 캐시를 쓴다
@@ -335,6 +335,6 @@ def build(out: Path, asof: str) -> list[dict]:
     for i, (title, code, source) in enumerate((("Exposure to Interventions and Geopolitical Position", "scatter", "Global Trade Alert, BSV, IMF DOTS, World Bank WDI"),
                                                ("Bloc Composition of Affected Countries", "composition", "Global Trade Alert, BSV")), start=1):
         body = body.replace(f"__HEAD{i}__", figure.head(f"Figure {i}", title, code)).replace(f"__FOOT{i}__", figure.foot(f"Figure {i}", title, source, asof, csv="js"))
-    return [{"file": "ip_risk.html", "title": "New Industrial Policy · SKL",
+    return [{"file": "newindustrialpolicy.html", "title": "New Industrial Policy · SKL",
              "hero": '<h1>New Industrial Policy</h1>',
-             "head": "\n" + style + "</style>", "body": body.strip(), "current": "ip_risk.html", "asof": asof}]
+             "head": "\n" + style + "</style>", "body": body.strip(), "current": "newindustrialpolicy.html", "asof": asof}]

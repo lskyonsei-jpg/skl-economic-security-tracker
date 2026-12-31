@@ -1,5 +1,5 @@
-"""패널 2 — 한미 AI 협력 트래커 화면. data/ai_coop_events.json 을 읽어 site/ai_coop.html(Dashboard), site/records.html(사건 목록),
-site/review.html(판단 대기), site/ai_coop.json, site/ai_coop_events.xlsx 를 만든다.
+"""패널 2 — 한미 AI 협력 트래커 화면. data/ai_coop_events.json 을 읽어 site/aicooperation.html(Dashboard), site/records.html(사건 목록),
+site/review.html(판단 대기), site/aicooperation.json, site/aicooperation_events.xlsx 를 만든다.
 
 사건 파일은 collect_ai_coop.py 가 만든다(seed: 연구자 확정 코딩 CSV, 이후 Task A/B 자동 수집). 파일이 없으면
 시드에서 즉석 생성한다. 2026-10-22 Notion 연동은 폐기했다(연구자 결정).
@@ -133,8 +133,8 @@ TITLE = "AI Cooperation"
 
 
 def subnav(current: str) -> str:
-    """AI Cooperation 히어로 아래 탭: Dashboard(ai_coop.html) · Records(records.html) · Review(review.html)."""
-    tabs = [("ai_coop.html", "Dashboard"), ("records.html", "Records"), ("review.html", "Review")]
+    """AI Cooperation 히어로 아래 탭: Dashboard(aicooperation.html) · Records(records.html) · Review(review.html)."""
+    tabs = [("aicooperation.html", "Dashboard"), ("records.html", "Records"), ("review.html", "Review")]
     cur = ' aria-current="page"'
     items = "".join(f'<a href="{h}"{cur if h == current else ""}>{t}</a>' for h, t in tabs)
     return f'<nav class="subnav">{items}</nav>'
@@ -169,11 +169,11 @@ def hero_net() -> tuple[str, str]:
 
 
 def render(agg: dict, meta: dict, csvs: dict) -> dict:
-    """ai_coop.html 의 페이지 사양(publish_site.page 인자 + file)."""
+    """aicooperation.html 의 페이지 사양(publish_site.page 인자 + file)."""
     n = agg["n"]
     asof = meta.get("fetched_at", "")[:10] or "—"
-    spec = {"file": "ai_coop.html", "title": f"{TITLE} · SKL", "hero": hero("ai_coop.html"),
-            "current": "ai_coop.html", "asof": asof}
+    spec = {"file": "aicooperation.html", "title": f"{TITLE} · SKL", "hero": hero("aicooperation.html"),
+            "current": "aicooperation.html", "asof": asof}
     if n == 0:
         return spec | {"body": '<div class="wrap section"><div class="empty">No event data available.</div></div>'}
 
@@ -215,7 +215,7 @@ def render(agg: dict, meta: dict, csvs: dict) -> dict:
         for p in agg["pairs"][:15])
 
     src = "Press reports and company announcements"
-    fig = lambda i, no, title, inner, **k: figure.figure(f"fig-{i}", no, title, inner, source=src, asof=asof, code="panel2", **k)
+    fig = lambda i, no, title, inner, **k: figure.figure(f"figure{i}", no, title, inner, source=src, asof=asof, code="aicooperation", **k)
     figs = (
         fig(1, "Figure 1", "Deal Timeline", '<div id="tl-legend" class="legend"></div><div class="timeline-wrap"><svg id="timeline" viewBox="0 0 1000 440" aria-label="Timeline of Korea–U.S. AI cooperation deals"></svg><div id="tl-tip" class="tooltip"></div></div>', csv=csvs["timeline"])
         + fig(2, "Table 1", f"Deals by Stage (n={n})", f'<div class="bars">{bars}</div>', png=False, csv=csvs["stage"])
@@ -230,7 +230,7 @@ const STAGE_DATE={json.dumps(STAGE_DATE, ensure_ascii=False)};
 const ADMIN={json.dumps(ADMINISTRATIONS, ensure_ascii=False)};
 const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 const STAGE_COLOR={{}};STAGES.forEach((f,i)=>STAGE_COLOR[f]=css('--cat-'+(i+1)));
-fetch('ai_coop.json',{{cache:'no-store'}}).then(r=>r.json()).then(D=>{{
+fetch('aicooperation.json',{{cache:'no-store'}}).then(r=>r.json()).then(D=>{{
   const E=D.events; const tip=document.getElementById('tl-tip');
   document.getElementById('tl-legend').innerHTML=STAGES.map(f=>`<span><i style="background:${{STAGE_COLOR[f]}}"></i>${{f}}</span>`).join('')+`<span><i style="background:transparent;border:2px solid ${{css('--ink')}}"></i>canceled</span>`;
   const svg=document.getElementById('timeline'); const W=1000,H=440,L=150,R=24,T=44,B=50;
@@ -268,7 +268,7 @@ XLSX_ORDER = ["id", "date", "title", "lifecycle", "canceled", "date_rumour", "da
               "us_parties", "kr_parties", "track", "track_original", "sectors", "amount_usd_bn", "amount_is_estimate", "amount_krw_bn",
               "summary", "note", "status", "administration", "source_grade", "confidence", "coded_by", "coded_at", "model",
               "merged_from", "sources", "updates", "schema_version"]
-XLSX_FILE = "ai_coop_events.xlsx"
+XLSX_FILE = "aicooperation_events.xlsx"
 _ILLEGAL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
 
 
@@ -288,7 +288,7 @@ def _xlsx_cell(v):
 
 
 def write_xlsx(out: Path, as_of: str) -> int:
-    """data/ai_coop_events.json 의 사건 레코드를 변수 그대로 site/ai_coop_events.xlsx 에 쓴다(rejected 제외). 반환값은 행 수."""
+    """data/ai_coop_events.json 의 사건 레코드를 변수 그대로 site/aicooperation_events.xlsx 에 쓴다(rejected 제외). 반환값은 행 수."""
     from openpyxl import Workbook
     from openpyxl.utils import get_column_letter
     raw, _ = cc.migrate_doc(json.loads(EVENTS.read_text(encoding="utf-8"))) if EVENTS.is_file() else ({}, False)
@@ -351,7 +351,7 @@ def render_records(agg: dict, meta: dict) -> dict:
 <script>
 const STAGES={json.dumps(agg["stages"], ensure_ascii=False)};
 const STAGE_DATE={json.dumps(STAGE_DATE, ensure_ascii=False)};
-fetch('ai_coop.json',{{cache:'no-store'}}).then(r=>r.json()).then(D=>{{
+fetch('aicooperation.json',{{cache:'no-store'}}).then(r=>r.json()).then(D=>{{
   const E=D.events; const tb=document.querySelector('#records tbody'); const esc=t=>String(t??'').replace(/[&<>"]/g,c=>({{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}})[c]);
   const ORGS=D.orgs||{{}}; let orgSel=null;
   const orgLink=n=>`<a href="#" class="org" data-org="${{esc(n)}}">${{esc(n)}}</a>`;
@@ -535,10 +535,10 @@ def render_review(props: list[dict], events_by_id: dict) -> dict:
 
 
 def build(out: Path) -> list[dict]:
-    """ai_coop.json·review.json·ai_coop_events.xlsx 를 쓰고 세 페이지(Dashboard·Records·Review)의 사양을 돌려준다(HTML 은 publish_site 가 쓴다)."""
+    """aicooperation.json·review.json·aicooperation_events.xlsx 를 쓰고 세 페이지(Dashboard·Records·Review)의 사양을 돌려준다(HTML 은 publish_site 가 쓴다)."""
     events, meta = load_events()
     agg = aggregate(events)
-    (out / "ai_coop.json").write_text(json.dumps({"as_of": meta["as_of"], "n": agg["n"], "events": events, "agg": agg, "orgs": load_orgs()},
+    (out / "aicooperation.json").write_text(json.dumps({"as_of": meta["as_of"], "n": agg["n"], "events": events, "agg": agg, "orgs": load_orgs()},
                                                  ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     props = pending_proposals()
     raw_by_id = {e["id"]: e for e in json.loads(EVENTS.read_text(encoding="utf-8")).get("events", [])} if EVENTS.is_file() else {}
@@ -547,12 +547,12 @@ def build(out: Path) -> list[dict]:
     print(f"[ai_coop_site] 거래 {agg['n']}건 (확정 {agg['status'].get('confirmed', 0)}, 자동 {agg['status'].get('auto', 0)}) · Excel {n_xlsx}행")
     st = agg["stages"]
     csvs = {
-        "timeline": figure.write_csv(out, "ai_coop_timeline", ["id", "title", "us_parties", "kr_parties", "sectors", "lifecycle", "canceled", *STAGE_DATE.values()],
+        "timeline": figure.write_csv(out, "aicooperation_timeline", ["id", "title", "us_parties", "kr_parties", "sectors", "lifecycle", "canceled", *STAGE_DATE.values()],
                                      [[e["id"], e["content"], "; ".join(e["us"]), "; ".join(e["kr"]), "; ".join(e["sector"]), e["lifecycle"], e["canceled"], *(e[c] for c in STAGE_DATE.values())] for e in events]),
-        "stage": figure.write_csv(out, "ai_coop_stage", ["lifecycle", "count"], [[s, agg["stage_total"].get(s, 0)] for s in st]),
-        "pairs": figure.write_csv(out, "ai_coop_pairs", ["us_party", "kr_party", "count"], [[p["us"], p["kr"], p["n"]] for p in agg["pairs"][:15]]),
-        "matrix": figure.write_csv(out, "ai_coop_sector_stage", ["sector", *st], [[k, *(agg["matrix"][k].get(s, 0) for s in st)] for k in agg["sectors"]]),
-        "ladder": figure.write_csv(out, "ai_coop_ladder", ["first_stage", *st], [[a, *(agg["ladder"][a].get(b, 0) for b in st)] for a in st]),
+        "stage": figure.write_csv(out, "aicooperation_stage", ["lifecycle", "count"], [[s, agg["stage_total"].get(s, 0)] for s in st]),
+        "pairs": figure.write_csv(out, "aicooperation_pairs", ["us_party", "kr_party", "count"], [[p["us"], p["kr"], p["n"]] for p in agg["pairs"][:15]]),
+        "matrix": figure.write_csv(out, "aicooperation_sector_stage", ["sector", *st], [[k, *(agg["matrix"][k].get(s, 0) for s in st)] for k in agg["sectors"]]),
+        "ladder": figure.write_csv(out, "aicooperation_ladder", ["first_stage", *st], [[a, *(agg["ladder"][a].get(b, 0) for b in st)] for a in st]),
     }
     return [render(agg, {"fetched_at": meta["as_of"]}, csvs),
             render_records(agg, {"fetched_at": meta["as_of"]}),

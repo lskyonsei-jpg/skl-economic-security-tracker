@@ -29,15 +29,15 @@
 |---|---|---|
 | `index.html` | 비공개 사이트의 첫 화면은 스크롤에 따라 해저케이블선, 로켓 발사, 위성군, 밤의 지구, 태평양 하강과 로켓 회수, 연구실로 이어지는 3차원 장면이고, 구간마다 프로젝트 박스가 뜬다. 공개 사이트는 전폭 사진 한 화면이다 (2026-12-30, `assets/landing.css`, `assets/voyage/`) | `pages/publish_site.py`, `assets/voyage/voyage.js` |
 | `projects.html` | 프로젝트 목록(비공개 사이트). `publish_site.PANELS` 에 한 줄을 넣으면 목록에 한 줄이 는다 | `pages/publish_site.py` |
-| `ip_risk.html` 패널 1 | Distortive Industrial Policy Tracker — GTA(매일 API) × BSV ideal point × IMF DOTS·WDI. 산점도·회귀, 블록 구성 (지도·순위·추이·HS 필터는 2026-10-22 삭제) | `pages/ip_risk_site.py`(자료) + `pages/ip_risk_template.html`(패널 CSS·본문·스크립트) |
-| `ai_coop.html` 패널 2 | 한미 AI 협력 트래커 Dashboard — 거래 타임라인(단계별 날짜, 같은 거래는 선으로 연결, 점 클릭 → 거래 목록의 그 행), 단계(lifecycle)별 건수, 이행 사다리(첫 관측 단계 → 현재 단계), 분야×단계, 주체 조합 | `pages/ai_coop_site.py` |
-| `records.html` | 거래 목록(레코드 1개 = 거래 1건, 스키마 v2 2026-10-26) — 열 이름은 변수명 그대로(lifecycle·canceled 포함). title 클릭 → 나머지 변수(단계별 날짜·summary·note·merged_from·updates·sources 등), 기관명 클릭 → 그 기관의 현황. `ai_coop_events.xlsx`(레코드 전체, rejected 제외) 다운로드 | `pages/ai_coop_site.py` |
+| `newindustrialpolicy.html` 패널 1 | Distortive Industrial Policy Tracker — GTA(매일 API) × BSV ideal point × IMF DOTS·WDI. 산점도·회귀, 블록 구성 (지도·순위·추이·HS 필터는 2026-10-22 삭제) | `pages/ip_risk_site.py`(자료) + `pages/ip_risk_template.html`(패널 CSS·본문·스크립트) |
+| `aicooperation.html` 패널 2 | 한미 AI 협력 트래커 Dashboard — 거래 타임라인(단계별 날짜, 같은 거래는 선으로 연결, 점 클릭 → 거래 목록의 그 행), 단계(lifecycle)별 건수, 이행 사다리(첫 관측 단계 → 현재 단계), 분야×단계, 주체 조합 | `pages/ai_coop_site.py` |
+| `records.html` | 거래 목록(레코드 1개 = 거래 1건, 스키마 v2 2026-10-26) — 열 이름은 변수명 그대로(lifecycle·canceled 포함). title 클릭 → 나머지 변수(단계별 날짜·summary·note·merged_from·updates·sources 등), 기관명 클릭 → 그 기관의 현황. `aicooperation_events.xlsx`(레코드 전체, rejected 제외) 다운로드 | `pages/ai_coop_site.py` |
 | `review.html` | 판단 대기 — 자동 제안(A 새 사건·B 갱신·C 재검토)에 승인·기각·보류를 적어 GitHub Issue 로 제출 | `pages/ai_coop_site.py` |
-| `subsea.html` 패널 3 | 해저케이블의 안보화(2026-12-23 한 쪽으로 통합). 전 세계 구조도(2001~2018, 2019~2030 비교), 중국의 연결 변화(2010~2013, 2014~2017), 통신 수요와 용량(미국, 중국), 지리적 거리와 용량, 주요 시점. | `collect/subsea_panel_prep.py`(계산), `pages/subsea_site.py`(화면) |
-| `research_security.html` 패널 5 | Research Security(2026-12-21 추가, 2026-12-30 재구성). Upstream Extension of Economic Security(앞단 이동), Alignment and Emulation, 국가 비교(Threat, Strategy, and Governance) |
-| `reconnection_semiconductors.html`, `reconnection_rare_earths.html` 패널 6 | Reconnection Dynamics 하위 두 쪽(반도체, 희토류). 2026-12-24 메뉴와 빈 자리만 만들었다. | `pages/publish_site.py` (`render_reconnection`) |
+| `subseacables.html` 패널 3 | 해저케이블의 안보화(2026-12-23 한 쪽으로 통합). 전 세계 구조도(2001~2018, 2019~2030 비교), 중국의 연결 변화(2010~2013, 2014~2017), 통신 수요와 용량(미국, 중국), 지리적 거리와 용량, 주요 시점. | `collect/subsea_panel_prep.py`(계산), `pages/subsea_site.py`(화면) |
+| `researchsecurity.html` 패널 5 | Research Security(2026-12-21 추가, 2026-12-30 재구성). Upstream Extension of Economic Security(앞단 이동), Alignment and Emulation, 국가 비교(Threat, Strategy, and Governance) |
+| `6gcompetition.html` 패널 7, `reconnectiondynamics.html` 패널 6, `mic20.html` 패널 8 | 내용이 아직 없는 프로젝트의 페이지. 이름, 부제, 하위 항목과 TBD 만 싣는다(2026-12-31) | `pages/publish_site.py` (`TBD`, `render_tbd`) |
 | `data.html` | 사이트 JSON, 저장소, 연결된 API 목록, GTA 변경 리포트 목록 | `pages/publish_site.py` (`APIS`) |
-| `admin.html`, `admin_design.html`, `codebook.html` | Admin(비공개 사이트, SKL 계정만). 계정 관리, 색 코드와 레퍼런스 사진, Codebook(영문본 `문서/코드북_패널_en.md`, `문서/코드북_en.md`). 공개 사이트에는 만들지 않는다 | `pages/publish_site.py` (`render_admin`), `functions/_middleware.js` (`OWNER_PAGES`) |
+| `admin.html`, `admindesign.html`, `codebook.html` | Admin(비공개 사이트, SKL 계정만). 계정 관리, 색 코드와 레퍼런스 사진, Codebook(영문본 `문서/코드북_패널_en.md`, `문서/코드북_en.md`). 공개 사이트에는 만들지 않는다 | `pages/publish_site.py` (`render_admin`), `functions/_middleware.js` (`OWNER_PAGES`) |
 | `r/*.html` | GTA 변경 리포트 | `pages/publish_site.py` |
 
 랜딩을 뺀 모든 페이지의 틀(내비·히어로·Last update·푸터)은 `publish_site.page()` 하나가 만든다. 랜딩은 `render_index()` 가 같은 nav()·footer() 로 직접 쓴다. 패널 모듈은 JSON 과 본문만 만들고 페이지 사양을 돌려준다(2026-10-23, 패널 1 만 손으로 쓴 내비를 들고 있다가 어긋난 일 이후).

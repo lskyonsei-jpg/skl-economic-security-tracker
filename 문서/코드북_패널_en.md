@@ -88,7 +88,7 @@ Notes
 - “Data as of” in the footer is the last day on which GTA changes were received. “Last update” below the page header is the last day on which the site was built. On days without changes only the latter moves.
 - If GTA enters an intervention announced in the past and sets `last_updated` to the announcement date, the incremental mode does not capture it. The Sunday full check covers this case.
 
-## {#panel2} Panel 2: Coding Rules of the Korea–U.S. AI Cooperation Tracker
+## {#aicooperation} Panel 2: Coding Rules of the Korea–U.S. AI Cooperation Tracker
 
 - Unit of analysis: **one deal is one record** (researcher decision 2026-10-26, schema v2). A deal is one instance of cooperation or commercial transaction between identified U.S. and Korean parties related to AI, semiconductors, data centers, robotics, autonomous driving or AI regulation. An item with a party on one side only is not a deal.
 - When the same deal moves to a higher stage (MOU → contract → construction), no new record is created. **The `lifecycle` of the same record is raised and the date column of that stage is filled in.** A new deal with different parties or a different object (product, facility, funds), such as an additional investment or a supply contract for another product, is a separate record. Until 2026-10-25 each announcement was a record and its nature was coded in `form` (declaration, MOU or intent, binding contract, implementation). On 2026-10-26 records were combined by deal (47 → 42, with the former ids in `merged_from`) and `form` was replaced by `lifecycle`. Reason: the structure matches other trackers (GEM, AidData, fDi Markets, M&A databases) and allows implementation to be counted against announcements within a record.
@@ -169,7 +169,7 @@ Runs once a day at 06:00 (Korean time) without manual operation. It is a job sep
 
 **3. Publication: decision requests**
 - The day’s proposals are added to the proposal list and uploaded to storage with the event list. Titles, summaries and notes without an English version are translated in a separate call after the proposals are complete (since 2026-12-30). The translation does not affect coding.
-- The site is rebuilt and deployed: timeline and tables (`ai_coop.html`), event table and Excel (`records.html`, `ai_coop_events.xlsx`), cards for Approve, Reject, Defer and Other (`review.html`).
+- The site is rebuilt and deployed: timeline and tables (`aicooperation.html`), event table and Excel (`records.html`, `aicooperation_events.xlsx`), cards for Approve, Reject, Defer and Other (`review.html`).
 
 **4. Email**
 - A result email is sent, with success or failure and the number of pending decisions in the subject and the `review.html` link and a summary in the text. On days of failure the failure is reported.
@@ -178,9 +178,9 @@ Runs once a day at 06:00 (Korean time) without manual operation. It is a job sep
 Researcher cycle
 - Email → select Approve, Reject, Defer or Other on each card in `review.html` and enter a comment → “Submit to GitHub” → applied in step 0 on the next day → the result remains in the Issue comment and in `updates` of the event table.
 
-## {#subsea} Panel 3: Securitization of Subsea Infrastructure
+## {#subseacables} Panel 3: Securitization of Subsea Infrastructure
 
-On 2026-12-23 four pages (U.S.–China, UK–U.S., Figure, Figure 2) were combined into `subsea.html`. The previous pages and formulas are in the git history (commit 5d38b97). Calculation: `subsea_panel_prep.py` (standard library). Page: `subsea_site.py`. Result: `data/seed/subsea/subsea_panel_20261223.json`.
+On 2026-12-23 four pages (U.S.–China, UK–U.S., Figure, Figure 2) were combined into `subseacables.html`. The previous pages and formulas are in the git history (commit 5d38b97). Calculation: `subsea_panel_prep.py` (standard library). Page: `subsea_site.py`. Result: `data/seed/subsea/subsea_panel_20261223.json`.
 
 **Data.** All figures cover the world. Of 716 TeleGeography cables, 380 have a ready-for-service year and land in at least two sovereign states (including 67 planned). Retired cables that are not on the present map are missing (survivorship bias). Hong Kong is assigned to China, and overseas territories such as Guam to the sovereign state. There are three direct U.S.–China links, TPE (2008), AAG (2009) and NCP (2018), and no new one since 2018. They match the three cables that FCC 24-119 (2024, pp. 10–11) lists as U.S.-licensed cables landing in a foreign adversary country (by licence, which does not prove actual operation). AAG reaches Hong Kong through Southeast Asia and may not count as a direct link under a narrow definition.
 
@@ -236,7 +236,7 @@ The landing hub is the nearest of Los Angeles, New York and Miami. Countries wit
 
 **Precedent.** The global network in Figure 1 extends the 2019 network of Pike (2022) to plans for 2030.
 
-## {#research_security} Panel 5: Cross-National Policy Comparison of Research Security
+## {#researchsecurity} Panel 5: Cross-National Policy Comparison of Research Security
 
 Added 2026-12-21, restructured 2026-12-30. Cases: the United States, Australia, Canada, France, South Korea, Japan, the United Kingdom, Germany, the Netherlands and the EU. Data: `data/seed/research_security/research_security_20261230.json`. Code: `pages/research_security_site.py`. Only shades of grey and the blue of the United States are used.
 
