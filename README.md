@@ -11,7 +11,7 @@
 
 | 폴더 | 내용 | 고칠 때 |
 |---|---|---|
-| `collect/` | 자료 수집과 계산. GTA `collect_gta.py`, 기준자료 `collect_reference.py`, AI 협력 `collect_ai_coop.py`와 `ai_coop_tasks.py`, 해저케이블 계산 `subsea_panel_prep.py` | 자료의 출처, 분류, 산식을 바꿀 때 |
+| `collect/` | 자료 수집과 계산. GTA `collect_gta.py`, 기준자료 `collect_reference.py`, AI 협력 `collect_ai_coop.py`와 `ai_coop_tasks.py`, 해저케이블 계산 `subsea_network_prep.py`와 `subsea_panel_prep.py` | 자료의 출처, 분류, 산식을 바꿀 때 |
 | `data/` | 사이트가 읽는 고정 자료. `seed/ai_coop`, `seed/subsea`, `seed/research_security`. 연구자가 고치는 표는 `ai_coop_orgs.csv`(기관 표기), `ai_coop_decisions.csv`(판단) | 자료 값을 바꿀 때 |
 | `pages/` | 화면 만들기. 공통 틀 `publish_site.py`와 `figure.py`, 패널별 `ip_risk_site.py`, `ai_coop_site.py`, `subsea_site.py`, `research_security_site.py`. 영문 표기 `ai_coop_en.py`, `report_en.py` | 화면의 구성, 그림, 글을 바꿀 때 |
 | `assets/` | 디자인. `site.css`(공통), `landing.css`(첫 화면), `voyage/`(첫 화면의 3차원 장면), `figure.js`(그림 내려받기), `img/`(사진) | 색, 글꼴, 사진을 바꿀 때 |
@@ -33,7 +33,7 @@
 | `aicooperation.html` 패널 2 | 한미 AI 협력 트래커 Dashboard — 거래 타임라인(단계별 날짜, 같은 거래는 선으로 연결, 점 클릭 → 거래 목록의 그 행), 단계(lifecycle)별 건수, 이행 사다리(첫 관측 단계 → 현재 단계), 분야×단계, 주체 조합 | `pages/ai_coop_site.py` |
 | `records.html` | 거래 목록(레코드 1개 = 거래 1건, 스키마 v2 2026-10-26) — 열 이름은 변수명 그대로(lifecycle·canceled 포함). title 클릭 → 나머지 변수(단계별 날짜·summary·note·merged_from·updates·sources 등), 기관명 클릭 → 그 기관의 현황. `aicooperation_events.xlsx`(레코드 전체, rejected 제외) 다운로드 | `pages/ai_coop_site.py` |
 | `review.html` | 판단 대기 — 자동 제안(A 새 사건·B 갱신·C 재검토)에 승인·기각·보류를 적어 GitHub Issue 로 제출 | `pages/ai_coop_site.py` |
-| `subseacables.html` 패널 3 | 해저케이블의 안보화(2026-12-23 한 쪽으로 통합). 전 세계 구조도(2001~2018, 2019~2030 비교), 중국의 연결 변화(2010~2013, 2014~2017), 통신 수요와 용량(미국, 중국), 지리적 거리와 용량, 주요 시점. | `collect/subsea_panel_prep.py`(계산), `pages/subsea_site.py`(화면) |
+| `subseacables.html` 패널 3 | 해저케이블의 안보화(2026-12-31 재구성). 접근, 중개, 연도별 중개, 중국의 순위, 중국의 육상 연결, 주요 시점 | `collect/subsea_network_prep.py`, `collect/subsea_panel_prep.py`(계산), `pages/subsea_site.py`(화면) |
 | `researchsecurity.html` 패널 5 | Research Security(2026-12-21 추가, 2026-12-30 재구성). Upstream Extension of Economic Security(앞단 이동), Alignment and Emulation, 국가 비교(Threat, Strategy, and Governance) |
 | `satellites.html` 패널 7, `reconnectiondynamics.html` 패널 6, `mic20.html` 패널 8 | 내용이 아직 없는 프로젝트의 페이지. 이름, 부제, 하위 항목과 TBD 만 싣는다(2026-12-31) | `pages/publish_site.py` (`TBD`, `render_tbd`) |
 | `data.html` | 사이트 JSON, 저장소, 연결된 API 목록, GTA 변경 리포트 목록 | `pages/publish_site.py` (`APIS`) |

@@ -3,7 +3,7 @@
   const FONT = 'https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/web/variable/woff2/PretendardVariable.woff2';
   const PROPS = ['fill', 'stroke', 'stroke-width', 'stroke-dasharray', 'stroke-linecap', 'stroke-linejoin', 'opacity', 'fill-opacity', 'stroke-opacity',
     'font-family', 'font-size', 'font-weight', 'letter-spacing', 'text-anchor', 'paint-order'];
-  const LEGEND = '.sx-p, .sx-lg > span, .rs-lg > span, .comp-legend > span, .legend > span';
+  const LEGEND = '.sx-p, .sx-r > b, .sx-lg > span, .rs-lg > span, .comp-legend > span, .legend > span';
   let font;
   const loadFont = () => font ??= fetch(FONT).then(r => r.ok ? r.blob() : Promise.reject()).then(b => new Promise(ok => {
     const f = new FileReader(); f.onload = () => ok(`@font-face{font-family:"Pretendard Variable";font-weight:45 920;src:url(${f.result}) format("woff2")}`); f.readAsDataURL(b);
@@ -43,7 +43,8 @@
       const s = getComputedStyle(m), [x, y] = at(m.getBoundingClientRect()), h = m.getBoundingClientRect().height, i = m.querySelector('i'); let tx = x;
       if (i) {
         const q = i.getBoundingClientRect(), c = getComputedStyle(i), [ix, iy] = at(q); tx = ix + q.width + 8;
-        if (i.textContent) { g.font = `700 ${c.fontSize} ${fam}`; g.fillStyle = c.color; g.fillText(i.textContent, ix, iy + q.height / 2); }
+        if (c.borderTopStyle === 'dotted') { g.beginPath(); g.moveTo(ix + 1.5, iy + q.height / 2); g.lineTo(ix + q.width, iy + q.height / 2); g.strokeStyle = c.borderTopColor; g.lineWidth = 3; g.lineCap = 'round'; g.setLineDash([.1, 5.5]); g.stroke(); g.setLineDash([]); g.lineCap = 'butt'; }
+        else if (i.textContent) { g.font = `700 ${c.fontSize} ${fam}`; g.fillStyle = c.color; g.fillText(i.textContent, ix, iy + q.height / 2); }
         else {
           g.beginPath(); parseFloat(c.borderTopLeftRadius) ? g.arc(ix + q.width / 2, iy + q.height / 2, q.width / 2 - .75, 0, 7) : g.rect(ix, iy, q.width, q.height);
           if (parseFloat(c.borderTopWidth)) { g.strokeStyle = c.borderTopColor; g.lineWidth = 1.5; g.setLineDash(c.borderTopStyle === 'dashed' ? [3, 3] : []); g.stroke(); g.setLineDash([]); }
