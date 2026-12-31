@@ -386,7 +386,7 @@ ARROW = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-
 
 
 def render_stops() -> str:
-    """첫 화면 장면 위에 뜨는 프로젝트 박스. 순서는 voyage.js 의 STOPS 와 같다. 좌우 배치는 landing.css 가 번갈아 정한다."""
+    """첫 화면 장면 위에 뜨는 프로젝트 박스. 순서는 boxes.js 의 BOXES 와 같다. 제자리는 landing.css 가, 나오고 떠나는 움직임은 boxes.js 가 정한다."""
     cards = ""
     for p in shown_projects():
         _, href, name, _ = p
@@ -404,11 +404,10 @@ if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
   try{
     const {start}=await import('./voyage/voyage.min.js?v=__V__');
     document.body.classList.add('long');   // 여기서부터 박스가 목록에서 장면 위로 옮겨 간다
-    start({canvas:root.querySelector('canvas'),stage:root.querySelector('.home'),root,earth:'voyage/earth.webp',night:`voyage/night${m}.webp`,lab:`voyage/lab${m}.webp`,
+    start({canvas:root.querySelector('canvas'),stage:root.querySelector('.home'),root,earth:'voyage/earth.webp',night:`voyage/night${m}.webp`,lab:`voyage/lab${m}.webp`,boxes:stops,
       onReady:()=>document.body.classList.add('live'),
-      onTitle:o=>cap.forEach(e=>{e.style.opacity=o;e.style.visibility=o<.02?'hidden':''}),
-      onStop:i=>stops.forEach((e,k)=>e.classList.toggle('on',k===i))});
-  }catch(e){document.body.classList.remove('long','live');console.warn(e)}
+      onTitle:o=>cap.forEach(e=>{e.style.opacity=o;e.style.visibility=o<.02?'hidden':''})});
+  }catch(e){document.body.classList.remove('long','live');stops.forEach(e=>e.removeAttribute('style'));console.warn(e)}
 }
 </script>"""
 
