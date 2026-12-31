@@ -19,7 +19,7 @@ const INITIALS = { "29a6": "SJL", "8567": "JMK", "edb2": "AJW" };
 const OWNER = "512fb93a63822eefca47c7365f7a83992524aaab2520d374a3d8b30ce7c3a392";
 const OWNER_PAGES = ["/admin", "/admindesign", "/codebook"];
 // 옛 주소 → 새 주소(2026-12-31). 새 주소는 프로젝트 이름을 붙여 쓰고 하이픈과 밑줄을 쓰지 않는다
-const MOVED = { "/subsea": "/subseacables", "/ip_risk": "/newindustrialpolicy", "/research_security": "/researchsecurity", "/reconnection_semiconductors": "/reconnectiondynamics", "/reconnection_rare_earths": "/reconnectiondynamics", "/admin_design": "/admindesign" };
+const MOVED = { "/6gcompetition": "/satellites", "/subsea": "/subseacables", "/ip_risk": "/newindustrialpolicy", "/research_security": "/researchsecurity", "/reconnection_semiconductors": "/reconnectiondynamics", "/reconnection_rare_earths": "/reconnectiondynamics", "/admin_design": "/admindesign" };
 const REF_MAX = 8 * 1024 * 1024, REF_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const te = new TextEncoder();
 

@@ -35,7 +35,7 @@
 | `review.html` | 판단 대기 — 자동 제안(A 새 사건·B 갱신·C 재검토)에 승인·기각·보류를 적어 GitHub Issue 로 제출 | `pages/ai_coop_site.py` |
 | `subseacables.html` 패널 3 | 해저케이블의 안보화(2026-12-23 한 쪽으로 통합). 전 세계 구조도(2001~2018, 2019~2030 비교), 중국의 연결 변화(2010~2013, 2014~2017), 통신 수요와 용량(미국, 중국), 지리적 거리와 용량, 주요 시점. | `collect/subsea_panel_prep.py`(계산), `pages/subsea_site.py`(화면) |
 | `researchsecurity.html` 패널 5 | Research Security(2026-12-21 추가, 2026-12-30 재구성). Upstream Extension of Economic Security(앞단 이동), Alignment and Emulation, 국가 비교(Threat, Strategy, and Governance) |
-| `6gcompetition.html` 패널 7, `reconnectiondynamics.html` 패널 6, `mic20.html` 패널 8 | 내용이 아직 없는 프로젝트의 페이지. 이름, 부제, 하위 항목과 TBD 만 싣는다(2026-12-31) | `pages/publish_site.py` (`TBD`, `render_tbd`) |
+| `satellites.html` 패널 7, `reconnectiondynamics.html` 패널 6, `mic20.html` 패널 8 | 내용이 아직 없는 프로젝트의 페이지. 이름, 부제, 하위 항목과 TBD 만 싣는다(2026-12-31) | `pages/publish_site.py` (`TBD`, `render_tbd`) |
 | `data.html` | 사이트 JSON, 저장소, 연결된 API 목록, GTA 변경 리포트 목록 | `pages/publish_site.py` (`APIS`) |
 | `admin.html`, `admindesign.html`, `codebook.html` | Admin(비공개 사이트, SKL 계정만). 계정 관리, 색 코드와 레퍼런스 사진, Codebook(영문본 `문서/코드북_패널_en.md`, `문서/코드북_en.md`). 공개 사이트에는 만들지 않는다 | `pages/publish_site.py` (`render_admin`), `functions/_middleware.js` (`OWNER_PAGES`) |
 | `r/*.html` | GTA 변경 리포트 | `pages/publish_site.py` |

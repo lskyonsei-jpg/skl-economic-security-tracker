@@ -93,7 +93,7 @@ NAV = [("subseacables.html", "Subsea Cables"), ("newindustrialpolicy.html", "New
        ("researchsecurity.html", "Research Security")]
 # 내용이 아직 없는 프로젝트(2026-12-31). 페이지는 만들고 목록과 메뉴에 TBD 로 적는다. 내용이 들어가면 여기서 빼고 패널 모듈을 만든다.
 # 파일: 하위 항목. 하위 항목이 정해진 프로젝트는 그 제목을 싣는다
-TBD = {"6gcompetition.html": (), "reconnectiondynamics.html": ("Semiconductors", "Rare Earths"), "mic20.html": ()}
+TBD = {"satellites.html": (), "reconnectiondynamics.html": ("Semiconductors", "Rare Earths"), "mic20.html": ()}
 # Admin(비공개 사이트, SKL 계정만): 계정, 색과 레퍼런스 사진, 코드북. 접근은 functions/_middleware.js 가 막는다(2026-12-30).
 ADMIN_TABS = [("/admin", "Accounts"), ("/admindesign", "Design"), ("/codebook", "Codebook")]
 PANEL2_PAGES = ("aicooperation.html", "records.html", "review.html")   # AI Cooperation 아래 Dashboard · Records · Review 탭
@@ -114,7 +114,7 @@ def asset_v(name: str) -> str:
 # build(scope=...) 가 이 값을 바꾸고, 내비·랜딩·자료·코드북이 모두 이 값을 보고 그 범위의 패널만 싣는다.
 SCOPES = {"public": ("2",), "private": ("1", "3", "5", "6", "7", "8"), "all": ("1", "2", "3", "5", "6", "7", "8")}
 PANEL_OF = {"newindustrialpolicy.html": "1", "aicooperation.html": "2", "subseacables.html": "3", "researchsecurity.html": "5",
-            "reconnectiondynamics.html": "6", "6gcompetition.html": "7", "mic20.html": "8"}
+            "reconnectiondynamics.html": "6", "satellites.html": "7", "mic20.html": "8"}
 SCOPE_PANELS: tuple[str, ...] = SCOPES["all"]
 SCOPE = "all"
 
@@ -157,7 +157,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&h.matches(':hover,:
 CUR = 'aria-current="page"'
 M_ONLY = ' class="m-only"'   # 휴대폰 서랍 메뉴에만 보이는 항목
 # 페이지 머리와 첫 화면의 사진(Gemini 생성, 2026-12-30). 자료가 아니라 분위기용이므로 설명 글을 붙이지 않는다.
-PHOTO = {"mic20.html": "mic.jpg", "6gcompetition.html": "telecom.jpg", "reconnectiondynamics.html": "reconnection.jpg", "newindustrialpolicy.html": "industrial.jpg", "subseacables.html": "subsea.jpg", "researchsecurity.html": "research.jpg",
+PHOTO = {"mic20.html": "mic.jpg", "satellites.html": "telecom.jpg", "reconnectiondynamics.html": "reconnection.jpg", "newindustrialpolicy.html": "industrial.jpg", "subseacables.html": "subsea.jpg", "researchsecurity.html": "research.jpg",
          "aicooperation.html": "ai.jpg", "records.html": "ai.jpg", "review.html": "ai.jpg"}
 PHOTO_Y = {"industrial.jpg": 84, "subsea.jpg": 88, "research.jpg": 66, "ai.jpg": 14}   # 페이지 머리에서 보일 세로 위치(%)
 TOC_RE = re.compile(r'id="(figure[^"]+)"><div class="panel-head"><h2 class="panel-title"><span class="fig">(.*?)</span>(.*?)</h2>')
@@ -348,7 +348,7 @@ def render_report(report: Report) -> str:
 PANELS = [
     ("03", "subseacables.html", "Securitization of Subsea Infrastructure", "Subsea Cables"),
     ("01", "newindustrialpolicy.html", "Distortive Industrial Policy Tracker", "GTA × BSV"),
-    ("07", "6gcompetition.html", "Telecommunication War", "6G Competition"),
+    ("07", "satellites.html", "Earth Observation & Telecommunication", "Satellites"),
     ("02", "aicooperation.html", "Korea–U.S. AI Cooperation Tracker", "AI Cooperation"),
     ("06", "reconnectiondynamics.html", "Fragmentation and Reconnection", "Reconnection Dynamics"),
     ("08", "mic20.html", "Military Industry Complex 2.0", "MIC 2.0"),
